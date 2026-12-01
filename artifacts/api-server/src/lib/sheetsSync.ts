@@ -193,34 +193,50 @@ function installmentCell(installments: any, index: number): string {
   return "لم تُدفع";
 }
 
+// ── Apps Script web app (no service-account key needed) ────
+// SHEETS_WEBHOOK_URL   = the /exec URL of the Apps Script web app bound to the sheet
+// SHEETS_WEBHOOK_TOKEN = shared secret; the script rejects requests without it
+// The script (scripts/google-apps-script/kaseet-sheet-sync.gs) clears and rewrites
+// each tab, creating it if missing — same behaviour as the Sheets-API path below.
+function webhookConfig(): { url: string; token: string } | null {
+  const url = process.env.SHEETS_WEBHOOK_URL?.trim();
+  const token = process.env.SHEETS_WEBHOOK_TOKEN?.trim();
+  return url && token ? { url, token } : null;
+}
+
+async function writeTabsViaWebhook(
+  cfg: { url: string; token: string },
+  tabs: { title: string; rows: string[][] }[],
+): Promise<void> {
+  // Apps Script answers POST with a 302 to the result page; fetch follows it.
+  const resp = await fetch(cfg.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ token: cfg.token, tabs }),
+    redirect: "follow",
+    signal: AbortSignal.timeout(60_000),
+  });
+  const text = await resp.text();
+  let result: { ok?: boolean; error?: string } = {};
+  try { result = JSON.parse(text); } catch { /* non-JSON = error page */ }
+  if (!resp.ok || !result.ok) {
+    throw new Error(`Sheet webhook failed (${resp.status}): ${result.error ?? text.slice(0, 300)}`);
+  }
+}
+
 // ── الدالة الرئيسية ────────────────────────────────────────
 export async function syncToSheet(): Promise<void> {
-  if (!SHEET_ID) {
-    logger.warn("GOOGLE_SHEET_ID not set — skipping sheet sync");
-    return;
+  const webhook = webhookConfig();
+  if (!webhook) {
+    if (!SHEET_ID) {
+      logger.warn("GOOGLE_SHEET_ID not set — skipping sheet sync");
+      return;
+    }
+    if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+      logger.warn("Neither SHEETS_WEBHOOK_URL/TOKEN nor GOOGLE_SERVICE_ACCOUNT_JSON set — skipping sheet sync");
+      return;
+    }
   }
-  if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
-    logger.warn("GOOGLE_SERVICE_ACCOUNT_JSON not set — skipping sheet sync");
-    return;
-  }
-
-  // 1. قائمة التبويبات الموجودة
-  const metaResp = await sheetsReq(
-    "GET",
-    `/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties.title`,
-  );
-  if (!metaResp.ok) {
-    const text = await metaResp.text();
-    throw new Error(`Cannot read spreadsheet (${metaResp.status}): ${text}`);
-  }
-  const meta = (await metaResp.json()) as { sheets?: { properties?: { title?: string } }[] };
-  const existingTitles = new Set<string>(
-    (meta.sheets ?? []).map((s: any) => s.properties?.title as string),
-  );
-
-  // 2. أنشئ التبويبات المفقودة
-  await ensureTab(existingTitles, TAB_ORDERS);
-  await ensureTab(existingTitles, TAB_DUES);
 
   // 3. جلب الطلبات من قاعدة البيانات
   const { rows: orders } = await pool.query<{
@@ -283,10 +299,38 @@ export async function syncToSheet(): Promise<void> {
     o.created_at ? new Date(o.created_at).toLocaleDateString("ar-JO") : "",
   ]);
 
-  // 6. اكتب التبويبين
-  await writeTab(TAB_ORDERS, [WARNING_ROW, HEADERS_ORDERS, ...ordersDataRows]);
+  const ordersTab = [WARNING_ROW, HEADERS_ORDERS, ...ordersDataRows];
+  const duesTab = [HEADERS_DUES, ...duesDataRows];
+
+  // 6a. Apps Script web app path
+  if (webhook) {
+    await writeTabsViaWebhook(webhook, [
+      { title: TAB_ORDERS, rows: ordersTab },
+      { title: TAB_DUES, rows: duesTab },
+    ]);
+    logger.info({ orders: orders.length, dues: dueOrders.length }, "Sheet synced via Apps Script");
+    return;
+  }
+
+  // 6b. Sheets API path (service account): make sure both tabs exist, then write
+  const metaResp = await sheetsReq(
+    "GET",
+    `/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties.title`,
+  );
+  if (!metaResp.ok) {
+    const text = await metaResp.text();
+    throw new Error(`Cannot read spreadsheet (${metaResp.status}): ${text}`);
+  }
+  const meta = (await metaResp.json()) as { sheets?: { properties?: { title?: string } }[] };
+  const existingTitles = new Set<string>(
+    (meta.sheets ?? []).map((s: any) => s.properties?.title as string),
+  );
+  await ensureTab(existingTitles, TAB_ORDERS);
+  await ensureTab(existingTitles, TAB_DUES);
+
+  await writeTab(TAB_ORDERS, ordersTab);
   logger.info({ count: orders.length }, `Sheet "${TAB_ORDERS}" synced (16 cols)`);
 
-  await writeTab(TAB_DUES, [HEADERS_DUES, ...duesDataRows]);
+  await writeTab(TAB_DUES, duesTab);
   logger.info({ count: dueOrders.length }, `Sheet "${TAB_DUES}" synced`);
 }

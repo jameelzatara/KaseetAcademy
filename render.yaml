@@ -65,6 +65,13 @@ services:
         sync: false
       - key: GOOGLE_SERVICE_ACCOUNT_JSON
         sync: false
+      # Google Sheet sync via the Apps Script web app bound to the sheet
+      # (scripts/google-apps-script/kaseet-sheet-sync.gs). Used instead of
+      # GOOGLE_SERVICE_ACCOUNT_JSON when both are set.
+      - key: SHEETS_WEBHOOK_URL
+        sync: false
+      - key: SHEETS_WEBHOOK_TOKEN
+        sync: false
       - key: S3_ENDPOINT
         sync: false
       - key: S3_BUCKET

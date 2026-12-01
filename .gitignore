@@ -50,3 +50,5 @@ Thumbs.db
 .cache/
 .local/
 /generated-artifacts/
+
+render-secrets.env
