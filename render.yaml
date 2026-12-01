@@ -1,0 +1,83 @@
+# Render Blueprint — Kaseet Academy
+# One Node web service: the Express API server also serves the prerendered
+# website (artifacts/kaseet-academy/dist/public). Secrets are `sync: false`
+# and must be filled in the Render dashboard.
+services:
+  - type: web
+    name: kaseet-academy
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/healthz
+    buildCommand: >-
+      npx -y pnpm@10.34.9 install --frozen-lockfile &&
+      PORT=10000 BASE_PATH=/ NODE_ENV=production npx -y pnpm@10.34.9 --filter @workspace/kaseet-academy run build &&
+      npx -y pnpm@10.34.9 --filter @workspace/api-server run build
+    startCommand: node --enable-source-maps artifacts/api-server/dist/index.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kaseet-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_SHEET_ID
+        value: 1L138tP7iWFLNectfQ4LCC5n01dUcwlXMiu_PCAIZp4g
+      - key: SENDER_EMAIL
+        value: info@kaseet.com
+      - key: ADMIN_EMAIL
+        value: info@kaseet.com
+      - key: STRIPE_WEBHOOK_BASE_URL
+        value: https://kaseet.com
+      - key: PUBLIC_SITE_URL
+        value: https://kaseet.com
+      # Build-time (Vite): Clerk Frontend API goes through the same-origin
+      # proxy mounted at /api/__clerk (clerkProxyMiddleware). Replit used to
+      # inject this for published builds.
+      - key: VITE_CLERK_PROXY_URL
+        value: https://kaseet.com/api/__clerk
+      # Secrets — set in the Render dashboard
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VOICE_ENGINEER_PASSWORD
+        sync: false
+      - key: WHATSAPP_RECIPIENTS
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+
+databases:
+  - name: kaseet-db
+    databaseName: kaseet
+    user: kaseet
+    region: frankfurt
+    plan: basic-256mb
+    postgresMajorVersion: "16"

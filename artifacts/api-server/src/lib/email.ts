@@ -15,6 +15,8 @@ import { getUncachableStripeClient } from "./stripeClient.js";
 import { COURSE_NAMES } from "./pricing.js";
 import PDFDocument from "pdfkit";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import bidiFactory from "bidi-js";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
@@ -344,9 +346,21 @@ function emailHtml(data: OrderEmailData, payment: ReturnType<typeof paymentDetai
 </html>`;
 }
 
+// DejaVu ships with the app (npm "dejavu-fonts-ttf") so Arabic PDFs work on
+// hosts without system fonts (e.g. Render's native Node runtime).
+function bundledFont(file: string): string | undefined {
+  try {
+    const pkg = createRequire(import.meta.url).resolve("dejavu-fonts-ttf/package.json");
+    return join(dirname(pkg), "ttf", file);
+  } catch {
+    return undefined;
+  }
+}
+
 function pdfFontPath(): string | null {
   const candidates = [
     process.env.EMAIL_PDF_FONT_PATH,
+    bundledFont("DejaVuSans.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
   ].filter((path): path is string => Boolean(path));
@@ -356,6 +370,7 @@ function pdfFontPath(): string | null {
 function pdfBoldFontPath(fallback: string): string {
   const candidates = [
     process.env.EMAIL_PDF_BOLD_FONT_PATH,
+    bundledFont("DejaVuSans-Bold.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     fallback,
   ].filter((path): path is string => Boolean(path));

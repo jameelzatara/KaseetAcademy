@@ -13,7 +13,7 @@ function resolveProductionBaseUrl(): string | null {
   const configuredUrl =
     process.env.STRIPE_WEBHOOK_BASE_URL ??
     process.env.BASE_URL ??
-    process.env.REPLIT_DOMAINS?.split(",")[0];
+    process.env.RENDER_EXTERNAL_URL;
 
   if (!configuredUrl) return null;
 
@@ -48,7 +48,7 @@ async function initStripe() {
       const baseUrl = resolveProductionBaseUrl();
       if (!baseUrl) {
         logger.error(
-          { hasConfiguredWebhookBaseUrl: Boolean(process.env.STRIPE_WEBHOOK_BASE_URL), hasReplitDomains: Boolean(process.env.REPLIT_DOMAINS) },
+          { hasConfiguredWebhookBaseUrl: Boolean(process.env.STRIPE_WEBHOOK_BASE_URL), hasHostUrl: Boolean(process.env.RENDER_EXTERNAL_URL) },
           "Stripe webhook setup skipped: no valid HTTPS base URL",
         );
         return;

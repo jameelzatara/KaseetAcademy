@@ -1,0 +1,66 @@
+/**
+ * Serves the prerendered Kaseet Academy website (artifacts/kaseet-academy/dist/public)
+ * from the same Express process as the API, replacing Replit's path router that used
+ * to send "/" to a separate static server and "/api" + "/sitemap.xml" to this one.
+ *
+ * Behaviour mirrors artifacts/kaseet-academy/serve.mjs: precompressed .br/.gz assets,
+ * long-lived caching for hashed bundles, and an SPA fallback for extension-less paths.
+ */
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
+import { existsSync } from "node:fs";
+import { resolve, extname, sep, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { logger } from "./logger.js";
+
+// Paths owned by the API — never answered by the static site.
+const isApiPath = (p: string) => p === "/api" || p.startsWith("/api/") || p === "/sitemap.xml" || p.startsWith("/sitemap");
+
+function defaultRoot(): string {
+  // dist/index.mjs → artifacts/api-server/dist → artifacts/kaseet-academy/dist/public
+  const here = dirname(fileURLToPath(import.meta.url));
+  return resolve(here, "../../kaseet-academy/dist/public");
+}
+
+export function mountStaticSite(app: Express): void {
+  const root = resolve(process.env.STATIC_SITE_DIR ?? defaultRoot());
+  if (!existsSync(resolve(root, "index.html"))) {
+    logger.info({ root }, "Static site not found — serving API only");
+    return;
+  }
+  logger.info({ root }, "Serving static website");
+
+  // Normalise Windows separators so the check also works in local dev.
+  const immutable = (p: string) => /\/assets\/[^/]+-[\w-]{8,}\.[\w.]+$/.test(p.replace(/\\/g, "/"));
+  const cache = (res: Response, file: string) =>
+    res.setHeader(
+      "Cache-Control",
+      extname(file) === ".html" ? "no-cache"
+        : immutable(file) ? "public, max-age=31536000, immutable" : "public, max-age=3600",
+    );
+
+  const site = express.Router();
+
+  // Precompressed text avoids spending CPU compressing the same bundles per request.
+  site.use((req: Request, res: Response, next: NextFunction) => {
+    if (!["GET", "HEAD"].includes(req.method)) return next();
+    let file: string;
+    try { file = resolve(root, "." + decodeURIComponent(req.path)); } catch { res.sendStatus(400); return; }
+    if (!file.startsWith(root + sep) || !/\.(js|css|svg|json|html|xml|txt)$/.test(file)) return next();
+    res.vary("Accept-Encoding");
+    const encoding = req.acceptsEncodings("br", "gzip", "identity");
+    const compressed = file + (encoding === "br" ? ".br" : encoding === "gzip" ? ".gz" : "");
+    if (compressed === file || !existsSync(compressed)) return next();
+    cache(res, file);
+    res.type(extname(file)).setHeader("Content-Encoding", encoding as string);
+    res.sendFile(compressed, { cacheControl: false }, (err) => { if (err) next(err); });
+  });
+  site.use(express.static(root, { setHeaders: cache }));
+  site.get("/{*path}", (req: Request, res: Response, next: NextFunction) => {
+    // Missing chunks must fail, not return an HTML SPA shell.
+    if (extname(req.path)) { res.sendStatus(404); return; }
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(resolve(root, "index.html"), { cacheControl: false }, (err) => { if (err) next(err); });
+  });
+
+  app.use((req, res, next) => (isApiPath(req.path) ? next() : site(req, res, next)));
+}

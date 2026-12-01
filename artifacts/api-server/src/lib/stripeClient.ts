@@ -33,57 +33,15 @@ function credentialsFromEnvironment(): StripeCredentials | null {
 }
 
 /**
- * Reads Stripe credentials from Replit Secrets first.
- * The connector fallback remains for older workspaces that have not migrated
- * their Stripe keys to STRIPE_* environment secrets yet.
+ * Reads Stripe credentials from the STRIPE_* environment variables
+ * (STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_WEBHOOK_SECRET).
  */
 export async function getStripeCredentials(): Promise<StripeCredentials> {
   const environmentCredentials = credentialsFromEnvironment();
   if (environmentCredentials) return environmentCredentials;
-
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY
-    ? "repl " + process.env.REPL_IDENTITY
-    : process.env.WEB_REPL_RENEWAL
-      ? "depl " + process.env.WEB_REPL_RENEWAL
-      : null;
-
-  if (!hostname || !xReplitToken) {
-    throw new Error(
-      "Stripe credentials are missing. Set STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, and STRIPE_WEBHOOK_SECRET in Secrets.",
-    );
-  }
-
-  const resp = await fetch(
-    `https://${hostname}/api/v2/connection?include_secrets=true&connector_names=stripe`,
-    {
-      headers: { Accept: "application/json", X_REPLIT_TOKEN: xReplitToken },
-      signal: AbortSignal.timeout(10_000),
-    },
+  throw new Error(
+    "Stripe credentials are missing. Set STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, and STRIPE_WEBHOOK_SECRET.",
   );
-
-  if (!resp.ok) {
-    throw new Error(
-      `Failed to fetch Stripe credentials: ${resp.status} ${resp.statusText}`,
-    );
-  }
-
-  const data = await resp.json() as { items?: Array<{ settings?: Record<string, string> }> };
-  const settings = data.items?.[0]?.settings;
-
-  // Legacy connector names are retained for workspaces that still use the
-  // Stripe integration instead of STRIPE_* environment secrets.
-  const secretKey = settings?.secret_key ?? settings?.secret;
-  if (!secretKey) {
-    throw new Error(
-      "Stripe integration not connected or missing secret key. Connect Stripe via Integrations.",
-    );
-  }
-
-  const publishableKey = settings?.publishable_key ?? settings?.publishable;
-  const webhookSecret = settings?.webhook_secret ?? settings?.webhook_signing_secret;
-
-  return { secretKey, publishableKey, webhookSecret };
 }
 
 /**

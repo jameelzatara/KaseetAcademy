@@ -10,6 +10,7 @@ Arabic RTL landing page for Kaseet (كاسيت) — the first Arabic academy for
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- **Hosting: Render** (no longer Replit). `render.yaml` is the Blueprint: one Node web service (the API server also serves the prerendered site from `artifacts/kaseet-academy/dist/public`), Postgres `kaseet-db`, health check `/api/healthz`, auto-deploy from `main`. Media lives in Cloudflare R2 (`S3_*` env); secrets are set in the Render dashboard. One-off media copy: `pnpm --filter @workspace/scripts run migrate-media-to-r2`.
 
 ## Stack
 

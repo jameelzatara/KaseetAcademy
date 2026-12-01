@@ -10,6 +10,19 @@
 import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 
+// app.ts reads these at import time (ESM imports are hoisted, so set them in
+// vi.hoisted rather than as plain statements).
+vi.hoisted(() => {
+  process.env.SESSION_SECRET ??= "test-secret-cors";
+  process.env.DATABASE_URL ??= "postgresql://test:test@localhost/test";
+  process.env.ADMIN_PASSWORD ??= "test-admin-password";
+  process.env.VOICE_ENGINEER_PASSWORD ??= "test-voice-password";
+  // Dummy Clerk keys: clerkMiddleware runs on every /api request and 500s without them.
+  process.env.CLERK_SECRET_KEY ??= "sk_test_dummy";
+  process.env.CLERK_PUBLISHABLE_KEY ??= "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk";
+  process.env.RENDER_EXTERNAL_URL = "https://kaseet-academy.onrender.com";
+});
+
 // ── Mock all I/O so app.ts can be imported cleanly ────────────────────────
 
 vi.mock("@workspace/db", () => ({
@@ -40,9 +53,6 @@ vi.mock("../../lib/orderUtils.js", () => ({
 vi.mock("../../lib/email.js",     () => ({ sendOrderConfirmation: vi.fn() }));
 vi.mock("../../lib/whatsapp.js",  () => ({ notifyOrderCompleted: vi.fn() }));
 vi.mock("../../lib/sheetsSync.js",() => ({ scheduleSheetsSync: vi.fn() }));
-
-process.env.SESSION_SECRET = "test-secret-cors";
-process.env.DATABASE_URL   = "postgresql://test:test@localhost/test";
 
 import app from "../../app.js";
 
@@ -94,7 +104,7 @@ describe("Admin CORS — untrusted origins are blocked", () => {
   });
 });
 
-describe("Admin CORS — trusted Replit dev origins are allowed", () => {
+describe("Admin CORS — trusted origins are allowed", () => {
 
   it("echoes a valid *.pike.replit.dev origin in ACAO header", async () => {
     const origin = "https://abc123-00-xyz.pike.replit.dev";
@@ -114,9 +124,44 @@ describe("Admin CORS — trusted Replit dev origins are allowed", () => {
     expect(res.headers["access-control-allow-origin"]).toBe(origin);
   });
 
+  it("echoes www.kaseet.com in ACAO header (production)", async () => {
+    const origin = "https://www.kaseet.com";
+    const res = await crossOriginGet(origin);
+    expect(res.headers["access-control-allow-origin"]).toBe(origin);
+  });
+
+  it("echoes the host's own RENDER_EXTERNAL_URL origin", async () => {
+    const origin = "https://kaseet-academy.onrender.com";
+    const res = await crossOriginGet(origin);
+    expect(res.headers["access-control-allow-origin"]).toBe(origin);
+  });
+
+  it("does NOT echo some other onrender.com service", async () => {
+    const res = await crossOriginGet("https://evil-app.onrender.com");
+    expect(res.headers["access-control-allow-origin"]).toBeFalsy();
+  });
+
   it("echoes localhost:5173 in ACAO header (local dev)", async () => {
     const origin = "http://localhost:5173";
     const res = await crossOriginGet(origin);
     expect(res.headers["access-control-allow-origin"]).toBe(origin);
+  });
+});
+
+describe("Admin CSRF — state-changing requests check Origin", () => {
+  it("rejects an admin POST from an untrusted origin with 403", async () => {
+    const res = await request(app)
+      .post("/api/admin/login")
+      .set("Origin", "https://evil.example.com")
+      .send({ password: "x" });
+    expect(res.status).toBe(403);
+  });
+
+  it("does not CSRF-block an admin POST from the Render host origin", async () => {
+    const res = await request(app)
+      .post("/api/admin/login")
+      .set("Origin", "https://kaseet-academy.onrender.com")
+      .send({ password: "x" });
+    expect(res.status).not.toBe(403);
   });
 });

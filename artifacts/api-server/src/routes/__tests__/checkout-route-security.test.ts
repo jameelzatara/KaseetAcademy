@@ -15,6 +15,16 @@ import request from "supertest";
 
 const mockGetStripeCredentials = vi.hoisted(() => vi.fn());
 
+// app.ts / admin.ts / clerkMiddleware read these at import or request time.
+vi.hoisted(() => {
+  process.env.SESSION_SECRET ??= "test-secret-for-route-tests";
+  process.env.DATABASE_URL ??= "postgresql://test:test@localhost/test";
+  process.env.ADMIN_PASSWORD ??= "test-admin-password";
+  process.env.VOICE_ENGINEER_PASSWORD ??= "test-voice-password";
+  process.env.CLERK_SECRET_KEY ??= "sk_test_dummy";
+  process.env.CLERK_PUBLISHABLE_KEY ??= "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk";
+});
+
 // ── Mock DB ────────────────────────────────────────────────────────────────
 // Short courses (everything not in the static COHORT_CATALOG) are validated
 // live against the `cohorts` table — simulate it holding exactly these

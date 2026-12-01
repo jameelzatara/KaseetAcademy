@@ -10,6 +10,7 @@ import { verifyStripeWebhook, processWebhookEvent } from "./routes/checkout.js";
 import router from "./routes/index.js";
 import seoRouter from "./routes/seo.js";
 import { logger } from "./lib/logger.js";
+import { mountStaticSite } from "./lib/staticSite.js";
 import { PostgresSessionStore } from "./lib/postgresSessionStore.js";
 import {
   CLERK_PROXY_PATH,
@@ -20,7 +21,7 @@ import {
 const app: Express = express();
 app.use(compression());
 
-// ── Trust Replit's TLS-terminating proxy ──────────────────
+// ── Trust the host's TLS-terminating proxy (Render) ──────
 app.set("trust proxy", 1);
 
 // Replit keeps the generated project domain attached to every published app.
@@ -40,6 +41,11 @@ app.use((req, res, next) => {
   next();
 });
 
+// ── Website (prerendered static pages) ────────────────────
+// Mounted before logging, session and Clerk so page/asset requests stay cheap,
+// and before the API security headers, matching the old standalone serve.mjs.
+mountStaticSite(app);
+
 // ── Logging ───────────────────────────────────────────────
 app.use(
   pinoHttp({
@@ -57,15 +63,27 @@ app.use(
 
 // ── CORS ──────────────────────────────────────────────────
 // ⛔ Never reflect arbitrary origins when credentials are allowed.
-// Only Replit's own proxy domains (.replit.dev / .pike.replit.dev)
-// and the production domain are permitted.  Unknown origins receive
+// Only the production domain, the host's own public URL, and Replit's dev
+// domains (kept during the move) are permitted.  Unknown origins receive
 // no Access-Control-Allow-Origin header → browser blocks the request.
 const ALLOWED_ORIGIN_RE =
-  /^https:\/\/(?:[\w-]+\.pike\.replit\.dev|[\w-]+\.replit\.dev|kaseet\.com)$/;
+  /^https:\/\/(?:[\w-]+\.pike\.replit\.dev|[\w-]+\.replit\.dev|kaseet\.com|www\.kaseet\.com)$/;
+
+// Render exposes the service's own URL (e.g. https://kaseet-academy.onrender.com),
+// so the site and admin work there before DNS points kaseet.com at it.
+const HOST_ORIGIN = (() => {
+  try {
+    const raw = process.env.RENDER_EXTERNAL_URL;
+    return raw ? new URL(raw).origin : null;
+  } catch {
+    return null;
+  }
+})();
 
 function isTrustedOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
   if (origin === "http://localhost:5173" || origin === "http://localhost:3000") return true;
+  if (HOST_ORIGIN && origin === HOST_ORIGIN) return true;
   return ALLOWED_ORIGIN_RE.test(origin);
 }
 

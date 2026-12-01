@@ -74,20 +74,62 @@ const HEADERS_DUES = [
   "تاريخ الطلب",        // H
 ];
 
-// ── Connector helper ───────────────────────────────────────
-async function sheetsReq(
-  method: string,
-  path: string,
-  body?: unknown,
-): Promise<{ ok: boolean; status: number; json: () => Promise<any>; text: () => Promise<string> }> {
-  const { ReplitConnectors } = await import("@replit/connectors-sdk");
-  const connectors = new ReplitConnectors();
-  const opts: any = { method };
-  if (body !== undefined) {
-    opts.body    = JSON.stringify(body);
-    opts.headers = { "Content-Type": "application/json" };
+// ── Google service-account auth ────────────────────────────
+// GOOGLE_SERVICE_ACCOUNT_JSON holds the full JSON key of a Google Cloud service
+// account. The spreadsheet must be shared (Editor) with that account's email.
+let cachedToken: { value: string; expiresAt: number } | null = null;
+
+function serviceAccount(): { client_email: string; private_key: string } | null {
+  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+  if (!raw) return null;
+  const parsed = JSON.parse(raw) as { client_email?: string; private_key?: string };
+  if (!parsed.client_email || !parsed.private_key) {
+    throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is missing client_email or private_key");
   }
-  return connectors.proxy("google-sheet", path, opts) as any;
+  return { client_email: parsed.client_email, private_key: parsed.private_key.replace(/\\n/g, "\n") };
+}
+
+async function accessToken(): Promise<string> {
+  if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
+  const account = serviceAccount();
+  if (!account) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON not set");
+
+  const { createSign } = await import("node:crypto");
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const unsigned = `${b64({ alg: "RS256", typ: "JWT" })}.${b64({
+    iss: account.client_email,
+    scope: "https://www.googleapis.com/auth/spreadsheets",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600,
+  })}`;
+  const signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key, "base64url");
+
+  const resp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${unsigned}.${signature}`,
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!resp.ok) throw new Error(`Google token request failed (${resp.status}): ${await resp.text()}`);
+  const data = (await resp.json()) as { access_token: string; expires_in: number };
+  cachedToken = { value: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+  return data.access_token;
+}
+
+async function sheetsReq(method: string, path: string, body?: unknown): Promise<Response> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${await accessToken()}` };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  return fetch(`https://sheets.googleapis.com${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
+  });
 }
 
 // ── إنشاء التبويب إن لم يكن موجوداً ──────────────────────
@@ -157,6 +199,10 @@ export async function syncToSheet(): Promise<void> {
     logger.warn("GOOGLE_SHEET_ID not set — skipping sheet sync");
     return;
   }
+  if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    logger.warn("GOOGLE_SERVICE_ACCOUNT_JSON not set — skipping sheet sync");
+    return;
+  }
 
   // 1. قائمة التبويبات الموجودة
   const metaResp = await sheetsReq(
@@ -167,7 +213,7 @@ export async function syncToSheet(): Promise<void> {
     const text = await metaResp.text();
     throw new Error(`Cannot read spreadsheet (${metaResp.status}): ${text}`);
   }
-  const meta = await metaResp.json();
+  const meta = (await metaResp.json()) as { sheets?: { properties?: { title?: string } }[] };
   const existingTitles = new Set<string>(
     (meta.sheets ?? []).map((s: any) => s.properties?.title as string),
   );

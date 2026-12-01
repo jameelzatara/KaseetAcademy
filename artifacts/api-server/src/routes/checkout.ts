@@ -65,7 +65,8 @@ async function resolveConsultantRef(ref: unknown): Promise<number | null> {
 const BASE_URL =
   process.env.BASE_URL ??
   process.env.STRIPE_WEBHOOK_BASE_URL ??
-  (process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` : "");
+  process.env.RENDER_EXTERNAL_URL ??
+  "";
 
 // ── POST /checkout/validate-discount ──────────────────────
 // Dry-run: validate a discount code and return the discounted totals.

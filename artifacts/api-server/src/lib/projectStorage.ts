@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const PREFIX = "/api/graduation-projects/media/";
 const idPattern = /^[a-f0-9-]{36}$/;
@@ -8,21 +10,42 @@ export function mediaId(path: string): string | null {
   return idPattern.test(id) ? id : null;
 }
 
+/**
+ * S3-compatible object storage (Cloudflare R2 in production).
+ *   S3_ENDPOINT          e.g. https://<account-id>.r2.cloudflarestorage.com
+ *   S3_BUCKET            bucket name
+ *   S3_ACCESS_KEY_ID     access key
+ *   S3_SECRET_ACCESS_KEY secret key
+ *   S3_REGION            optional, defaults to "auto" (correct for R2)
+ */
+let client: S3Client | null = null;
+function storage(): { s3: S3Client; bucket: string } {
+  const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = process.env;
+  if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
+    throw new Error("Storage not configured");
+  }
+  client ??= new S3Client({
+    endpoint: S3_ENDPOINT,
+    region: process.env.S3_REGION || "auto",
+    credentials: { accessKeyId: S3_ACCESS_KEY_ID, secretAccessKey: S3_SECRET_ACCESS_KEY },
+    // R2 rejects the optional CRC checksums newer SDKs add to presigned PUTs.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
+  });
+  return { s3: client, bucket: S3_BUCKET };
+}
+
+/** Object key for a media id — same "graduation-projects/<id>" layout used on Replit. */
+export const projectObjectKey = (id: string) => `graduation-projects/${id}`;
+
 export async function signProjectObject(id: string, method: "GET" | "HEAD" | "PUT") {
   if (!idPattern.test(id)) throw new Error("Invalid object");
-  const dir = process.env.PRIVATE_OBJECT_DIR?.replace(/^\/|\/$/g, "");
-  if (!dir) throw new Error("Storage not configured");
-  const [bucket, ...parts] = dir.split("/");
-  const response = await fetch("http://127.0.0.1:1106/object-storage/signed-object-url", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      bucket_name: bucket,
-      object_name: [...parts, "graduation-projects", id].join("/"),
-      method, expires_at: new Date(Date.now() + 900_000).toISOString(),
-    }), signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) throw new Error("Unable to sign storage URL");
-  return (await response.json() as { signed_url: string }).signed_url;
+  const { s3, bucket } = storage();
+  const input = { Bucket: bucket, Key: projectObjectKey(id) };
+  const command = method === "PUT" ? new PutObjectCommand(input)
+    : method === "HEAD" ? new HeadObjectCommand(input)
+    : new GetObjectCommand(input);
+  return getSignedUrl(s3, command, { expiresIn: 900 });
 }
 
 export async function createProjectUpload() {

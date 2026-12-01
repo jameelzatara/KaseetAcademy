@@ -12,7 +12,6 @@
   },
   "private": true,
   "dependencies": {
-    "@replit/connectors-sdk": "^0.4.1",
     "@types/pdfkit": "^0.17.6",
     "bidi-js": "^1.0.3",
     "pdfkit": "^0.19.1",
