@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { Info, ChevronRight, ChevronLeft, Lock, CreditCard, Check, ChevronDown } from 'lucide-react';
-import { currentCohorts } from '@/data/currentCohorts';
+import { Info, ChevronRight, ChevronLeft, Lock, CreditCard, Check, ChevronDown, Tag, CheckCircle2, X } from 'lucide-react';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
 
 // ─── Types ────────────────────────────────────────────────
@@ -13,6 +12,8 @@ interface Cohort {
   trainer: string; start: string; start_ar: string; days: string;
   time_ar: string; platform: string; capacity: number;
   enrolled: number; remaining: number;
+  isOpen?: boolean;
+  track?: 'documentary' | 'dubbing' | 'ivr-ads';
 }
 
 interface Customer {
@@ -20,9 +21,53 @@ interface Customer {
   phone: string; country: string; city: string;
 }
 
+interface LiveCohort {
+  cohortId: number; courseSlug: string; mode: Mode; status: string;
+  trainer: string; start: string; days: string; timeAr: string | null;
+  platform: string; capacity: number; enrolled: number; remaining: number;
+  isOpen: boolean; trackSlug?: Cohort['track'] | null;
+}
+
+function useCheckoutCohorts() {
+  const [cohorts, setCohorts] = useState<Cohort[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch('/api/cohorts/seats', {
+          cache: 'no-store', signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Cohorts unavailable');
+        const data = await response.json() as { seats: LiveCohort[] };
+        if (!Array.isArray(data.seats)) throw new Error('Invalid cohorts response');
+        setCohorts(data.seats.map(seat => ({
+          id: seat.cohortId, course: seat.courseSlug, mode: seat.mode,
+          status: seat.status, trainer: seat.trainer, start: seat.start,
+          start_ar: seat.start
+            ? new Date(`${seat.start}T12:00:00`).toLocaleDateString('ar-JO', { day: 'numeric', month: 'long' })
+            : '',
+          days: seat.days, time_ar: seat.timeAr ?? '', platform: seat.platform,
+          capacity: seat.capacity, enrolled: seat.enrolled, remaining: seat.remaining,
+          isOpen: seat.isOpen, track: seat.trackSlug ?? undefined,
+        })));
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
+  return { cohorts, loading, error };
+}
+
 const COURSE_NAMES: Record<string, string> = {
   voiceover:           'أساسيات التعليق والأداء الصوتي',
   'voiceover-basics':  'أساسيات التعليق والأداء الصوتي',
+  'voiceover-advanced': 'التعليق الصوتي · المسار المتقدّم',
   presenter:           'الدورة المكثّفة: المذيع المحترف',
   'public-speaking':   'فن الخطابة والإلقاء الجماهيري المؤثّر',
   'arabic-language':   'تمكين اللغة العربية وفنون التحرير اللغوي',
@@ -129,6 +174,7 @@ export default function CheckoutPage() {
   const courseSlug = query.get('course') ?? '';
   const cohortIdParam = parseInt(query.get('cohort') ?? '0', 10);
   const modeParam = (query.get('mode') ?? 'live') as Mode;
+  const trackParam = query.get('track');
 
   const [, navigate] = useLocation();
   const [step, setStep] = useState(1);
@@ -141,14 +187,35 @@ export default function CheckoutPage() {
   const [dialCode,  setDialCode]  = useState('962'); // Jordan default
   const [localPhone, setLocalPhone] = useState('');
 
+  // ── Discount code ─────────────────────────────────────────
+  const [discountInput,  setDiscountInput]  = useState('');
+  const [discountCode,   setDiscountCode]   = useState(''); // validated & applied
+  const [discountLabel,  setDiscountLabel]  = useState(''); // human-readable savings
+  const [discountChecking, setDiscountChecking] = useState(false);
+  const [discountErr,    setDiscountErr]    = useState('');
+  const [discountedTotalUSD, setDiscountedTotalUSD] = useState<number | null>(null);
+  const [discountedTotalJOD, setDiscountedTotalJOD] = useState<number | null>(null);
+  const discountInputRef = useRef<HTMLInputElement>(null);
+
   // ── Live prices from DB ───────────────────────────────────
   const { pricing: apiPricing, loading: pricingLoading } = useCoursePricing(courseSlug);
 
-  const cohort = (currentCohorts as Cohort[]).find(
-    (c) => c.id === cohortIdParam && c.mode === modeParam,
+  const { cohorts, loading: cohortsLoading, error: cohortsError } = useCheckoutCohorts();
+  const cohortCourseSlug = ['voiceover-basics', 'voiceover-advanced'].includes(courseSlug) ? 'voiceover' : courseSlug;
+  const cohort = cohorts.find(
+    (c) => c.id === cohortIdParam && c.course === cohortCourseSlug && c.mode === modeParam && (!trackParam || c.track === trackParam),
   );
   const courseName = COURSE_NAMES[courseSlug] ?? courseSlug;
   const modeLabel = modeParam === 'onsite' ? 'حضوري' : 'مباشر تفاعلي (Online LIVE)';
+  const cohortBookable = Boolean(
+    cohort && cohort.status === 'open' && cohort.remaining > 0 && cohort.isOpen !== false,
+  );
+
+  // Reset discount when plan or mode changes
+  useEffect(() => {
+    setDiscountCode(''); setDiscountLabel(''); setDiscountErr('');
+    setDiscountedTotalUSD(null); setDiscountedTotalJOD(null); setDiscountInput('');
+  }, [plan, modeParam]);
 
   // ── Mode validity check — mirrors server-side guard in checkout.ts ──
   const isLive = modeParam === 'live';
@@ -158,27 +225,77 @@ export default function CheckoutPage() {
       : apiPricing.onsiteEnabled && apiPricing.onsitePriceJOD !== null
     : true; // unknown until loaded — let the loading gate handle it
 
-  // Redirect if invalid — wait until pricing has loaded before redirecting
-  useEffect(() => {
-    if (!pricingLoading && (!cohort || !apiPricing || !modeAvailable)) navigate('/');
-  }, [cohort, apiPricing, pricingLoading, modeAvailable]);
-
-  if (pricingLoading) return (
+  if (pricingLoading || cohortsLoading) return (
     <div style={{ minHeight: '100vh', background: CREAM, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F }}>
       <span style={{ color: INK2, fontSize: 15 }}>جارٍ التحميل…</span>
     </div>
   );
 
-  if (!cohort || !apiPricing || !modeAvailable) return null;
+  if (cohortsError || !cohort || !cohortBookable || !apiPricing || !modeAvailable || (courseSlug === 'voiceover-advanced' && !trackParam)) return (
+    <main dir="rtl" style={{ minHeight: '100vh', background: CREAM, display: 'grid', placeItems: 'center', fontFamily: F, padding: 24 }}>
+      <div style={{ maxWidth: 480, textAlign: 'center', color: INK }} role="alert">
+        <h1 style={{ fontSize: 24, fontWeight: 800 }}>تعذّر فتح الحجز</h1>
+        <p style={{ color: INK2, margin: '16px 0' }}>
+          {cohortsError || !apiPricing
+            ? 'تعذّر تحميل بيانات الحجز. يرجى إعادة المحاولة.'
+            : 'الشعبة المختارة غير متاحة للحجز حالياً. يرجى العودة إلى الدورة واختيار شعبة متاحة.'}
+        </p>
+        <button onClick={() => window.location.reload()} style={{ padding: '12px 24px', margin: 8, borderRadius: 10, background: GOLD, border: 0, cursor: 'pointer' }}>إعادة المحاولة</button>
+        <button onClick={() => navigate(`/courses/${encodeURIComponent(courseSlug || 'voiceover')}`)} style={{ padding: '12px 24px', margin: 8, borderRadius: 10, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, cursor: 'pointer' }}>العودة إلى الدورة</button>
+      </div>
+    </main>
+  );
 
   // ── Amounts (from live DB prices, mode already validated above) ──
   const totalJOD = apiPricing.onsitePriceJOD ?? 0;
   const totalUSD = apiPricing.livePriceUSD ?? 0;
   const [dep, inst2, inst3] = splitInstallments(totalJOD);
 
-  const nowJOD = isLive ? 0 : plan === 'full' ? totalJOD : dep;
-  const nowUSD = isLive ? totalUSD : jodToUSD(nowJOD);
+  // Apply discount if validated
+  const effectiveTotalJOD = discountedTotalJOD ?? totalJOD;
+  const effectiveTotalUSD = discountedTotalUSD ?? totalUSD;
+  const effectiveDep = plan === 'deposit'
+    ? Math.max(DEPOSIT_JOD, Math.round(effectiveTotalJOD * (dep / (totalJOD || 1))))
+    : dep; // only used for display in deposit rows
+
+  const nowJOD = isLive ? 0 : plan === 'full' ? effectiveTotalJOD : dep;
+  const nowUSD = isLive ? effectiveTotalUSD : jodToUSD(nowJOD);
   const showFxNotice = !isLive; // JOD courses need FX disclosure
+
+  // ── Discount: validate via a dry-run POST ─────────────────
+  async function applyDiscount() {
+    const code = discountInput.trim().toUpperCase();
+    if (!code) return;
+    setDiscountChecking(true); setDiscountErr('');
+    try {
+      const resp = await fetch(`${API}/checkout/validate-discount`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ code, courseSlug, mode: modeParam }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setDiscountErr(data.error ?? 'الكود غير صالح');
+        setDiscountCode(''); setDiscountLabel('');
+        setDiscountedTotalUSD(null); setDiscountedTotalJOD(null);
+      } else {
+        setDiscountCode(code);
+        setDiscountedTotalUSD(data.totalUSD ?? null);
+        setDiscountedTotalJOD(data.totalJOD ?? null);
+        setDiscountLabel(data.label ?? '');
+        setDiscountErr('');
+      }
+    } catch {
+      setDiscountErr('تعذّر التحقق من الكود، حاول مجدداً');
+    }
+    setDiscountChecking(false);
+  }
+
+  function removeDiscount() {
+    setDiscountCode(''); setDiscountLabel(''); setDiscountErr('');
+    setDiscountedTotalUSD(null); setDiscountedTotalJOD(null); setDiscountInput('');
+  }
 
   // ── Step 2 → 3 advance ────────────────────────────────────
   function advanceToStep3() {
@@ -226,7 +343,9 @@ export default function CheckoutPage() {
           cohortTimeAr: selectedCohort.time_ar,
           cohortTrainer: selectedCohort.trainer,
           cohortPlatform: selectedCohort.platform,
+          trackSlug: selectedCohort.track,
           customer: custToSend,
+          ...(discountCode ? { discountCode } : {}),
         }),
       });
       const data = await resp.json();
@@ -331,13 +450,54 @@ export default function CheckoutPage() {
               </>
             )}
 
+            {/* ── Discount code box ─────────────────────────── */}
+            {discountCode ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(22,163,74,.08)', border: '1px solid rgba(22,163,74,.3)', borderRadius: 12, padding: '12px 16px', marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <CheckCircle2 size={16} style={{ color: GREEN, flexShrink: 0 }} />
+                  <div>
+                    <span style={{ fontSize: 13.5, fontWeight: 800, color: INK }}>كود الخصم: {discountCode}</span>
+                    {discountLabel && <span style={{ display: 'block', fontSize: 12.5, color: GREEN }}>{discountLabel}</span>}
+                  </div>
+                </div>
+                <button onClick={removeDiscount} style={{ background: 'none', border: 'none', cursor: 'pointer', color: INK2, padding: 4, display: 'flex' }}>
+                  <X size={16} />
+                </button>
+              </div>
+            ) : (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ position: 'relative', flex: 1 }}>
+                    <Tag size={14} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: INK2, pointerEvents: 'none' }} />
+                    <input
+                      ref={discountInputRef}
+                      value={discountInput}
+                      onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountErr(''); }}
+                      onKeyDown={e => e.key === 'Enter' && applyDiscount()}
+                      placeholder="كود الخصم (اختياري)"
+                      style={{ width: '100%', padding: '11px 38px 11px 14px', border: `1.5px solid ${discountErr ? 'rgba(220,38,38,.5)' : CREAM_LINE}`, borderRadius: 10, fontFamily: F, fontSize: 14, color: INK, background: '#fff', boxSizing: 'border-box', direction: 'rtl', outline: 'none' }}
+                    />
+                  </div>
+                  <button
+                    onClick={applyDiscount}
+                    disabled={discountChecking || !discountInput.trim()}
+                    style={{ padding: '11px 18px', background: discountChecking || !discountInput.trim() ? 'rgba(24,32,47,.15)' : DARK, color: '#fff', border: 'none', borderRadius: 10, fontFamily: F, fontWeight: 700, fontSize: 14, cursor: discountChecking || !discountInput.trim() ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
+                  >
+                    {discountChecking ? '…' : 'تطبيق'}
+                  </button>
+                </div>
+                {discountErr && <div style={{ fontSize: 12.5, color: '#dc2626', marginTop: 6 }}>{discountErr}</div>}
+              </div>
+            )}
+
             {/* FX notice for JOD courses */}
             {showFxNotice && (
               <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.35)', borderRadius: 14, padding: '16px 18px', marginBottom: 16 }}>
                 <Info size={17} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
                 <div>
                   <b style={{ display: 'block', fontSize: 15, color: INK }}>
-                    سعر البرنامج: {plan === 'full' ? totalJOD : dep} ديناراً أردنياً
+                    سعر البرنامج: {plan === 'full' ? effectiveTotalJOD : dep} ديناراً أردنياً
+                    {discountCode && totalJOD !== effectiveTotalJOD && <span style={{ color: INK2, fontWeight: 400, textDecoration: 'line-through', marginInlineStart: 8, fontSize: 13 }}>{plan === 'full' ? totalJOD : dep}</span>}
                   </b>
                   <span style={{ display: 'block', fontSize: 14, color: INK2, marginTop: 4 }}>
                     يُحصَّل ما يعادل <b>${nowUSD}</b> بالدولار الأمريكي
@@ -413,16 +573,29 @@ export default function CheckoutPage() {
               <Row label="الهاتف" value={customer.phone} />
               <Row label="الدورة" value={`${courseName} — ${modeLabel}`} />
               <Row label="الدفعة" value={`#${cohort.id} · ${cohort.start_ar}`} />
+              {discountCode && (
+                <Row label="كود الخصم" value={`${discountCode}${discountLabel ? ` — ${discountLabel}` : ''}`} />
+              )}
               <div style={{ borderTop: `1px solid ${CREAM_LINE}`, marginTop: 12, paddingTop: 12 }}>
                 {isLive ? (
-                  <Row label="المبلغ المستحقّ" value={`$${totalUSD}`} bold />
+                  <>
+                    {discountCode && totalUSD !== effectiveTotalUSD && (
+                      <Row label="السعر الأصلي" value={`$${totalUSD}`} />
+                    )}
+                    <Row label="المبلغ المستحقّ" value={`$${effectiveTotalUSD}`} bold />
+                  </>
                 ) : plan === 'full' ? (
-                  <Row label="المبلغ المستحقّ" value={`${totalJOD} د.أ (ما يعادل $${nowUSD})`} bold />
+                  <>
+                    {discountCode && totalJOD !== effectiveTotalJOD && (
+                      <Row label="السعر الأصلي" value={`${totalJOD} د.أ`} />
+                    )}
+                    <Row label="المبلغ المستحقّ" value={`${effectiveTotalJOD} د.أ (ما يعادل $${nowUSD})`} bold />
+                  </>
                 ) : (
                   <>
-                    <Row label="إجمالي الدورة" value={`${totalJOD} د.أ`} />
+                    <Row label="إجمالي الدورة" value={`${effectiveTotalJOD} د.أ`} />
                     <Row label="تدفع الآن (حجز المقعد)" value={`${dep} د.أ (ما يعادل $${nowUSD})`} bold />
-                    <Row label="يبقى بعد الحجز" value={`${totalJOD - dep} د.أ`} />
+                    <Row label="يبقى بعد الحجز" value={`${effectiveTotalJOD - dep} د.أ`} />
                   </>
                 )}
               </div>
@@ -432,7 +605,7 @@ export default function CheckoutPage() {
               <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.35)', borderRadius: 14, padding: '14px 18px', marginBottom: 16 }}>
                 <Info size={17} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  <b style={{ display: 'block', fontSize: 14, color: INK }}>سعر البرنامج: {plan === 'full' ? totalJOD : dep} ديناراً أردنياً</b>
+                  <b style={{ display: 'block', fontSize: 14, color: INK }}>سعر البرنامج: {plan === 'full' ? effectiveTotalJOD : dep} ديناراً أردنياً</b>
                   <span style={{ display: 'block', fontSize: 13, color: INK2, marginTop: 3 }}>يُحصَّل ما يعادل <b>${nowUSD}</b> بالدولار الأمريكي</span>
                   <small style={{ display: 'block', fontSize: 12, color: INK2, marginTop: 4, opacity: .75 }}>قد يضيف بنكك عمولة تحويل عملة تتراوح بين 2% و3%</small>
                 </div>

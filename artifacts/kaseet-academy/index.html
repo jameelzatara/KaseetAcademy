@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-css-ready>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,14 +27,33 @@
     <meta name="twitter:image"       content="https://kaseet.com/og-image.jpg" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%favicon.png" />
+    <link rel="icon" type="image/png" sizes="384x384" href="%BASE_URL%kaseet-icon.png" />
+    <link rel="shortcut icon" href="%BASE_URL%favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
+    <style>
+      #kaseet-boot{position:fixed;inset:0;z-index:2147483647;background:#1F2838;color:#FFC107;display:grid;place-content:center;text-align:center;font:700 28px system-ui}
+      #kaseet-boot img{width:80px;height:80px;object-fit:contain;margin:0 auto 16px}
+      #kaseet-boot span{width:24px;height:24px;border:2px solid #ffffff26;border-top-color:#FFC107;border-radius:50%;margin:20px auto;animation:boot-spin .9s linear infinite}
+      html[data-app-mounted][data-css-ready] #kaseet-boot{display:none}
+      html:not([data-css-ready]) #root{visibility:hidden}
+      @keyframes boot-spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){#kaseet-boot span{animation:none}}
+    </style>
+    <div id="kaseet-boot" role="status" aria-label="جارٍ تحميل كاسيت"><img src="%BASE_URL%favicon.png" alt="" width="80" height="80">كاسيت<span aria-hidden="true"></span></div>
+    <script>
+      performance.mark('kaseet:html');
+      new PerformanceObserver(function(list){list.getEntries().forEach(function(e){console.debug('[startup]',e.name,Math.round(e.startTime),Math.round(e.duration));});}).observe({entryTypes:['paint','measure']});
+      addEventListener('load',function(){performance.getEntriesByType('resource').forEach(function(e){console.debug('[startup:resource]',e.name.split('?')[0],Math.round(e.startTime),Math.round(e.duration));});});
+    </script>
     <div id="root"></div>
     <!-- ⑨ Umami — يُحقن ديناميكيًا من Analytics.tsx عند وجود VITE_UMAMI_WEBSITE_ID -->
     <script type="module" src="/src/main.tsx"></script>

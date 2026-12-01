@@ -94,6 +94,46 @@ process.env.SESSION_SECRET = "test-secret-for-route-tests";
 process.env.DATABASE_URL   = "postgresql://test:test@localhost/test";
 
 import app from "../../app.js";
+import { getUncachableStripeClient } from "../../lib/stripeClient.js";
+
+describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => {
+  for (const mode of ["onsite", "live"] as const) {
+    for (const plan of ["deposit", "full"] as const) {
+      it(`${mode} ${plan}: sends the exact USD amount and balance to Stripe`, async () => {
+        const stripe = await getUncachableStripeClient();
+        const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({
+          mode, plan, cohortId: mode === "onsite" ? 301 : 302,
+          amount: 1, chargeUSD: 1,
+        }));
+        expect(res.status).toBe(200);
+        expect(stripe.paymentIntents.create).toHaveBeenLastCalledWith(expect.objectContaining({
+          amount: plan === "deposit" ? 25000 : 70000,
+          currency: "usd",
+          metadata: expect.objectContaining({
+            courseSlug: "masar-soti", mode, plan, paymentType: plan,
+            totalJOD: "0", paidJOD: "0", remainingJOD: "0",
+            totalUSD: plan === "deposit" ? "750" : "700",
+            remainingUSD: plan === "deposit" ? "500" : "0",
+          }),
+        }));
+      });
+    }
+  }
+
+  it("does not change basic voice-over charges", async () => {
+    const stripe = await getUncachableStripeClient();
+    const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({
+      courseSlug: "voiceover", mode: "live", cohortId: 138, plan: "deposit",
+    }));
+    expect(res.status).toBe(200);
+    expect(stripe.paymentIntents.create).toHaveBeenLastCalledWith(expect.objectContaining({ amount: 7000 }));
+  });
+
+  it("rejects unsupported plans for this Masterclass", async () => {
+    const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({ plan: "invalid" }));
+    expect(res.status).toBe(400);
+  });
+});
 
 beforeEach(() => {
   delete process.env.STRIPE_PUBLISHABLE_KEY;

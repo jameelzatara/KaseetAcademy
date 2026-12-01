@@ -66,7 +66,7 @@ export default function ApplyTrainerPage() {
   const [form, setForm]           = useState<FormData>(INITIAL);
   const [loading, setLoading]     = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, []);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const set = (k: keyof FormData, v: string) =>
     setForm(prev => ({ ...prev, [k]: v }));
@@ -84,14 +84,19 @@ export default function ApplyTrainerPage() {
     e.preventDefault();
     if (!form.fullName || !form.phone || !form.email || !form.specializations.length) return;
     setLoading(true);
+    setSubmitError(null);
     try {
-      await fetch('/api/apply/trainer', {
+      const response = await fetch('/api/apply/trainer', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-    } catch { /* show success anyway */ }
-    setLoading(false);
-    setSubmitted(true);
+      if (!response.ok) throw new Error('Application request failed');
+      setSubmitted(true);
+    } catch {
+      setSubmitError('تعذّر إرسال طلبك حالياً. يرجى التأكد من الاتصال ثم المحاولة مرة أخرى.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (submitted) {
@@ -336,6 +341,12 @@ export default function ApplyTrainerPage() {
                 </Field>
               </div>
             </div>
+
+            {submitError && (
+              <p role="alert" style={{ margin: 0, padding: '12px 16px', borderRadius: 10, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(248,113,113,0.34)', color: '#fecaca', fontFamily: F, fontSize: 13.5, lineHeight: 1.7 }}>
+                {submitError}
+              </p>
+            )}
 
             {/* Submit */}
             <button type="submit" disabled={loading} style={{

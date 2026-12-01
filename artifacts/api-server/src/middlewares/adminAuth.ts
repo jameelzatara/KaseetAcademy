@@ -45,7 +45,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
 }
 
 /** Admin OR active consultant. */
-export async function requireStaff(req: Request, res: Response, next: NextFunction) {
+export async function requireAuthenticatedStaff(req: Request, res: Response, next: NextFunction) {
   try {
     if (req.session?.consultantId) {
       const acct = await loadConsultant(req.session.consultantId);
@@ -60,4 +60,22 @@ export async function requireStaff(req: Request, res: Response, next: NextFuncti
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
   }
+}
+
+export async function requireStaff(req: Request, res: Response, next: NextFunction) {
+  await requireAuthenticatedStaff(req, res, () => {
+    if (!req.session.isAdmin && req.session.consultantRole !== "consultant") {
+      res.status(403).json({ error: "غير مصرّح" }); return;
+    }
+    next();
+  });
+}
+
+export async function requireProjectEditor(req: Request, res: Response, next: NextFunction) {
+  await requireAuthenticatedStaff(req, res, () => {
+    if (!req.session.isAdmin && req.session.consultantRole !== "sound_engineer") {
+      res.status(403).json({ error: "غير مصرّح" }); return;
+    }
+    next();
+  });
 }

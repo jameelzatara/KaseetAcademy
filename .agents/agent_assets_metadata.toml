@@ -7,6 +7,7 @@ uri = "file://casting-site.zip"
 type = "unspecified"
 title = "casting-site.zip — ملفات DreamHost"
 description = "index.php · admin.php · config.php · setup.sql · .htaccess · uploads/"
+logical_id = "021917a7-3611-4e2b-b609-235dd5a9890e"
 
 [[outputs]]
 id = "d0zs9fpmRwN2IUjL_Z3Pn"
@@ -14,10 +15,69 @@ uri = "file://kaseet-casting.zip"
 type = "unspecified"
 title = "kaseet-casting.zip"
 description = "كود صفحة تجارب الأداء — Express + PostgreSQL + Brevo"
+logical_id = "fb15936a-24f4-4364-9139-0f2ab5625198"
 
 [[outputs]]
 id = "m3BzpxE_nzOBt1_Sl5pyi"
 uri = "file://kaseet-casting-download.html"
-type = "text"
+type = "html"
 title = "kaseet-casting.zip — تحميل"
 description = "افتح الصفحة ثم اضغط زر التحميل"
+logical_id = "c1785212-26a5-4cd1-96b5-f75f37fc20e3"
+content_type = "text/html"
+
+[[outputs]]
+id = "z-qQIGfmE9ofyBB4sgix3"
+uri = "file://screenshots/student-projects-homepage.png"
+type = "image"
+title = "قسم مشاريع تخرج الطلاب داخل الصفحة الرئيسية"
+description = "لقطة مباشرة من تطبيق كاسيت بعد استبدال التصميم القديم بالنسخة الجديدة."
+logical_id = "19260768-6503-41e1-a469-3cec1fff38f4"
+content_hash = "sha256:85bf545c3a9d103623a0d8ab01ca45a680bd7141a91606243f4cea2eded88c59"
+size = 441409
+mtime_ms = 1789303235346
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:a2ae46f9-7f97-4431-8be8-c4ff61cdf569/19260768-6503-41e1-a469-3cec1fff38f4/45096a8e-63b6-4e4c-8c09-eda0c8c07768"
+storage_version_token = "1789303254744766"
+content_type = "image/png"
+
+[[outputs]]
+id = "-MuhLyLkf2udFezW72Kft"
+uri = "file://artifacts/kaseet-academy/public/kaseet-icon.png"
+type = "image"
+title = "شعار كاسيت بخلفية شفافة"
+description = "الشعار الأصلي كاملاً: رمز الكاسيت وكلمة كاسيت، دون أي خلفية مضافة. تم تحديث جميع مقاسات أيقونة الموقع."
+logical_id = "82cd99ef-5d97-4cd0-984a-c64d641a4c73"
+content_hash = "sha256:b72ed15df76936919db23634bacdf2199cba2265aae077407be1f8ece4eabc5b"
+size = 27938
+mtime_ms = 1790697427834
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:a2ae46f9-7f97-4431-8be8-c4ff61cdf569/82cd99ef-5d97-4cd0-984a-c64d641a4c73/1caf0001-c348-4282-87e3-fef823ea068f"
+storage_version_token = "1790697454554880"
+content_type = "image/png"
+
+[[outputs]]
+id = "XwR4WKgxBewQt_wxBVqHc"
+uri = "file://generated-artifacts/mobile-review/390-bank-hero.jpg"
+type = "image"
+title = "بنك الأصوات — الموبايل 390px"
+description = "التصميم النهائي للهيدر والصورة والبحث والشريط السفلي."
+logical_id = "a3c886c9-80fb-494e-9090-01fb7438d3be"
+content_hash = "sha256:62f7dc2512306593c7ed44b7c48b7cf642d6ef1a71e1e0dfcad05a5ffc5e24d1"
+size = 51655
+mtime_ms = 1791737724126
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:a2ae46f9-7f97-4431-8be8-c4ff61cdf569/a3c886c9-80fb-494e-9090-01fb7438d3be/81875eac-42e3-43bc-be7a-00f93116d3fc"
+storage_version_token = "1791737790467771"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "O07cE2LOuZ3MUoYouNMVI"
+uri = "file://generated-artifacts/mobile-review/390-bank-profile.jpg"
+type = "image"
+title = "بروفايل الصوت — الموبايل 390px"
+description = "البروفايل من أسفل الشاشة مع أزرار بعرض كامل."
+logical_id = "7f939726-3679-4060-9d0e-c4b825601296"
+content_hash = "sha256:1f498416817caf7f7a151852fba946b83c8b721b014a90372c867194528821fc"
+size = 26654
+mtime_ms = 1791737770182
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:a2ae46f9-7f97-4431-8be8-c4ff61cdf569/7f939726-3679-4060-9d0e-c4b825601296/8c10a6f3-f745-43b2-8cb6-2c69dc6aabfd"
+storage_version_token = "1791737791699022"
+content_type = "image/jpeg"

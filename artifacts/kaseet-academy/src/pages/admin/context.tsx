@@ -2,8 +2,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import type { AdminUser } from '@workspace/admin-types';
-
 export type { AdminUser };
+export type AdminRole = AdminUser['role'];
+const toRole = (r: string | undefined): AdminRole => (r === 'admin' || r === 'sound_engineer' ? r : 'consultant');
 
 interface AuthState {
   user: AdminUser | null;
@@ -22,8 +23,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   // Restore an existing session on load
   useEffect(() => {
-    api<AdminUser>('/admin/consultants/me')
-      .then(me => setUser({ role: me.role === 'admin' ? 'admin' : 'consultant', id: me.id, name: me.name, email: me.email }))
+    api<{ role: string; id: number | null; name: string; email: string | null }>('/admin/consultants/me')
+      .then(me => setUser({ role: toRole(me.role), id: me.id, name: me.name, email: me.email }))
       .catch(() => setUser(null))
       .finally(() => setChecking(false));
   }, []);
@@ -37,7 +38,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     const d = await api<{ consultant: { id: number; name: string; email: string; role: string } }>(
       '/admin/consultants/login', { method: 'POST', body: { email, password } });
     setUser({
-      role: d.consultant.role === 'admin' ? 'admin' : 'consultant',
+      role: toRole(d.consultant.role),
       id: d.consultant.id, name: d.consultant.name, email: d.consultant.email,
     });
   }, []);

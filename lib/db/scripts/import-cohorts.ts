@@ -9,18 +9,17 @@
  *   الأيام | الوقت (نظام) | الوقت (عرض) | السعة | المسجّلون | المتبقّي |
  *   الامتلاء % | المنصّة
  *
- * "رقم الدفعة" and "الحالة" are read but not stored — cohort status is
- * always computed live from start_date + capacity/enrolled, never from a
- * manually-entered column, so it can't go stale between imports.
+ * The sheet's "الحالة" controls whether registration is open. Display status
+ * remains derived from the start date, so a cohort becomes "جارية" without
+ * needing another import.
  *
  * Matching / upsert rule (natural key: courseSlug + mode + trainer + startDate):
  *   - No match  → INSERT a new cohort (new id from cohorts_id_seq) + a new
  *                 cohort_seats row, using the sheet's capacity AND enrolled
  *                 as the starting values.
- *   - Match     → UPDATE the cohort's schedule fields + cohort_seats.capacity,
- *                 but NEVER touch cohort_seats.enrolled — that counter is the
- *                 live site's checkout truth and must not regress because of
- *                 a periodic spreadsheet export.
+ *   - Match     → UPDATE the cohort's schedule and current seat counts. The
+ *                 imported enrolled count is never allowed below the number
+ *                 of completed site orders already attached to that cohort.
  *
  * A row with an invalid date range (end before start) is skipped with a
  * warning rather than guessed at — fix the sheet and re-run.
@@ -28,16 +27,36 @@
 import ExcelJS from "exceljs";
 import { pool } from "@workspace/db";
 
-const PROGRAM_MAP: Record<string, { courseSlug: string; level: "beginner" | "advanced" }> = {
+const PROGRAM_MAP: Record<string, { courseSlug: string; level: "beginner" | "advanced"; trackSlug?: "documentary" | "dubbing" | "ivr-ads" }> = {
   "اساسيات التعليق الصوتي": { courseSlug: "voiceover", level: "beginner" },
-  "التعليق الصوتي الوثائقي (مستوى متقدم)": { courseSlug: "voiceover", level: "advanced" },
-  "التعليق الصوتي الرد الالي والاعلانات (مستوى متقدم)": { courseSlug: "voiceover", level: "advanced" },
+  "التعليق الصوتي الوثائقي (مستوى متقدم)": { courseSlug: "voiceover", level: "advanced", trackSlug: "documentary" },
+  "التعليق الصوتي الرد الالي والاعلانات (مستوى متقدم)": { courseSlug: "voiceover", level: "advanced", trackSlug: "ivr-ads" },
+  "الدوبلاج (مستوى متقدم)": { courseSlug: "voiceover", level: "advanced", trackSlug: "dubbing" },
 };
 
 const MODE_MAP: Record<string, string> = {
   "مباشر تفاعلي": "live",
   "حضوري": "onsite",
 };
+
+/**
+ * The spreadsheet has no cohort-number values. These IDs keep the five new
+ * operational rows stable across repeated imports while preserving IDs that
+ * already appear on historical orders.
+ */
+const FIXED_NEW_IDS: Record<string, number> = {
+  "voiceover|live|رنا العزام|2026-08-22": 500,
+  "voiceover|live|رنا العزام|2026-07-14": 501,
+  "voiceover|live|عمر الدرابكة|2026-07-12": 502,
+  "voiceover|live|رنا العزام|2026-07-25": 503,
+  "voiceover|onsite|يسار عبده|2026-07-12": 504,
+  "voiceover|onsite|عمر الدرابكة|2026-09-15": 505,
+  "voiceover|live|عمر الدرابكة|2026-09-20": 506,
+};
+
+function rosterKey(courseSlug: string, mode: string, trainerName: string, startDate: string) {
+  return `${courseSlug}|${mode}|${trainerName}|${startDate}`;
+}
 
 function cleanStr(v: unknown): string | null {
   if (v == null) return null;
@@ -49,6 +68,19 @@ function cleanNum(v: unknown): number | null {
   if (v == null || v === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * The supplied roster has two cells formatted by Excel as a date or an
+ * impossible range. Keep those slots intentionally blank rather than
+ * publishing a made-up class time.
+ */
+function cleanDisplayTime(v: unknown): string | null {
+  const value = cleanStr(v);
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return null;
+  if (/4:00.*2:00/.test(value)) return null;
+  return value;
 }
 
 /** Accepts an ExcelJS Date cell value or a "D-M-YYYY" / "D/M/YYYY" string. Returns ISO YYYY-MM-DD or null. */
@@ -95,6 +127,7 @@ async function main() {
   const skipReasons: string[] = [];
   const unknownPrograms = new Set<string>();
   const unknownModes = new Set<string>();
+  const importedIds: number[] = [];
 
   const client = await pool.connect();
   try {
@@ -104,12 +137,13 @@ async function main() {
 
       const programRaw = cleanStr(get(2));
       const modeRaw = cleanStr(get(3));
+      const statusRaw = cleanStr(get(4));
       const trainerName = cleanStr(get(5));
       const startDate = parseDate(get(6));
       const endDate = parseDate(get(7));
       const daysAr = cleanStr(get(8));
       const time24 = cleanStr(get(9));
-      const timeAr = cleanStr(get(10));
+      const timeAr = cleanDisplayTime(get(10));
       const capacity = cleanNum(get(11));
       const enrolled = cleanNum(get(12));
       const platform = cleanStr(get(15));
@@ -153,6 +187,7 @@ async function main() {
 
       await client.query("BEGIN");
       try {
+        const registrationOpen = statusRaw === "متاحة";
         const { rows: existing } = await client.query(
           `SELECT id FROM cohorts
            WHERE course_slug = $1 AND mode = $2 AND trainer_name = $3 AND start_date = $4
@@ -161,32 +196,51 @@ async function main() {
         );
 
         if (existing.length) {
-          const id = existing[0].id;
+          const id = Number(existing[0].id);
           await client.query(
             `UPDATE cohorts
-             SET end_date = $2, days_ar = $3, time_24 = $4, time_ar = $5, platform = $6, level = $7, updated_at = NOW()
+              SET end_date = $2, days_ar = $3, time_24 = $4, time_ar = $5, platform = $6,
+                  level = $7, track_slug = $8, is_active = true, updated_at = NOW()
              WHERE id = $1`,
-            [id, endDate, daysAr, time24, timeAr, platform, program.level],
+            [id, endDate, daysAr, time24, timeAr, platform, program.level, program.trackSlug ?? null],
           );
           await client.query(
-            `UPDATE cohort_seats SET capacity = $2, updated_at = NOW() WHERE cohort_id = $1`,
-            [id, capacity],
+            `UPDATE cohort_seats
+             SET capacity = $2,
+                 enrolled = GREATEST(
+                   $3,
+                   (SELECT COUNT(*)::int FROM orders
+                    WHERE cohort_id = $1
+                      AND status IN ('deposit_paid', 'paid_full', 'partially_paid', 'completed'))
+                 ),
+                 is_open = $4,
+                 updated_at = NOW()
+             WHERE cohort_id = $1`,
+            [id, capacity, enrolled ?? 0, registrationOpen],
           );
+          importedIds.push(id);
           updated++;
         } else {
-          const { rows: idRows } = await client.query(`SELECT nextval('cohorts_id_seq') AS id`);
-          const id = Number(idRows[0].id);
+          const stableId = FIXED_NEW_IDS[rosterKey(program.courseSlug, mode, trainerName!, startDate)];
+          if (stableId != null) {
+            const { rows: occupied } = await client.query(`SELECT 1 FROM cohorts WHERE id = $1`, [stableId]);
+            if (occupied.length) {
+              throw new Error(`Fixed cohort ID ${stableId} is already assigned to a different roster row`);
+            }
+          }
+          const id = stableId ?? Number((await client.query(`SELECT nextval('cohorts_id_seq') AS id`)).rows[0].id);
           await client.query(
-            `INSERT INTO cohorts (id, course_slug, level, mode, trainer_name, start_date, end_date, days_ar, time_24, time_ar, platform)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-            [id, program.courseSlug, program.level, mode, trainerName, startDate, endDate, daysAr, time24, timeAr, platform],
+            `INSERT INTO cohorts (id, course_slug, is_active, level, mode, trainer_name, start_date, end_date, days_ar, time_24, time_ar, platform, track_slug)
+             VALUES ($1,$2,true,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+            [id, program.courseSlug, program.level, mode, trainerName, startDate, endDate, daysAr, time24, timeAr, platform, program.trackSlug ?? null],
           );
           await client.query(
             `INSERT INTO cohort_seats (cohort_id, capacity, enrolled, is_open)
-             VALUES ($1, $2, $3, true)
+             VALUES ($1, $2, $3, $4)
              ON CONFLICT (cohort_id) DO NOTHING`,
-            [id, capacity, enrolled ?? 0],
+            [id, capacity, enrolled ?? 0, registrationOpen],
           );
+          importedIds.push(id);
           inserted++;
         }
         await client.query("COMMIT");
@@ -194,6 +248,24 @@ async function main() {
         await client.query("ROLLBACK");
         throw err;
       }
+    }
+    if (skipped === 0 && importedIds.length > 0) {
+      // Keep historical orders intact, but remove superseded voiceover rows
+      // from the public and admin operational rosters.
+      await client.query(
+        `UPDATE cohorts SET is_active = false, updated_at = NOW()
+         WHERE course_slug = 'voiceover' AND NOT (id = ANY($1::int[]))`,
+        [importedIds],
+      );
+      await client.query(
+        `SELECT setval(
+          'cohorts_id_seq',
+          GREATEST(
+            (SELECT last_value FROM cohorts_id_seq),
+            (SELECT COALESCE(MAX(id), 499) FROM cohorts)
+          )
+        )`,
+      );
     }
   } finally {
     client.release();

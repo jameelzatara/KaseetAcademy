@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { homeImages } from '@/data/home-images';
 import { ArrowLeft } from 'lucide-react';
 import StatsBar from './StatsBar';
 import Waveform from './Waveform';
-import heroBg from '@assets/hero-bg-clean-screen.jpg';
+import heroBgDesktop from '@assets/optimized/hero-bg-1600.webp';
 
 const rotatingWords = [
   'صوتٍ حكاية',
@@ -13,11 +13,16 @@ const rotatingWords = [
   'حلمٍ بداية',
 ];
 
+const heroImage = homeImages[heroBgDesktop];
+
 export default function HeroSection() {
   const [activeWordIndex, setActiveWordIndex] = useState(0);
 
   useEffect(() => {
+    // Keep the mobile hero static; desktop rotates only while visible.
+    if (window.matchMedia('(max-width: 767px)').matches) return;
     const interval = setInterval(() => {
+      if (document.hidden || window.matchMedia('(max-width: 767px)').matches || window.scrollY > window.innerHeight) return;
       setActiveWordIndex((prev) => (prev + 1) % rotatingWords.length);
     }, 2500);
     return () => clearInterval(interval);
@@ -38,14 +43,27 @@ export default function HeroSection() {
   return (
     <section className="sec sec--hero relative w-full min-h-[100dvh] flex flex-col overflow-hidden">
       {/* Background Image */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage: `url(${heroBg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: '62% 34%',
-        }}
-      />
+      <div className="absolute inset-0 z-0 block">
+        <img
+          src={heroImage.src}
+          srcSet={heroImage.srcSet}
+          sizes="max(100vw, 126.4vh)"
+          width={heroImage.width}
+          height={heroImage.height}
+          loading="eager"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'block',
+            objectFit: 'cover',
+            objectPosition: '62% 34%',
+          }}
+        />
+      </div>
       {/* Dark overlay — uniform slate-navy, full height, no blur */}
       <div
         className="absolute inset-0 z-0"
@@ -79,11 +97,8 @@ export default function HeroSection() {
       >
 
         {/* Static Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
-          className="text-[clamp(30px,6vw,62px)] font-black leading-[1.2]"
+        <h1
+          className="ka-hero-enter text-[clamp(30px,6vw,62px)] font-black leading-[1.2]"
           style={{ textShadow: '0 2px 18px rgba(0,0,0,.55)' }}
         >
           <span className="text-[rgba(252,251,251,0.92)] block">
@@ -95,14 +110,11 @@ export default function HeroSection() {
           >
             وارفع صوت الكاسيت
           </span>
-        </motion.h1>
+        </h1>
 
         {/* Rotating Text */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
-          className="flex flex-col items-center justify-center gap-2"
+        <div
+          className="ka-hero-enter ka-hero-enter--delayed flex flex-col items-center justify-center gap-2"
           style={{ marginTop: 'clamp(20px,4vh,36px)' }}
         >
           <span
@@ -120,44 +132,33 @@ export default function HeroSection() {
             className="relative overflow-hidden text-center"
             style={{ height: 'clamp(44px,6vw,68px)', width: 'clamp(200px,30vw,340px)' }}
           >
-            <AnimatePresence mode="popLayout">
-              <motion.span
-                key={activeWordIndex}
-                initial={{ y: '110%', opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: '-110%', opacity: 0 }}
-                transition={{ duration: 0.5, ease: 'easeInOut' }}
-                className="absolute inset-0 flex items-center justify-center font-black"
-                style={{
-                  fontFamily: 'Tajawal, sans-serif',
-                  fontSize: 'clamp(28px,4.5vw,52px)',
-                  color: '#FFC107',
-                  textShadow: '0 4px 30px rgba(255,193,7,0.35)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {rotatingWords[activeWordIndex]}
-              </motion.span>
-            </AnimatePresence>
+            <span
+              key={activeWordIndex}
+              className="ka-hero-word absolute inset-0 flex items-center justify-center font-black"
+              style={{
+                fontFamily: 'Tajawal, sans-serif',
+                fontSize: 'clamp(28px,4.5vw,52px)',
+                color: '#FFC107',
+                textShadow: '0 4px 30px rgba(255,193,7,0.35)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {rotatingWords[activeWordIndex]}
+            </span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Subtext */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-[rgba(252,251,251,0.80)] font-medium text-lg md:text-xl max-w-[640px] leading-relaxed"
+        <p
+          className="ka-hero-enter ka-hero-enter--subtext text-[rgba(252,251,251,0.80)] font-medium text-lg md:text-xl max-w-[640px] leading-relaxed"
           style={{ marginTop: 'clamp(16px,3vh,28px)' }}
         >
           الأكاديمية الأولى في تدريب التعليق الصوتي، صناعة البودكاست، والإنتاج المرئي.
-        </motion.p>
+        </p>
 
         {/* ── Primary CTA ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
+        <div
+          className="ka-hero-enter ka-hero-enter--cta"
           style={{ marginTop: 'clamp(24px,4vh,40px)', display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}
         >
           <button
@@ -184,15 +185,12 @@ export default function HeroSection() {
           >
             تصفح دوراتنا المتميزة <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />
           </button>
-        </motion.div>
+        </div>
 
         {/* Scroll Indicator — equalizer bars → first section */}
-        <motion.button
+        <button
           onClick={scrollToFirstSection}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1 }}
-          className="group flex flex-col items-center gap-3 cursor-pointer p-4 hover:opacity-80 transition-opacity"
+          className="ka-hero-enter ka-hero-enter--indicator group flex flex-col items-center gap-3 cursor-pointer p-4 hover:opacity-80 transition-opacity"
           style={{ marginTop: 'clamp(20px,5vh,48px)' }}
         >
           <div className="flex items-end justify-center gap-1 h-[20px]">
@@ -215,7 +213,7 @@ export default function HeroSection() {
           <span className="text-[10px] tracking-[3px] text-[rgba(252,251,251,0.42)] uppercase font-semibold block">
             استكشف
           </span>
-        </motion.button>
+        </button>
       </div>
 
       {/* Stats Bar at bottom */}

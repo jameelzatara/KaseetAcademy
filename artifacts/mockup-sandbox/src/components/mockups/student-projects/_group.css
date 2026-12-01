@@ -1,0 +1,86 @@
+/*
+ * Kaseet Academy's homepage font bundle, kept local to this extracted group.
+ * The sandbox document intentionally keeps its own global font setup.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+#student-projects {
+  /* Values copied from artifacts/kaseet-academy/src/index.css. */
+  --background: 219 26% 23%;
+  --foreground: 0 5% 98%;
+  --border: 45 100% 51%;
+  --input: 219 26% 23%;
+  --ring: 45 100% 51%;
+  --app-font-sans: 'Tajawal', sans-serif;
+  --font-sans: var(--app-font-sans);
+  --font-poppins: 'Poppins', sans-serif;
+  --font-ar: 'Tajawal', sans-serif;
+  --font-num: 'Poppins', sans-serif;
+
+  --page-top: #2C374B;
+  --page-mid: #2C374B;
+  --page-bottom: #2C374B;
+
+  --canvas: #1A2533;
+  --card: #22303F;
+  --card-hi: #2B3B4E;
+  --card-line: rgba(255, 255, 255, .09);
+  --footer: #111925;
+  --nav-solid: rgba(26, 37, 51, .92);
+  --cream: #F4EFE4;
+  --cream-card: #FFFFFF;
+  --cream-line: rgba(24, 32, 47, .10);
+  --ink: #18202F;
+  --ink-2: #56617A;
+  --gold: #FFC107;
+  --gold-ink: #8A6200;
+  --gold-soft: rgba(255, 193, 7, .10);
+  --gold-line: rgba(255, 193, 7, .28);
+  --teal: #1E7A85;
+  --steel: #4A82C4;
+  --violet: #6B5BA8;
+  --green: #1F9D57;
+  --red: #C2453C;
+  --t1: #FFFFFF;
+  --t2: #C7D1DF;
+  --t3: #9DA9BB;
+  --t4: #7B879B;
+  --line-1: rgba(255, 255, 255, .10);
+  --line-2: rgba(255, 255, 255, .16);
+
+  direction: rtl;
+  min-height: 100vh;
+  color: hsl(var(--foreground));
+  font-family: var(--font-ar);
+  font-size: 16.5px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main-app base rules, scoped so the sandbox's other previews are untouched. */
+:where(#student-projects) *,
+:where(#student-projects) *::before,
+:where(#student-projects) *::after {
+  box-sizing: border-box;
+  border-color: hsl(var(--border));
+}
+
+:where(#student-projects) button,
+:where(#student-projects) input,
+:where(#student-projects) textarea,
+:where(#student-projects) select {
+  font-family: var(--font-ar);
+}
+
+:where(#student-projects) h1,
+:where(#student-projects) h2,
+:where(#student-projects) h3,
+:where(#student-projects) h4,
+:where(#student-projects) h5 {
+  font-family: var(--font-ar);
+  font-weight: 900;
+}
+
+:where(#student-projects) .font-num {
+  font-family: var(--font-num);
+}

@@ -30,6 +30,7 @@ export const COURSE_NAMES: Record<string, string> = {
   voiceover:             'أساسيات التعليق',
   'voiceover-basics':    'أساسيات التعليق',
   'voiceover-live':      'أساسيات التعليق (مباشر)',
+  'voiceover-advanced':  'التعليق الصوتي · المتقدّم',
   presenter:             'المذيع المحترف',
   'public-speaking':     'فن الخطابة',
   'arabic-language':     'اللغة العربية',

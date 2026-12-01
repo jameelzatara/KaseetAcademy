@@ -67,8 +67,11 @@ export default function BlogPostPage() {
   const barRef   = useRef<HTMLDivElement>(null);
 
   usePageMeta({
-    title:       post ? `${post.title} | مدوّنة كاسيت` : 'مدوّنة كاسيت',
+    title:       post ? `${post.title} — مدوّنة كاسيت` : 'مدوّنة كاسيت',
     description: post?.description ?? '',
+    ogImage:     post ? `${BASE_SITE}/og-blog-${post.slug}.jpg` : undefined,
+    ogType:      post ? 'article' : 'website',
+    noIndex:     !post,
   });
 
   /* ── شريط التقدّم (منقول حرفياً من blog-article.html) ─── */
@@ -83,60 +86,33 @@ export default function BlogPostPage() {
     return () => removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [slug]);
 
-  /* ── OG + canonical + JSON-LD ─────────────────────────── */
+  /* ── Article-specific metadata + structured data ───────── */
   useEffect(() => {
     if (!post) return;
     const canonical = `${BASE_SITE}/blog/${post.slug}`;
     const ogImg     = `${BASE_SITE}/og-blog-${post.slug}.jpg`;
 
-    const setMeta = (sel: string, attr: string, val: string) => {
+    const setArticleMeta = (key: string, value: string) => {
+      const sel = `meta[property="${key}"]`;
       let el = document.querySelector<HTMLMetaElement>(sel);
       if (!el) {
         el = document.createElement('meta');
+        el.setAttribute('property', key);
         document.head.appendChild(el);
       }
-      el.setAttribute(attr, val);
+      el.setAttribute('content', value);
     };
 
-    // canonical
-    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
-    link.href = canonical;
+    setArticleMeta('article:published_time', post.publishedAt);
+    setArticleMeta('article:author', post.author);
 
-    // OG
-    setMeta('meta[property="og:title"]',       'property', 'og:title');
-    setMeta('meta[property="og:title"]',       'content',  post.title);
-    setMeta('meta[property="og:description"]', 'property', 'og:description');
-    setMeta('meta[property="og:description"]', 'content',  post.description);
-    setMeta('meta[property="og:image"]',       'property', 'og:image');
-    setMeta('meta[property="og:image"]',       'content',  ogImg);
-    setMeta('meta[property="og:type"]',        'property', 'og:type');
-    setMeta('meta[property="og:type"]',        'content',  'article');
-    setMeta('meta[property="og:url"]',         'property', 'og:url');
-    setMeta('meta[property="og:url"]',         'content',  canonical);
-    setMeta('meta[property="article:published_time"]', 'property', 'article:published_time');
-    setMeta('meta[property="article:published_time"]', 'content',  post.publishedAt);
-    setMeta('meta[property="article:author"]', 'property', 'article:author');
-    setMeta('meta[property="article:author"]', 'content',  post.author);
-
-    // Twitter
-    setMeta('meta[name="twitter:card"]',        'name',    'twitter:card');
-    setMeta('meta[name="twitter:card"]',        'content', 'summary_large_image');
-    setMeta('meta[name="twitter:title"]',       'name',    'twitter:title');
-    setMeta('meta[name="twitter:title"]',       'content', post.title);
-    setMeta('meta[name="twitter:description"]', 'name',    'twitter:description');
-    setMeta('meta[name="twitter:description"]', 'content', post.description);
-    setMeta('meta[name="twitter:image"]',       'name',    'twitter:image');
-    setMeta('meta[name="twitter:image"]',       'content', ogImg);
-
-    // JSON-LD Article (بلا aggregateRating)
+    // JSON-LD BlogPosting (بلا aggregateRating)
     let ld = document.getElementById('ld-article') as HTMLScriptElement | null;
     if (!ld) { ld = document.createElement('script'); ld.id = 'ld-article'; ld.type = 'application/ld+json'; document.head.appendChild(ld); }
     ld.textContent = JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       headline: post.title,
       description: post.description,
       author: { '@type': 'Organization', name: post.author },
@@ -148,6 +124,8 @@ export default function BlogPostPage() {
 
     return () => {
       document.getElementById('ld-article')?.remove();
+      document.querySelector('meta[property="article:published_time"]')?.remove();
+      document.querySelector('meta[property="article:author"]')?.remove();
     };
   }, [post]);
 

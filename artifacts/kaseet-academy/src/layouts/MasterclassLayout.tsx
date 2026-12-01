@@ -288,21 +288,26 @@ export default function MasterclassLayout({ data }: { data: MasterclassData }) {
   }, []);
 
   useEffect(() => {
-    const el = document.getElementById('checkout');
-    if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setStickyVisible(false);
-      } else {
-        setStickyVisible(entry.boundingClientRect.top > 0);
-      }
-    }, { threshold: 0 });
-    obs.observe(el);
+    const checkout = document.getElementById('checkout');
+    const reels = document.getElementById('voices');
+    let checkoutReached = false;
+    let reelsVisible = false;
+    const update = () => setStickyVisible(!checkoutReached && !reelsVisible);
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === checkout) {
+          checkoutReached = entry.isIntersecting || entry.boundingClientRect.top <= 0;
+        }
+        if (entry.target === reels) reelsVisible = entry.isIntersecting;
+      });
+      update();
+    }, { threshold: 0.1 });
+    if (checkout) obs.observe(checkout);
+    if (reels) obs.observe(reels);
     return () => obs.disconnect();
   }, []);
 
   usePageMeta({ title: data.meta.title, description: data.meta.description });
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
   function toggle(i: number) { setOpenIdx(openIdx === i ? null : i); setExpandAll(false); }
   function isOpen(i: number) { return expandAll || openIdx === i; }

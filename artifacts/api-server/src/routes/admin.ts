@@ -28,6 +28,8 @@ router.post("/login", async (req, res) => {
     : password === ADMIN_PASSWORD;
 
   if (!valid) { res.status(401).json({ error: "كلمة المرور غير صحيحة" }); return; }
+  await new Promise<void>((resolve, reject) =>
+    req.session.regenerate(err => err ? reject(err) : resolve()));
   req.session.isAdmin = true;
   res.json({ ok: true });
 });
@@ -407,16 +409,298 @@ router.post("/orders/:id/status", requireAdmin, async (req, res) => {
 // Staff-viewable (consultants can see seats; toggling is admin-only below)
 router.get("/cohorts", requireStaff, async (req, res) => {
   try {
-    const seats = await db.select().from(cohortSeatsTable);
+    const { rows } = await pool.query<{
+      cohortId: number; capacity: number; enrolled: number; isOpen: boolean;
+      courseSlug: string; level: "beginner" | "advanced"; mode: "onsite" | "live";
+      trainer: string; start: string; end: string; days: string; timeAr: string | null;
+      platform: string; status: "open" | "running"; updatedAt: string | null;
+    }>(`
+      SELECT s.cohort_id AS "cohortId", s.capacity, s.enrolled, s.is_open AS "isOpen",
+             c.course_slug AS "courseSlug", c.level, c.mode, c.trainer_name AS trainer,
+             to_char(c.start_date, 'YYYY-MM-DD') AS start,
+             to_char(c.end_date, 'YYYY-MM-DD') AS "end",
+             c.days_ar AS days, c.time_ar AS "timeAr", c.platform,
+             CASE WHEN c.start_date <= CURRENT_DATE THEN 'running' ELSE 'open' END AS status,
+             s.updated_at AS "updatedAt"
+      FROM cohort_seats s
+      JOIN cohorts c ON c.id = s.cohort_id
+      WHERE c.is_active = true
+      ORDER BY c.start_date ASC, s.cohort_id ASC
+    `);
+    const seats = rows.map((seat) => ({
+      ...seat,
+      cohortId: Number(seat.cohortId),
+      capacity: Number(seat.capacity),
+      enrolled: Number(seat.enrolled),
+    }));
     res.json({ seats });
   } catch (err) {
     res.status(500).json({ error: "خطأ في الخادم" });
   }
 });
 
+type CohortAdminInput = {
+  courseSlug: string;
+  level: "beginner" | "advanced";
+  mode: "onsite" | "live";
+  trainer: string;
+  start: string;
+  end: string;
+  days: string;
+  time24: string | null;
+  timeAr: string | null;
+  platform: string;
+  capacity: number;
+  enrolled: number;
+  isOpen: boolean;
+};
+
+function parseCohortAdminInput(body: unknown): { value?: CohortAdminInput; error?: string } {
+  const raw = (body ?? {}) as Record<string, unknown>;
+  const text = (key: string) => typeof raw[key] === "string" ? raw[key].trim() : "";
+  const nullableText = (key: string) => {
+    const value = text(key);
+    return value || null;
+  };
+  const courseSlug = text("courseSlug");
+  const level = raw.level;
+  const mode = raw.mode;
+  const trainer = text("trainer");
+  const start = text("start");
+  const end = text("end");
+  const days = text("days");
+  const platform = text("platform");
+  const capacity = raw.capacity;
+  const enrolled = raw.enrolled ?? 0;
+  const isOpen = raw.isOpen ?? true;
+  const validDate = (value: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(courseSlug)) {
+    return { error: "اختاري دورة صحيحة" };
+  }
+  if (level !== "beginner" && level !== "advanced") {
+    return { error: "المستوى غير صحيح" };
+  }
+  if (mode !== "onsite" && mode !== "live") {
+    return { error: "نمط الدفعة غير صحيح" };
+  }
+  if (!trainer || !days || !platform) {
+    return { error: "اسم المدرب والأيام والمنصة حقول مطلوبة" };
+  }
+  if (!validDate(start) || !validDate(end) || start > end) {
+    return { error: "تاريخا البداية والنهاية غير صحيحين" };
+  }
+  if (!Number.isInteger(capacity) || (capacity as number) < 1) {
+    return { error: "السعة يجب أن تكون رقماً صحيحاً أكبر من صفر" };
+  }
+  if (!Number.isInteger(enrolled) || (enrolled as number) < 0 || (enrolled as number) > (capacity as number)) {
+    return { error: "عدد المسجّلين يجب أن يكون بين صفر والسعة الكلية" };
+  }
+  if (typeof isOpen !== "boolean") {
+    return { error: "حالة التسجيل غير صحيحة" };
+  }
+
+  return {
+    value: {
+      courseSlug,
+      level,
+      mode,
+      trainer,
+      start,
+      end,
+      days,
+      time24: nullableText("time24"),
+      timeAr: nullableText("timeAr"),
+      platform,
+      capacity: capacity as number,
+      enrolled: enrolled as number,
+      isOpen,
+    },
+  };
+}
+
+async function validateCohortCourseMode(
+  client: any,
+  courseSlug: string,
+  mode: "onsite" | "live",
+): Promise<string | null> {
+  const result = await client.query(
+    `SELECT onsite_enabled, live_enabled
+     FROM courses
+     WHERE slug = $1 AND status != 'archived'`,
+    [courseSlug],
+  );
+  const course = result.rows[0] as {
+    onsite_enabled: boolean;
+    live_enabled: boolean;
+  } | undefined;
+  if (!course) return "الدورة غير موجودة أو مؤرشفة";
+  if (mode === "onsite" && !course.onsite_enabled) return "النمط الحضوري غير مفعّل لهذه الدورة";
+  if (mode === "live" && !course.live_enabled) return "نمط البث المباشر غير مفعّل لهذه الدورة";
+  return null;
+}
+
+// ── POST /admin/cohorts ────────────────────────────────────
+// Creates schedule metadata and its seat counter atomically.
+router.post("/cohorts", requireStaff, async (req, res) => {
+  const parsed = parseCohortAdminInput(req.body);
+  if (!parsed.value) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const input = parsed.value;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const courseError = await validateCohortCourseMode(client, input.courseSlug, input.mode);
+    if (courseError) {
+      await client.query("ROLLBACK");
+      res.status(400).json({ error: courseError });
+      return;
+    }
+    const idResult = await client.query<{ id: number }>(
+      `SELECT nextval('cohorts_id_seq')::int AS id`,
+    );
+    const cohortId = Number(idResult.rows[0].id);
+    await client.query(
+      `INSERT INTO cohorts (
+         id, course_slug, is_active, level, mode, trainer_name,
+         start_date, end_date, days_ar, time_24, time_ar, platform
+       ) VALUES ($1,$2,true,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [
+        cohortId, input.courseSlug, input.level, input.mode, input.trainer,
+        input.start, input.end, input.days, input.time24, input.timeAr, input.platform,
+      ],
+    );
+    await client.query(
+      `INSERT INTO cohort_seats (cohort_id, capacity, enrolled, is_open)
+       VALUES ($1,$2,$3,$4)`,
+      [cohortId, input.capacity, input.enrolled, input.isOpen],
+    );
+    await client.query("COMMIT");
+    res.status(201).json({ ok: true, cohortId });
+  } catch {
+    await client.query("ROLLBACK");
+    res.status(500).json({ error: "تعذّر إنشاء الدفعة" });
+  } finally {
+    client.release();
+  }
+});
+
+// ── PUT /admin/cohorts/:id ─────────────────────────────────
+// Updates the schedule and seat settings in one transaction.
+router.put("/cohorts/:id", requireStaff, async (req, res) => {
+  const cohortId = Number(req.params.id);
+  if (!Number.isInteger(cohortId) || cohortId < 1) {
+    res.status(400).json({ error: "رقم الدفعة غير صحيح" });
+    return;
+  }
+  const parsed = parseCohortAdminInput(req.body);
+  if (!parsed.value) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const input = parsed.value;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const existing = await client.query<{ course_slug: string }>(
+      `SELECT course_slug FROM cohorts WHERE id = $1 AND is_active = true FOR UPDATE`,
+      [cohortId],
+    );
+    if (!existing.rows[0]) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "الدفعة غير موجودة" });
+      return;
+    }
+    if (existing.rows[0].course_slug !== input.courseSlug) {
+      const orderResult = await client.query(
+        `SELECT 1 FROM orders WHERE cohort_id = $1 LIMIT 1`,
+        [cohortId],
+      );
+      if (orderResult.rowCount) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "لا يمكن نقل دفعة مرتبطة بطلبات إلى دورة أخرى" });
+        return;
+      }
+    }
+    const courseError = await validateCohortCourseMode(client, input.courseSlug, input.mode);
+    if (courseError) {
+      await client.query("ROLLBACK");
+      res.status(400).json({ error: courseError });
+      return;
+    }
+    await client.query(
+      `UPDATE cohorts SET
+         course_slug = $2, level = $3, mode = $4, trainer_name = $5,
+         start_date = $6, end_date = $7, days_ar = $8, time_24 = $9,
+         time_ar = $10, platform = $11, updated_at = NOW()
+       WHERE id = $1`,
+      [
+        cohortId, input.courseSlug, input.level, input.mode, input.trainer,
+        input.start, input.end, input.days, input.time24, input.timeAr, input.platform,
+      ],
+    );
+    await client.query(
+      `UPDATE cohort_seats
+       SET capacity = $2, enrolled = $3, is_open = $4, updated_at = NOW()
+       WHERE cohort_id = $1`,
+      [cohortId, input.capacity, input.enrolled, input.isOpen],
+    );
+    await client.query("COMMIT");
+    res.json({ ok: true });
+  } catch {
+    await client.query("ROLLBACK");
+    res.status(500).json({ error: "تعذّر تحديث الدفعة" });
+  } finally {
+    client.release();
+  }
+});
+
+// ── DELETE /admin/cohorts/:id ──────────────────────────────
+// Soft-delete keeps a tombstone so startup seeding cannot recreate a removed
+// published cohort, while immediately hiding it from admin/public schedules.
+router.delete("/cohorts/:id", requireStaff, async (req, res) => {
+  const cohortId = Number(req.params.id);
+  if (!Number.isInteger(cohortId) || cohortId < 1) {
+    res.status(400).json({ error: "رقم الدفعة غير صحيح" });
+    return;
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      `UPDATE cohorts
+       SET is_active = false, updated_at = NOW()
+       WHERE id = $1 AND is_active = true
+       RETURNING id`,
+      [cohortId],
+    );
+    if (!updated.rowCount) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "الدفعة غير موجودة" });
+      return;
+    }
+    await client.query(
+      `UPDATE cohort_seats SET is_open = false, updated_at = NOW() WHERE cohort_id = $1`,
+      [cohortId],
+    );
+    await client.query("COMMIT");
+    res.json({ ok: true });
+  } catch {
+    await client.query("ROLLBACK");
+    res.status(500).json({ error: "تعذّر حذف الدفعة" });
+  } finally {
+    client.release();
+  }
+});
+
 // ── POST /admin/cohorts/:id/seats ─────────────────────────
 // Manual seat adjustment (walk-in registrations, correcting enrolled count, etc.)
-router.post("/cohorts/:id/seats", requireAdmin, async (req, res) => {
+router.post("/cohorts/:id/seats", requireStaff, async (req, res) => {
   try {
     const { enrolled, capacity, isOpen } = req.body as {
       enrolled?: number; capacity?: number; isOpen?: boolean;

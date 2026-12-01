@@ -50,9 +50,6 @@ export default function EventsPage() {
     description: 'فعاليات وندوات مباشرة من أكاديمية كاسيت في مجال الصوت والإعلام.',
   });
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, []);
 
   const upcoming = EVENTS.filter((e) => new Date(e.date) >= new Date());
   const past     = EVENTS.filter((e) => new Date(e.date) <  new Date());

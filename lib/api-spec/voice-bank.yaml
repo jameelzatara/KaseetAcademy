@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info: {title: VoiceBank, version: 1.0.0}
+paths:
+  /voices/home:
+    get:
+      operationId: listHomeVoices
+      responses:
+        "200":
+          description: First four published homepage voices ordered by homeOrder then id
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [voices]
+                properties:
+                  voices:
+                    type: array
+                    items: {$ref: '#/components/schemas/Voice'}
+  /voices/{id}/play:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    post:
+      operationId: recordVoicePlay
+      responses:
+        "200":
+          description: Counted a successful playback start, not a unique listener
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: {type: boolean}
+        "429": {description: Too many playback events}
+  /voices:
+    get:
+      operationId: listVoices
+      responses:
+        "200":
+          description: Published voices with samples; client filters and paginates ten per page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [voices]
+                properties:
+                  voices:
+                    type: array
+                    items: {$ref: '#/components/schemas/Voice'}
+  /admin/voices:
+    get:
+      operationId: listManagedVoices
+      responses:
+        "200":
+          description: All voices for authorized sound engineers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [voices]
+                properties:
+                  voices:
+                    type: array
+                    items: {$ref: '#/components/schemas/Voice'}
+    post:
+      operationId: createVoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VoiceInput'}
+      responses:
+        "201":
+          description: Created voice
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Voice'}
+  /admin/voices/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    put:
+      operationId: updateVoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VoiceInput'}
+      responses:
+        "200":
+          description: Saved voice; stale revision returns 409
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Voice'}
+    delete:
+      operationId: deleteVoice
+      responses:
+        "200": {description: "Deleted voice and sample records, not shared media"}
+components:
+  schemas:
+    VoiceSample:
+      type: object
+      required: [category, title, duration, audioUrl, sortOrder]
+      properties:
+        id: {type: integer}
+        category: {type: string}
+        title: {type: string}
+        duration: {type: number}
+        audioUrl: {type: string}
+        sortOrder: {type: integer}
+    VoiceInput:
+      type: object
+      required: [name, gender, age, dialect, type, tones, coverUrl, featured, published, samples]
+      properties:
+        name: {type: string}
+        gender: {type: string}
+        age: {type: string}
+        dialect: {type: string}
+        type: {type: string}
+        tones: {type: array, items: {type: string}}
+        coverUrl: {type: string}
+        featured: {type: boolean}
+        title: {type: string}
+        course: {type: string}
+        homeVisible: {type: boolean}
+        homeOrder: {type: integer, minimum: 0, maximum: 10000}
+        published: {type: boolean}
+        revision: {type: integer}
+        samples:
+          type: array
+          items: {$ref: '#/components/schemas/VoiceSample'}
+    Voice:
+      allOf:
+        - {$ref: '#/components/schemas/VoiceInput'}
+        - type: object
+          required: [id, added, revision, title, course, homeVisible, homeOrder, playCount]
+          properties:
+            title: {type: string}
+            course: {type: string}
+            homeVisible: {type: boolean}
+            homeOrder: {type: integer}
+            playCount: {type: integer}
+            id: {type: integer}
+            added: {type: string}
+            revision: {type: integer}

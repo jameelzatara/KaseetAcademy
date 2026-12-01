@@ -14,8 +14,7 @@ import bcrypt from "bcryptjs";
 import { db, pool, consultantAccountsTable, discountCodesTable, coursesTable, ordersTable, voiceEvaluationsTable, instagramLeadsTable } from "@workspace/db";
 import { eq, desc, asc } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
-import { requireAdmin, requireStaff } from "../middlewares/adminAuth.js";
-import { COHORT_CATALOG } from "../lib/pricing.js";
+import { requireAdmin, requireStaff, requireAuthenticatedStaff } from "../middlewares/adminAuth.js";
 
 const router = Router();
 
@@ -77,7 +76,7 @@ router.post("/consultants/logout", (req, res) => {
 });
 
 // ── GET /admin/consultants/me ──────────────────────────────
-router.get("/consultants/me", requireStaff, async (req, res) => {
+router.get("/consultants/me", requireAuthenticatedStaff, async (req, res) => {
   if (req.session.consultantId) {
     const [acct] = await db.select().from(consultantAccountsTable)
       .where(eq(consultantAccountsTable.id, req.session.consultantId)).limit(1);
@@ -154,7 +153,7 @@ router.post("/consultants", requireAdmin, async (req, res) => {
     };
     if (!name || !email || !password) { res.status(400).json({ error: "الاسم والبريد وكلمة المرور مطلوبة" }); return; }
     if (password.length < 8) { res.status(400).json({ error: "كلمة المرور يجب أن تكون 8 أحرف على الأقل" }); return; }
-    if (!["admin", "consultant"].includes(role)) { res.status(400).json({ error: "دور غير صالح" }); return; }
+    if (!["admin", "consultant", "sound_engineer"].includes(role)) { res.status(400).json({ error: "دور غير صالح" }); return; }
 
     const passwordHash = await bcrypt.hash(password, 10);
     const [created] = await db.insert(consultantAccountsTable).values({
@@ -178,7 +177,7 @@ router.put("/consultants/:id", requireAdmin, async (req, res) => {
     if (name != null) updates.name = name;
     if (email != null) updates.email = email.trim().toLowerCase();
     if (role != null) {
-      if (!["admin", "consultant"].includes(role)) { res.status(400).json({ error: "دور غير صالح" }); return; }
+      if (!["admin", "consultant", "sound_engineer"].includes(role)) { res.status(400).json({ error: "دور غير صالح" }); return; }
       updates.role = role;
     }
     if (isActive != null) updates.isActive = isActive;
@@ -428,14 +427,18 @@ router.put("/courses/:slug", requireStaff, async (req, res) => {
   }
 });
 
-router.delete("/courses/:slug", requireAdmin, async (req, res) => {
+router.delete("/courses/:slug", requireStaff, async (req, res) => {
   try {
     const slug = String(req.params.slug);
 
-    const catalog = COHORT_CATALOG[slug];
-    const hasCohorts = Boolean(catalog?.onsite?.length) || Boolean(catalog?.live?.length);
-    if (hasCohorts) {
-      res.status(409).json({ error: "لا يمكن حذف الدورة — مرتبطة بكوهورتات نشطة. استخدم الأرشفة بدلاً من الحذف." });
+    const cohortResult = await pool.query(
+      `SELECT COUNT(*)::int AS count
+       FROM cohorts
+       WHERE course_slug = $1 AND is_active = true`,
+      [slug],
+    );
+    if (Number(cohortResult.rows[0]?.count ?? 0) > 0) {
+      res.status(409).json({ error: "لا يمكن حذف الدورة — مرتبطة بدفعات فعّالة. احذف الدفعات أو استخدم الأرشفة." });
       return;
     }
 
@@ -449,6 +452,29 @@ router.delete("/courses/:slug", requireAdmin, async (req, res) => {
       return;
     }
 
+    const holdResult = await pool.query(
+      `SELECT COUNT(*)::int AS count
+       FROM holds h
+       JOIN cohorts c ON c.id = h.cohort_id
+       WHERE c.course_slug = $1 AND h.status = 'active'`,
+      [slug],
+    );
+    if (Number(holdResult.rows[0]?.count ?? 0) > 0) {
+      res.status(409).json({ error: "لا يمكن حذف الدورة أثناء وجود حجوزات دفع نشطة." });
+      return;
+    }
+
+    await pool.query(
+      `DELETE FROM cohort_seats
+       WHERE cohort_id IN (
+         SELECT id FROM cohorts WHERE course_slug = $1 AND is_active = false
+       )`,
+      [slug],
+    );
+    await pool.query(
+      `DELETE FROM cohorts WHERE course_slug = $1 AND is_active = false`,
+      [slug],
+    );
     await db.delete(coursesTable).where(eq(coursesTable.slug, slug));
     res.json({ ok: true });
   } catch {
@@ -630,6 +656,9 @@ router.get("/dues", requireAdmin, async (_req, res) => {
     const { rows } = await pool.query(`
       SELECT o.id, o.first_name, o.last_name, o.phone, o.email, o.course_slug, o.cohort_id,
              o.total_jod, o.paid_jod, o.remaining_jod, o.status, o.created_at,
+             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN o.total_usd ELSE 0 END AS total_usd,
+             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN o.charged_usd ELSE 0 END AS paid_usd,
+             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN GREATEST(o.total_usd - o.charged_usd, 0) ELSE 0 END AS remaining_usd,
              (SELECT MIN(i.due_at) FROM installments i
                WHERE i.order_id = o.id AND i.paid_at IS NULL) AS next_due_at,
              (SELECT json_agg(json_build_object(
@@ -638,7 +667,7 @@ router.get("/dues", requireAdmin, async (_req, res) => {
                ) ORDER BY i.seq)
               FROM installments i WHERE i.order_id = o.id) AS installments
       FROM orders o
-      WHERE o.remaining_jod > 0
+      WHERE (o.remaining_jod > 0 OR (o.course_slug = 'masar-soti' AND o.total_jod = 0 AND o.total_usd > o.charged_usd))
         AND o.status IN ('deposit_paid','partially_paid')
       ORDER BY next_due_at ASC NULLS LAST, o.created_at ASC
     `);

@@ -2,7 +2,7 @@
 import { useState, type ComponentType } from 'react';
 import {
   LayoutDashboard, ShoppingCart, Wallet, Layers, BookOpen, Ticket,
-  Users, Handshake, Mic, Instagram, Settings as SettingsIcon, LogOut, Lock,
+  Users, Handshake, Mic, Instagram, Settings as SettingsIcon, AudioLines, LogOut, Lock,
 } from 'lucide-react';
 import './admin.css';
 import { AdminAuthProvider, useAdminAuth } from './context';
@@ -18,10 +18,12 @@ import Consultants from './sections/Consultants';
 import VoiceEvals from './sections/VoiceEvals';
 import InstagramLeads from './sections/InstagramLeads';
 import Settings from './sections/Settings';
+import { Redirect } from 'wouter';
+import type { AdminRole } from './context';
 
 interface Section {
   key: string; label: string; sub?: string; icon: ComponentType<{ size?: number }>;
-  adminOnly?: boolean; component: ComponentType<any>;
+  adminOnly?: boolean; roles?: AdminRole[]; component: ComponentType<any>;
 }
 
 const SECTIONS: Section[] = [
@@ -32,8 +34,9 @@ const SECTIONS: Section[] = [
   { key: 'courses',     label: 'إدارة الدورات',     sub: 'إضافة الدورات وتعديلها',           icon: BookOpen,                           component: Courses },
   { key: 'discounts',   label: 'أكواد الخصم',       sub: 'إنشاء الأكواد ومتابعة استخدامها',  icon: Ticket,                             component: Discounts },
   { key: 'subscribers', label: 'المشتركون',         sub: 'قاعدة بيانات الطلاب',              icon: Users,           adminOnly: true,  component: Subscribers },
-  { key: 'consultants', label: 'المستشارون',        sub: 'الأداء والإحالات',                 icon: Handshake,                          component: Consultants },
+  { key: 'consultants', label: 'الفريق والحسابات',  sub: 'حسابات الفريق والأداء والإحالات',                 icon: Handshake,                          component: Consultants },
   { key: 'voice',       label: 'التقييمات الصوتية', sub: 'طلبات «سمّعنا صوتك»',              icon: Mic,                                component: VoiceEvals },
+  { key: 'graduation',  label: 'بنك الأصوات',   sub: 'إدارة الأصوات والتسجيلات',        icon: AudioLines,      roles: ['admin', 'sound_engineer'], component: () => <Redirect to="/voices/admin" /> },
   { key: 'instagram',   label: 'عملاء إنستغرام',    sub: 'متابعة العملاء المحتملين',         icon: Instagram,       adminOnly: true,  component: InstagramLeads },
   { key: 'settings',    label: 'الإعدادات',          sub: 'الحسابات وسجلّ البريد',            icon: SettingsIcon,    adminOnly: true,  component: Settings },
 ];
@@ -66,7 +69,7 @@ function Login() {
         <p style={{ fontSize: 12.5, color: '#8893A7', margin: '0 0 22px' }}>دخول الفريق فقط</p>
         <div className="ka-login-tabs">
           <button type="button" className={tab === 'admin' ? 'on' : ''} onClick={() => { setTab('admin'); setErr(''); }}>المدير</button>
-          <button type="button" className={tab === 'consultant' ? 'on' : ''} onClick={() => { setTab('consultant'); setErr(''); }}>مستشارة</button>
+          <button type="button" className={tab === 'consultant' ? 'on' : ''} onClick={() => { setTab('consultant'); setErr(''); }}>الفريق</button>
         </div>
         {err && <div className="ka-form-err">{err}</div>}
         {tab === 'consultant' && (
@@ -90,8 +93,13 @@ function Login() {
 // ── Shell ──────────────────────────────────────────────────
 function Shell() {
   const { user, logout } = useAdminAuth();
-  const visible = SECTIONS.filter(s => !s.adminOnly || user?.role === 'admin');
-  const [active, setActive] = useState(() => (user?.role === 'admin' ? 'overview' : 'orders'));
+  const role = user?.role ?? 'consultant';
+  const visible = SECTIONS.filter(s => {
+    if (role === 'sound_engineer') return s.key === 'graduation';
+    if (s.roles) return s.roles.includes(role);
+    return !s.adminOnly || role === 'admin';
+  });
+  const [active, setActive] = useState(() => (role === 'admin' ? 'overview' : role === 'sound_engineer' ? 'graduation' : 'orders'));
   const current = visible.find(s => s.key === active) ?? visible[0];
   const Active = current.component;
 
@@ -104,7 +112,8 @@ function Shell() {
             <small>لوحة الإدارة</small>
           </div>
         </div>
-        {user?.role === 'consultant' && <div className="ka-side-badge">حساب مستشارة — {user.name}</div>}
+        {user?.role === 'consultant' && <div className="ka-side-badge">حساب مستشار — {user.name}</div>}
+        {user?.role === 'sound_engineer' && <div className="ka-side-badge">مهندس الصوت — {user.name}</div>}
         <nav className="ka-nav">
           {visible.map(s => {
             const Icon = s.icon;

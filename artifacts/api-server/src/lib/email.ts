@@ -45,8 +45,10 @@ function senderEmail(): string {
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL ?? "https://kaseet.com").replace(/\/$/, "");
 // Can be overridden without a code change if the academy refreshes its logo.
+// Stable un-hashed path served from the site's public/ dir — survives rebuilds
+// (hashed dist asset names change on every publish).
 const EMAIL_LOGO_URL = process.env.EMAIL_LOGO_URL
-  ?? `${SITE_URL}/assets/logo_1785422080938-BIc1yBMc.png`;
+  ?? `${SITE_URL}/img/email-logo.png`;
 const bidi = bidiFactory();
 
 // ── تسجيل داخلي (لا يُسقط الإرسال عند فشله) ──
@@ -220,7 +222,7 @@ function paymentDetails(data: OrderEmailData): {
   status: string;
   note: string;
 } {
-  if (data.mode === "live") {
+  if (data.mode === "live" || (data.totalJOD === 0 && (data.totalUSD ?? 0) > 0)) {
     const total = data.totalUSD || data.chargedUSD;
     const remaining = Math.max(total - data.chargedUSD, 0);
     const isInstallment = data.plan === "deposit" && remaining > 0;
@@ -277,7 +279,7 @@ function plainRows(rows: DetailRow[]): string {
 
 function emailHtml(data: OrderEmailData, payment: ReturnType<typeof paymentDetails>): string {
   const student = present(`${data.firstName} ${data.lastName}`.trim(), "متدرّبنا العزيز");
-  const fxNotice = data.mode === "onsite"
+  const fxNotice = data.mode === "onsite" && data.totalJOD > 0
     ? `<p dir="rtl" style="margin:16px 0 0;color:#746f69;font-size:12px;line-height:1.8;text-align:right;direction:rtl">
         يتم تحصيل الدفعة بالدولار الأمريكي بما يعادل <span dir="ltr" style="white-space:nowrap">${escapeHtml(usdText(data.chargedUSD))}</span>.
         قد يضيف البنك المُصدر للبطاقة رسوماً للتحويل أو المعالجة.
@@ -399,11 +401,12 @@ async function registrationSummaryPdf(data: OrderEmailData, payment: ReturnType<
     color = "#1D2939",
     weight = false,
     direction: "rtl" | "ltr" = "rtl",
+    width = contentWidth,
   ) => {
     doc.font(weight ? boldFont : font)
       .fontSize(size)
       .fillColor(color)
-      .text(preparePdfText(text, direction), side, y, { width: contentWidth, align: "right", lineGap: 3 });
+      .text(preparePdfText(text, direction), side, y, { width, align: "right", lineGap: 3 });
   };
   const drawRows = (rows: DetailRow[], startY: number) => {
     let y = startY;
@@ -420,8 +423,10 @@ async function registrationSummaryPdf(data: OrderEmailData, payment: ReturnType<
   doc.rect(0, 0, pageWidth, 178).fill("#0D0B14");
   doc.circle(pageWidth - 68, 58, 21).fill("#FFC107");
   doc.font(boldFont).fontSize(17).fillColor("#0D0B14").text("ك", pageWidth - 79, 47, { width: 22, align: "center" });
-  writeRight("كاسيت أكاديمي", 41, 18, "#FFFFFF", true);
-  writeRight("ملخص تسجيلك", 78, 25, "#FFC107", true);
+  // Keep header lines clear of the gold logo circle (its left edge is at pageWidth-89).
+  const headerWidth = contentWidth - 58;
+  writeRight("كاسيت أكاديمي", 41, 18, "#FFFFFF", true, "rtl", headerWidth);
+  writeRight("ملخص تسجيلك", 78, 25, "#FFC107", true, "rtl", headerWidth);
   doc.font(font).fontSize(10).fillColor("#D5CFBF").text(preparePdfText(data.orderId, "ltr"), side, 124, { width: contentWidth, align: "right" });
 
   let y = 210;

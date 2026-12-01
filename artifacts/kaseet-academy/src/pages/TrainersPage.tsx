@@ -42,7 +42,6 @@ export default function TrainersPage() {
     description: 'تعرّف على مدرّبي كاسيت أكاديمي — خبراء الأداء الصوتي والإعلام وفن الخطابة.',
   });
 
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, []);
 
   return (
     <>
@@ -150,7 +149,7 @@ export default function TrainersPage() {
 
                     {/* Course tags */}
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      {trainer.courses.map((c) => (
+                      {trainer.courses.filter(c => c !== 'public-speaking' && c !== 'masar-khataba').map((c) => (
                         <span key={c} style={{
                           background: `${GOLD}18`, border: `1px solid ${GOLD}44`,
                           color: '#8A6200', fontFamily: F, fontSize: 12, fontWeight: 700,

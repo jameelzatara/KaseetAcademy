@@ -14,12 +14,13 @@ const COURSE_META: Record<string, { onsite?: { hours: number; sessions: number }
   "masar-elami":     { onsite: { hours: 40, sessions: 20 }, live: { hours: 40, sessions: 20 } },
   "masar-khataba":   { onsite: { hours: 44, sessions: 22 }, live: { hours: 44, sessions: 22 } },
   voiceover:         { onsite: { hours: 16, sessions: 8 },  live: { hours: 12, sessions: 6 } },
+  "voiceover-advanced": { onsite: { hours: 16, sessions: 8 }, live: { hours: 16, sessions: 8 } },
   "public-speaking": { onsite: { hours: 16, sessions: 8 },  live: { hours: 12, sessions: 6 } },
   presenter:         { onsite: { hours: 16, sessions: 8 } },
   "arabic-language": { live:   { hours: 12, sessions: 6 } },
 };
 
-const ADVANCED = new Set(["masar-soti", "masar-khataba", "masar-elami", "presenter"]);
+const ADVANCED = new Set(["masar-soti", "masar-khataba", "masar-elami", "presenter", "voiceover-advanced"]);
 // "voiceover-basics" is an alias of "voiceover" in pricing — skip duplicates
 const SKIP = new Set(["voiceover-basics"]);
 
@@ -106,6 +107,31 @@ export async function backfillCourseMarketingDefaults(): Promise<void> {
         [slug, d.imageUrl, d.shortDescription, d.displayOrder, d.isFeatured],
       );
     }
+    await pool.query(
+      `INSERT INTO courses (
+         slug, name_ar, level, status,
+         onsite_enabled, onsite_price_jod, onsite_hours, onsite_sessions, onsite_capacity,
+         live_enabled, live_price_usd, live_hours, live_sessions, live_capacity,
+         image_url, short_description, display_order, is_featured
+       ) VALUES (
+         'voiceover-advanced', 'التعليق الصوتي · المسار المتقدّم', 'advanced', 'active',
+         true, 250, 16, 8, 5,
+         true, 350, 16, 8, 5,
+         '/course-covers/voiceover.jpg',
+         'برنامج للمعلّقين الذين ضبطوا الأساس ويريدون أداءً يُنافس في السوق: تلوين النبرة، وتعدّد الشخصيات، والوثائقي، والدوبلاج، وصولاً إلى ديمو احترافي يُقدَّم للعملاء.',
+         1, false
+       )
+       ON CONFLICT (slug) DO UPDATE SET
+         name_ar = EXCLUDED.name_ar, level = EXCLUDED.level, status = EXCLUDED.status,
+         onsite_enabled = EXCLUDED.onsite_enabled, onsite_price_jod = EXCLUDED.onsite_price_jod,
+         onsite_hours = EXCLUDED.onsite_hours, onsite_sessions = EXCLUDED.onsite_sessions,
+         onsite_capacity = EXCLUDED.onsite_capacity, live_enabled = EXCLUDED.live_enabled,
+         live_price_usd = EXCLUDED.live_price_usd, live_hours = EXCLUDED.live_hours,
+         live_sessions = EXCLUDED.live_sessions, live_capacity = EXCLUDED.live_capacity,
+         image_url = EXCLUDED.image_url, short_description = EXCLUDED.short_description,
+         display_order = EXCLUDED.display_order, is_featured = EXCLUDED.is_featured,
+         updated_at = NOW()`,
+    );
   } catch (err) {
     logger.warn({ err }, "backfillCourseMarketingDefaults failed (non-fatal)");
   }

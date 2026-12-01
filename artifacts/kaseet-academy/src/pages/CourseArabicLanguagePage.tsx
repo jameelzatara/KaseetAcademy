@@ -10,8 +10,8 @@ import CoursePageLayout, { type CoursePageLayoutProps } from '../components/Cour
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useCoursePricing } from '../hooks/useCoursePricing';
 
-import heroCover from '@assets/دورة_اللغة_العربية_1785758462657.png';
-import ranaImg   from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import heroCover from '@assets/optimized/arabic-language-cover-900.webp';
+import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
 
 const GOLD_INK = '#8A6200';

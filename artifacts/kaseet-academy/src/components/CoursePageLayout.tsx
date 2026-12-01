@@ -14,7 +14,7 @@ import {
 import ShareModal from './ShareModal';
 import SiteFooter from './SiteFooter';
 import PageBreadcrumb from './PageBreadcrumb';
-import { currentCohorts } from '../data/currentCohorts';
+import { Link } from 'wouter';
 
 /* ── Design tokens ──────────────────────────────────────────── */
 const CREAM      = '#F4EFE4';
@@ -53,7 +53,15 @@ type Cohort = {
   start_ar: string; end_ar: string; days: string;
   time_24: string | null; time_ar: string | null; platform: string;
   enrolled: number | null; capacity: number; remaining: number | null; fill: number | null;
+  isOpen?: boolean;
   level?: 'advanced';
+  track?: 'documentary' | 'dubbing' | 'ivr-ads';
+};
+
+const TRACK_LABELS: Record<string, string> = {
+  documentary: 'التعليق الوثائقي',
+  dubbing: 'الدوبلاج',
+  'ivr-ads': 'الرد الآلي والإعلانات',
 };
 
 /* ── Public types ───────────────────────────────────────────── */
@@ -91,6 +99,25 @@ export interface CurriculumModeConfig {
   accentStyle: 'gold' | 'teal';
 }
 
+export interface AdmissionConfig {
+  title: string;
+  subtitle: string;
+  body: string;
+  acceptedLabel: string;
+  acceptedText: string;
+  practiceLabel: string;
+  practiceText: string;
+  note: string;
+}
+
+export interface TrackConfig {
+  slug: string;
+  title: string;
+  description?: string;
+  hours: string;
+  status: 'available' | 'soon';
+}
+
 export interface TrainerConfig {
   img: string; name: string; title: string; bio: string;
   badges: { label: string; type: BadgeType }[];
@@ -98,6 +125,8 @@ export interface TrainerConfig {
 
 export interface CoursePageLayoutProps {
   courseSlug: string;
+  cohortCourseSlug?: string;
+  cohortLevel?: 'beginner' | 'advanced';
   /** Shows advanced voiceover cohorts on the dedicated Online LIVE page only. */
   showAdvancedCohorts?: boolean;
   title: string;
@@ -117,13 +146,55 @@ export interface CoursePageLayoutProps {
   advisors: AdvisorConfig[];
   goals: GoalConfig[];
   outcomes: OutcomeConfig[];
+  admission?: AdmissionConfig;
   graduationProject?: {
     intro?: string;
     sessions?: { num: string; title: string; body: string }[];
     finalOutput?: string;
   };
   curriculumModes: CurriculumModeConfig[];
+  tracks?: {
+    title: string;
+    subtitle: string;
+    intro: string;
+    items: TrackConfig[];
+  };
   trainers: TrainerConfig[];
+}
+
+type LiveCourseSettings = {
+  nameAr: string;
+  shortDescription: string | null;
+  onsiteEnabled: boolean;
+  onsitePriceJOD: number | null;
+  onsiteHours: number | null;
+  onsiteSessions: number | null;
+  onsiteCapacity: number | null;
+  liveEnabled: boolean;
+  livePriceUSD: number | null;
+  liveHours: number | null;
+  liveSessions: number | null;
+  liveCapacity: number | null;
+};
+
+function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings): ModeConfig | null {
+  const isOnsite = mode.cohortFilter === 'onsite';
+  const isLive = mode.cohortFilter === 'live';
+  if (!isOnsite && !isLive) return mode;
+  if (isOnsite ? !course.onsiteEnabled : !course.liveEnabled) return null;
+
+  const price = isOnsite ? course.onsitePriceJOD : course.livePriceUSD;
+  const hours = isOnsite ? course.onsiteHours : course.liveHours;
+  const sessions = isOnsite ? course.onsiteSessions : course.liveSessions;
+  const capacity = isOnsite ? course.onsiteCapacity : course.liveCapacity;
+
+  return {
+    ...mode,
+    price: price == null ? mode.price : String(price),
+    badgeSeats: capacity == null ? mode.badgeSeats : `${capacity} مقاعد ${isOnsite ? 'حضوري' : 'أونلاين'}`,
+    badgeMeetings: sessions == null ? mode.badgeMeetings : `${sessions} محاضرات`,
+    badgeHours: hours == null ? mode.badgeHours : `${hours} ساعة`,
+  };
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -145,13 +216,15 @@ function FillBar({ fill, remaining }: { fill: number | null; remaining: number |
 /* ══════════════════════════════════════════════════════════════
    § CohortRow
    ══════════════════════════════════════════════════════════════ */
-function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote }: {
+function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, requiresEvaluation = false }: {
   c: Cohort; onRegister: (id: number) => void; accentStyle: 'gold' | 'teal';
-  currencyNote?: string; guaranteeNote?: string;
+  currencyNote?: string; guaranteeNote?: string; requiresEvaluation?: boolean;
 }) {
   const isOpen = c.status === 'open'; const isRunning = c.status === 'running';
   const r = c.remaining ?? 0;
   const hot = r <= 3 && r > 0; const full = r === 0;
+  const soldOut = full || c.isOpen === false;
+  const canRegister = isOpen && !soldOut;
   const isOnline = c.mode !== 'onsite';
   const btnBg    = accentStyle === 'teal' ? TEAL : GOLD;
   const btnColor = accentStyle === 'teal' ? '#fff' : INK;
@@ -178,9 +251,10 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote }: 
             <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: OFF }}>الدفعة #{c.id}</span>
             {isOpen && <span style={{ background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.35)', color: GOLD, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>تبدأ قريباً</span>}
             {c.level === 'advanced' && <span style={{ background: 'rgba(30,122,133,.16)', border: '1px solid rgba(30,122,133,.38)', color: '#8FE5E4', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>متقدم</span>}
+            {c.track && <span style={{ background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.25)', color: '#FFE29A', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{TRACK_LABELS[c.track]}</span>}
             {isRunning && <span style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', color: 'rgba(252,251,251,.55)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlayCircle size={11} strokeWidth={1.8} /> جارية الآن</span>}
-            {isOpen && !full && <span style={{ background: 'rgba(255,193,7,.10)', color: GOLD, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,193,7,.22)' }}>متاح التسجيل</span>}
-            {full && <span style={{ background: 'rgba(255,255,255,.06)', color: 'rgba(252,251,251,.45)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,255,255,.10)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Lock size={11} strokeWidth={1.8} /> نفدت المقاعد</span>}
+            {isOpen && !soldOut && <span style={{ background: 'rgba(255,193,7,.10)', color: GOLD, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,193,7,.22)' }}>متاح التسجيل</span>}
+            {soldOut && <span style={{ background: 'rgba(255,255,255,.06)', color: 'rgba(252,251,251,.45)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,255,255,.10)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Lock size={11} strokeWidth={1.8} /> نفذت المقاعد</span>}
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 11.5, color: 'rgba(252,251,251,.58)' }}>
               {isOnline ? <Video size={12} strokeWidth={1.8} /> : <MapPin size={12} strokeWidth={1.8} />}{c.platform}
             </span>
@@ -196,7 +270,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote }: 
           </div>
         </div>
         {/* Register */}
-        {isOpen && !full && (
+        {canRegister && (
           <div className="ka-cohort-register" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
             {(currencyNote || guaranteeNote) && (
               <div style={{ textAlign: 'right', maxWidth: 210 }}>
@@ -216,7 +290,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote }: 
                 onMouseEnter={e => Object.assign(e.currentTarget.style, { transform: 'translateY(-1px)', boxShadow: btnShadow.replace('.35', '.45') })}
                 onMouseLeave={e => Object.assign(e.currentTarget.style, { transform: 'none', boxShadow: btnShadow })}
               >
-                سجّل الآن <ArrowLeft size={13} strokeWidth={2} />
+                {requiresEvaluation ? 'ابدأ تجربة الأداء' : 'سجّل الآن'} <ArrowLeft size={13} strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -227,12 +301,61 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote }: 
 }
 
 /* ══════════════════════════════════════════════════════════════
+   § Admission — prerequisite performance assessment
+   ══════════════════════════════════════════════════════════════ */
+function AdmissionSection({ admission, advisors, embedded = false }: {
+  admission: AdmissionConfig;
+  advisors: AdvisorConfig[];
+  embedded?: boolean;
+}) {
+  return (
+    <section style={{ background: embedded ? 'transparent' : CREAM, padding: embedded ? '0 0 28px' : '32px 0 12px' }}>
+      <div style={{ ...WRAP, direction: 'rtl', maxWidth: 980 }}>
+        {embedded ? (
+          <div style={{ marginBottom: 16 }}>
+            <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(20px,2.6vw,28px)', color: OFF, margin: '0 0 6px', textAlign: 'right' }}>{admission.title}</h2>
+            <p style={{ fontFamily: F, fontSize: 13.5, color: MUTED, lineHeight: 1.8, margin: 0, textAlign: 'right' }}>{admission.subtitle}</p>
+          </div>
+        ) : (
+          <>
+            <SecTitle>{admission.title}</SecTitle>
+            <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '-18px 0 14px' }}>{admission.subtitle}</p>
+          </>
+        )}
+        <div style={{ background: embedded ? CARD_HI : CREAM_CARD, border: `1px solid ${embedded ? GOLD_LINE : CREAM_LINE}`, borderRadius: 16, padding: '16px 20px', boxShadow: embedded ? '0 10px 28px rgba(0,0,0,.16)' : '0 4px 16px rgba(24,32,47,.04)' }}>
+          <p style={{ fontFamily: F, fontSize: 13.5, color: embedded ? 'rgba(252,251,251,.78)' : INK2, lineHeight: 1.75, margin: '0 0 14px' }}>{admission.body}</p>
+          <div className="ka-admission-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
+            <div style={{ background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.24)', borderRadius: 11, padding: '11px 14px' }}>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: '#15803d', margin: '0 0 4px' }}>✓ {admission.acceptedLabel}</h3>
+              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.acceptedText}</p>
+            </div>
+            <div style={{ background: 'rgba(138,98,0,.07)', border: '1px solid rgba(138,98,0,.20)', borderRadius: 11, padding: '11px 14px' }}>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: embedded ? GOLD : GOLD_INK, margin: '0 0 4px' }}>↺ {admission.practiceLabel}</h3>
+              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.practiceText}</p>
+            </div>
+          </div>
+          <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.62)' : INK2, lineHeight: 1.65, margin: '12px 0' }}>{admission.note}</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {advisors.slice(0, 2).map((advisor, index) => (
+              <a key={advisor.name} href={advisor.href} target="_blank" rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? INK : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
+                احجز تجربة أداء · {index === 0 ? 'حضوري' : 'مباشر تفاعلي'}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
    § CohortsSection
    ══════════════════════════════════════════════════════════════ */
 /** نوع استجابة /api/cohorts/seats */
 type LiveSeat = {
   cohortId: number; capacity: number; enrolled: number; remaining: number; fill: number; isOpen: boolean;
-  courseSlug?: string; level?: string; mode?: string; trainer?: string;
+  courseSlug?: string; level?: string; trackSlug?: Cohort['track']; mode?: string; trainer?: string;
   start?: string; end?: string; days?: string; time24?: string | null; timeAr?: string | null;
   platform?: string; status?: 'open' | 'running';
 };
@@ -256,9 +379,60 @@ function isScheduledLiveSeat(seat: LiveSeat): seat is ScheduledLiveSeat {
     seat.start &&
     seat.end &&
     seat.days &&
+    seat.timeAr &&
     seat.platform &&
     seat.status,
   );
+}
+
+type LiveSeatsStatus = 'loading' | 'ready' | 'error';
+
+function useLiveSeats(enabled = true) {
+  const [liveSeats, setLiveSeats] = useState<LiveSeat[]>([]);
+  const [status, setStatus] = useState<LiveSeatsStatus>('loading');
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    let disposed = false;
+
+    const refreshSeats = async () => {
+      try {
+        const response = await fetch('/api/cohorts/seats', {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' },
+        });
+        if (!response.ok) throw new Error(`Unable to load cohort seats: ${response.status}`);
+        const data = await response.json() as { seats?: LiveSeat[] };
+        if (!disposed) {
+          setLiveSeats(Array.isArray(data.seats) ? data.seats : []);
+          setStatus('ready');
+        }
+      } catch {
+        if (!disposed) {
+          setLiveSeats([]);
+          setStatus('error');
+        }
+      }
+    };
+
+    void refreshSeats();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshSeats();
+    };
+    const refreshTimer = window.setInterval(refreshSeats, 60_000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(refreshTimer);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [enabled]);
+
+  return { liveSeats, status };
 }
 
 const AR_MONTHS: Record<string, string> = {
@@ -272,45 +446,43 @@ function toArabicDate(iso?: string): string {
   return `${parseInt(d, 10)} ${AR_MONTHS[m] ?? ''}`.trim();
 }
 
-function CohortsSection({ courseSlug, modes, defaultModeKey, onModeChange, showAdvancedCohorts = false }: {
+export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, cohortTrack, modes, defaultModeKey, admission, advisors, onModeChange, showAdvancedCohorts = false, liveSeats: suppliedLiveSeats, liveSeatsStatus: suppliedLiveSeatsStatus }: {
   courseSlug: string; modes: ModeConfig[]; defaultModeKey: string; showAdvancedCohorts?: boolean;
+  cohortCourseSlug?: string; cohortLevel?: 'beginner' | 'advanced';
+  cohortTrack?: string | null;
+  admission?: AdmissionConfig; advisors?: AdvisorConfig[];
   onModeChange?: (key: string) => void;
+  liveSeats?: LiveSeat[]; liveSeatsStatus?: LiveSeatsStatus;
 }) {
+  const internalLiveSeats = useLiveSeats(suppliedLiveSeats === undefined);
+  const liveSeats = suppliedLiveSeats ?? internalLiveSeats.liveSeats;
+  const liveSeatsStatus = suppliedLiveSeatsStatus ?? internalLiveSeats.status;
   const [tab, setTab]         = useState(defaultModeKey);
   const [showRun, setShowRun] = useState(false);
-  const [liveSeats, setLiveSeats] = useState<LiveSeat[]>([]);
   useEffect(() => { setTab(defaultModeKey); }, [defaultModeKey]);
-
-  // جلب السعات الحقيقية من قاعدة البيانات
-  useEffect(() => {
-    fetch('/api/cohorts/seats')
-      .then(r => r.ok ? r.json() : { seats: [] })
-      .then((d: { seats: LiveSeat[] }) => setLiveSeats(d.seats ?? []))
-      .catch(() => { /* fallback to static */ });
-  }, []);
 
   const activeMode = modes.find(m => m.key === tab) ?? modes[0];
 
-  // Live schedule + seats from the database are authoritative once loaded —
-  // dates, trainer, capacity, and status (computed from start date, never
-  // stored) all come from here so a spreadsheet re-import shows up
-  // immediately without a redeploy. Falls back to the bundled static roster
-  // only if the API is unreachable.
+  // The database is the only schedule source. Bundled data must never
+  // resurrect a cohort that an administrator deleted.
   const allCohorts = useMemo<Cohort[]>(() => {
     const scheduledSeats = liveSeats.filter(isScheduledLiveSeat);
-    if (!scheduledSeats.length) return currentCohorts as Cohort[];
     return scheduledSeats.map((s): Cohort => ({
       id: s.cohortId, course: s.courseSlug, mode: s.mode, status: s.status,
       trainer: s.trainer, start: s.start, end: s.end,
       start_ar: toArabicDate(s.start), end_ar: toArabicDate(s.end),
       days: s.days, time_24: s.time24 ?? null, time_ar: s.timeAr ?? null, platform: s.platform,
       enrolled: s.enrolled, capacity: s.capacity, remaining: s.remaining, fill: s.fill,
+      isOpen: s.isOpen,
       level: s.level === 'advanced' ? 'advanced' : undefined,
+      track: s.trackSlug,
     }));
   }, [liveSeats]);
 
   const matchesPage = (cohort: Cohort) =>
-    cohort.course === courseSlug && (showAdvancedCohorts || cohort.level !== 'advanced');
+    cohort.course === (cohortCourseSlug ?? courseSlug) &&
+    (cohortLevel ? cohort.level === cohortLevel : (showAdvancedCohorts || cohort.level !== 'advanced')) &&
+    (!cohortTrack || cohort.track === cohortTrack);
 
   // Sold-out cohorts surface first within the open bucket (social proof /
   // urgency), then available ones, both soonest-first. Already-started
@@ -319,39 +491,49 @@ function CohortsSection({ courseSlug, modes, defaultModeKey, onModeChange, showA
   // give the requested 3-tier order without changing any markup.
   const openCohorts = useMemo(() =>
     allCohorts
-      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.time_ar && c.status === 'open')
+      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'open')
       .sort((a, b) => {
-        const aFull = (a.remaining ?? 0) === 0;
-        const bFull = (b.remaining ?? 0) === 0;
-        if (aFull !== bFull) return aFull ? -1 : 1;
+        const aSoldOut = (a.remaining ?? 0) === 0 || a.isOpen === false;
+        const bSoldOut = (b.remaining ?? 0) === 0 || b.isOpen === false;
+        if (aSoldOut !== bSoldOut) return aSoldOut ? -1 : 1;
         return new Date(a.start).getTime() - new Date(b.start).getTime();
       }),
-  [allCohorts, activeMode.cohortFilter, courseSlug, showAdvancedCohorts]);
+  [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
   const runCohorts = useMemo(() =>
     allCohorts
-      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.time_ar && c.status === 'running')
+      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'running')
       .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()),
-  [allCohorts, activeMode.cohortFilter, courseSlug, showAdvancedCohorts]);
+  [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
 
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const m of modes) {
         counts[m.key] = allCohorts.filter(c =>
-          matchesPage(c) && c.mode === m.cohortFilter && c.time_ar && c.status === 'open'
+          matchesPage(c) && c.mode === m.cohortFilter && c.status === 'open'
       ).length;
     }
     return counts;
-  }, [allCohorts, modes, courseSlug, showAdvancedCohorts]);
+  }, [allCohorts, modes, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
 
   const handleTab = (key: string) => { setTab(key); onModeChange?.(key); };
 
   const handleRegister = (cohortId: number) => {
+    const cohort = allCohorts.find((item) => item.id === cohortId);
+    if (courseSlug === 'voiceover-advanced') {
+      const track = cohort?.track ? ` · ${TRACK_LABELS[cohort.track]}` : '';
+      window.open(
+        waLink(activeMode.waPhone, `السلام عليكم، أرغب في بدء تجربة الأداء لمسار التعليق الصوتي المتقدّم${track} (${activeMode.label}).`),
+        '_blank',
+      );
+      return;
+    }
     // Navigate to the checkout page with course, cohort, and mode pre-selected
     const params = new URLSearchParams({
       course: courseSlug,
       cohort: String(cohortId),
       mode: activeMode.cohortFilter, // 'onsite' | 'live'
     });
+    if (cohort?.track) params.set('track', cohort.track);
     window.location.href = `/checkout?${params.toString()}`;
   };
 
@@ -405,8 +587,19 @@ function CohortsSection({ courseSlug, modes, defaultModeKey, onModeChange, showA
           </div>
         )}
 
-        {/* Open cohorts or empty state */}
-        {openCohorts.length === 0 ? (
+        {/* Open cohorts, loading state, or empty state */}
+        {liveSeatsStatus === 'loading' ? (
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
+            <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
+            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: 0 }}>جاري تحميل المواعيد…</p>
+          </div>
+        ) : liveSeatsStatus === 'error' ? (
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
+            <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
+            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>تعذر تحميل المواعيد حالياً</p>
+            <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: 0 }}>يرجى تحديث الصفحة بعد قليل</p>
+          </div>
+        ) : openCohorts.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
             <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
             <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>الدفعات القادمة ستُعلَن قريباً</p>
@@ -419,7 +612,7 @@ function CohortsSection({ courseSlug, modes, defaultModeKey, onModeChange, showA
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
             {openCohorts.map(c => (
               <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle}
-                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote} />
+                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
             ))}
           </div>
         )}
@@ -444,6 +637,9 @@ function CohortsSection({ courseSlug, modes, defaultModeKey, onModeChange, showA
             )}
           </div>
         )}
+
+        {/* Performance assessment — intentionally below the schedule */}
+        {admission && advisors && <AdmissionSection admission={admission} advisors={advisors} embedded />}
 
         {/* Wajeez partner chip */}
         <div style={{ marginTop: 0, padding: '14px 20px', borderRadius: 12, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', gap: 14, direction: 'rtl', flexWrap: 'wrap' }}>
@@ -500,7 +696,7 @@ function AboutSection({ programDescription, advisors, goals }: {
                   onMouseLeave={e => Object.assign(e.currentTarget.style, { background:'rgba(255,255,255,.05)', borderColor:'rgba(255,255,255,.10)', transform:'none' })}
                 >
                   <div style={{ position: 'relative', flexShrink: 0 }}>
-                    <img src={img} alt={name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${GOLD_LINE}` }} />
+                    <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${GOLD_LINE}` }} />
                     <span style={{ position: 'absolute', bottom: 1, right: 1, width: 10, height: 10, borderRadius: '50%', background: '#22c55e', border: '2px solid #1A2533' }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -730,7 +926,7 @@ function TrainersSection({ trainers }: { trainers: TrainerConfig[] }) {
           {trainers.map(({ img, name, title, bio, badges }) => (
             <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)', direction: 'rtl' }}>
               <div style={{ padding: '24px 28px', display: 'flex', alignItems: 'flex-start', gap: 22 }}>
-                <img src={img} alt={name} style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid rgba(255,193,7,.38)', flexShrink: 0 }} />
+                <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid rgba(255,193,7,.38)', flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
                   <div style={{ fontFamily: F, fontWeight: 900, fontSize: 20, color: INK, marginBottom: 5 }}>{name}</div>
                   <div style={{ fontFamily: F, fontWeight: 600, fontSize: 13.5, color: GOLD_INK, marginBottom: 14 }}>{title}</div>
@@ -907,7 +1103,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
             <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)', direction: 'rtl' }}>
               {/* Cover */}
               <div style={{ aspectRatio: '4/3', overflow: 'hidden' }}>
-                <img src={heroImage} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: heroImagePosition ?? 'center' }} />
+                <img src={heroImage} alt={title} fetchPriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: heroImagePosition ?? 'center' }} />
               </div>
               {/* Trainers strip */}
               {heroTrainers.length > 0 && (
@@ -918,7 +1114,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 18px 14px' }}>
                     {heroTrainers.map(({ img, name }) => (
                       <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <img src={img} alt={name} style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '2px solid rgba(255,193,7,.40)', flexShrink: 0 }} />
+                        <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '2px solid rgba(255,193,7,.40)', flexShrink: 0 }} />
                         <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: INK }}>{name}</span>
                       </div>
                     ))}
@@ -947,22 +1143,137 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 }
 
 /* ══════════════════════════════════════════════════════════════
+   § Advanced tracks
+   ══════════════════════════════════════════════════════════════ */
+function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['tracks']> }) {
+  return (
+    <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
+      <div style={{ ...WRAP, direction: 'rtl' }}>
+        <SecTitle>{tracks.title}</SecTitle>
+        <p style={{ fontFamily: F, fontSize: 16, color: INK2, lineHeight: 2, margin: '-16px 0 8px' }}>{tracks.subtitle}</p>
+        <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 2, margin: '0 0 28px', maxWidth: 820 }}>{tracks.intro}</p>
+        <div className="ka-tracks-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>
+          {tracks.items.map(track => {
+            const available = track.status === 'available';
+            return (
+              <div key={track.title} style={{ background: CREAM_CARD, border: `1px solid ${available ? 'rgba(138,98,0,.25)' : CREAM_LINE}`, borderRadius: 16, padding: '20px 18px', boxShadow: '0 6px 22px rgba(24,32,47,.06)', opacity: available ? 1 : .72 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+                  <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 15, color: INK, margin: 0 }}>{track.title}</h3>
+                  <span style={{ flexShrink: 0, borderRadius: 999, padding: '3px 9px', fontFamily: F, fontWeight: 800, fontSize: 10.5, color: available ? '#15803d' : INK2, background: available ? 'rgba(34,197,94,.10)' : 'rgba(24,32,47,.07)', border: `1px solid ${available ? 'rgba(34,197,94,.25)' : CREAM_LINE}` }}>
+                    {available ? 'متاح الآن' : 'قريباً'}
+                  </span>
+                </div>
+                {track.description && <p style={{ fontFamily: F, fontSize: 12.5, color: INK2, lineHeight: 1.75, minHeight: 44, margin: '0 0 16px' }}>{track.description}</p>}
+                <div style={{ fontFamily: FP, fontSize: 12, fontWeight: 700, color: GOLD_INK }}>{track.hours}</div>
+                {available && (
+                  <a href="#cohorts" style={{ display: 'inline-flex', marginTop: 14, fontFamily: F, fontWeight: 800, fontSize: 12.5, color: TEAL, textDecoration: 'none' }}>
+                    عرض الدفعات ←
+                  </a>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
    § Main layout
    ══════════════════════════════════════════════════════════════ */
+function GraduationBlock() {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+  const pills = [{ h: 40 }, { h: 100, img: 'p1' }, { h: 70, img: 'p3' }, { h: 50 }, { h: 88, img: 'p2' }];
+  return (
+    <section style={{ background: CANVAS, padding: '64px 0', borderTop: `2px solid ${GOLD}` }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', flexWrap: 'wrap', gap: 36, alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ flex: '1 1 320px', fontFamily: F }}>
+          <div style={{ color: GOLD, fontSize: 13, fontWeight: 700, marginBottom: 10 }}>ما بعد الدورة</div>
+          <h2 style={{ color: '#F8F5ED', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>اسمع أين وصل من سبقوك</h2>
+          <p style={{ color: '#B8C2CF', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.</p>
+          <Link href="/graduation-projects" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: CANVAS, fontWeight: 800, textDecoration: 'none', fontFamily: F }}>استمع إلى مشاريع التخرّج</Link>
+        </div>
+        <div aria-hidden="true" style={{ flex: '0 1 340px', height: 200, display: 'flex', alignItems: 'center', gap: 10 }}>
+          {pills.map((p, i) => (
+            <div key={i} style={{ flex: 1, height: `${p.h}%`, borderRadius: 999, overflow: 'hidden', background: p.img ? CARD : (i % 2 ? 'transparent' : GOLD), border: !p.img && i % 2 ? `1.5px solid ${GOLD_LINE}` : 'none' }}>
+              {p.img && <img src={`${base}graduation/${p.img}.jpg`} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function CoursePageLayout(props: CoursePageLayoutProps) {
-  const { modes, defaultModeKey, curriculumModes, courseSlug, showAdvancedCohorts = false } = props;
-  const [heroMode,  setHeroMode]  = useState(defaultModeKey ?? modes[0].key);
+  const { courseSlug, showAdvancedCohorts = false } = props;
+  const [liveCourse, setLiveCourse] = useState<LiveCourseSettings | null>(null);
+  const { liveSeats, status: liveSeatsStatus } = useLiveSeats();
+
+  useEffect(() => {
+    let disposed = false;
+    setLiveCourse(null);
+
+    fetch(`/api/courses/${encodeURIComponent(courseSlug)}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Unable to load course: ${response.status}`);
+        return response.json() as Promise<LiveCourseSettings>;
+      })
+      .then((course) => {
+        if (!disposed) setLiveCourse(course);
+      })
+      .catch(() => {
+        // Keep the curated static page usable if the API is temporarily unavailable.
+      });
+
+    return () => { disposed = true; };
+  }, [courseSlug]);
+
+  const modes = useMemo(() => {
+    if (!liveCourse) return props.modes;
+    const updated = props.modes
+      .map((mode) => applyLiveModeSettings(mode, liveCourse))
+      .filter((mode): mode is ModeConfig => mode !== null);
+    return updated.length > 0 ? updated : props.modes;
+  }, [liveCourse, props.modes]);
+
+  const curriculumModes = useMemo(() => {
+    const enabledKeys = new Set(modes.map((mode) => mode.key));
+    return props.curriculumModes.filter((mode) => enabledKeys.has(mode.key));
+  }, [modes, props.curriculumModes]);
+
+  const effectiveProps = useMemo<CoursePageLayoutProps>(() => ({
+    ...props,
+    title: liveCourse?.nameAr ?? props.title,
+    description: liveCourse?.shortDescription || props.description,
+    modes,
+    curriculumModes,
+  }), [props, liveCourse, modes, curriculumModes]);
+
+  const defaultModeKey = modes.some((mode) => mode.key === props.defaultModeKey)
+    ? props.defaultModeKey as string
+    : modes[0].key;
+  const rosterCourseSlug = props.cohortCourseSlug ?? courseSlug;
+  const rosterLevel = props.cohortLevel;
+  const [heroMode,  setHeroMode]  = useState(defaultModeKey);
   const [shareOpen, setShareOpen] = useState(false);
 
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, []);
+  useEffect(() => {
+    if (!modes.some((mode) => mode.key === heroMode)) setHeroMode(defaultModeKey);
+  }, [modes, heroMode, defaultModeKey]);
 
   // ⑬ Course JSON-LD schema — بلا aggregateRating
   useEffect(() => {
     const existing = document.getElementById('course-jsonld');
     if (existing) existing.remove();
 
-    const allCohorts = (currentCohorts as Cohort[]).filter(
-      (c) => c.course === courseSlug && c.status === 'open' && (showAdvancedCohorts || c.level !== 'advanced'),
+    const allCohorts = liveSeats.filter(isScheduledLiveSeat).filter(
+      (c) => c.courseSlug === rosterCourseSlug && c.status === 'open' && !!c.timeAr &&
+        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced')),
     );
 
     const instances = allCohorts.map((c) => ({
@@ -982,8 +1293,8 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     const schema: any = {
       '@context':   'https://schema.org',
       '@type':      'Course',
-      name:         props.title,
-      description:  props.description,
+      name:         effectiveProps.title,
+      description:  effectiveProps.description,
       url:          `https://kaseet.com/courses/${courseSlug}`,
       provider: {
         '@type': 'EducationalOrganization',
@@ -1002,19 +1313,18 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     document.head.appendChild(script);
 
     return () => { document.getElementById('course-jsonld')?.remove(); };
-  }, [courseSlug, props.title, props.description, showAdvancedCohorts]);
+  }, [courseSlug, rosterCourseSlug, rosterLevel, effectiveProps.title, effectiveProps.description, showAdvancedCohorts, liveSeats]);
 
-  const allCohorts = currentCohorts as Cohort[];
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const m of modes) {
-      counts[m.key] = allCohorts.filter(c =>
-        c.course === courseSlug && c.mode === m.cohortFilter && c.time_ar && c.status === 'open' &&
-        (showAdvancedCohorts || c.level !== 'advanced')
+      counts[m.key] = liveSeats.filter(c =>
+        c.courseSlug === rosterCourseSlug && c.mode === m.cohortFilter && c.status === 'open' && !!c.timeAr &&
+        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced'))
       ).length;
     }
     return counts;
-  }, [courseSlug, modes, showAdvancedCohorts]);
+  }, [liveSeats, rosterCourseSlug, rosterLevel, modes, showAdvancedCohorts]);
 
   // Brochure for curriculum section: first mode's brochure (if single mode)
   const singleBrochure = modes.length === 1 ? modes[0].brochure : undefined;
@@ -1041,6 +1351,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
           }
           .ka-fill-bar { flex: 1 !important; width: auto !important; }
           .ka-about-grid  { grid-template-columns: 1fr !important; }
+          .ka-admission-options { grid-template-columns: 1fr !important; }
           .ka-goals-grid  { grid-template-columns: repeat(2,1fr) !important; }
           .ka-curriculum-tabs { flex-direction: column !important; }
           .ka-curriculum-tabs button { border-radius: 10px !important; padding: 10px 14px !important; justify-content: flex-start !important; }
@@ -1052,7 +1363,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       `}</style>
 
       <HeroSection
-        props={props}
+        props={effectiveProps}
         activeMode={heroMode}
         openCounts={openCounts}
         onModeChange={setHeroMode}
@@ -1060,8 +1371,14 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       />
       <CohortsSection
         courseSlug={courseSlug}
+        cohortCourseSlug={props.cohortCourseSlug}
+        cohortLevel={props.cohortLevel}
         modes={modes}
         defaultModeKey={heroMode}
+        liveSeats={liveSeats}
+        liveSeatsStatus={liveSeatsStatus}
+        admission={props.admission}
+        advisors={props.advisors}
         onModeChange={setHeroMode}
         showAdvancedCohorts={showAdvancedCohorts}
       />
@@ -1076,7 +1393,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         brochureHref={singleBrochure?.href}
         brochureLabel={singleBrochure?.label}
       />
+      {props.tracks && <TracksSection tracks={props.tracks} />}
       <TrainersSection trainers={props.trainers} />
+      <GraduationBlock />
       <SiteFooter />
 
       <ShareModal

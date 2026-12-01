@@ -368,20 +368,27 @@ export default function MasarSotiPage() {
   const [openIdx, setOpenIdx]           = useState<number | null>(null);
   const [checkoutMode, setCheckoutMode] = useState<'onsite' | 'live'>('onsite');
   const [modalOpen, setModalOpen] = useState(false);
+  const [paymentPlan, setPaymentPlan] = useState<'deposit' | 'full'>('deposit');
   const [expandAll, setExpandAll]       = useState(false);
   const [stickyVisible, setStickyVisible] = useState(true);
 
   useEffect(() => {
-    const el = document.getElementById('checkout');
-    if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setStickyVisible(false);
-      } else {
-        setStickyVisible(entry.boundingClientRect.top > 0);
-      }
-    }, { threshold: 0 });
-    obs.observe(el);
+    const checkout = document.getElementById('checkout');
+    const reels = document.getElementById('voices');
+    let checkoutReached = false;
+    let reelsVisible = false;
+    const update = () => setStickyVisible(!checkoutReached && !reelsVisible);
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === checkout) {
+          checkoutReached = entry.isIntersecting || entry.boundingClientRect.top <= 0;
+        }
+        if (entry.target === reels) reelsVisible = entry.isIntersecting;
+      });
+      update();
+    }, { threshold: 0.1 });
+    if (checkout) obs.observe(checkout);
+    if (reels) obs.observe(reels);
     return () => obs.disconnect();
   }, []);
 
@@ -389,7 +396,6 @@ export default function MasarSotiPage() {
     title: 'ماستركلاس التعليق والأداء الصوتي',
     description: 'ماستركلاس 44 ساعة · 22 جلسة في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري ومباشر تفاعلي. شهادة معتمدة من وجيز.',
   });
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
   function toggle(i: number) { setOpenIdx(openIdx === i ? null : i); setExpandAll(false); }
   function isOpen(i: number) { return expandAll || openIdx === i; }
@@ -399,7 +405,7 @@ export default function MasarSotiPage() {
   const SH: React.CSSProperties = { textAlign: 'center', marginBottom: 52, direction: 'rtl' };
 
   return (
-    <div dir="rtl" className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden' }}>
+    <div dir="rtl" className="page-masar-canvas soti-page masar-masterclass-page" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden' }}>
       <style>{`
         @keyframes vu { 0%,100%{height:22%} 50%{height:100%} }
         @keyframes soti-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
@@ -410,6 +416,7 @@ export default function MasarSotiPage() {
         .ka-spin-slow { animation:kaseetSpin 32s linear infinite reverse; transform-origin:200px 200px; }
         @media (prefers-reduced-motion:reduce){ .ka-spin-ring,.ka-spin-slow{animation:none!important} }
         @media (max-width:768px) {
+          .soti-page { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
           .soti-hero-grid { grid-template-columns:1fr !important; }
           .soti-hero-shot { max-width:300px !important; order:-1; margin:0 auto 20px; }
           .soti-modes-grid { grid-template-columns:1fr !important; }
@@ -459,7 +466,7 @@ export default function MasarSotiPage() {
               </p>
 
               {/* feature cards — 2×2 grid with icons */}
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:10, marginTop:24, maxWidth:500 }}>
+              <div className="masar-hero-facts" style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:10, marginTop:24, maxWidth:500 }}>
 
                 {/* 12 محطة */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgba(255,255,255,.04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
@@ -580,7 +587,7 @@ export default function MasarSotiPage() {
               <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>13 مخرجاً</span>
             </div>
             {ALBUM.map((trk, i) => (
-              <div key={trk.n} className="soti-track-grid-row" style={{
+              <div key={trk.n} className="soti-track-grid-row masar-portfolio-row" style={{
                 display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center',
                 padding: '13px 28px', borderBottom: '1px solid rgba(24,32,47,.10)',
                 background: trk.hot ? 'rgba(255,193,7,.10)' : 'transparent',
@@ -593,7 +600,7 @@ export default function MasarSotiPage() {
                   dangerouslySetInnerHTML={{ __html: waveThumb(50 + i) }} />
               </div>
             ))}
-            <div className="soti-track-grid-row" style={{ display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center', padding: '14px 28px', background: 'linear-gradient(90deg, rgba(255,193,7,.24), rgba(255,193,7,.08))', borderTop: '1px solid rgba(138,98,0,.28)' }}>
+            <div className="soti-track-grid-row masar-portfolio-row" style={{ display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center', padding: '14px 28px', background: 'linear-gradient(90deg, rgba(255,193,7,.24), rgba(255,193,7,.08))', borderTop: '1px solid rgba(138,98,0,.28)' }}>
               <span style={{ fontFamily: FP, fontSize: 15, fontWeight: 700, color: '#8A6200' }}>★</span>
               <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: '#8A6200' }}>مشروع التخرّج · Demo Reel منتَج بيد مهندس صوت</span>
               <span className="soti-track-kind" style={{ fontFamily: F, fontSize: 11.5, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.08)', padding: '3px 11px', borderRadius: 999, textAlign: 'center' }}>التخرّج</span>
@@ -682,7 +689,7 @@ export default function MasarSotiPage() {
             <div key={band.label} style={{ maxWidth: 900, margin: '0 auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '4px 0', margin: '18px 0 12px' }}>
                 <div style={{ flex: 1, height: 1, background: CBR }} />
-                <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: MUT, whiteSpace: 'nowrap' }}>
+                <span className="masar-phase-label" style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: MUT, whiteSpace: 'nowrap' }}>
                   {band.label} · <span style={{ color: band.color }}>{band.sub}</span>
                 </span>
                 <div style={{ flex: 1, height: 1, background: CBR }} />
@@ -947,27 +954,21 @@ export default function MasarSotiPage() {
             {/* السعر */}
             <div style={{ textAlign:'center', marginBottom:28 }}>
               <span style={{ fontFamily:FP, fontWeight:800, fontSize:56, color:GLD }}>
-                {checkoutMode === 'onsite' ? '550' : '750'}
+                750
               </span>
               <span style={{ fontFamily:F, fontWeight:600, fontSize:18, color:MUT, marginInlineStart:8 }}>
-                {checkoutMode === 'onsite' ? 'دينار أردني' : 'دولار أمريكي'}
+                دولار أمريكي
               </span>
             </div>
 
             {/* المميزات */}
-            {(checkoutMode === 'onsite' ? [
+            {[
               '12 محطة تدريبية متسلسلة',
-              '13 مخرجاً صوتياً موثَّقاً',
-              'شهادة معتمدة من تطبيق وجيز',
+              '13 تسجيلاً احترافياً بصوتك',
+              'شهادة معتمدة من كاسيت وتطبيق وجيز',
               'Demo Reel احترافي منتَج بالكامل',
-              'تسجيل داخل استوديو كاسيت',
-            ] : [
-              '12 محطة تدريبية متسلسلة',
-              '13 مخرجاً صوتياً موثَّقاً',
-              'شهادة معتمدة من تطبيق وجيز',
-              'Demo Reel احترافي منتَج بالكامل',
-              'جلسات تفاعلية مباشرة أونلاين',
-            ]).map((feat, i) => (
+              'مباشر تفاعلي (Online LIVE)',
+            ].map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgba(255,255,255,.03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
                 <CheckCircle2 size={15} color={GLD} strokeWidth={2.5} />
                 <span style={{ fontFamily:F, fontSize:14, color:LT }}>{feat}</span>
@@ -978,9 +979,9 @@ export default function MasarSotiPage() {
             <div style={{ display:'flex', alignItems:'flex-start', gap:13, background:'rgba(255,193,7,.07)', border:'1px solid rgba(255,193,7,.26)', borderRadius:16, padding:'16px 18px', margin:'18px 0' }}>
               <ShieldCheck size={22} color={GLD} strokeWidth={2} style={{ flexShrink:0, marginTop:2 }} />
               <div>
-                <div style={{ fontFamily:F, fontWeight:800, fontSize:14, color:OFF, marginBottom:5 }}>ضمان الجلسة الأولى — Risk Reversal</div>
+                <div style={{ fontFamily:F, fontWeight:800, fontSize:14, color:OFF, marginBottom:5 }}>ضمان الجلسة الأولى</div>
                 <p style={{ fontFamily:F, fontSize:13, color:LT, lineHeight:1.8, margin:0 }}>
-                  جرّب الجلسة الأولى كاملة. إن شعرت أنّ الماستركلاس لا يلبّي توقّعاتك، اطلب استرداداً كاملاً لرسومك خلال 24 ساعة من انتهائها — <strong style={{ color:OFF }}>دون أسئلة ولا شروط</strong>.
+                  جرّب الجلسة الأولى كاملة. إن شعرت أن الماستركلاس لا يناسبك، تواصل معنا خلال 24 ساعة من انتهائها، وننقل حجزك إلى دفعة قادمة أو إلى دورة أخرى تناسبك.
                 </p>
               </div>
             </div>
@@ -989,18 +990,20 @@ export default function MasarSotiPage() {
             <div style={{ padding:'14px 18px', borderRadius:12, background:'rgba(255,193,7,0.08)', border:'1px solid rgba(255,193,7,0.22)', margin:'16px 0 22px' }}>
               <p style={{ fontFamily:F, fontSize:13.5, color:GLD, margin:0, lineHeight:1.7 }}>
                 <strong>إمكانية التقسيط:</strong>{' '}
-                {checkoutMode === 'onsite'
-                  ? 'بإمكانك دفع 50 ديناراً الآن، ثم إكمال باقي المبلغ على دفعات خلال فترة الماستركلاس.'
-                  : 'بإمكانك دفع $70 الآن، ثم إكمال باقي المبلغ على دفعتين خلال فترة الماستركلاس.'}
+                ادفع 250$ الآن لتثبيت مقعدك، ثم 250$ × 2 خلال فترة الماستركلاس.
               </p>
             </div>
 
             {/* زر الحجز */}
-            <button onClick={() => setModalOpen(true)}
+            <button onClick={() => { setPaymentPlan('deposit'); setModalOpen(true); }}
               style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
               <Lock size={16} />
-              احجز مقعدك — {checkoutMode === 'onsite' ? 'ادفع 50 ديناراً الآن' : 'ادفع $70 الآن'}
+              احجز مقعدك – ادفع 250$ الآن
               <ArrowLeft size={14} />
+            </button>
+            <button onClick={() => { setPaymentPlan('full'); setModalOpen(true); }}
+              style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GLD, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GLD}`, cursor:'pointer', marginBottom:14 }}>
+              ادفع كاملاً 700$ ووفّر 50$
             </button>
 
             {/* الأمان */}
@@ -1149,6 +1152,7 @@ export default function MasarSotiPage() {
         priceJOD={550}
         priceUSD={750}
         initialMode={checkoutMode}
+        initialPlan={paymentPlan}
       />
     </div>
   );

@@ -18,6 +18,7 @@ export interface CoursePricing {
 export const COURSE_PRICING: Record<string, CoursePricing> = {
   voiceover:          { onsite: { totalJOD: 218 }, live: { totalUSD: 150 } },
   "voiceover-basics": { onsite: { totalJOD: 218 }, live: { totalUSD: 150 } },
+  "voiceover-advanced": { onsite: { totalJOD: 250 }, live: { totalUSD: 350 } },
   presenter:          { onsite: { totalJOD: 250 } },
   "public-speaking":  { onsite: { totalJOD: 180 }, live: { totalUSD: 150 } },
   "arabic-language":  { live: { totalUSD: 150 } },
@@ -30,6 +31,7 @@ export const COURSE_PRICING: Record<string, CoursePricing> = {
 export const COURSE_NAMES: Record<string, string> = {
   voiceover:           "أساسيات التعليق والأداء الصوتي",
   "voiceover-basics":  "أساسيات التعليق والأداء الصوتي",
+  "voiceover-advanced": "التعليق الصوتي · المسار المتقدّم",
   presenter:           "الدورة المكثّفة: المذيع المحترف",
   "public-speaking":   "فن الخطابة والإلقاء الجماهيري المؤثّر",
   "arabic-language":   "تمكين اللغة العربية وفنون التحرير اللغوي",
@@ -75,6 +77,7 @@ export async function validateCohort(
   courseSlug: string,
   mode: "onsite" | "live",
   cohortId: number,
+  trackSlug?: string,
 ): Promise<number> {
   const catalog = COHORT_CATALOG[courseSlug];
   if (catalog) {
@@ -84,9 +87,22 @@ export async function validateCohort(
     return cohortId;
   }
 
+  const isVoiceoverTrack = ["voiceover", "voiceover-basics", "voiceover-advanced"].includes(courseSlug);
+  const cohortCourseSlug = isVoiceoverTrack ? "voiceover" : courseSlug;
+  const cohortLevel = courseSlug === "voiceover-advanced"
+    ? "advanced"
+    : isVoiceoverTrack
+      ? "beginner"
+      : null;
+  if (courseSlug === "voiceover-advanced" && !trackSlug) throw new Error("TRACK_REQUIRED");
   const { rows } = await pool.query(
-    `SELECT 1 FROM cohorts WHERE id = $1 AND course_slug = $2 AND mode = $3 LIMIT 1`,
-    [cohortId, courseSlug, mode],
+    `SELECT 1
+     FROM cohorts
+     WHERE id = $1 AND course_slug = $2 AND mode = $3 AND is_active = true
+        AND ($4::text IS NULL OR level = $4)
+        AND ($5::text IS NULL OR track_slug = $5)
+     LIMIT 1`,
+    [cohortId, cohortCourseSlug, mode, cohortLevel, trackSlug ?? null],
   );
   if (!rows.length) throw new Error("COHORT_MISMATCH");
   return cohortId;

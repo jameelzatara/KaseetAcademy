@@ -1,8 +1,9 @@
 import {
-  pgTable, text, serial, timestamp, integer, jsonb, boolean, numeric, date,
+  pgTable, text, serial, timestamp, integer, jsonb, boolean, numeric, date, doublePrecision,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+export * from "./voice-bank";
 
 // ─── Users ────────────────────────────────────────────────
 export const usersTable = pgTable("users", {
@@ -66,6 +67,7 @@ export type Order = typeof ordersTable.$inferSelect;
 export interface InstallmentRecord {
   seq: 1 | 2 | 3;
   amountJOD: number;
+  amountUSD?: number;
   method: "stripe" | "bank_transfer" | "cash";
   paidAt: string | null;
   dueAt?: string | null;
@@ -117,6 +119,7 @@ export type CohortSeat = typeof cohortSeatsTable.$inferSelect;
 export const cohortsTable = pgTable("cohorts", {
   id:           integer("id").primaryKey(),
   courseSlug:   text("course_slug").notNull(),
+  isActive:     boolean("is_active").notNull().default(true),
   level:        text("level").notNull().default("beginner"), // 'beginner' | 'advanced'
   mode:         text("mode").notNull(),                       // 'onsite' | 'live'
   trainerName:  text("trainer_name").notNull(),
@@ -270,3 +273,19 @@ export const discountReservationsTable = pgTable("discount_reservations", {
 export type DiscountReservation = typeof discountReservationsTable.$inferSelect;
 
 export type ExchangeRate = typeof exchangeRatesTable.$inferSelect;
+
+export const graduationProjectsTable = pgTable("graduation_projects", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  studentName: text("student_name").notNull(),
+  category: text("category").notNull().default(""),
+  description: text("description").notNull().default(""),
+  audioUrl: text("audio_url").notNull(),
+  coverUrl: text("cover_url").notNull().default(""),
+  segments: jsonb("segments").$type<{ label: string; startSeconds: number }[]>().notNull().default([]),
+  durationSeconds: doublePrecision("duration_seconds"),
+  accent: text("accent").notNull().default("gold"),
+  published: boolean("published").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

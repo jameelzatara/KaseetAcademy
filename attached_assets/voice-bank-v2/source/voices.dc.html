@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<script src="./kaseet-store.js"></script>
+<style>
+  body{margin:0;background:#1F2838}
+  a{color:#FFC107;text-decoration:none}
+  a:hover{color:#FFD75E}
+  button{font-family:'Tajawal',sans-serif}
+</style>
+</helmet>
+
+<div dir="rtl" lang="ar" style="font-family:'Tajawal',sans-serif;background:#1F2838;color:#FFFFFF;min-height:100vh;padding:0 0 150px 0">
+
+  <!-- COVER -->
+  <div style="position:relative;overflow:hidden;background:#1F2838">
+    <div style="position:relative;z-index:2">
+  <div style="max-width:1280px;margin:0 auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="assets/sm/logo.png" alt="كاسيت" style="height:44px;width:auto;display:block">
+      <span style="font-size:14px;font-weight:700;color:#AAB5C7;border-right:1px solid rgba(255,255,255,.18);padding-right:16px">بنك الأصوات</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onClick="{{ sharePage }}" aria-label="مشاركة الصفحة" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#FFFFFF;font-size:15px;font-weight:800;padding:10px 18px;border-radius:999px" style-hover="border-color:#FFC107;color:#FFC107"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg><span>مشاركة</span></button>
+      <a href="{{ waGeneral }}" style="display:inline-flex;align-items:center;gap:8px;background:#FFC107;color:#1F2838;font-size:15px;font-weight:800;padding:11px 22px;border-radius:999px">تواصل معنا</a>
+    </div>
+  </div>
+
+  <!-- HERO -->
+    </div>
+  <div style="max-width:1280px;width:100%;box-sizing:border-box;margin:0 auto;padding:40px 28px 72px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:32px;align-items:center">
+    <div style="text-align:right">
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:13px;letter-spacing:.26em;color:#FFC107;font-weight:700">KASEET · VOICE BANK</div>
+        <h1 style="margin:18px 0 0 0;font-size:clamp(38px,4.6vw,64px);font-weight:900;line-height:1.25">اسمع الأصوات.<br>اختر <span style="color:#FFC107">صوت</span> مشروعك.<br>استلم تسجيلاً جاهزاً.</h1>
+        <p style="margin:22px 0 0 0;font-size:19px;color:#C9D2E0;line-height:1.8;max-width:46ch;text-wrap:pretty">أصوات مدرّبة من خرّيجي كاسيت، لإعلاناتك ووثائقياتك والبودكاست والرد الآلي. صوت بشري حقيقي وراء كلّ تسجيل.</p>
+        <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:12px">
+          <a href="#voices" style="display:inline-flex;align-items:center;gap:10px;background:#FFC107;color:#1F2838;font-size:17px;font-weight:800;padding:15px 30px;border-radius:999px">استمع للأصوات <span>←</span></a>
+          <a href="{{ waCustom }}" style="display:inline-flex;align-items:center;gap:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(31,40,56,.4);color:#FFFFFF;font-size:17px;font-weight:800;padding:14px 28px;border-radius:999px" style-hover="border-color:#FFC107;color:#FFC107">اطلب صوتاً مخصّصاً</a>
+        </div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <img src="assets/sm/hero-cutout.png" alt="أصوات خرّيجي كاسيت" style="display:block;width:100%;height:auto">
+    </div>
+  </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div id="voices" style="max-width:1280px;margin:0 auto;padding:40px 28px 0;display:flex;flex-direction:column;gap:16px">
+    <div style="position:relative;max-width:420px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" style="position:absolute;right:16px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input value="{{ q }}" onChange="{{ onSearch }}" placeholder="ابحث باسم المعلّق" style="width:100%;box-sizing:border-box;background:#2C374B;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:13px 46px 13px 18px;color:#FFFFFF;font-family:'Tajawal',sans-serif;font-size:16px;outline:none" style-focus="border-color:#FFC107">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <span style="font-size:14px;font-weight:700;color:#8C97AB;min-width:70px">الاستخدام</span>
+      <sc-for list="{{ useChips }}" as="f" hint-placeholder-count="6">
+        <button onClick="{{ f.select }}" style="border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};cursor:pointer;font-size:15px;font-weight:800;padding:9px 18px;border-radius:999px">{{ f.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <span style="font-size:14px;font-weight:700;color:#8C97AB;min-width:70px">الصوت</span>
+      <sc-for list="{{ genderChips }}" as="f" hint-placeholder-count="3">
+        <button onClick="{{ f.select }}" style="border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};cursor:pointer;font-size:15px;font-weight:800;padding:9px 18px;border-radius:999px">{{ f.label }}</button>
+      </sc-for>
+      <span style="width:1px;height:24px;background:rgba(255,255,255,.15);margin:0 6px"></span>
+      <sc-for list="{{ dialectChips }}" as="f" hint-placeholder-count="4">
+        <button onClick="{{ f.select }}" style="border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};cursor:pointer;font-size:15px;font-weight:800;padding:9px 18px;border-radius:999px">{{ f.label }}</button>
+      </sc-for>
+    </div>
+    <div style="font-size:14px;color:#AAB5C7"><span style="font-family:'Poppins',sans-serif;font-weight:700;color:#FFFFFF">{{ resultCount }}</span> صوت مطابق</div>
+  </div>
+
+  <!-- VOICE CARDS -->
+  <div style="max-width:1280px;margin:0 auto;padding:22px 28px 0">
+    <div style="display:grid;grid-template-columns:{{ cols }};gap:14px;padding:0 12px 12px;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;font-weight:700;color:#8C97AB">
+      <span></span><span>الصوت</span>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span>الاستخدام</span><span>التسجيلات</span></sc-if>
+      <span></span>
+    </div>
+    <div style="display:flex;flex-direction:column;margin-top:8px">
+      <sc-for list="{{ shown }}" as="v" hint-placeholder-count="5">
+        <div onClick="{{ v.open }}" style="cursor:pointer;display:grid;grid-template-columns:{{ cols }};gap:14px;align-items:center;padding:12px;border-radius:14px;background:{{ v.rowBg }}" style-hover="background:#34415A">
+          <button onClick="{{ v.quickPlay }}" aria-label="تشغيل" style="width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;background:{{ v.btnBg }};color:{{ v.btnFg }};display:grid;place-content:center;padding:0">
+            <sc-if value="{{ v.isPlaying }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+            <sc-if value="{{ v.notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+          </button>
+          <div style="display:flex;align-items:center;gap:14px;min-width:0">
+            <img src="{{ v.cover }}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:{{ v.nameColor }}">{{ v.name }}<sc-if value="{{ v.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:800;color:#1F2838;background:#FFC107;padding:2px 8px;border-radius:999px">جديد</span></sc-if></div>
+              <div style="font-size:13px;color:#AAB5C7">{{ v.meta }}</div>
+            </div>
+          </div>
+          <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size:14px;color:#C9D2E0">{{ v.type }}</span>
+            <span style="font-family:'Poppins',sans-serif;font-size:14px;color:#AAB5C7;text-align:left" dir="ltr">{{ v.time }}</span>
+          </sc-if>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px">
+            <button onClick="{{ v.share }}" aria-label="مشاركة الصوت" style="width:42px;height:42px;border-radius:50%;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;display:grid;place-content:center;padding:0;flex-shrink:0" style-hover="border-color:#FFC107;color:#FFC107"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></button>
+            <button onClick="{{ v.toggleList }}" aria-label="أضف للقائمة" style="width:42px;height:42px;border-radius:50%;cursor:pointer;border:1px solid {{ v.listBorder }};background:{{ v.listBg }};color:{{ v.listFg }};display:grid;place-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{{ v.heartFill }}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path></svg>
+            </button>
+            <a href="{{ v.wa }}" onClick="{{ v.stop }}" style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 14px;color:#FFFFFF;font-size:14px;font-weight:800;white-space:nowrap" style-hover="border-color:#FFC107;color:#FFC107">اطلب <span>←</span></a>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:22px;display:flex;align-items:center;justify-content:center;gap:8px">
+        <button onClick="{{ prevPage }}" aria-label="الصفحة السابقة" style="width:42px;height:42px;border-radius:50%;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;display:grid;place-content:center;padding:0;opacity:{{ prevOpacity }}" style-hover="border-color:#FFC107;color:#FFC107"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        <sc-for list="{{ pages }}" as="p" hint-placeholder-count="3">
+          <button onClick="{{ p.go }}" style="min-width:42px;height:42px;border-radius:999px;cursor:pointer;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;padding:0 12px">{{ p.label }}</button>
+        </sc-for>
+        <button onClick="{{ nextPage }}" aria-label="الصفحة التالية" style="width:42px;height:42px;border-radius:50%;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;display:grid;place-content:center;padding:0;opacity:{{ nextOpacity }}" style-hover="border-color:#FFC107;color:#FFC107"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:60px 20px;text-align:center;color:#AAB5C7;font-size:17px">لا يوجد صوت مطابق. جرّب تخفيف الفلاتر، أو <a href="{{ waCustom }}">اطلب صوتاً مخصّصاً</a>.</div>
+    </sc-if>
+  </div>
+
+  <!-- CUSTOM VOICE -->
+  <div style="max-width:1280px;margin:0 auto;padding:40px 28px 0">
+    <div style="border:1.5px dashed rgba(255,193,7,.45);border-radius:22px;padding:28px 30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px">
+      <div style="max-width:620px">
+        <div style="font-size:22px;font-weight:900">لم تجد الصوت المناسب؟</div>
+        <p style="margin:8px 0 0 0;font-size:16px;color:#AAB5C7;line-height:1.75">صف لنا الصوت الذي تبحث عنه، ونرشّح لك أصواتاً من خرّيجينا غير المعروضين هنا.</p>
+      </div>
+      <a href="{{ waCustom }}" style="display:inline-flex;align-items:center;gap:10px;background:#FFC107;color:#1F2838;font-size:16px;font-weight:800;padding:14px 26px;border-radius:999px;white-space:nowrap">اطلب صوتاً مخصّصاً <span>←</span></a>
+    </div>
+  </div>
+
+  <!-- HOW WE WORK -->
+  <div style="max-width:1280px;margin:0 auto;padding:72px 28px 0">
+    <h2 style="margin:0 0 22px 0;font-size:28px;font-weight:900">كيف نعمل معك</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px">
+      <div style="background:#2C374B;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px">
+        <div style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:#FFC107">01</div>
+        <div style="margin-top:10px;font-size:19px;font-weight:800">ترسل نصّك واختيارك</div>
+        <p style="margin:8px 0 0 0;font-size:15px;color:#AAB5C7;line-height:1.75">الصوت أو الأصوات التي أعجبتك، مع النص والمدّة ومكان النشر.</p>
+      </div>
+      <div style="background:#2C374B;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px">
+        <div style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:#FFC107">02</div>
+        <div style="margin-top:10px;font-size:19px;font-weight:800">نرسل لك عرض السعر</div>
+        <p style="margin:8px 0 0 0;font-size:15px;color:#AAB5C7;line-height:1.75">نؤكّد توفّر الصوت، ونتّفق معك على السعر وموعد التسليم.</p>
+      </div>
+      <div style="background:#2C374B;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px">
+        <div style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:#FFC107">03</div>
+        <div style="margin-top:10px;font-size:19px;font-weight:800">تستلم تسجيلاً جاهزاً</div>
+        <p style="margin:8px 0 0 0;font-size:15px;color:#AAB5C7;line-height:1.75">تسجيل في استوديو كاسيت، بإشراف مدرّب ومهندس صوت.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <sc-if value="{{ hasProfile }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeProfile }}" style="position:fixed;inset:0;z-index:40;background:rgba(10,14,22,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px 16px 110px">
+      <div onClick="{{ stopAll }}" style="width:100%;max-width:700px;max-height:100%;overflow:auto;background:#1F2838;border:1px solid rgba(255,255,255,.1);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+
+        <div style="padding:26px 26px 22px;background:linear-gradient(180deg,#2C374B 0%,#1F2838 100%)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+            <span style="font-family:'Poppins',sans-serif;font-size:12px;letter-spacing:.22em;color:#FFC107;font-weight:700">VOICE PROFILE</span>
+            <button onClick="{{ closeProfile }}" aria-label="إغلاق" style="width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.1);color:#FFFFFF;display:grid;place-content:center" style-hover="background:rgba(255,255,255,.2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+            <img src="{{ pf.cover }}" alt="" style="width:132px;height:132px;border-radius:20px;object-fit:cover;flex-shrink:0;box-shadow:0 14px 30px rgba(0,0,0,.4)">
+            <div style="flex:1;min-width:230px">
+              <div style="font-size:32px;font-weight:900;line-height:1.2">{{ pf.name }}</div>
+              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px">
+                <span style="font-size:13px;font-weight:800;color:#1F2838;background:#FFC107;padding:5px 12px;border-radius:999px">{{ pf.type }}</span>
+                <span style="font-size:13px;font-weight:700;color:#DCE3ED;background:rgba(255,255,255,.08);padding:5px 12px;border-radius:999px">{{ pf.gender }}</span>
+                <span style="font-size:13px;font-weight:700;color:#DCE3ED;background:rgba(255,255,255,.08);padding:5px 12px;border-radius:999px"><span dir="ltr">{{ pf.age }}</span> سنة</span>
+                <span style="font-size:13px;font-weight:700;color:#DCE3ED;background:rgba(255,255,255,.08);padding:5px 12px;border-radius:999px">{{ pf.dialect }}</span>
+              </div>
+              <div style="margin-top:10px;font-size:15px;color:#AAB5C7">صوت {{ pf.toneText }}</div>
+              <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">
+                <a href="{{ pf.wa }}" style="display:inline-flex;align-items:center;gap:10px;background:#FFC107;color:#1F2838;font-size:15px;font-weight:800;padding:12px 22px;border-radius:999px">اطلب هذا الصوت <span>←</span></a>
+                <button onClick="{{ pf.toggleList }}" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid {{ pf.listBorder }};background:{{ pf.listBg }};color:{{ pf.listFg }};font-size:15px;font-weight:800;padding:11px 18px;border-radius:999px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ pf.heartFill }}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path></svg>{{ pf.listLabel }}
+                </button>
+                <button onClick="{{ pf.share }}" aria-label="مشاركة هذا الصوت" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;font-size:15px;font-weight:800;padding:11px 18px;border-radius:999px" style-hover="border-color:#FFC107;color:#FFC107"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>مشاركة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:6px 26px 26px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+            <span style="font-size:19px;font-weight:900">التسجيلات</span>
+            <span style="font-size:14px;color:#8C97AB">{{ pf.total }}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+            <sc-for list="{{ pf.cats }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.select }}" style="border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;font-size:14px;font-weight:800;padding:7px 15px;border-radius:999px">{{ c.label }} <span style="opacity:.6;font-family:'Poppins',sans-serif">{{ c.n }}</span></button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ pf.items }}" as="s" hint-placeholder-count="4">
+              <div onClick="{{ s.play }}" style="cursor:pointer;display:grid;grid-template-columns:36px minmax(0,1fr) minmax(60px,150px) 44px;gap:14px;align-items:center;padding:10px 12px;border-radius:14px;background:{{ s.rowBg }};border:1px solid {{ s.border }}" style-hover="background:#2C374B">
+                <span style="width:36px;height:36px;border-radius:50%;background:{{ s.btnBg }};color:{{ s.btnFg }};display:grid;place-content:center"><sc-if value="{{ s.isPlaying }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if><sc-if value="{{ s.notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"></path></svg></sc-if></span>
+                <div style="min-width:0">
+                  <div style="font-size:16px;font-weight:800;color:{{ s.color }}">{{ s.title }}</div>
+                  <div style="font-size:12px;color:#8C97AB;margin-top:2px">{{ s.cat }}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:2px;height:26px;direction:ltr">
+                  <sc-for list="{{ s.bars }}" as="b" hint-placeholder-count="24"><span style="flex:1;border-radius:2px;height:{{ b.h }};background:{{ b.c }}"></span></sc-for>
+                </div>
+                <span style="font-family:'Poppins',sans-serif;font-size:13px;color:#AAB5C7;text-align:left" dir="ltr">{{ s.time }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:60;background:#FFFFFF;color:#1F2838;font-size:15px;font-weight:800;padding:12px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.35)">{{ toast }}</div>
+  </sc-if>
+
+  <!-- BOTTOM BAR: PLAYER + SHORTLIST -->
+  <div style="position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(31,40,56,.95);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1)">
+    <div style="max-width:1280px;margin:0 auto;padding:14px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 320px">
+        <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ togglePlay }}" aria-label="تشغيل" style="width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;background:#FFC107;color:#1F2838;display:grid;place-content:center;flex-shrink:0">
+            <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+            <sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+          </button>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+              <span style="font-size:16px;font-weight:800">{{ cur.name }} <span style="font-weight:600;color:#AAB5C7;font-size:14px">· {{ cur.title }}</span></span>
+              <span style="font-family:'Poppins',sans-serif;font-size:12px;color:#AAB5C7" dir="ltr">{{ elapsed }} / {{ cur.time }}</span>
+            </div>
+            <div style="margin-top:7px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;direction:ltr">
+              <div style="height:100%;width:{{ pct }};background:#FFC107"></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noCurrent }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size:15px;color:#AAB5C7">اضغط تشغيل على أيّ صوت لتسمع العيّنة</span>
+        </sc-if>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#DCE3ED">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC107" stroke="#FFC107" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path></svg>
+          <span style="display:{{ listLabelDisplay }}">قائمتك:</span> <span style="font-family:'Poppins',sans-serif;color:#FFFFFF">{{ listCount }}</span>
+        </div>
+        <a href="{{ waList }}" style="display:inline-flex;align-items:center;gap:10px;background:{{ quoteBg }};color:{{ quoteFg }};font-size:16px;font-weight:800;padding:13px 24px;border-radius:999px">اطلب عرض سعر <span>←</span></a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { active: null, sample: 0, playing: false, sec: 0, profile: null, pcat: 'الكل', page: 0, use: 'الكل', gender: 'الكل', dialect: 'الكل', list: [], q: '', w: typeof window !== 'undefined' ? window.innerWidth : 1280 };
+  onResize = () => this.setState({ w: window.innerWidth });
+  onKey = e => { if (e.key === 'Escape') this.setState({ profile: null }); };
+  phone = '962790234483';
+  perPage = 10;
+  voices = [
+    { name: 'طارق المومني', added: '2026-03-01', featured: true, gender: 'ذكر', age: '30–40', dialect: 'فصحى', type: 'وثائقي', tones: ['عميق', 'رزين'], cover: 'assets/sm/cv-doc.jpg',
+      samples: [['وثائقي', 'رحلة إلى وادي رم', 249], ['وثائقي', 'تاريخ البتراء', 182], ['إعلاني', 'إعلان بنك — نسخة رزينة', 34], ['رد آلي', 'ترحيب مؤسّسي', 22]] },
+    { name: 'ليلاس جروان', added: '2026-04-12', featured: false, gender: 'أنثى', age: '25–35', dialect: 'فصحى', type: 'إخباري', tones: ['واضح', 'رسمي'], cover: 'assets/sm/cv-news.jpg',
+      samples: [['إخباري', 'نشرة اقتصادية', 405], ['إخباري', 'موجز رياضي', 96], ['تقرير', 'تقرير مصوّر — المناخ', 154], ['رد آلي', 'قائمة خيارات شركة اتصالات', 41]] },
+    { name: 'هنادي البلوي', added: '2026-06-20', featured: false, gender: 'أنثى', age: '25–35', dialect: 'أردنية', type: 'بودكاست', tones: ['دافئ', 'قريب'], cover: 'assets/sm/cv-pod.jpg',
+      samples: [['بودكاست', 'حلقة: البدايات', 341], ['بودكاست', 'مقدّمة برنامج', 48], ['إعلاني', 'إعلان مقهى — لهجة أردنية', 30], ['كتب صوتية', 'مقطع من رواية', 210]] },
+    { name: 'رغد يغنم', added: '2026-08-05', featured: false, gender: 'أنثى', age: '20–30', dialect: 'فصحى', type: 'أطفال', tones: ['مرح', 'حيوي'], cover: 'assets/sm/cv-kids.jpg',
+      samples: [['أطفال', 'قصة الأرنب الذكي', 411], ['أطفال', 'أغنية تعليمية — الحروف', 75], ['تعليمي', 'شرح درس علوم', 132]] },
+    { name: 'جمانة المؤقت', added: '2026-09-28', featured: false, gender: 'أنثى', age: '25–35', dialect: 'أردنية', type: 'إعلاني', tones: ['حماسي', 'واثق'], cover: 'assets/sm/cv-ad.jpg',
+      samples: [['إعلاني', 'إعلان عطور', 30], ['إعلاني', 'برومو مهرجان', 45], ['إعلاني', 'إعلان تطبيق توصيل', 28], ['رد آلي', 'رسالة انتظار', 26], ['بودكاست', 'فاصل برنامج', 18]] }
+  ];
+  componentDidMount() {
+    window.addEventListener('resize', this.onResize);
+    window.addEventListener('keydown', this.onKey);
+    this.onResize();
+    const m = location.hash.match(/^#voice-(\d+)$/);
+    if (m && this.voices[+m[1]]) this.setState({ profile: +m[1] });
+    this.loadStore();
+    if (window.KaseetStore) window.KaseetStore.onChange(() => this.loadStore());
+    this.t = setInterval(() => {
+      const { playing, active, sample, sec } = this.state;
+      if (!playing || active == null) return;
+      const cs = this.voices[active] && this.voices[active].samples[sample];
+      if (!cs) return;
+      if (cs[3]) { const t = Math.floor(this.audio ? this.audio.currentTime : 0); if (t !== sec) this.setState({ sec: t }); return; }
+      if (sec + 1 >= cs[2]) this.setState({ playing: false, sec: 0 });
+      else this.setState({ sec: sec + 1 });
+    }, 1000);
+  }
+  loadStore() {
+    const S = window.KaseetStore;
+    if (!S) { if ((this.tries = (this.tries || 0) + 1) < 20) setTimeout(() => this.loadStore(), 150); return; }
+    S.load().then(list => {
+      if (!list || !list.length) return;
+      (this.urls || []).forEach(u => URL.revokeObjectURL(u));
+      this.urls = [];
+      const url = b => { const u = URL.createObjectURL(b); this.urls.push(u); return u; };
+      this.voices = list.map(v => ({
+        ...v,
+        cover: v.cover instanceof Blob ? url(v.cover) : (v.cover || 'assets/sm/logo.png'),
+        samples: v.samples.map(s => s[3] instanceof Blob ? [s[0], s[1], s[2], url(s[3])] : s)
+      }));
+      this.setState({ active: null, playing: false, sec: 0, profile: this.state.profile != null && this.voices[this.state.profile] ? this.state.profile : null });
+    }).catch(() => {});
+  }
+  syncAudio() {
+    const { active, sample, playing } = this.state;
+    const s = active != null && this.voices[active] ? this.voices[active].samples[sample] : null;
+    const src = s && s[3];
+    if (!this.audio) { this.audio = new Audio(); this.audio.onended = () => this.setState({ playing: false, sec: 0 }); }
+    if (!src) { if (!this.audio.paused) this.audio.pause(); return; }
+    if (this.audioSrc !== src) { this.audio.src = src; this.audioSrc = src; }
+    if (playing && this.audio.paused) this.audio.play().catch(() => {});
+    if (!playing && !this.audio.paused) this.audio.pause();
+  }
+  componentDidUpdate() { this.syncAudio(); }
+  componentWillUnmount() { if (this.audio) this.audio.pause(); clearInterval(this.t); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); }
+  rec(n) { return n === 1 ? 'تسجيل واحد' : n === 2 ? 'تسجيلان' : n <= 10 ? n + ' تسجيلات' : n + ' تسجيلاً'; }
+  share(title, hash) {
+    const url = location.href.split('#')[0] + (hash ? '#' + hash : '');
+    if (navigator.share) { navigator.share({ title, url }).catch(() => {}); return; }
+    const done = () => { this.setState({ toast: 'تم نسخ الرابط' }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: null }), 2200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
+  }
+  fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  wa(text) { return 'https://wa.me/' + this.phone + '?text=' + encodeURIComponent(text); }
+  play(i, k) { this.setState(s => s.active === i && s.sample === k ? { playing: !s.playing } : { active: i, sample: k, playing: true, sec: 0 }); }
+  toggleList(i) { this.setState(s => ({ list: s.list.includes(i) ? s.list.filter(x => x !== i) : [...s.list, i] })); }
+  chips(key, opts) {
+    const cur = this.state[key];
+    return opts.map(o => ({
+      label: o,
+      bg: cur === o ? '#FFFFFF' : 'transparent',
+      fg: cur === o ? '#1F2838' : '#FFFFFF',
+      border: cur === o ? '#FFFFFF' : 'rgba(255,255,255,.22)',
+      select: () => this.setState({ [key]: o, page: 0 })
+    }));
+  }
+  listStyle(inList) {
+    return {
+      listBg: inList ? 'rgba(255,193,7,.15)' : 'transparent',
+      listBorder: inList ? '#FFC107' : 'rgba(255,255,255,.22)',
+      listFg: inList ? '#FFC107' : '#FFFFFF',
+      heartFill: inList ? '#FFC107' : 'none'
+    };
+  }
+  renderVals() {
+    const { active, sample, playing, sec, profile, use, gender, dialect, list, q, w } = this.state;
+    const wide = w >= 720;
+    const query = q.trim();
+    const stop = e => e && e.stopPropagation();
+    const now = Date.now(), NEW_MS = 30 * 864e5;
+    const all = this.voices.map((v, i) => ({ v, i }))
+      .filter(({ v }) => (!query || v.name.includes(query)) && (use === 'الكل' || v.type === use) && (gender === 'الكل' || v.gender === gender) && (dialect === 'الكل' || v.dialect === dialect))
+      .sort((a, b) => {
+        const na = now - Date.parse(a.v.added) < NEW_MS, nb = now - Date.parse(b.v.added) < NEW_MS;
+        return (b.v.featured - a.v.featured) || (nb - na) || (Date.parse(b.v.added) - Date.parse(a.v.added));
+      });
+    const pageCount = Math.max(1, Math.ceil(all.length / this.perPage));
+    const page = Math.min(this.state.page, pageCount - 1);
+    const goPage = p => { this.setState({ page: Math.max(0, Math.min(pageCount - 1, p)) }); const el = document.getElementById('voices'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' }); };
+    const shown = all.slice(page * this.perPage, (page + 1) * this.perPage)
+      .map(({ v, i }, k) => {
+        const on = active === i, inList = list.includes(i);
+        const total = v.samples.reduce((a, s) => a + s[2], 0);
+        const count = this.rec(v.samples.length);
+        return {
+          ...v,
+          ...this.listStyle(inList),
+          isNew: now - Date.parse(v.added) < NEW_MS,
+          time: count,
+          nameColor: on ? '#FFC107' : '#FFFFFF',
+          isPlaying: on && playing,
+          notPlaying: !(on && playing),
+          btnBg: on ? '#FFC107' : 'rgba(255,255,255,.12)',
+          btnFg: on ? '#1F2838' : '#FFFFFF',
+          rowBg: on ? 'rgba(255,193,7,.08)' : 'transparent',
+          meta: wide ? [v.gender, v.age, v.dialect, v.tones.join('، ')].join(' · ') : [v.type, v.dialect, count].join(' · '),
+          wa: this.wa('مرحباً، أرغب بطلب صوت ' + v.name + ' (' + v.type + ') لمشروعي.'),
+          open: () => this.setState({ profile: i, pcat: 'الكل' }),
+          quickPlay: e => { stop(e); this.play(i, on ? sample : 0); },
+          stop,
+          toggleList: e => { stop(e); this.toggleList(i); },
+          share: e => { stop(e); this.share('صوت ' + v.name + ' — كاسيت', 'voice-' + i); }
+        };
+      });
+    let pf = {};
+    if (profile != null) {
+      const v = this.voices[profile];
+      const cats = [...new Set(v.samples.map(s => s[0]))];
+      pf = {
+        ...v,
+        ...this.listStyle(list.includes(profile)),
+        listLabel: list.includes(profile) ? 'في قائمتك' : 'أضف لقائمتك',
+        wa: this.wa('مرحباً، أرغب بطلب صوت ' + v.name + ' لمشروعي.'),
+        toggleList: () => this.toggleList(profile),
+        toneText: v.tones.join(' و'),
+        share: () => this.share('صوت ' + v.name + ' — كاسيت', 'voice-' + profile),
+        total: this.rec(v.samples.length),
+        cats: ['الكل', ...cats].map(c => ({
+          label: c,
+          n: String(c === 'الكل' ? v.samples.length : v.samples.filter(s => s[0] === c).length),
+          bg: this.state.pcat === c ? '#FFFFFF' : 'transparent',
+          fg: this.state.pcat === c ? '#1F2838' : '#FFFFFF',
+          border: this.state.pcat === c ? '#FFFFFF' : 'rgba(255,255,255,.2)',
+          select: () => this.setState({ pcat: c })
+        })),
+        items: v.samples.map((s, k) => ({ s, k })).filter(x => this.state.pcat === 'الكل' || x.s[0] === this.state.pcat).map(({ s, k }) => {
+          const on = active === profile && sample === k;
+          const p = on ? sec / s[2] : 0;
+          const bars = [];
+          for (let j = 0; j < 24; j++) { const z = Math.abs(Math.sin((j + 1) * (k + 3) * 0.71) * Math.cos(j * 0.45 + profile)); bars.push({ h: Math.round(18 + z * 82) + '%', c: on && j / 24 <= p ? '#FFC107' : 'rgba(255,255,255,.22)' }); }
+          return {
+            title: s[1], cat: s[0], time: this.fmt(s[2]), bars,
+            isPlaying: on && playing, notPlaying: !(on && playing),
+            btnBg: on ? '#FFC107' : 'rgba(255,255,255,.12)', btnFg: on ? '#1F2838' : '#FFFFFF',
+            color: on ? '#FFC107' : '#FFFFFF',
+            rowBg: on ? 'rgba(255,193,7,.08)' : 'rgba(255,255,255,.03)',
+            border: on ? 'rgba(255,193,7,.4)' : 'transparent',
+            play: () => this.play(profile, k)
+          };
+        })
+      };
+    }
+    const cs = active != null ? this.voices[active].samples[sample] : null;
+    const cur = cs ? { name: this.voices[active].name, title: cs[1], dur: cs[2], time: this.fmt(cs[2]) } : null;
+    const names = list.map(i => this.voices[i].name);
+    return {
+      useChips: this.chips('use', ['الكل', ...new Set(this.voices.map(v => v.type))]),
+      genderChips: this.chips('gender', ['الكل', 'ذكر', 'أنثى']),
+      dialectChips: this.chips('dialect', ['الكل', ...new Set(this.voices.map(v => v.dialect))]).map((c, k) => k === 0 ? { ...c, label: 'كل اللهجات' } : c),
+      shown,
+      empty: shown.length === 0,
+      resultCount: String(all.length),
+      hasPages: pageCount > 1,
+      pages: Array.from({ length: pageCount }, (_, p) => ({ label: String(p + 1), bg: p === page ? '#FFFFFF' : 'transparent', fg: p === page ? '#1F2838' : '#FFFFFF', border: p === page ? '#FFFFFF' : 'rgba(255,255,255,.22)', go: () => goPage(p) })),
+      prevPage: () => goPage(page - 1),
+      nextPage: () => goPage(page + 1),
+      prevOpacity: page === 0 ? '.35' : '1',
+      nextOpacity: page === pageCount - 1 ? '.35' : '1',
+      hasProfile: profile != null,
+      sharePage: () => this.share('بنك أصوات كاسيت'),
+      hasToast: !!this.state.toast,
+      toast: this.state.toast || '',
+      pf,
+      closeProfile: () => this.setState({ profile: null }),
+      stopAll: stop,
+      hasCurrent: !!cur,
+      noCurrent: !cur,
+      cur: cur || {},
+      playing,
+      paused: !playing,
+      elapsed: this.fmt(sec),
+      pct: cur ? (sec / cur.dur * 100).toFixed(2) + '%' : '0%',
+      togglePlay: () => this.setState(s => ({ playing: !s.playing })),
+      listCount: String(list.length),
+      quoteBg: list.length ? '#FFC107' : 'rgba(255,255,255,.12)',
+      quoteFg: list.length ? '#1F2838' : '#FFFFFF',
+      waList: this.wa(list.length ? 'مرحباً، أرغب بعرض سعر للأصوات التالية: ' + names.join('، ') + '.' : 'مرحباً، أبحث عن صوت لمشروعي.'),
+      waGeneral: this.wa('مرحباً، أبحث عن صوت لمشروعي.'),
+      waCustom: this.wa('مرحباً، أبحث عن صوت مخصّص لمشروعي. المواصفات: '),
+      q,
+      onSearch: e => this.setState({ q: e.target.value, page: 0 }),
+      wide,
+      cols: wide ? '40px minmax(0,1fr) minmax(0,170px) 90px 190px' : '40px minmax(0,1fr) auto',
+      listLabelDisplay: wide ? 'inline' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

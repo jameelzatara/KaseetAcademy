@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Clock, CheckCircle2, ArrowLeft, Star, MapPin, Wifi } from 'lucide-react';
+import HomeImage from './HomeImage';
+import { Clock, CheckCircle2, ArrowLeft, Star, MapPin, Wifi, BookOpen } from 'lucide-react';
 import { Link } from 'wouter';
 
-import coverYasar       from '@assets/voiceover-group-photo_1785690181212.jpg';
+import coverYasar       from '@assets/optimized/voiceover-cover-900.webp';
 import instructorYasar  from '@assets/course_01_instructor_1785428932171.jpeg';
-import coverOmar        from '@assets/course-omar-bg_1785692015818.png';
+import coverOmar        from '@assets/optimized/course-omar-cover-1200.webp';
 import instructorOmar   from '@assets/trainer-omar_1785692015818.jpg';
 import coverSohaib      from '@assets/cover-public-speaking-tedx_1785692401460.jpeg';
 import instructorSohaib from '@assets/instructor-sohaib_1785692401461.jpeg';
-import coverRana        from '@assets/دورة_اللغة_العربية_1785758462657.png';
-import instructorRana   from '@assets/trainer-rana-azzam_1785692178863.JPG';
-import coverPresenter   from '@assets/دورة_الاعلام_1785758462657.png';
+import coverRana        from '@assets/optimized/arabic-language-cover-900.webp';
+import instructorRana   from '@assets/optimized/trainer-rana-900.webp';
+import coverPresenter   from '@assets/optimized/presenter-cover-900.webp';
+import coverAdvancedVoiceover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 
 /* ── Tokens ─────────────────────────────────────────────── */
 const NAVY    = '#2C374B';
@@ -28,7 +30,7 @@ function waLink(title: string) {
 /* ── Live course data from the DB (GET /api/courses) ─────── */
 // These courses have their own dedicated section (TracksSection) — never
 // show them again here even if they're active in the courses table.
-const EXCLUDED_FROM_GRID = new Set(['masar-soti', 'masar-khataba', 'masar-elami']);
+const EXCLUDED_FROM_GRID = new Set(['masar-soti', 'masar-khataba', 'masar-elami', 'voiceover', 'public-speaking']);
 
 interface ApiCourse {
   slug: string;
@@ -120,21 +122,21 @@ interface GCard {
 
 const GRID: GCard[] = [
   {
-    slug:     'voiceover',
-    title:    'التعليق والأداء الصوتي',
-    badge:    'مباشر تفاعلي (Online LIVE)',
-    cover:    coverOmar,
-    imgPos:   'center',
+    slug:     'voiceover-advanced',
+    title:    'التعليق الصوتي · المسار المتقدّم',
+    badge:    'حضوري ومباشر تفاعلي (Online LIVE)',
+    cover:    coverAdvancedVoiceover,
+    imgPos:   'center 32%',
     instructor: { name: 'أ. عمر درابكة', role: 'معلّق صوتي ومدرب أداء', photo: instructorOmar },
-    price:    '$150',
-    duration: '12 ساعة / 7 وحدات',
-    searchData: 'التعليق الصوتي مباشر تفاعلي عمر درابكة voice over online',
+    price:    '250 د.أ · $350',
+    duration: '16 ساعة / 8 جلسات',
+    searchData: 'التعليق الصوتي المسار المتقدم عمر الدرابكة يسار عبده voice over',
     outcomes: [
-      'شهادة معتمدة من تطبيق وجيز وأكاديمية كاسيت.',
-      'ملف صوتي احترافي (Voice Demo) جاهز لسوق العمل.',
-      'فرصة الانضمام لقاعدة بيانات كاسيت للمواهب الصوتية.',
+      'تلوين النبرة وأداء الشخصيات والدوبلاج.',
+      'إتقان التعليق الوثائقي والإعلان التجاري.',
+      'ديمو ريل احترافي منتَج ومهندَس للعملاء والوكالات.',
     ],
-    route: '/courses/voiceover-live',
+    route: '/courses/voiceover-advanced',
   },
   {
     slug:     'presenter',
@@ -218,14 +220,22 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
         position: 'relative', aspectRatio: '4/3',
         overflow: 'hidden', background: '#26303f', flexShrink: 0,
       }}>
-        <img
-          src={card.cover}
-          alt={card.title}
-          style={{
-            width: '100%', height: '100%',
-            objectFit: 'cover', objectPosition: card.imgPos, display: 'block',
-          }}
-        />
+        {card.cover ? (
+          <HomeImage
+            src={card.cover}
+            alt={card.title}
+            loading="lazy"
+            decoding="async"
+            style={{
+              width: '100%', height: '100%',
+              objectFit: 'cover', objectPosition: card.imgPos, display: 'block',
+            }}
+          />
+        ) : (
+          <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center' }} aria-hidden="true">
+            <BookOpen size={42} color={GOLD} opacity={0.3} />
+          </div>
+        )}
         {/* bottom fade */}
         <div style={{
           position: 'absolute', inset: 0, pointerEvents: 'none',
@@ -257,25 +267,33 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
         </h4>
 
         {/* instructor */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <img
-            src={card.instructor.photo}
-            alt={card.instructor.name}
-            style={{
-              width: 34, height: 34, borderRadius: '50%',
-              objectFit: 'cover', objectPosition: 'center top',
-              border: '1.5px solid rgba(255,193,7,0.45)', flexShrink: 0,
-            }}
-          />
-          <div>
-            <b style={{ display: 'block', fontFamily: F, fontWeight: 700, fontSize: 12, color: OFF }}>
-              {card.instructor.name}
-            </b>
-            <span style={{ fontFamily: F, fontSize: 10, color: 'rgba(252,251,251,0.55)' }}>
-              {card.instructor.role}
-            </span>
+        {(card.instructor.photo || card.instructor.name) && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {card.instructor.photo && (
+              <HomeImage
+                src={card.instructor.photo}
+                alt={card.instructor.name}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: 34, height: 34, borderRadius: '50%',
+                  objectFit: 'cover', objectPosition: 'center top',
+                  border: '1.5px solid rgba(255,193,7,0.45)', flexShrink: 0,
+                }}
+              />
+            )}
+            <div>
+              <b style={{ display: 'block', fontFamily: F, fontWeight: 700, fontSize: 12, color: OFF }}>
+                {card.instructor.name}
+              </b>
+              {card.instructor.role && (
+                <span style={{ fontFamily: F, fontSize: 10, color: 'rgba(252,251,251,0.55)' }}>
+                  {card.instructor.role}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* price + duration */}
         <div style={{
@@ -310,7 +328,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            سجل الآن <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            اكتشف الدورة <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </Link>
         ) : (
           <a
@@ -327,7 +345,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            سجل الآن <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            اكتشف الدورة <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </a>
         )}
       </div>
@@ -369,7 +387,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            عرض التفاصيل والتسجيل <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </Link>
         ) : (
           <a
@@ -384,7 +402,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            سجل الآن في الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </a>
         )}
       </div>
@@ -407,19 +425,26 @@ export default function CoursesSection() {
     .sort((a, b) => a.displayOrder - b.displayOrder)[0]?.slug ?? FEATURED.slug;
   const liveFeatured = liveBySlug.get(liveFeaturedSlug);
 
+  const featuredIsCurated = liveFeatured?.slug === FEATURED.slug;
   const featured = liveFeatured ? {
     ...FEATURED,
     slug:  liveFeatured.slug,
     title: liveFeatured.nameAr,
-    desc:  liveFeatured.shortDescription ?? FEATURED.desc,
-    type:  modeBadge(liveFeatured, true) || FEATURED.type,
-    cover: liveFeatured.imageUrl ?? FEATURED.cover,
+    level: liveFeatured.level === 'advanced' ? 'المستوى المتقدّم' : 'مبتدئ إلى متوسط',
+    desc:  liveFeatured.shortDescription ?? (featuredIsCurated ? FEATURED.desc : ''),
+    type:  modeBadge(liveFeatured, true) || (featuredIsCurated ? FEATURED.type : ''),
+    cover: featuredIsCurated && (!liveFeatured.imageUrl || liveFeatured.imageUrl === '/course-covers/voiceover.jpg')
+      ? FEATURED.cover
+      : liveFeatured.imageUrl ?? '',
+    imgPos: featuredIsCurated ? FEATURED.imgPos : 'center',
+    trainers: featuredIsCurated ? FEATURED.trainers : [],
+    trainerLine: featuredIsCurated ? FEATURED.trainerLine : '',
     onsiteEnabled:  liveFeatured.onsiteEnabled,
     liveEnabled:    liveFeatured.liveEnabled,
     onsitePrice:    liveFeatured.onsitePriceJOD,
     livePrice:      liveFeatured.livePriceUSD,
-    onsiteDuration: durationLine({ ...liveFeatured, onsiteEnabled: true, liveEnabled: false }) || FEATURED.onsiteDuration,
-    liveDuration:   durationLine({ ...liveFeatured, onsiteEnabled: false, liveEnabled: true }) || FEATURED.liveDuration,
+    onsiteDuration: durationLine({ ...liveFeatured, onsiteEnabled: true, liveEnabled: false }) || (featuredIsCurated ? FEATURED.onsiteDuration : ''),
+    liveDuration:   durationLine({ ...liveFeatured, onsiteEnabled: false, liveEnabled: true }) || (featuredIsCurated ? FEATURED.liveDuration : ''),
   } : { ...FEATURED, onsiteEnabled: true, liveEnabled: true, onsitePrice: 218, livePrice: 150 };
 
   // Grid: all active, non-excluded courses (the hero's course included, same
@@ -427,8 +452,8 @@ export default function CoursesSection() {
   // Deliberately NOT excluding the featured slug — doing so caused a grid
   // card to disappear the instant the live fetch resolved (layout shift).
   const gridSlugs = liveCourses.length
-    ? eligible.slice().sort((a, b) => a.displayOrder - b.displayOrder).map(c => c.slug)
-    : GRID.map(c => c.slug);
+    ? eligible.filter(c => c.slug !== 'voiceover').slice().sort((a, b) => a.displayOrder - b.displayOrder).map(c => c.slug)
+    : GRID.filter(c => !EXCLUDED_FROM_GRID.has(c.slug)).map(c => c.slug);
   const grid: GCard[] = gridSlugs.map(slug => {
     const base = GRID.find(c => c.slug === slug);
     const live = liveBySlug.get(slug);
@@ -439,7 +464,9 @@ export default function CoursesSection() {
         searchData: live.nameAr, outcomes: [],
       }),
       title:    live.nameAr,
-      cover:    live.imageUrl ?? base?.cover ?? '',
+      // Curated cards can supply a specific campaign image. Keep that artwork
+      // ahead of a generic image left on the course record.
+      cover:    base?.cover ?? live.imageUrl ?? '',
       badge:    modeBadge(live, false) || base?.badge || '',
       price:    priceLine(live) || base?.price || '',
       duration: durationLine(live) || base?.duration || '',
@@ -560,33 +587,37 @@ export default function CoursesSection() {
             </p>
 
             {/* trainer row — overlapping avatars */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginTop: 2 }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
-                {featured.trainers.map((t, i) => (
-                  <img
-                    key={i}
-                    src={t.photo}
-                    alt={t.name}
-                    style={{
-                      width: 46, height: 46, borderRadius: '50%',
-                      objectFit: 'cover', objectPosition: 'center top',
-                      border: '2px solid #313d54',
-                      boxShadow: '0 3px 10px rgba(0,0,0,0.45)',
-                      marginInlineStart: i > 0 ? -14 : 0,
-                      flexShrink: 0,
-                    }}
-                  />
-                ))}
+            {featured.trainers.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginTop: 2 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                  {featured.trainers.map((t, i) => (
+                    <HomeImage
+                      key={i}
+                      src={t.photo}
+                      alt={t.name}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: 46, height: 46, borderRadius: '50%',
+                        objectFit: 'cover', objectPosition: 'center top',
+                        border: '2px solid #313d54',
+                        boxShadow: '0 3px 10px rgba(0,0,0,0.45)',
+                        marginInlineStart: i > 0 ? -14 : 0,
+                        flexShrink: 0,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div>
+                  <b style={{ display: 'block', fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF }}>
+                    بإشراف نخبة من أفضل المدربين
+                  </b>
+                  <span style={{ fontFamily: F, fontSize: 12.5, color: 'rgba(252,251,251,0.60)' }}>
+                    {featured.trainerLine}
+                  </span>
+                </div>
               </div>
-              <div>
-                <b style={{ display: 'block', fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF }}>
-                  بإشراف نخبة من أفضل المدربين
-                </b>
-                <span style={{ fontFamily: F, fontSize: 12.5, color: 'rgba(252,251,251,0.60)' }}>
-                  {featured.trainerLine}
-                </span>
-              </div>
-            </div>
+            )}
 
             {/* footer: mode rows + CTA */}
             <div style={{
@@ -656,23 +687,31 @@ export default function CoursesSection() {
                 onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'translateY(-2px)')}
                 onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'none')}
               >
-                سجل الآن <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+                اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
               </Link>
             </div>
           </div>
 
           {/* ── image column (left in RTL) ── */}
           <div style={{ position: 'relative', minHeight: 330 }} className="ch-media-col">
-            <img
-              src={featured.cover}
-              alt={featured.title}
-              style={{
-                position: 'absolute', inset: 0,
-                width: '100%', height: '100%',
-                objectFit: 'cover', objectPosition: featured.imgPos ?? 'center top',
-                display: 'block',
-              }}
-            />
+            {featured.cover ? (
+              <HomeImage
+                src={featured.cover}
+                alt={featured.title}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  position: 'absolute', inset: 0,
+                  width: '100%', height: '100%',
+                  objectFit: 'cover', objectPosition: featured.imgPos ?? 'center top',
+                  display: 'block',
+                }}
+              />
+            ) : (
+              <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: '#26303f' }} aria-hidden="true">
+                <BookOpen size={64} color={GOLD} opacity={0.28} />
+              </div>
+            )}
             {/* gradient fade toward text (rightward in RTL) */}
             <div style={{
               position: 'absolute', inset: 0, pointerEvents: 'none',

@@ -13,18 +13,19 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 // ── Mock DB ────────────────────────────────────────────────────────────────
 // Short courses (everything not in the static COHORT_CATALOG) are validated
 // live against the `cohorts` table — simulate it holding exactly these
-// known (id, courseSlug, mode) triples.
+// known (id, courseSlug, mode, level, trackSlug) tuples.
 const KNOWN_DB_COHORTS = new Set([
-  "137:voiceover:onsite", "138:voiceover:live",
-  "202:presenter:onsite", "201:public-speaking:onsite", "203:arabic-language:live",
+  "137:voiceover:onsite:beginner:", "138:voiceover:live:beginner:",
+  "407:voiceover:onsite:advanced:documentary", "403:voiceover:live:advanced:documentary",
+  "202:presenter:onsite::", "201:public-speaking:onsite::", "203:arabic-language:live::",
 ]);
 vi.mock("@workspace/db", () => ({
   db:   { select: vi.fn(), insert: vi.fn(), update: vi.fn() },
   pool: {
     query: vi.fn(async (sql: string, params?: unknown[]) => {
       if (typeof sql === "string" && sql.includes("FROM cohorts") && params) {
-        const [cohortId, courseSlug, mode] = params;
-        return KNOWN_DB_COHORTS.has(`${cohortId}:${courseSlug}:${mode}`)
+        const [cohortId, courseSlug, mode, level, trackSlug] = params;
+        return KNOWN_DB_COHORTS.has(`${cohortId}:${courseSlug}:${mode}:${level ?? ""}:${trackSlug ?? ""}`)
           ? { rows: [{ ok: 1 }] }
           : { rows: [] };
       }
@@ -72,6 +73,7 @@ vi.mock("../../lib/whatsapp.js", () => ({
 
 // ── Import under test ──────────────────────────────────────────────────────
 import { onPaymentIntentSucceeded } from "../checkout.js";
+import { createOrderWithSeat } from "../../lib/orderUtils.js";
 import { validateCohort, COHORT_CATALOG } from "../../lib/pricing.js";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -126,6 +128,8 @@ describe("validateCohort — server catalog guard", () => {
   it("accepts short-course triples validated live against the cohorts table", async () => {
     await expect(validateCohort("voiceover",       "onsite", 137)).resolves.toBe(137);
     await expect(validateCohort("voiceover",       "live",   138)).resolves.toBe(138);
+    await expect(validateCohort("voiceover-advanced", "onsite", 407, "documentary")).resolves.toBe(407);
+    await expect(validateCohort("voiceover-advanced", "live", 403, "documentary")).resolves.toBe(403);
     await expect(validateCohort("presenter",       "onsite", 202)).resolves.toBe(202);
     await expect(validateCohort("public-speaking", "onsite", 201)).resolves.toBe(201);
     await expect(validateCohort("arabic-language", "live",   203)).resolves.toBe(203);
@@ -153,6 +157,18 @@ describe("validateCohort — server catalog guard", () => {
 
   it("rejects presenter cohort (202) used against voiceover", async () => {
     await expect(validateCohort("voiceover", "onsite", 202)).rejects.toThrow("COHORT_MISMATCH");
+  });
+
+  it("keeps beginner and advanced voiceover cohorts in their own priced tracks", async () => {
+    await expect(validateCohort("voiceover", "onsite", 407)).rejects.toThrow("COHORT_MISMATCH");
+    await expect(validateCohort("voiceover", "live", 403)).rejects.toThrow("COHORT_MISMATCH");
+    await expect(validateCohort("voiceover-advanced", "onsite", 137, "documentary")).rejects.toThrow("COHORT_MISMATCH");
+    await expect(validateCohort("voiceover-advanced", "live", 138, "documentary")).rejects.toThrow("COHORT_MISMATCH");
+  });
+
+  it("requires the correct specialization for every advanced cohort", async () => {
+    await expect(validateCohort("voiceover-advanced", "live", 403)).rejects.toThrow("TRACK_REQUIRED");
+    await expect(validateCohort("voiceover-advanced", "live", 403, "dubbing")).rejects.toThrow("COHORT_MISMATCH");
   });
 
   it("covers every masterclass catalog entry without throwing for its correct pairs", async () => {
@@ -212,6 +228,39 @@ describe("onPaymentIntentSucceeded — happy path (deposit, onsite)", () => {
 // ══════════════════════════════════════════════════════════════
 // 3. onPaymentIntentSucceeded — idempotency
 // ══════════════════════════════════════════════════════════════
+
+describe("voice Masterclass USD order recording", () => {
+  afterEach(() => vi.clearAllMocks());
+  for (const mode of ["onsite", "live"]) {
+    for (const plan of ["deposit", "full"]) {
+      it(`persists ${mode}/${plan} with USD installments and no JOD debt`, async () => {
+        const { db } = await import("@workspace/db");
+        vi.mocked(db.select).mockReturnValue({
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
+          }),
+        } as any);
+        await onPaymentIntentSucceeded(makePaymentIntent({
+          courseSlug: "masar-soti", mode, plan,
+          totalJOD: "0", totalUSD: plan === "deposit" ? "750" : "700",
+          chargeUSD: plan === "deposit" ? "250" : "700",
+        }));
+        expect(createOrderWithSeat).toHaveBeenLastCalledWith(expect.objectContaining({
+          mode, plan, totalJOD: 0, paidJOD: 0, remainingJOD: 0,
+          chargedUsd: plan === "deposit" ? 250 : 700,
+          status: plan === "deposit" ? "deposit_paid" : "paid_full",
+          installments: plan === "deposit"
+            ? [
+                expect.objectContaining({ amountUSD: 250, paidAt: expect.any(String) }),
+                expect.objectContaining({ amountUSD: 250, paidAt: null }),
+                expect.objectContaining({ amountUSD: 250, paidAt: null }),
+              ]
+            : [expect.objectContaining({ amountUSD: 700, paidAt: expect.any(String) })],
+        }));
+      });
+    }
+  }
+});
 
 describe("onPaymentIntentSucceeded — idempotency guard", () => {
   afterEach(() => { vi.clearAllMocks(); });

@@ -17,14 +17,16 @@ function orderName(o: Order) {
 }
 function orderPhone(o: Order) { return o.phone ?? o.customer?.phone ?? ''; }
 function orderEmail(o: Order) { return o.email ?? o.customer?.email ?? ''; }
+function isVoiceUSD(o: Order) { return o.courseSlug === 'masar-soti' && o.totalJOD === 0 && o.totalUSD > 0; }
+function remainingUSD(o: Order) { return Math.max(0, o.totalUSD - Number(o.chargedUsd ?? 0)); }
 
 function waTemplates(o: Order) {
   const name = o.firstName ?? o.customer?.firstName ?? '';
   const course = COURSE_NAMES[o.courseSlug] ?? o.courseSlug;
-  const rem = o.remainingJOD ?? 0;
+  const rem = isVoiceUSD(o) ? remainingUSD(o) : o.remainingJOD ?? 0;
   return [
     { label: '📋 تأكيد التسجيل', text: `أهلاً ${name} 🎉\nتمّ تأكيد تسجيلك في ${course} بنجاح!\nرقم طلبك: ${o.id}\nإذا كان لديك أيّ استفسار لا تتردّد في التواصل معنا.` },
-    { label: '💳 تذكير بالدفعة', text: `أهلاً ${name}،\nنذكّركم بأنّ لديكم دفعة متبقّية بقيمة ${rem} دينار أردني لطلب رقم ${o.id}.\nنرجو ترتيب الدفع في أقرب وقت ممكن. شكراً!` },
+    { label: '💳 تذكير بالدفعة', text: `أهلاً ${name}،\nنذكّركم بأنّ لديكم دفعة متبقّية بقيمة ${rem} ${isVoiceUSD(o) ? 'دولار أمريكي' : 'دينار أردني'} لطلب رقم ${o.id}.\nنرجو ترتيب الدفع في أقرب وقت ممكن. شكراً!` },
     { label: '📅 تذكير بموعد الدورة', text: `أهلاً ${name} 👋\nنذكّركم بأنّ موعد دورة ${course} على وشك البدء.\nنتطلّع إلى رؤيتكم!` },
   ].map(t => ({ ...t, href: waLink(orderPhone(o), t.text) }));
 }
@@ -232,7 +234,7 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
         <td>{COURSE_NAMES[o.courseSlug] ?? o.courseSlug} · {o.mode === 'onsite' ? 'حضوري' : 'مباشر'}</td>
         <td className="num">#{o.cohortId}</td>
         <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge></td>
-        <td>{(o.remainingJOD ?? 0) > 0 ? <span style={{ color: '#F0918A', fontWeight: 700 }}><span className="num">{o.remainingJOD}</span> د.أ</span> : '—'}</td>
+        <td>{isVoiceUSD(o) ? <span className="num" dir="ltr">${remainingUSD(o)} USD</span> : (o.remainingJOD ?? 0) > 0 ? <span style={{ color: '#F0918A', fontWeight: 700 }}><span className="num">{o.remainingJOD}</span> د.أ</span> : '—'}</td>
         <td>{fmtDate(o.createdAt)}</td>
         <td>{isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</td>
       </tr>
@@ -243,8 +245,9 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
               <div><div className="dl">الهاتف</div><div className="dv num" style={{ direction: 'ltr', textAlign: 'right' }}>{orderPhone(o) || '—'}</div></div>
               <div><div className="dl">البريد</div><div className="dv" style={{ direction: 'ltr', textAlign: 'right' }}>{email || '—'}</div></div>
               <div><div className="dl">الدولة</div><div className="dv">{o.country ?? o.customer?.country ?? '—'}</div></div>
-              <div><div className="dl">الإجمالي</div><div className="dv num">{o.mode === 'live' ? `$${o.totalUSD}` : `${o.totalJOD} د.أ`}</div></div>
-              <div><div className="dl">المدفوع</div><div className="dv num">{o.mode === 'live' ? `$${o.totalUSD}` : `${o.paidJOD} د.أ`}</div></div>
+              <div><div className="dl">الإجمالي</div><div className="dv num">{isVoiceUSD(o) || o.mode === 'live' ? `$${o.totalUSD}` : `${o.totalJOD} د.أ`}</div></div>
+              <div><div className="dl">المدفوع</div><div className="dv num">{isVoiceUSD(o) ? `$${o.chargedUsd}` : o.mode === 'live' ? `$${o.totalUSD}` : `${o.paidJOD} د.أ`}</div></div>
+              {isVoiceUSD(o) && <div><div className="dl">نوع الدفع</div><div className="dv">{o.plan === 'deposit' ? 'عربون (deposit)' : 'كامل (full)'}</div></div>}
               {o.discountCode && <div><div className="dl">كود الخصم</div><div className="dv num">{o.discountCode}</div></div>}
             </div>
 
@@ -255,7 +258,7 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
                 {o.installments.map(inst => (
                   <div key={inst.seq} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7, fontSize: 13, flexWrap: 'wrap' }}>
                     <span className="num" style={{ fontWeight: 700 }}>#{inst.seq}</span>
-                    <span className="num" style={{ color: 'var(--t3)' }}>{inst.amountJOD} د.أ</span>
+                    <span className="num" style={{ color: 'var(--t3)' }}>{inst.amountUSD !== undefined ? `$${inst.amountUSD} USD` : `${inst.amountJOD} د.أ`}</span>
                     <span style={{ color: 'var(--t4)' }}>{inst.method === 'stripe' ? 'Stripe' : inst.method === 'cash' ? 'نقداً' : 'تحويل'}</span>
                     {inst.paidAt
                       ? <span style={{ color: '#6FD79B', fontWeight: 700 }}>✓ {fmtDate(inst.paidAt)}</span>

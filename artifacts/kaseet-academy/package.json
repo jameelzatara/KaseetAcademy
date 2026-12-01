@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts && node prerender.mjs",
+    "build": "vite build --config vite.config.ts && node prerender.mjs && node validate-seo.mjs && node compress.mjs",
+    "validate:seo": "node validate-seo.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -81,6 +82,8 @@
   "dependencies": {
     "@stripe/react-stripe-js": "^6.8.1",
     "@stripe/stripe-js": "^9.13.0",
+    "compression": "^1.8.2",
+    "express": "^5.2.1",
     "gray-matter": "^4.0.3",
     "marked": "^18.0.9"
   }

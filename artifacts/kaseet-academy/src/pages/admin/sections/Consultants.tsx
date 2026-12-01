@@ -6,7 +6,10 @@ import { Modal, Field, StatusBadge, KpiCard, TableCard, useToast } from '../comp
 import { useAdminAuth } from '../context';
 import type { ConsultantPerformance, ConsultantAccount } from '@workspace/admin-types';
 
-const emptyForm = { name: '', email: '', password: '', isActive: true };
+type StaffRole = 'consultant' | 'admin' | 'sound_engineer';
+const ROLE_LABEL: Record<StaffRole, string> = { consultant: 'مستشار', admin: 'مدير', sound_engineer: 'مهندس صوت' };
+const emptyForm = { name: '', email: '', password: '', isActive: true, role: 'consultant' as StaffRole };
+const roleOf = (a: unknown): StaffRole => { const r = (a as { role?: string } | undefined)?.role; return r === 'admin' || r === 'sound_engineer' ? r : 'consultant'; };
 
 export default function Consultants() {
   const { user } = useAdminAuth();
@@ -34,10 +37,10 @@ export default function Consultants() {
     if (modal?.mode === 'new' && !form.password) { setErr('كلمة المرور مطلوبة'); return; }
     try {
       if (modal?.mode === 'new') {
-        await api('/admin/consultants', { method: 'POST', body: { name: form.name.trim(), email: form.email.trim(), password: form.password } });
-        toast('أُضيفت المستشارة');
+        await api('/admin/consultants', { method: 'POST', body: { name: form.name.trim(), email: form.email.trim(), password: form.password, role: form.role } });
+        toast('أُضيف الحساب');
       } else if (modal?.mode === 'edit') {
-        const body: any = { name: form.name.trim(), email: form.email.trim(), isActive: form.isActive };
+        const body: any = { name: form.name.trim(), email: form.email.trim(), isActive: form.isActive, role: form.role };
         if (form.password) body.password = form.password;
         await api(`/admin/consultants/${modal.row.id}`, { method: 'PUT', body });
         toast('حُدّثت البيانات');
@@ -70,22 +73,23 @@ export default function Consultants() {
   return (
     <>
       <TableCard
-        title="أداء المستشارين"
+        title="الفريق والحسابات"
         loading={loading}
-        empty={!loading && rows.length === 0 && 'لا مستشارين بعد'}
+        empty={!loading && rows.length === 0 && 'لا حسابات بعد'}
         actions={<>
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
-          <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => { setForm(emptyForm); setErr(''); setModal({ mode: 'new' }); }}><Plus size={14} /> مستشارة جديدة</button>
+          <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => { setForm(emptyForm); setErr(''); setModal({ mode: 'new' }); }}><Plus size={14} /> حساب جديد</button>
         </>}
       >
         <table>
           <thead><tr>
-            <th>الاسم</th><th>البريد</th><th>الطلبات المُحالة</th><th>آخر 30 يوماً</th><th>الإيرادات</th><th>نسبة التحويل</th><th>أكثر دورة</th><th>الحالة</th><th />
+            <th>الاسم</th><th>الدور</th><th>البريد</th><th>الطلبات المُحالة</th><th>آخر 30 يوماً</th><th>الإيرادات</th><th>نسبة التحويل</th><th>أكثر دورة</th><th>الحالة</th><th />
           </tr></thead>
           <tbody>
             {rows.map(r => (
               <tr key={r.id}>
                 <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{r.name}</td>
+                <td><StatusBadge tone={roleOf(accounts.find(a => a.id === r.id)) === 'sound_engineer' ? 'gold' : roleOf(accounts.find(a => a.id === r.id)) === 'admin' ? 'violet' : 'blue'}>{ROLE_LABEL[roleOf(accounts.find(a => a.id === r.id))]}</StatusBadge></td>
                 <td style={{ direction: 'ltr', textAlign: 'right' }}>{email(r.id)}</td>
                 <td className="num">{r.ordersAll}</td>
                 <td className="num">{r.orders30d}</td>
@@ -96,7 +100,7 @@ export default function Consultants() {
                 <td>
                   <button className="ka-icon-btn" title="تعديل" onClick={() => {
                     const acct = accounts.find(a => a.id === r.id);
-                    setForm({ name: r.name, email: acct?.email ?? '', password: '', isActive: r.isActive });
+                    setForm({ name: r.name, email: acct?.email ?? '', password: '', isActive: r.isActive, role: roleOf(acct) });
                     setErr('');
                     setModal({ mode: 'edit', row: acct ?? { id: r.id, name: r.name, email: '', isActive: r.isActive } });
                   }}><Pencil size={14} /></button>
@@ -108,21 +112,28 @@ export default function Consultants() {
       </TableCard>
 
       {modal && (
-        <Modal title={modal.mode === 'new' ? 'مستشارة جديدة' : `تعديل: ${modal.mode === 'edit' ? modal.row.name : ''}`} onClose={() => setModal(null)} width={440}>
+        <Modal title={modal.mode === 'new' ? 'حساب جديد' : `تعديل: ${modal.mode === 'edit' ? modal.row.name : ''}`} onClose={() => setModal(null)} width={440}>
           {err && <div className="ka-form-err">{err}</div>}
           <Field label="الاسم"><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></Field>
+          <Field label="الدور">
+            <select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value as StaffRole }))}>
+              <option value="consultant">مستشار (الطلبات والإحالات)</option>
+              <option value="sound_engineer">مهندس صوت (مشاريع التخرّج فقط)</option>
+              <option value="admin">مدير (صلاحيات كاملة)</option>
+            </select>
+          </Field>
           <Field label="البريد الإلكتروني"><input type="email" dir="ltr" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} /></Field>
-          <Field label={modal.mode === 'new' ? 'كلمة المرور' : 'كلمة مرور جديدة (اتركيها فارغة للإبقاء)'}>
+          <Field label={modal.mode === 'new' ? 'كلمة المرور' : 'كلمة مرور جديدة (اتركها فارغة للإبقاء)'}>
             <input type="password" dir="ltr" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} />
           </Field>
           {modal.mode === 'edit' && (
             <div className="ka-checkbox-row">
               <input type="checkbox" id="cActive" checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} />
-              <label htmlFor="cActive">الحساب فعّال (يمكنها تسجيل الدخول)</label>
+              <label htmlFor="cActive">الحساب فعّال (يمكنه تسجيل الدخول)</label>
             </div>
           )}
           <div className="ka-form-actions">
-            <button className="ka-btn ka-btn--violet" style={{ flex: 1, justifyContent: 'center' }} onClick={save}>✓ حفظ</button>
+            <button className="ka-btn ka-btn--violet" style={{ flex: 1, justifyContent: 'center' }} onClick={save}>حفظ</button>
             <button className="ka-btn ka-btn--ghost" onClick={() => setModal(null)}>إلغاء</button>
           </div>
         </Modal>

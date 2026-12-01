@@ -7,11 +7,40 @@ export interface StripeCredentials {
   webhookSecret?: string;
 }
 
+function keyMode(key: string | undefined): "test" | "live" | null {
+  if (key?.startsWith("sk_test_") || key?.startsWith("pk_test_")) return "test";
+  if (key?.startsWith("sk_live_") || key?.startsWith("pk_live_")) return "live";
+  return null;
+}
+
+function credentialsFromEnvironment(): StripeCredentials | null {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+  const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY?.trim();
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+
+  if (!secretKey && !publishableKey && !webhookSecret) return null;
+  if (!secretKey) {
+    throw new Error("STRIPE_SECRET_KEY is required when Stripe environment secrets are configured");
+  }
+
+  const secretMode = keyMode(secretKey);
+  const publishableMode = keyMode(publishableKey);
+  if (secretMode && publishableMode && secretMode !== publishableMode) {
+    throw new Error(`Stripe key modes do not match (${secretMode} secret, ${publishableMode} publishable)`);
+  }
+
+  return { secretKey, publishableKey, webhookSecret };
+}
+
 /**
- * Fetches Stripe credentials from Replit connection API.
- * Not cached — tokens can rotate.
+ * Reads Stripe credentials from Replit Secrets first.
+ * The connector fallback remains for older workspaces that have not migrated
+ * their Stripe keys to STRIPE_* environment secrets yet.
  */
 export async function getStripeCredentials(): Promise<StripeCredentials> {
+  const environmentCredentials = credentialsFromEnvironment();
+  if (environmentCredentials) return environmentCredentials;
+
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY
@@ -21,7 +50,7 @@ export async function getStripeCredentials(): Promise<StripeCredentials> {
 
   if (!hostname || !xReplitToken) {
     throw new Error(
-      "Missing Replit environment variables. Ensure the Stripe integration is connected.",
+      "Stripe credentials are missing. Set STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, and STRIPE_WEBHOOK_SECRET in Secrets.",
     );
   }
 
@@ -42,7 +71,8 @@ export async function getStripeCredentials(): Promise<StripeCredentials> {
   const data = await resp.json() as { items?: Array<{ settings?: Record<string, string> }> };
   const settings = data.items?.[0]?.settings;
 
-  // Replit Stripe connector stores keys as `secret` and `publishable`
+  // Legacy connector names are retained for workspaces that still use the
+  // Stripe integration instead of STRIPE_* environment secrets.
   const secretKey = settings?.secret_key ?? settings?.secret;
   if (!secretKey) {
     throw new Error(

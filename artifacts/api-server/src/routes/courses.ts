@@ -13,6 +13,7 @@ const router = Router();
 // ordered by display_order so admins control card sequence.
 router.get("/courses", async (_req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store");
     const { rows } = await pool.query<{
       slug: string;
       name_ar: string;
@@ -34,7 +35,7 @@ router.get("/courses", async (_req, res) => {
               onsite_enabled, onsite_price_jod, onsite_hours, onsite_sessions,
               live_enabled, live_price_usd, live_hours, live_sessions
        FROM courses
-       WHERE status = 'active'
+       WHERE status = 'active' AND slug NOT IN ('masar-khataba', 'public-speaking')
        ORDER BY display_order ASC, id ASC`
     );
     res.json({
@@ -64,17 +65,34 @@ router.get("/courses", async (_req, res) => {
 
 router.get("/courses/:slug", async (req, res) => {
   const { slug } = req.params;
+  if (slug === "masar-khataba" || slug === "public-speaking") {
+    res.status(404).json({ error: "الدورة غير متاحة" });
+    return;
+  }
   try {
+    res.setHeader("Cache-Control", "no-store");
     const { rows } = await pool.query<{
       slug: string;
+      name_ar: string;
+      level: string;
+      image_url: string | null;
+      short_description: string | null;
       onsite_enabled: boolean;
       onsite_price_jod: number | null;
+      onsite_hours: number | null;
+      onsite_sessions: number | null;
+      onsite_capacity: number | null;
       live_enabled: boolean;
       live_price_usd: number | null;
+      live_hours: number | null;
+      live_sessions: number | null;
+      live_capacity: number | null;
     }>(
-      `SELECT slug, onsite_enabled, onsite_price_jod, live_enabled, live_price_usd
+      `SELECT slug, name_ar, level, image_url, short_description,
+              onsite_enabled, onsite_price_jod, onsite_hours, onsite_sessions, onsite_capacity,
+              live_enabled, live_price_usd, live_hours, live_sessions, live_capacity
        FROM courses
-       WHERE slug = $1 AND status != 'archived'`,
+       WHERE slug = $1 AND status = 'active'`,
       [slug]
     );
     if (!rows[0]) {
@@ -84,10 +102,20 @@ router.get("/courses/:slug", async (req, res) => {
     const r = rows[0];
     res.json({
       slug: r.slug,
+      nameAr: r.name_ar,
+      level: r.level,
+      imageUrl: r.image_url,
+      shortDescription: r.short_description,
       onsiteEnabled: r.onsite_enabled,
       onsitePriceJOD: r.onsite_price_jod,
+      onsiteHours: r.onsite_hours,
+      onsiteSessions: r.onsite_sessions,
+      onsiteCapacity: r.onsite_capacity,
       liveEnabled: r.live_enabled,
       livePriceUSD: r.live_price_usd,
+      liveHours: r.live_hours,
+      liveSessions: r.live_sessions,
+      liveCapacity: r.live_capacity,
     });
   } catch (err) {
     console.error("[courses] DB error:", err);

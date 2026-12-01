@@ -15,9 +15,9 @@ import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
 import PaymentModal from '../components/PaymentModal';
 
 import wajeezLogo     from '@assets/wajeez-logo_1785688262989.png';
-import coverMasar     from '@assets/cover_المسار_الاعلامي_1785777356196.png';
+import coverMasar     from '@assets/optimized/media-masterclass-cover-1600.webp';
 import instructorRami from '@assets/رامي_ابو_جبارة_1785777158127.png';
-import instructorRana from '@assets/trainer-rana-azzam_1785692178863.JPG';
+import instructorRana from '@assets/optimized/trainer-rana-900.webp';
 import advisorYaqout  from '@assets/ياقوت_الخشاشنة_المستشارة_1785852509109.jpeg';
 import advisorAya     from '@assets/0_اية_القماز_1786476075148.jpeg';
 
@@ -291,7 +291,6 @@ export default function MasarElamiPage() {
     title: 'ماستركلاس الإعلام والأداء الإعلامي',
     description: 'مسار إعلامي متكامل: 10 محطات، 40 ساعة تدريبية، 8 مشاريع مصوَّرة. تقديم تلفزيوني، صحافة، محتوى، بودكاست، وإنتاج. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
   });
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
   function toggle(i: number) { setOpenIdx(openIdx === i ? null : i); setExpandAll(false); }
   function isOpen(i: number) { return expandAll || openIdx === i; }
@@ -301,7 +300,7 @@ export default function MasarElamiPage() {
   const SH:  React.CSSProperties = { textAlign: 'center', marginBottom: 52, direction: 'rtl' };
 
   return (
-    <div dir="rtl" className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden' }}>
+    <div dir="rtl" className="page-masar-canvas masar-masterclass-page" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden' }}>
       <style>{`
         @keyframes vu-elam { 0%,100%{height:22%} 50%{height:100%} }
         @keyframes elam-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
@@ -357,7 +356,7 @@ export default function MasarElamiPage() {
               </p>
 
               {/* feature cards 2×2 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, marginTop: 24, maxWidth: 500 }}>
+              <div className="masar-hero-facts" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, marginTop: 24, maxWidth: 500 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgba(255,255,255,.04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
                   <Layers size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
                   <b style={{ fontFamily: FP, color: OFF, fontWeight: 700 }}>10</b> محطات تدريبية متسلسلة
@@ -446,7 +445,7 @@ export default function MasarElamiPage() {
               هذه الرحلة لك إذا كنت تريد أن <span style={{ color: GLD }}>...</span>
             </h2>
           </div>
-          <div className="elam-aud-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, maxWidth: 880, margin: '0 auto' }}>
+          <div className="elam-aud-grid masar-audience-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, maxWidth: 880, margin: '0 auto' }}>
             {AUDIENCE_ITEMS.map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 13, background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px' }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: GLD, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
@@ -485,7 +484,7 @@ export default function MasarElamiPage() {
               <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>8 مشاريع</span>
             </div>
             {PORTFOLIO.map((trk, i) => (
-              <div key={trk.n} style={{
+              <div key={trk.n} className="masar-portfolio-row" style={{
                 display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center',
                 padding: '13px 28px', borderBottom: '1px solid rgba(24,32,47,.10)',
                 background: trk.hot ? 'rgba(255,193,7,.10)' : 'transparent',
@@ -499,7 +498,7 @@ export default function MasarElamiPage() {
               </div>
             ))}
             {/* graduation row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center', padding: '14px 28px', background: 'linear-gradient(90deg, rgba(255,193,7,.24), rgba(255,193,7,.08))', borderTop: '1px solid rgba(138,98,0,.28)' }}>
+            <div className="masar-portfolio-row" style={{ display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center', padding: '14px 28px', background: 'linear-gradient(90deg, rgba(255,193,7,.24), rgba(255,193,7,.08))', borderTop: '1px solid rgba(138,98,0,.28)' }}>
               <span style={{ fontFamily: FP, fontSize: 15, fontWeight: 700, color: '#8A6200' }}>★</span>
               <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: '#8A6200' }}>مشروع التخرّج · فيلم إعلامي مكتمل</span>
               <span style={{ fontFamily: F, fontSize: 11.5, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.08)', padding: '3px 11px', borderRadius: 999, textAlign: 'center' }}>التخرّج</span>
@@ -587,7 +586,7 @@ export default function MasarElamiPage() {
             <div key={band.label} style={{ maxWidth: 900, margin: '0 auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '4px 0', margin: '18px 0 12px' }}>
                 <div style={{ flex: 1, height: 1, background: CBR }} />
-                <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: MUT, whiteSpace: 'nowrap' }}>
+                <span className="masar-phase-label" style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: MUT, whiteSpace: 'nowrap' }}>
                   {band.label} · <span style={{ color: band.color }}>{band.sub}</span>
                 </span>
                 <div style={{ flex: 1, height: 1, background: CBR }} />

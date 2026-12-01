@@ -8,6 +8,9 @@ import blogRouter from "./blog";
 import ratesRouter from "./rates";
 import voiceEvaluationRouter from "./voiceEvaluation";
 import coursesRouter from "./courses";
+import applicationsRouter from "./applications";
+import graduationProjectsRouter from "./graduationProjects";
+import voiceBankRouter from "./voiceBank";
 
 const router: IRouter = Router();
 
@@ -18,6 +21,9 @@ router.use(checkoutRouter);
 router.use(blogRouter);
 router.use(ratesRouter);
 router.use(voiceEvaluationRouter);
+router.use(applicationsRouter);
+router.use(graduationProjectsRouter);
+router.use(voiceBankRouter);
 router.use("/admin", adminRouter);
 router.use("/admin", adminSectionsRouter);
 

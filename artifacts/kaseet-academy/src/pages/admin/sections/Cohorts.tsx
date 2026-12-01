@@ -1,39 +1,100 @@
-/** Section 4 — الدفعات والمقاعد. Staff can view; only admin toggles is_open. */
-import { useEffect, useState } from 'react';
-import { RefreshCw, Users, Settings2 } from 'lucide-react';
+/** Section 4 — الدفعات والمقاعد. Staff can view; only admin toggles is_open and manages cohorts. */
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshCw, Users, Pencil, BookOpen, Plus, Trash2, Check } from 'lucide-react';
 import { api, COURSE_NAMES, ORDER_STATUS, fmtDate } from '../api';
-import { Modal, Field, StatusBadge, useToast } from '../components';
+import { Modal, Field, StatusBadge, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
-import { currentCohorts } from '@/data/currentCohorts';
-import type { CohortSeat, Order } from '@workspace/admin-types';
+import type { CohortSeat, Order, Course } from '@workspace/admin-types';
+import Courses from './Courses';
 
-// Current cohort metadata lives in the roster imported from the latest schedule.
-interface CohortMeta { id: number; course: string; mode: string; start_ar: string; days: string; time_ar: string }
+type OperationalCohort = CohortSeat & {
+  courseSlug?: string;
+  level?: 'beginner' | 'advanced';
+  mode?: 'onsite' | 'live';
+  trainer?: string;
+  start?: string;
+  end?: string;
+  days?: string;
+  time24?: string | null;
+  timeAr?: string | null;
+  platform?: string;
+  status?: 'open' | 'running';
+};
 
-const ALL_COHORTS = currentCohorts as CohortMeta[];
+interface FormState {
+  courseSlug: string;
+  level: string;
+  mode: string;
+  trainer: string;
+  start: string;
+  end: string;
+  days: string;
+  time24: string;
+  timeAr: string;
+  platform: string;
+  capacity: string;
+  enrolled: string;
+  isOpen: boolean;
+}
 
-export default function Cohorts() {
+const emptyForm: FormState = {
+  courseSlug: '',
+  level: 'beginner',
+  mode: '',
+  trainer: '',
+  start: '',
+  end: '',
+  days: '',
+  time24: '',
+  timeAr: '',
+  platform: '',
+  capacity: '',
+  enrolled: '0',
+  isOpen: true,
+};
+
+export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
   const { user } = useAdminAuth();
-  const isAdmin = user?.role === 'admin';
   const toast = useToast();
-  const [seats, setSeats] = useState<CohortSeat[]>([]);
+  const [seats, setSeats] = useState<OperationalCohort[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<number | null>(null);
   const [cohortOrders, setCohortOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
-  const [editing, setEditing] = useState<CohortSeat | null>(null);
-  const [editCapacity, setEditCapacity] = useState('');
-  const [editEnrolled, setEditEnrolled] = useState('');
+
+  const [modal, setModal] = useState<{ mode: 'new' } | { mode: 'edit'; cohort: OperationalCohort } | null>(null);
+  const [form, setForm] = useState<FormState>(emptyForm);
   const [editErr, setEditErr] = useState('');
+  const [deleting, setDeleting] = useState<OperationalCohort | null>(null);
+  const [showCourseManager, setShowCourseManager] = useState(false);
 
   const load = () => {
     setLoading(true);
-    api<{ seats: CohortSeat[] }>('/admin/cohorts')
-      .then(d => setSeats(d.seats))
+    Promise.all([
+      api<{ seats: OperationalCohort[] }>('/admin/cohorts'),
+      api<{ courses: Course[] }>('/admin/courses')
+    ])
+      .then(([d1, d2]) => {
+        setSeats(d1.seats);
+        setCourses(d2.courses);
+      })
       .catch(e => toast(e.message, 'err'))
       .finally(() => setLoading(false));
   };
-  useEffect(load, []);
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  // Update available modes when course changes, or clear mode if no longer supported
+  const selectedCourse = courses.find(c => c.slug === form.courseSlug);
+  useEffect(() => {
+    if (selectedCourse && form.mode) {
+      if (form.mode === 'onsite' && !selectedCourse.onsiteEnabled) setForm(f => ({ ...f, mode: '' }));
+      if (form.mode === 'live' && !selectedCourse.liveEnabled) setForm(f => ({ ...f, mode: '' }));
+    }
+  }, [form.courseSlug, courses]);
 
   async function toggleOpen(cohortId: number, isOpen: boolean) {
     try {
@@ -43,27 +104,91 @@ export default function Cohorts() {
     } catch (e: any) { toast(e.message, 'err'); }
   }
 
-  function openEdit(s: CohortSeat) {
-    setEditCapacity(String(s.capacity));
-    setEditEnrolled(String(s.enrolled));
+  function openNew() {
+    setForm({ ...emptyForm });
     setEditErr('');
-    setEditing(s);
+    setModal({ mode: 'new' });
   }
 
-  async function saveEdit() {
-    if (!editing) return;
-    const capacity = Number(editCapacity);
-    const enrolled = Number(editEnrolled);
-    if (!Number.isInteger(capacity) || capacity < 0 || !Number.isInteger(enrolled) || enrolled < 0) {
-      setEditErr('السعة وعدد المسجّلين يجب أن يكونا أرقاماً صحيحة غير سالبة');
-      return;
+  function openEdit(s: OperationalCohort) {
+    setForm({
+      courseSlug: s.courseSlug ?? '',
+      level: s.level ?? 'beginner',
+      mode: s.mode ?? '',
+      trainer: s.trainer ?? '',
+      start: s.start ?? '',
+      end: s.end ?? '',
+      days: s.days ?? '',
+      time24: s.time24 ?? '',
+      timeAr: s.timeAr ?? '',
+      platform: s.platform ?? '',
+      capacity: String(s.capacity ?? ''),
+      enrolled: String(s.enrolled ?? '0'),
+      isOpen: s.isOpen ?? false,
+    });
+    setEditErr('');
+    setModal({ mode: 'edit', cohort: s });
+  }
+
+  async function save() {
+    const capacity = Number(form.capacity);
+    const enrolled = Number(form.enrolled);
+
+    if (!form.courseSlug) return setEditErr('اختر الدورة');
+    if (!form.mode) return setEditErr('اختر النمط');
+    if (!form.trainer.trim()) return setEditErr('اسم المدرب مطلوب');
+    if (!form.start) return setEditErr('تاريخ البدء مطلوب');
+    if (!form.end) return setEditErr('تاريخ الانتهاء مطلوب');
+    if (form.start > form.end) return setEditErr('تاريخ الانتهاء يجب أن يكون بعد تاريخ البدء');
+    if (!form.days.trim()) return setEditErr('أيام الدفعة مطلوبة');
+    if (!form.platform) return setEditErr('المنصة/الموقع مطلوب');
+    if (!Number.isInteger(capacity) || capacity < 1 || !Number.isInteger(enrolled) || enrolled < 0) {
+      return setEditErr('السعة يجب أن تكون رقماً صحيحاً أكبر من صفر، وعدد المسجّلين غير سالب');
     }
+    if (enrolled > capacity) return setEditErr('عدد المسجّلين لا يمكن أن يتجاوز السعة الكلية');
+
+    const body = {
+      courseSlug: form.courseSlug,
+      level: form.level,
+      mode: form.mode,
+      trainer: form.trainer.trim(),
+      start: form.start.trim(),
+      end: form.end.trim(),
+      days: form.days.trim(),
+      time24: form.time24.trim() || null,
+      timeAr: form.timeAr.trim() || null,
+      platform: form.platform.trim(),
+      capacity,
+      enrolled,
+      isOpen: form.isOpen
+    };
+
     try {
-      await api(`/admin/cohorts/${editing.cohortId}/seats`, { method: 'POST', body: { capacity, enrolled } });
-      setSeats(prev => prev.map(s => s.cohortId === editing.cohortId ? { ...s, capacity, enrolled } : s));
-      toast('حُدّثت بيانات الدفعة');
-      setEditing(null);
-    } catch (e: any) { setEditErr(e.message); }
+      if (modal?.mode === 'new') {
+        await api('/admin/cohorts', { method: 'POST', body });
+        toast('تمت إضافة الدفعة بنجاح');
+      } else if (modal?.mode === 'edit') {
+        await api(`/admin/cohorts/${modal.cohort.cohortId}`, { method: 'PUT', body });
+        toast('حُدّثت بيانات الدفعة');
+      }
+      setModal(null);
+      load();
+    } catch (e: any) {
+      setEditErr(e.message);
+    }
+  }
+
+  async function doDelete() {
+    if (!deleting) return;
+    try {
+      await api(`/admin/cohorts/${deleting.cohortId}`, { method: 'DELETE' });
+      toast('حُذفت الدفعة');
+      setDeleting(null);
+      load();
+    } catch (e: any) {
+      toast(e.message, 'err');
+      setDeleting(null);
+    }
   }
 
   async function showOrders(cohortId: number) {
@@ -76,31 +201,68 @@ export default function Cohorts() {
     finally { setOrdersLoading(false); }
   }
 
-  const meta = (id: number) => ALL_COHORTS.find(c => c.id === id);
-  const openMeta = open != null ? meta(open) : null;
+  const orderedSeats = useMemo(() => [...seats].sort((a, b) => {
+    const placement = (seat: OperationalCohort) =>
+      seat.enrolled >= seat.capacity ? 0 : seat.status === 'running' ? 2 : 1;
+    return placement(a) - placement(b) || (a.start ?? '').localeCompare(b.start ?? '');
+  }), [seats]);
+  const openMeta = open != null ? seats.find(c => c.cohortId === open) : null;
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
-        <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            className="ka-btn ka-btn--gold"
+            onClick={() => setShowCourseManager(current => !current)}
+            aria-expanded={showCourseManager}
+          >
+            <BookOpen size={15} /> {showCourseManager ? 'إغلاق إدارة الدورات' : 'إضافة / حذف دورة'}
+          </button>
+          <button className="ka-btn ka-btn--violet" onClick={openNew}>
+            <Plus size={15} /> دفعة جديدة وتحديد المدرب والموعد
+          </button>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
+        </div>
       </div>
+      {showCourseManager && (
+        <section
+          className="ka-card"
+          style={{ marginBottom: 22, padding: 18, borderColor: 'rgba(240, 180, 41, .45)' }}
+          aria-label="إدارة الدورات من قسم الدفعات والمقاعد"
+        >
+          <div style={{ marginBottom: 16 }}>
+            <h3 style={{ margin: 0, color: 'var(--gold)', fontSize: 18 }}>إضافة وتعديل وحذف الدورات</h3>
+            <p style={{ margin: '6px 0 0', color: 'var(--t3)', fontSize: 13 }}>
+              أنشئ الدورة هنا أولاً، ثم اضغط «دفعة جديدة» بالأعلى لتحديد المدرب والمواعيد والسعة.
+            </p>
+          </div>
+          <Courses onCoursesChanged={load} />
+        </section>
+      )}
       {loading ? <div className="ka-empty">جارٍ التحميل…</div> : (
         <div className="ka-grid-cards">
-          {seats.map(s => {
-            const m = meta(s.cohortId);
+          {orderedSeats.map(s => {
             const remaining = s.capacity - s.enrolled;
+            const isSoldOut = remaining <= 0;
+            const courseLabel = s.courseSlug ? (COURSE_NAMES[s.courseSlug] ?? s.courseSlug) : `دفعة #${s.cohortId}`;
             return (
               <div key={s.cohortId} className="ka-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>
-                    {m?.course ?? `دفعة #${s.cohortId}`}
+                    {courseLabel}
                     <span className="num" style={{ color: 'var(--t4)', fontSize: 12, marginInlineStart: 6 }}>#{s.cohortId}</span>
                   </h3>
-                  <StatusBadge tone={s.isOpen ? 'green' : 'gray'}>{s.isOpen ? 'مفتوح' : 'مغلق'}</StatusBadge>
+                  <StatusBadge tone={isSoldOut ? 'gray' : s.status === 'running' ? 'blue' : s.isOpen ? 'green' : 'gray'}>
+                    {isSoldOut ? 'نفدت المقاعد' : s.status === 'running' ? 'جارية' : s.isOpen ? 'مفتوح' : 'مغلق'}
+                  </StatusBadge>
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--t3)', display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 14 }}>
-                  <span>{m ? `${m.mode === 'onsite' ? 'حضوري' : 'مباشر'} · ${m.start_ar}` : '—'}</span>
-                  {m?.days && <span>{m.days} · {m.time_ar}</span>}
+                  <span>{s.mode ? `${s.mode === 'onsite' ? 'حضوري' : 'مباشر'} · ${s.start ?? '—'}` : '—'}</span>
+                  <span>{s.level === 'advanced' ? 'المستوى المتقدم' : 'المستوى التأسيسي'}{s.trainer ? ` · ${s.trainer}` : ''}</span>
+                  {s.days && <span>{s.days} · {s.timeAr ?? '—'}</span>}
                   <span>
                     السعة <b className="num" style={{ color: 'var(--t1)' }}>{s.capacity}</b> ·
                     المسجّلون <b className="num" style={{ color: 'var(--t1)' }}> {s.enrolled}</b> ·
@@ -114,16 +276,15 @@ export default function Cohorts() {
                   <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => showOrders(s.cohortId)}>
                     <Users size={13} /> الطلاب
                   </button>
-                  {isAdmin && (
-                    <button className={`ka-toggle-btn${s.isOpen ? ' is-on' : ''}`} onClick={() => toggleOpen(s.cohortId, !s.isOpen)}>
-                      {s.isOpen ? '✓ التسجيل مفتوح' : 'فتح التسجيل'}
-                    </button>
-                  )}
-                  {isAdmin && (
-                    <button className="ka-icon-btn" title="تعديل السعة وعدد المسجّلين يدوياً" onClick={() => openEdit(s)}>
-                      <Settings2 size={14} />
-                    </button>
-                  )}
+                  <button className={`ka-toggle-btn${s.isOpen ? ' is-on' : ''}`} onClick={() => toggleOpen(s.cohortId, !s.isOpen)}>
+                    {s.isOpen ? <><Check size={13} style={{ marginInlineEnd: 4 }} /> التسجيل مفتوح</> : 'فتح التسجيل'}
+                  </button>
+                  <button className="ka-icon-btn" title="تعديل بيانات الدفعة" onClick={() => openEdit(s)}>
+                    <Pencil size={14} />
+                  </button>
+                  <button className="ka-icon-btn" title="حذف الدفعة" onClick={() => setDeleting(s)}>
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </div>
             );
@@ -133,7 +294,7 @@ export default function Cohorts() {
       )}
 
       {open != null && (
-        <Modal title={`طلاب الدفعة #${open}${openMeta ? ` — ${openMeta.course}` : ''}`} onClose={() => setOpen(null)} width={640}>
+          <Modal title={`طلاب الدفعة #${open}${openMeta?.courseSlug ? ` — ${COURSE_NAMES[openMeta.courseSlug] ?? openMeta.courseSlug}` : ''}`} onClose={() => setOpen(null)} width={640}>
           {ordersLoading ? <div className="ka-empty">جارٍ التحميل…</div>
             : cohortOrders.length === 0 ? <div className="ka-empty">لا طلبات في هذه الدفعة</div>
             : (
@@ -161,24 +322,104 @@ export default function Cohorts() {
         </Modal>
       )}
 
-      {editing && (
+      {modal && (
         <Modal
-          title={`تعديل السعة والمسجّلين — دفعة #${editing.cohortId}`}
-          sub="تصحيح يدوي — استخدميه للتسجيل الحضوري خارج الموقع أو لتصحيح خطأ في العداد."
-          onClose={() => setEditing(null)}
+          title={modal.mode === 'new' ? 'إضافة دفعة جديدة' : `تعديل الدفعة #${modal.cohort.cohortId}`}
+          onClose={() => setModal(null)}
         >
           {editErr && <div className="ka-form-err">{editErr}</div>}
-          <Field label="السعة الكلية">
-            <input type="number" min={0} value={editCapacity} onChange={e => setEditCapacity(e.target.value)} />
-          </Field>
-          <Field label="عدد المسجّلين حالياً" hint="تعديل هذا الرقم يدوياً يغيّر عدد المقاعد المتبقّية الظاهرة للزوّار فوراً.">
-            <input type="number" min={0} value={editEnrolled} onChange={e => setEditEnrolled(e.target.value)} />
-          </Field>
+
+          <div className="ka-grid2">
+            <Field label="الدورة التدريبية">
+              <select value={form.courseSlug} onChange={e => setForm(f => ({ ...f, courseSlug: e.target.value, mode: '' }))}>
+                <option value="">-- اختر الدورة --</option>
+                {courses.filter(c => c.status !== 'archived').map(c => (
+                  <option key={c.slug} value={c.slug}>{c.nameAr}</option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label="المستوى">
+              <select value={form.level} onChange={e => setForm(f => ({ ...f, level: e.target.value }))}>
+                <option value="beginner">مبتدئ لمتوسط</option>
+                <option value="advanced">متقدم</option>
+              </select>
+            </Field>
+          </div>
+
+          <div className="ka-grid2">
+            <Field label="النمط (حضوري / مباشر)">
+              <select value={form.mode} onChange={e => setForm(f => ({ ...f, mode: e.target.value }))} disabled={!form.courseSlug}>
+                <option value="">-- اختر النمط --</option>
+                {selectedCourse?.onsiteEnabled && <option value="onsite">حضوري</option>}
+                {selectedCourse?.liveEnabled && <option value="live">مباشر تفاعلي (Online LIVE)</option>}
+              </select>
+            </Field>
+
+            <Field label="مكان الانعقاد / المنصة">
+              <input value={form.platform} onChange={e => setForm(f => ({ ...f, platform: e.target.value }))} placeholder="استوديو كاسيت / Zoom / Meet" />
+            </Field>
+          </div>
+
+          <div className="ka-grid2">
+            <Field label="المدرب(ون)">
+              <input value={form.trainer} onChange={e => setForm(f => ({ ...f, trainer: e.target.value }))} placeholder="يسار عبده · رنا العزام" />
+            </Field>
+
+            <Field label="الأيام">
+              <input value={form.days} onChange={e => setForm(f => ({ ...f, days: e.target.value }))} placeholder="السبت والاثنين" />
+            </Field>
+          </div>
+
+          <div className="ka-grid2">
+            <Field label="تاريخ البدء">
+              <input type="date" value={form.start} onChange={e => setForm(f => ({ ...f, start: e.target.value }))} />
+            </Field>
+
+            <Field label="تاريخ الانتهاء">
+              <input type="date" value={form.end} onChange={e => setForm(f => ({ ...f, end: e.target.value }))} />
+            </Field>
+          </div>
+
+          <div className="ka-grid2">
+            <Field label="التوقيت (نصي للزوار)">
+              <input value={form.timeAr} onChange={e => setForm(f => ({ ...f, timeAr: e.target.value }))} placeholder="6:00 - 8:00 مساءً" />
+            </Field>
+
+            <Field label="التوقيت (24H لفرز الجدول)">
+              <input type="time" value={form.time24} onChange={e => setForm(f => ({ ...f, time24: e.target.value }))} />
+            </Field>
+          </div>
+
+          <div className="ka-grid2">
+            <Field label="السعة القصوى">
+              <input type="number" min={1} value={form.capacity} onChange={e => setForm(f => ({ ...f, capacity: e.target.value }))} />
+            </Field>
+
+            <Field label="عدد المسجّلين حالياً">
+              <input type="number" min={0} value={form.enrolled} onChange={e => setForm(f => ({ ...f, enrolled: e.target.value }))} />
+            </Field>
+          </div>
+
+          <div className="ka-checkbox-row" style={{ marginTop: 10 }}>
+            <input type="checkbox" id="cOpen" checked={form.isOpen} onChange={e => setForm(f => ({ ...f, isOpen: e.target.checked }))} />
+            <label htmlFor="cOpen">التسجيل مفتوح حالياً لهذه الدفعة</label>
+          </div>
+
           <div className="ka-form-actions">
-            <button className="ka-btn ka-btn--violet" style={{ flex: 1, justifyContent: 'center' }} onClick={saveEdit}>✓ حفظ</button>
-            <button className="ka-btn ka-btn--ghost" onClick={() => setEditing(null)}>إلغاء</button>
+            <button className="ka-btn ka-btn--violet" style={{ flex: 1, justifyContent: 'center' }} onClick={save}>حفظ</button>
+            <button className="ka-btn ka-btn--ghost" onClick={() => setModal(null)}>إلغاء</button>
           </div>
         </Modal>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="حذف الدفعة"
+          message={`سيتم حذف الدفعة #${deleting.cohortId} نهائياً. لا يمكن التراجع عن هذا الإجراء.`}
+          confirmLabel="حذف نهائي" danger
+          onConfirm={doDelete} onCancel={() => setDeleting(null)}
+        />
       )}
     </>
   );

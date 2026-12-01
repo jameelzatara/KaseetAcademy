@@ -9,6 +9,12 @@ Each page file (`CourseVoiceoverPage.tsx`, `CourseBasicsPage.tsx`, `CourseVoiceo
 
 **Why:** Eliminates copy-paste drift. Test: change one token (e.g. installment badge color) in the layout — all 6 pages change automatically.
 
+Operational course fields (name, short description, enabled modes, prices, hours, sessions, and capacities) hydrate from the public course API; wrapper configs are only their outage fallback. Cohorts have no bundled fallback: the live cohort API is their sole source.
+
+**Why:** Static wrapper prices prevented admin edits from appearing, and merging the bundled roster kept deleted cohorts visible.
+
+**How to apply:** Keep curated page content and images in wrappers, but derive purchasable modes and schedule visibility from current database responses with no-store fetching. On cohort API failure, show an unavailable state rather than stale cohorts.
+
 ## Key design decisions
 
 ### cohorts.json mode values

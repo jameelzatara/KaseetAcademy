@@ -11,6 +11,93 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /voices/home:
+    $ref: "./voice-bank.yaml#/paths/~1voices~1home"
+  /voices/{id}/play:
+    $ref: "./voice-bank.yaml#/paths/~1voices~1{id}~1play"
+  /voices:
+    $ref: "./voice-bank.yaml#/paths/~1voices"
+  /admin/voices:
+    $ref: "./voice-bank.yaml#/paths/~1admin~1voices"
+  /admin/voices/{id}:
+    $ref: "./voice-bank.yaml#/paths/~1admin~1voices~1{id}"
+  /graduation-projects:
+    get:
+      operationId: listGraduationProjects
+      responses:
+        "200":
+          description: Published projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraduationProjectList"
+  /admin/graduation-projects:
+    get:
+      operationId: listAdminGraduationProjects
+      responses:
+        "200":
+          description: All projects for owner or sound engineer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraduationProjectList"
+    post:
+      operationId: createGraduationProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GraduationProjectInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraduationProject"
+  /admin/graduation-projects/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    patch:
+      operationId: updateGraduationProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GraduationProjectUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraduationProject"
+    delete:
+      operationId: deleteGraduationProject
+      responses:
+        "200":
+          description: Deleted
+  /admin/graduation-projects/upload-url:
+    post:
+      operationId: requestGraduationUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GraduationUploadInput"
+      responses:
+        "200":
+          description: Signed upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraduationUpload"
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +113,76 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    VoiceSegment:
+      type: object
+      required: [label, startSeconds]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 60 }
+        startSeconds: { type: number, minimum: 0, maximum: 86400 }
+    GraduationProjectInput:
+      type: object
+      required: [title, studentName, audioUrl, published]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        studentName: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, maxLength: 100 }
+        description: { type: string, maxLength: 3000 }
+        audioUrl: { type: string }
+        coverUrl: { type: [string, "null"] }
+        published: { type: boolean }
+        durationSeconds: { type: [number, "null"], exclusiveMinimum: 0, maximum: 86400 }
+        accent: { type: string, enum: [gold, orange, red, cream] }
+        segments:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/VoiceSegment"
+    GraduationProjectUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        studentName: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, maxLength: 100 }
+        description: { type: string, maxLength: 3000 }
+        audioUrl: { type: string }
+        coverUrl: { type: [string, "null"] }
+        published: { type: boolean }
+        durationSeconds: { type: [number, "null"], exclusiveMinimum: 0, maximum: 86400 }
+        accent: { type: string, enum: [gold, orange, red, cream] }
+        segments:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/VoiceSegment"
+    GraduationProject:
+      allOf:
+        - $ref: "#/components/schemas/GraduationProjectInput"
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: integer }
+            createdAt: { type: string }
+    GraduationProjectList:
+      type: object
+      required: [projects]
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraduationProject"
+    GraduationUploadInput:
+      type: object
+      required: [name, contentType, size]
+      properties:
+        name: { type: string }
+        contentType: { type: string }
+        size: { type: integer }
+    GraduationUpload:
+      type: object
+      required: [uploadUrl, objectPath]
+      properties:
+        uploadUrl: { type: string }
+        objectPath: { type: string }
     HealthStatus:
       type: object
       properties:

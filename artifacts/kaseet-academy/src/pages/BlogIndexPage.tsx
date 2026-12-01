@@ -59,7 +59,6 @@ export default function BlogIndexPage() {
     description: 'مقالات عملية من داخل الاستوديو — عن المهارة، والمعدّات، والسوق، ومن أين تبدأ.',
   });
 
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, []);
 
   const search     = useSearch();
   const params     = new URLSearchParams(search);

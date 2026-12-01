@@ -272,6 +272,7 @@ export interface PaymentModalProps {
   priceJOD: number;
   priceUSD: number;
   initialMode?: 'onsite' | 'live';
+  initialPlan?: 'deposit' | 'full';
 }
 
 type Step = 'form' | 'payment' | 'polling' | 'pending' | 'success' | 'error';
@@ -402,13 +403,14 @@ function CurrencyPicker({
 /* ── Order summary card ────────────────────────────── */
 function OrderSummary({
   courseTitle, mode, cohortStartAr, cohortDays, priceJOD, priceUSD, plan,
-  displayCurrency, onCurrencyChange, liveRates,
+  displayCurrency, onCurrencyChange, liveRates, voiceMasterclassUSD = false,
 }: {
   courseTitle: string; mode: 'onsite' | 'live';
   cohortStartAr: string; cohortDays: string;
   priceJOD: number; priceUSD: number; plan: 'full' | 'deposit';
   displayCurrency: CurrencyCode; onCurrencyChange: (c: CurrencyCode) => void;
   liveRates?: Partial<Record<CurrencyCode, number>>;
+  voiceMasterclassUSD?: boolean;
 }) {
   const isOnsite = mode === 'onsite';
   const accent   = isOnsite ? GLD : CYN;
@@ -433,7 +435,7 @@ function OrderSummary({
     ? displayCurrency !== 'JOD'
     : displayCurrency !== 'USD';
 
-  const charge = plan === 'deposit'
+  const charge = voiceMasterclassUSD ? (plan === 'deposit' ? '$250' : '$700') : plan === 'deposit'
     ? (isOnsite ? dispDeposit : dispDepositLive)
     : dispFull;
 
@@ -467,12 +469,12 @@ function OrderSummary({
           </div>
           {plan === 'deposit' && (
             <div style={{ fontFamily: F, fontSize: 11, color: MUT, marginTop: 3 }}>
-              + {isOnsite ? dispRemain : dispRemainLive} لاحقاً على دفعتين
+              + {voiceMasterclassUSD ? '$500' : isOnsite ? dispRemain : dispRemainLive} لاحقاً على دفعتين
             </div>
           )}
           {isApprox && (
             <div style={{ fontFamily: F, fontSize: 10, color: MUT, marginTop: 2, textAlign: 'right' }}>
-              الشحن الفعلي: {isOnsite ? `${priceJOD} JOD` : `$${priceUSD}`}
+              الشحن الفعلي: {voiceMasterclassUSD ? charge : isOnsite ? `${priceJOD} JOD` : `$${priceUSD}`}
             </div>
           )}
         </div>
@@ -624,9 +626,10 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
 
 /* ── Stripe payment form ────────────────────────────── */
 function StripePaymentForm({
-  priceJOD, priceUSD, plan, mode, onSuccess, onError, onBack,
+  priceJOD, priceUSD, plan, mode, onSuccess, onError, onBack, voiceMasterclassUSD = false,
 }: {
   priceJOD: number; priceUSD: number;
+  voiceMasterclassUSD?: boolean;
   plan: 'full' | 'deposit'; mode: 'onsite' | 'live';
   onSuccess: () => void; onError: (msg: string) => void; onBack: () => void;
 }) {
@@ -636,7 +639,7 @@ function StripePaymentForm({
   const [payErr, setPayErr] = useState<string | null>(null);
   const [ready, setReady]   = useState(false);
 
-  const chargeLabel = mode === 'live'
+  const chargeLabel = voiceMasterclassUSD ? (plan === 'deposit' ? '$250' : '$700') : mode === 'live'
     ? (plan === 'deposit' ? `$${DEPOSIT_USD}` : `$${priceUSD}`)
     : plan === 'deposit' ? `${DEPOSIT_JOD} ديناراً` : `${priceJOD} ديناراً`;
 
@@ -732,15 +735,26 @@ export default function PaymentModal({
   cohortStartISOOnsite, cohortStartISOLive,
   priceJOD, priceUSD,
   initialMode = 'onsite',
+  initialPlan = 'deposit',
 }: PaymentModalProps) {
+  const voiceMasterclassUSD = courseSlug === 'masar-soti';
   const [step, setStep]         = useState<Step>('form');
   const [form, setForm]         = useState<FormState>({
     firstName: '', lastName: '', dialCode: '+962', phoneNumber: '',
-    email: '', country: 'الأردن', city: '', mode: initialMode, plan: 'deposit',
+    email: '', country: 'الأردن', city: '', mode: initialMode, plan: initialPlan,
   });
   const [loading, setLoading]   = useState(false);
   const [formErr, setFormErr]   = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+
+  // ── Discount ───────────────────────────────────────────
+  const [discountInput,    setDiscountInput]    = useState('');
+  const [discountCode,     setDiscountCode]     = useState('');
+  const [discountLabel,    setDiscountLabel]    = useState('');
+  const [discountChecking, setDiscountChecking] = useState(false);
+  const [discountErr,      setDiscountErr]      = useState('');
+  const [discountedTotalUSD, setDiscountedTotalUSD] = useState<number | null>(null);
+  const [discountedTotalJOD, setDiscountedTotalJOD] = useState<number | null>(null);
   const [piId, setPiId]         = useState<string | null>(null);
   const [orderId, setOrderId]   = useState<string | null>(null);
   const [paidAmount, setPaidAmount]   = useState<number>(0);
@@ -761,7 +775,10 @@ export default function PaymentModal({
     } else {
       setStep('form'); setClientSecret(null); setPiId(null);
       setOrderId(null); setFormErr(null); setLoading(false);
-      setForm(f => ({ ...f, mode: initialMode, plan: 'deposit' }));
+      setForm(f => ({ ...f, mode: initialMode, plan: initialPlan }));
+      // reset discount
+      setDiscountInput(''); setDiscountCode(''); setDiscountLabel('');
+      setDiscountErr(''); setDiscountedTotalUSD(null); setDiscountedTotalJOD(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -792,7 +809,11 @@ export default function PaymentModal({
             if (data.order.mode === 'live' || data.order.mode === 'onsite') {
               setForm(f => ({ ...f, mode: data.order!.mode as 'onsite' | 'live' }));
             }
-            if (data.order.mode === 'live') { setPaidAmount(data.order.totalUSD); setPaidCurrency('USD'); setRemaining(0); }
+            if (voiceMasterclassUSD) {
+              const paid = data.order.plan === 'deposit' ? 250 : 700;
+              setPaidAmount(paid); setPaidCurrency('USD'); setRemaining(data.order.plan === 'deposit' ? 500 : 0);
+            }
+            else if (data.order.mode === 'live') { setPaidAmount(data.order.totalUSD); setPaidCurrency('USD'); setRemaining(0); }
             else { setPaidAmount(data.order.paidJOD); setPaidCurrency('JOD'); setRemaining(data.order.remainingJOD); }
           }
           setStep('success'); return;
@@ -802,6 +823,42 @@ export default function PaymentModal({
       setStep('pending');
     } catch { setStep('pending'); }
   }, []);
+
+  // Effective prices after discount
+  const effectivePriceUSD = discountedTotalUSD ?? priceUSD;
+  const effectivePriceJOD = discountedTotalJOD ?? priceJOD;
+
+  const applyDiscountCode = async () => {
+    const code = discountInput.trim().toUpperCase();
+    if (!code) return;
+    setDiscountChecking(true); setDiscountErr('');
+    try {
+      const res = await fetch('/api/checkout/validate-discount', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, courseSlug, mode: form.mode }),
+      });
+      const data = await res.json() as { ok?: boolean; totalUSD?: number; totalJOD?: number; label?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        setDiscountErr(data.error ?? 'الكود غير صالح');
+        setDiscountCode(''); setDiscountLabel('');
+        setDiscountedTotalUSD(null); setDiscountedTotalJOD(null);
+      } else {
+        setDiscountCode(code);
+        setDiscountedTotalUSD(data.totalUSD ?? null);
+        setDiscountedTotalJOD(data.totalJOD ?? null);
+        setDiscountLabel(data.label ?? '');
+        setDiscountErr('');
+      }
+    } catch {
+      setDiscountErr('تعذّر التحقق من الكود');
+    }
+    setDiscountChecking(false);
+  };
+
+  const removeDiscount = () => {
+    setDiscountCode(''); setDiscountLabel(''); setDiscountErr('');
+    setDiscountedTotalUSD(null); setDiscountedTotalJOD(null); setDiscountInput('');
+  };
 
   const handleFormSubmit = async () => {
     const fullPhone = (form.dialCode + form.phoneNumber.trim()).replace(/\s+/g, '');
@@ -824,6 +881,7 @@ export default function PaymentModal({
             phone: fullPhone, email: form.email.trim(), country: form.country || 'الأردن',
             city: form.city.trim() || undefined,
           },
+          ...(discountCode ? { discountCode } : {}),
         }),
       });
       const data = await res.json() as { clientSecret?: string; paymentIntentId?: string; orderId?: string; error?: string };
@@ -831,10 +889,12 @@ export default function PaymentModal({
       setClientSecret(data.clientSecret);
       setPiId(data.paymentIntentId ?? null);
       setOrderId(data.orderId ?? null);
-      if (form.mode === 'live' && form.plan === 'deposit') { setPaidAmount(DEPOSIT_USD); setPaidCurrency('USD'); setRemaining(priceUSD - DEPOSIT_USD); }
-      else if (form.mode === 'live') { setPaidAmount(priceUSD); setPaidCurrency('USD'); setRemaining(0); }
-      else if (form.plan === 'deposit') { setPaidAmount(DEPOSIT_JOD); setPaidCurrency('JOD'); setRemaining(priceJOD - DEPOSIT_JOD); }
-      else { setPaidAmount(priceJOD); setPaidCurrency('JOD'); setRemaining(0); }
+      // Use effective (discounted) amounts for success screen
+      if (voiceMasterclassUSD) { setPaidAmount(form.plan === 'deposit' ? 250 : 700); setPaidCurrency('USD'); setRemaining(form.plan === 'deposit' ? 500 : 0); }
+      else if (form.mode === 'live' && form.plan === 'deposit') { setPaidAmount(DEPOSIT_USD); setPaidCurrency('USD'); setRemaining(effectivePriceUSD - DEPOSIT_USD); }
+      else if (form.mode === 'live') { setPaidAmount(effectivePriceUSD); setPaidCurrency('USD'); setRemaining(0); }
+      else if (form.plan === 'deposit') { setPaidAmount(DEPOSIT_JOD); setPaidCurrency('JOD'); setRemaining(effectivePriceJOD - DEPOSIT_JOD); }
+      else { setPaidAmount(effectivePriceJOD); setPaidCurrency('JOD'); setRemaining(0); }
       setStep('payment');
     } catch {
       setFormErr('تعذّر الاتصال بالخادم — تحقق من اتصالك وحاول مجدداً');
@@ -925,7 +985,7 @@ export default function PaymentModal({
                         <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'onsite' ? OFF : LT }}>حضوري</span>
                       </div>
                       <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>استوديو كاسيت · عمّان · {cohortStartAr}</div>
-                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLD : LT, lineHeight: 1 }}>{priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>JOD</span></div>
+                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLD : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? 750 : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
                     </ModeCard>
 
                     {/* مباشر تفاعلي */}
@@ -957,7 +1017,7 @@ export default function PaymentModal({
                         <span style={{ fontFamily: F, fontSize: 10.5, fontWeight: 700, background: GLD, color: '#0F1A2E', padding: '2px 8px', borderRadius: 999 }}>موصى به</span>
                       </div>
                       <div style={{ fontFamily: F, fontSize: 13, color: LT, lineHeight: 1.7 }}>
-                        {isOnsite
+                        {voiceMasterclassUSD ? <>ادفع <strong style={{ color: GLD }}>250$</strong> الآن · والباقي 500$ على دفعتين</> : isOnsite
                           ? <>ادفع <strong style={{ color: GLD }}>{DEPOSIT_JOD} ديناراً</strong> الآن · والباقي {priceJOD - DEPOSIT_JOD} على دفعتين</>
                           : <>ادفع <strong style={{ color: GLD }}>${DEPOSIT_USD}</strong> الآن · والباقي ${priceUSD - DEPOSIT_USD} على دفعتين</>}
                       </div>
@@ -973,7 +1033,7 @@ export default function PaymentModal({
                     <PlanCard selected={form.plan === 'full'} onClick={() => setForm(f => ({ ...f, plan: 'full' }))}>
                       <div style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'full' ? OFF : LT }}>دفعة واحدة</div>
                       <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginTop: 2 }}>
-                        {isOnsite ? `${priceJOD} دينار كاملة` : `$${priceUSD} دولار كاملاً`}
+                        {voiceMasterclassUSD ? 'ادفع كاملاً 700$ ووفّر 50$' : isOnsite ? `${priceJOD} دينار كاملة` : `$${priceUSD} دولار كاملاً`}
                       </div>
                     </PlanCard>
                   </div>
@@ -1005,7 +1065,53 @@ export default function PaymentModal({
                 </div>
 
                 {/* ملخص + خطأ + زر */}
-                <OrderSummary courseTitle={courseTitle} mode={form.mode} cohortStartAr={cohortStartAr} cohortDays={cohortDays} priceJOD={priceJOD} priceUSD={priceUSD} plan={form.plan} displayCurrency={displayCurrency} onCurrencyChange={setDisplayCurrency} liveRates={liveRates} />
+                <OrderSummary voiceMasterclassUSD={voiceMasterclassUSD} courseTitle={courseTitle} mode={form.mode} cohortStartAr={cohortStartAr} cohortDays={cohortDays} priceJOD={effectivePriceJOD} priceUSD={effectivePriceUSD} plan={form.plan} displayCurrency={displayCurrency} onCurrencyChange={setDisplayCurrency} liveRates={liveRates} />
+
+                {/* ④ كود الخصم */}
+                <div hidden={voiceMasterclassUSD}>
+                  <div style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: MUT, marginBottom: 8 }}>④ كود الخصم (اختياري)</div>
+                  {discountCode ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.28)', borderRadius: 12, padding: '11px 14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <CheckCircle2 size={15} color={GRN} style={{ flexShrink: 0 }} />
+                        <div>
+                          <span style={{ fontFamily: F, fontSize: 13.5, fontWeight: 800, color: OFF }}>{discountCode}</span>
+                          {discountLabel && <span style={{ display: 'block', fontFamily: F, fontSize: 12, color: GRN }}>{discountLabel}</span>}
+                        </div>
+                      </div>
+                      <button onClick={removeDiscount} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUT, padding: 4, display: 'flex' }}>
+                        <X size={15} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <div style={{ position: 'relative', flex: 1 }}>
+                          <input
+                            value={discountInput}
+                            onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountErr(''); }}
+                            onKeyDown={e => e.key === 'Enter' && applyDiscountCode()}
+                            placeholder="أدخل كود الخصم"
+                            dir="ltr"
+                            style={{ width: '100%', background: CARD2, border: `1.5px solid ${discountErr ? 'rgba(248,113,113,.5)' : CBR}`, borderRadius: 12, outline: 'none', fontFamily: F, fontSize: 14, color: OFF, padding: '11px 14px', boxSizing: 'border-box', letterSpacing: 1 }}
+                          />
+                        </div>
+                        <button
+                          onClick={applyDiscountCode}
+                          disabled={discountChecking || !discountInput.trim()}
+                          style={{ padding: '11px 18px', background: discountChecking || !discountInput.trim() ? 'rgba(255,255,255,0.06)' : GLD, color: discountChecking || !discountInput.trim() ? MUT : '#0F1A2E', border: 'none', borderRadius: 12, fontFamily: F, fontWeight: 700, fontSize: 14, cursor: discountChecking || !discountInput.trim() ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', flexShrink: 0, transition: 'all .2s' }}
+                        >
+                          {discountChecking ? '…' : 'تطبيق'}
+                        </button>
+                      </div>
+                      {discountErr && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: F, fontSize: 12.5, color: ERR, marginTop: 6 }}>
+                          <AlertCircle size={13} color={ERR} style={{ flexShrink: 0 }} />{discountErr}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {formErr && (
                   <div style={{ display: 'flex', gap: 10, background: 'rgba(248,113,113,.08)', border: '1px solid rgba(248,113,113,.28)', borderRadius: 12, padding: '12px 14px' }}>
@@ -1046,7 +1152,7 @@ export default function PaymentModal({
             {/* ── STEP 2: STRIPE ── */}
             {step === 'payment' && clientSecret && (
               <Elements stripe={getStripePromise()} options={{ clientSecret, locale: 'ar', appearance: stripeAppearance }}>
-                <StripePaymentForm priceJOD={priceJOD} priceUSD={priceUSD} plan={form.plan} mode={form.mode} onSuccess={handlePaySuccess} onError={() => setStep('error')} onBack={handleBack} />
+                <StripePaymentForm voiceMasterclassUSD={voiceMasterclassUSD} priceJOD={priceJOD} priceUSD={priceUSD} plan={form.plan} mode={form.mode} onSuccess={handlePaySuccess} onError={() => setStep('error')} onBack={handleBack} />
               </Elements>
             )}
 

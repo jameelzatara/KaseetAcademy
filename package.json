@@ -6,7 +6,9 @@
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "pretest:reels:e2e": "mkdir -p .cache/ms-playwright/.links && playwright install chromium",
+    "test:reels:e2e": "playwright test --config artifacts/kaseet-academy/playwright.config.ts"
   },
   "private": true,
   "dependencies": {
@@ -18,6 +20,7 @@
     "stripe-replit-sync": "^1.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "prettier": "^3.9.6",
     "typescript": "~5.9.3"
   }

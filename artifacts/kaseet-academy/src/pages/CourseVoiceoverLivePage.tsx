@@ -7,16 +7,15 @@ import { AudioLines, Volume2, SlidersHorizontal, Mic, Sparkles, Briefcase, Audio
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-import heroCover from '@assets/voiceover-group-photo_1785690181212.jpg';
+import heroCover from '@assets/optimized/voiceover-cover-1600.webp';
 import omarImg   from '@assets/trainer-omar_1785428945248.jpg';
-import ranaImg   from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
 
 const GOLD_INK = '#8A6200';
 
 const config: CoursePageLayoutProps = {
   courseSlug: 'voiceover',
-  showAdvancedCohorts: true,
   title: 'دورة التعليق والأداء الصوتي — مباشر تفاعلي (Online LIVE)',
   categoryBadge: 'التعليق الصوتي — أونلاين',
   description: 'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي: من تجهيز الاستوديو المنزلي إلى إنتاج ديمو صوتي احترافي جاهز لسوق العمل.',

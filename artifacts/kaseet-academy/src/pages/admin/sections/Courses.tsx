@@ -33,7 +33,7 @@ const emptyForm: FormState = {
   imageUrl: '', shortDescription: '', displayOrder: '0', isFeatured: false,
 };
 
-export default function Courses() {
+export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () => void } = {}) {
   const { user } = useAdminAuth();
   const isAdmin = user?.role === 'admin';
   const toast = useToast();
@@ -88,7 +88,7 @@ export default function Courses() {
     if (form.imageUrl.trim() && !/^https?:\/\//.test(form.imageUrl.trim())) {
       setErr('رابط الصورة يجب أن يبدأ بـ http:// أو https://'); return;
     }
-    const body: Record<string, unknown> = {
+    const fullBody: Record<string, unknown> = {
       nameAr: form.nameAr.trim(),
       level: form.advanced ? 'advanced' : 'beginner',
       status: computeStatus(form, modal?.mode === 'edit' ? modal.course.status : undefined),
@@ -103,10 +103,43 @@ export default function Courses() {
       displayOrder: num(form.displayOrder) ?? 0,
       isFeatured: form.isFeatured,
     };
-    // Always include prices — backend enforces priceLocked rule on PUT.
-    // Consultants may price new courses freely; only locked-course price edits are blocked.
-    body.onsitePriceJOD = num(form.onsitePrice);
-    body.livePriceUSD = num(form.livePrice);
+    fullBody.onsitePriceJOD = num(form.onsitePrice);
+    fullBody.livePriceUSD = num(form.livePrice);
+
+    // Existing courses use a PATCH-like PUT payload. Sending every field from
+    // a stale modal can otherwise undo a newer change made by another staff
+    // member (for example, re-disabling LIVE while only editing the image).
+    let body = fullBody;
+    if (modal?.mode === 'edit') {
+      const current = modal.course;
+      const initialCapacity = current.onsiteCapacity ?? current.liveCapacity ?? null;
+      const nextCapacity = num(form.capacity);
+      const original: Record<string, unknown> = {
+        nameAr: current.nameAr,
+        level: current.level,
+        status: current.status,
+        onsiteEnabled: current.onsiteEnabled,
+        onsiteHours: current.onsiteHours ?? null,
+        onsiteSessions: current.onsiteSessions ?? null,
+        liveEnabled: current.liveEnabled,
+        liveHours: current.liveHours ?? null,
+        liveSessions: current.liveSessions ?? null,
+        imageUrl: current.imageUrl ?? null,
+        shortDescription: current.shortDescription ?? null,
+        displayOrder: current.displayOrder ?? 0,
+        isFeatured: current.isFeatured,
+        onsitePriceJOD: current.onsitePriceJOD ?? null,
+        livePriceUSD: current.livePriceUSD ?? null,
+      };
+      body = Object.fromEntries(
+        Object.entries(fullBody).filter(([key, value]) => {
+          if (key === 'onsiteCapacity' || key === 'liveCapacity') {
+            return !Object.is(nextCapacity, initialCapacity);
+          }
+          return !Object.is(value, original[key]);
+        }),
+      );
+    }
     try {
       if (modal?.mode === 'new') {
         await api('/admin/courses', { method: 'POST', body: { slug: form.slug || slugify(form.nameAr), ...body } });
@@ -117,6 +150,7 @@ export default function Courses() {
       }
       setModal(null);
       load();
+      onCoursesChanged?.();
     } catch (e: any) { setErr(e.message); }
   }
 
@@ -130,6 +164,7 @@ export default function Courses() {
     try {
       await api(`/admin/courses/${c.slug}`, { method: 'PUT', body: { status: next } });
       setCourses(prev => prev.map(x => x.slug === c.slug ? { ...x, status: next } : x));
+      onCoursesChanged?.();
       toast(next === 'active' ? 'فُعّلت الدورة' : 'حُفظت كمسوَّدة');
     } catch (e: any) { toast(e.message, 'err'); }
   }
@@ -138,6 +173,7 @@ export default function Courses() {
     try {
       await api(`/admin/courses/${c.slug}`, { method: 'PUT', body: { status: 'archived' } });
       setCourses(prev => prev.map(x => x.slug === c.slug ? { ...x, status: 'archived' } : x));
+      onCoursesChanged?.();
       toast('أُرشفت الدورة — لن تظهر على الموقع، وبياناتها محفوظة');
     } catch (e: any) { toast(e.message, 'err'); }
   }
@@ -146,6 +182,7 @@ export default function Courses() {
     try {
       await api(`/admin/courses/${c.slug}`, { method: 'PUT', body: { status: 'draft' } });
       setCourses(prev => prev.map(x => x.slug === c.slug ? { ...x, status: 'draft' } : x));
+      onCoursesChanged?.();
       toast('أُعيدت الدورة كمسوَّدة — فعّليها لتظهر على الموقع');
     } catch (e: any) { toast(e.message, 'err'); }
   }
@@ -157,6 +194,7 @@ export default function Courses() {
       toast('حُذفت الدورة');
       setDeleting(null);
       load();
+      onCoursesChanged?.();
     } catch (e: any) { toast(e.message, 'err'); setDeleting(null); }
   }
 
@@ -207,7 +245,7 @@ export default function Courses() {
                     <Archive size={14} />
                   </button>
                 )}
-                {isAdmin && <button className="ka-icon-btn" title="حذف" onClick={() => setDeleting(c)}><Trash2 size={14} /></button>}
+                <button className="ka-icon-btn" title="حذف" onClick={() => setDeleting(c)}><Trash2 size={14} /></button>
               </div>
             </div>
           ))}

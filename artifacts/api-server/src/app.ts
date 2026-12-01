@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import compression from "compression";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import session from "express-session";
@@ -7,7 +8,9 @@ import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import { verifyStripeWebhook, processWebhookEvent } from "./routes/checkout.js";
 import router from "./routes/index.js";
+import seoRouter from "./routes/seo.js";
 import { logger } from "./lib/logger.js";
+import { PostgresSessionStore } from "./lib/postgresSessionStore.js";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -15,9 +18,27 @@ import {
 } from "./middlewares/clerkProxyMiddleware.js";
 
 const app: Express = express();
+app.use(compression());
 
 // ── Trust Replit's TLS-terminating proxy ──────────────────
 app.set("trust proxy", 1);
+
+// Replit keeps the generated project domain attached to every published app.
+// Keep Stripe's endpoint available on the legacy host, but send all browser
+// and API traffic to the canonical custom domain so the old brand is not
+// presented to visitors.
+const LEGACY_REPLIT_HOST = "wajeez-hero.replit.app";
+app.use((req, res, next) => {
+  if (
+    req.hostname.toLowerCase() === LEGACY_REPLIT_HOST &&
+    req.path !== "/api/stripe/webhook"
+  ) {
+    const canonicalUrl = new URL(req.originalUrl, "https://kaseet.com");
+    res.redirect(308, canonicalUrl.toString());
+    return;
+  }
+  next();
+});
 
 // ── Logging ───────────────────────────────────────────────
 app.use(
@@ -105,6 +126,7 @@ if (!process.env.SESSION_SECRET) {
 (app as any).use(
   session({
     name: "kaseet.sid",
+    store: new PostgresSessionStore(),
     secret: process.env.SESSION_SECRET as string,
     resave: false,
     saveUninitialized: false,
@@ -168,6 +190,7 @@ app.use("/api/admin", (req, res, next) => {
   next();
 });
 
+app.use(seoRouter);
 app.use("/api", router);
 
 export default app;

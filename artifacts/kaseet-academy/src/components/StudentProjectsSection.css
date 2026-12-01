@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Poppins:wght@500;600;700&display=swap');
+
+.ksg{position:relative;overflow:hidden;background:transparent;color:#FFFFFF;font-family:'Tajawal',sans-serif;padding:84px 22px 90px;border-bottom:1px solid rgba(255,193,7,.12)}
+.ksg a{text-decoration:none}
+.ksg-bg{position:absolute;inset:0;pointer-events:none}
+.ksg-glow-y{position:absolute;top:-8%;right:-10%;width:60%;height:55%;background:radial-gradient(ellipse at center,rgba(255,193,7,.07),rgba(255,193,7,0) 65%)}
+.ksg-glow-b{position:absolute;top:30%;left:-15%;width:55%;height:50%;background:radial-gradient(ellipse at center,rgba(70,150,150,.07),rgba(70,150,150,0) 65%)}
+.ksg-c{position:absolute;border-radius:50%}
+.ksg-c1{bottom:-140px;left:-140px;width:280px;height:280px;border:1px solid rgba(255,193,7,.22)}
+.ksg-c2{bottom:-190px;left:-190px;width:380px;height:380px;border:1px solid rgba(255,193,7,.14)}
+.ksg-c3{bottom:-240px;left:-240px;width:480px;height:480px;border:1px solid rgba(255,193,7,.08)}
+.ksg-wrap{position:relative;max-width:1160px;margin:0 auto}
+.ksg-head{text-align:center;margin-bottom:40px}
+.ksg-eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,7,.45);background:rgba(255,193,7,.07);color:#FFC107;font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px}
+.ksg-eyebrow span{width:6px;height:6px;border-radius:50%;background:#FFC107}
+.ksg-head h2{margin:16px 0 10px;font-size:clamp(30px,4.4vw,48px);font-weight:900;line-height:1.25;color:#FFFFFF;font-family:'Tajawal',sans-serif}
+.ksg-head h2 span{color:#FFC107}
+.ksg-head p{margin:0 auto;max-width:56ch;font-size:17px;color:#AAB5C7;line-height:1.9;text-wrap:pretty}
+
+.ksg-row{display:flex;gap:12px;height:540px}
+.ksg-row--m{height:470px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;padding:0 22px}
+.ksg-row--m::-webkit-scrollbar{display:none}
+.ksg-card{cursor:pointer;position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.08);min-width:0;min-height:0;scroll-snap-align:center;transition:flex .55s cubic-bezier(.2,.8,.2,1)}
+.ksg-skel{background:linear-gradient(160deg,#22303B 0%,#1A2630 70%);animation:ksg-pulse 1.4s ease-in-out infinite;cursor:default}
+@keyframes ksg-pulse{50%{opacity:.6}}
+.ksg-art{position:absolute;inset:0}
+.ksg-wave{position:absolute;left:50%;transform:translate(-50%,-50%);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.ksg-halo{position:absolute;inset:6%;border-radius:50%;filter:blur(22px);transition:opacity .6s}
+.ksg-wave>span{position:absolute;left:50%;bottom:50%;border-radius:4px;transform-origin:50% 100%;transition:height .12s ease,opacity .25s}
+.ksg-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 6px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.45)}
+.ksg-shade,.ksg-ring{position:absolute;inset:0}
+.ksg-ring{border-radius:16px;pointer-events:none}
+.ksg-mini{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 14px 18px}
+.ksg-mini-play{align-self:flex-start;width:40px;height:40px;border-radius:50%;background:rgba(255,193,7,.95);color:#1A2231;display:grid;place-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.ksg-mini-name{font-size:18px;font-weight:900;line-height:1.25;text-wrap:balance}
+.ksg-mini-title{margin-top:6px;font-size:13.5px;font-weight:500;color:#C9D2E0;line-height:1.55;text-wrap:balance}
+.ksg-top{position:absolute;top:20px;right:20px;left:20px;display:flex;justify-content:space-between;align-items:center}
+.ksg-top span{font-size:13px;font-weight:800;color:#1A2231;background:#FFC107;padding:5px 13px;border-radius:999px}
+.ksg-body{position:absolute;bottom:0;right:0;left:0;padding:26px}
+.ksg-course{font-size:14px;font-weight:700;color:#FFC107}
+.ksg-name{margin:4px 0;font-size:clamp(30px,3.6vw,44px);font-weight:900;line-height:1.1}
+.ksg-title{font-size:17px;font-weight:700;color:#E3E8F0}
+.ksg-chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.ksg-chips button{cursor:pointer;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;border:1px solid;padding:5px 13px;border-radius:999px;backdrop-filter:blur(6px)}
+.ksg-player{margin-top:16px;display:flex;align-items:center;gap:14px}
+.ksg-play{width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;background:#FFC107;color:#1A2231;display:grid;place-content:center;flex-shrink:0;box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .2s}
+.ksg-play:hover{transform:scale(1.06)}
+.ksg-meta{flex:1;min-width:0}
+.ksg-meta-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+.ksg-track{font-size:15px;font-weight:800;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksg-time{font-family:'Poppins',sans-serif;font-size:13px;color:#C9D2E0;flex-shrink:0}
+.ksg-prog{height:4px;border-radius:4px;background:rgba(255,255,255,.16);position:relative;overflow:hidden;cursor:pointer}
+.ksg-prog::before{content:'';position:absolute;inset:-8px 0}
+.ksg-prog>div{position:absolute;top:0;bottom:0;right:0;border-radius:4px;transition:width .25s linear}
+.ksg-err{margin-top:8px;font-size:13px;font-weight:700;color:#FF8A80}
+.ksg-state{text-align:center;padding:60px 20px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.035);color:#AAB5C7;font-size:16px}
+.ksg-state button,.ksg-state a{margin-inline-start:8px;color:#FFC107;background:none;border:1px solid rgba(255,193,7,.5);border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
+
+.ksg-ctas{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.ksg-cta{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.ksg-cta-k{font-size:13px;font-weight:700;color:#AAB5C7;margin-bottom:4px}
+.ksg-cta-t{font-size:19px;font-weight:900}
+.ksg-cta-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ksg-btn{display:inline-flex;align-items:center;gap:10px;background:#FFC107;color:#1A2231;font-size:15.5px;font-weight:800;padding:13px 24px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
+.ksg-btn:hover{background:#FFD54F;color:#1A2231}
+.ksg-btn--o{background:transparent;border:1.5px solid #FFC107;color:#FFC107;padding:12px 22px}
+.ksg-btn--o:hover{background:#FFC107;color:#1A2231}
+.ksg-all{color:#C9D2E0;font-size:14px;font-weight:700;white-space:nowrap}
+.ksg-all:hover{color:#FFFFFF}
+
+/* mobile (<760) — reference layout; desktop untouched */
+.ksg-tabs{display:none}
+@media (max-width:759px){
+  body:has(.ksg){overflow-x:hidden}
+  .ksg button,.ksg a{min-height:44px;min-width:44px}
+  .ksg{padding:48px 20px 56px}
+  .ksg-head{margin-bottom:28px}
+  .ksg-eyebrow{font-size:14px}
+  .ksg-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:5px}
+  .ksg-tabs button{cursor:pointer;border:none;border-radius:999px;min-height:44px;padding:6px 4px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:800;line-height:1.2;background:transparent;color:#C9D2E0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ksg-tabs button.on{background:#FFC107;color:#1E2839}
+  .ksg-row--m{height:470px;overflow:hidden;margin:0;padding:0;scroll-snap-type:none}
+  .ksg-row--m .ksg-card{flex:1 1 100%;width:100%;cursor:default}
+  .ksg-body{padding:20px}
+  .ksg-top span,.ksg-time,.ksg-err{font-size:14px}
+  .ksg-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .ksg-chips button{min-height:44px;max-width:100%;font-size:14px;padding:6px 12px}
+  .ksg-ctas{margin-top:28px;grid-template-columns:1fr}
+  .ksg-cta{flex-direction:column;align-items:stretch;padding:20px}
+  .ksg-cta-k{font-size:14px}
+  .ksg-cta-acts{flex-direction:column;align-items:stretch;gap:10px}
+  .ksg-btn,.ksg-all{justify-content:center;min-height:48px;width:100%}
+  .ksg-all{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:15px}
+  .ksg-state button,.ksg-state a{min-height:44px;display:inline-flex;align-items:center}
+}

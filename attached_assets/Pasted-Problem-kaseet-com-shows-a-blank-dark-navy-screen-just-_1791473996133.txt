@@ -1,0 +1,21 @@
+Problem: kaseet.com shows a blank dark navy screen (just the grid background) for ~10+ seconds before any content appears, especially on mobile (iPhone, 4G). Users think the site is broken. Diagnose and fix it.
+
+Step 1 — Diagnose first, then report back to me before big changes:
+- Check the deployment type. If it's Autoscale, confirm whether the delay is a cold start (measure time-to-first-byte on the first request after idle vs. a warm request).
+- Measure the production JS/CSS bundle sizes and list the largest dependencies.
+- Check whether the app waits for API/database calls (courses, settings, auth, translations) before rendering anything. List every request made on first load and how long each takes.
+- Check font loading (Cairo/Poppins) and large images/videos on the homepage.
+
+Step 2 — Fixes:
+1. Instant loading screen: put a lightweight inline loader directly in index.html (Kaseet logo + subtle gold spinner on the navy background, pure HTML/CSS, no JS dependency) so something branded appears in under 1 second. Remove it once the app mounts.
+2. Render the page shell (header, hero, layout) immediately. Do NOT block the whole page on data. Use skeleton placeholders for sections that load data (courses, trainers, etc.).
+3. Run independent API calls in parallel, not sequentially. Cache public data (course list, trainers) on the server and add proper Cache-Control headers.
+4. Code-split by route (React.lazy / dynamic import) so the homepage doesn't load the admin dashboard, payments, or blog code. Lazy-load heavy libraries.
+5. Make sure production build is minified and served with gzip/brotli compression; static assets get long-term cache headers with hashed filenames.
+6. Fonts: preconnect + font-display: swap, load only needed weights.
+7. Images: compress, convert to WebP, add width/height, lazy-load anything below the fold.
+8. If cold start is confirmed, tell me clearly and recommend switching the deployment to Reserved VM (don't change billing yourself).
+
+Constraints: keep the existing design, RTL layout, colors and fonts unchanged. Don't break payments, admin dashboard, or course pages.
+
+Target: branded content visible in <1s, homepage fully usable in <3s on mobile 4G. Show me before/after load times when done.

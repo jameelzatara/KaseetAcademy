@@ -15,3 +15,14 @@
 - [Admin dashboard UI](admin-dashboard-ui.md) — dark 11-section dashboard at /admin; role-gated sidebar; verify section shapes against API before wiring
 - [Admin system backend](admin-system-backend.md) — consultant auth (DB-rechecked sessions), CSRF origin guard, discount invariants (integer + deposit clamp, atomic redemption), referral via consultantRef
 - [Voice test static assets](voice-test-static-assets.md) — asset cleanup must include the standalone voice-test page, not just React imports
+- [Cohort schedule authority](operational-roster-sync.md) — startup seeds are insert-only; database/admin edits are authoritative and must persist across restarts
+- [Voiceover track separation](voiceover-track-separation.md) — homepage basics and advanced voiceover must remain distinct products despite sharing cohort data
+- [Canonical deployment domain](canonical-deployment-domain.md) — Replit's default domain remains attached; redirect it to the custom domain instead of attempting removal
+- [Playwright on Replit](playwright-replit.md) — iPhone presets default to WebKit; force Chromium and retain its Nix runtime libraries, especially libgbm
+- [Artifact service working directories](artifact-service-working-directories.md) — sibling-file discovery must not assume development and production services share the same cwd
+- [Graduation projects](graduation-projects.md) — engineer has projects-only access; uploads publish directly without a site redeploy.
+- [Codegen compatibility](codegen-compatibility.md) — explicitly align Orval's Zod major version; automatic detection has generated incompatible integer validators.
+- [Public startup visibility](startup-paint.md) — loading shell must paint independently of CSS/JS; mobile emulation does not establish real-iPhone timings.
+- [Analytics ownership](analytics-ownership.md) — use publishing-managed analytics; manual Umami requests caused an external 400, unrelated to editor saves.
+- [Retired speaking offers](retired-speaking-offers.md) — user removed both the public-speaking foundation course and the speaking masterclass.
+- [Hero image quality](hero-image-quality.md) — retain original-source responsive quality; full-height covers need resolution based on height, not only width.

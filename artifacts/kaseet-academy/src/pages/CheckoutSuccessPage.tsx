@@ -37,6 +37,7 @@ const DEFAULT_ADVISOR = ADVISORS.live;
 const COURSE_NAMES: Record<string, string> = {
   voiceover:          'أساسيات التعليق والأداء الصوتي',
   'voiceover-basics': 'أساسيات التعليق والأداء الصوتي',
+  'voiceover-advanced': 'التعليق الصوتي · المسار المتقدّم',
   presenter:          'الدورة المكثّفة: المذيع المحترف',
   'public-speaking':  'فن الخطابة والإلقاء الجماهيري المؤثّر',
   'arabic-language':  'تمكين اللغة العربية وفنون التحرير اللغوي',

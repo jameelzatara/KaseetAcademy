@@ -67,6 +67,96 @@ const BASE_URL =
   process.env.STRIPE_WEBHOOK_BASE_URL ??
   (process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` : "");
 
+// ── POST /checkout/validate-discount ──────────────────────
+// Dry-run: validate a discount code and return the discounted totals.
+// Does NOT claim any use; safe to call multiple times.
+// Retired offers cannot start new purchases; historical payment completion stays intact.
+router.use(["/checkout/session", "/checkout/payment-intent", "/checkout/validate-discount"], (req, res, next) => {
+  if (req.method === "POST" && ["masar-khataba", "public-speaking"].includes(req.body?.courseSlug)) {
+    res.status(400).json({ error: "الدورة غير متاحة للحجز", code: "COURSE_UNAVAILABLE" });
+    return;
+  }
+  next();
+});
+
+router.post("/checkout/validate-discount", async (req, res) => {
+  try {
+    const { code, courseSlug, mode } = req.body as {
+      code?: string;
+      courseSlug?: string;
+      mode?: "onsite" | "live";
+    };
+    if (!code || !courseSlug || !mode) {
+      res.status(400).json({ error: "code, courseSlug, mode مطلوبة" });
+      return;
+    }
+
+    // Get course prices
+    if (courseSlug === "masar-soti") {
+      res.status(400).json({ error: "لا يمكن دمج خصم إضافي مع سعر الماستركلاس" }); return;
+    }
+    const { rows: courseRows } = await pool.query<{
+      onsite_price_jod: number | null;
+      live_price_usd: number | null;
+      onsite_enabled: boolean;
+      live_enabled: boolean;
+    }>(
+      `SELECT onsite_price_jod, live_price_usd, onsite_enabled, live_enabled
+       FROM courses WHERE slug = $1 AND status != 'archived'`,
+      [courseSlug],
+    );
+    const courseRow = courseRows[0];
+    if (!courseRow) {
+      res.status(400).json({ error: "الدورة غير متاحة" });
+      return;
+    }
+
+    let discount;
+    try {
+      discount = await validateDiscountCode(code, courseSlug);
+    } catch (err: unknown) {
+      const rawCode = err instanceof Error ? err.message : "";
+      const errCode = Object.hasOwn(DISCOUNT_ERROR_AR, rawCode)
+        ? rawCode as DiscountError
+        : null;
+      res.status(400).json({
+        error: errCode ? DISCOUNT_ERROR_AR[errCode] : "كود الخصم غير صالح",
+        code: errCode ?? "INVALID_DISCOUNT",
+      });
+      return;
+    }
+
+    // Compute discounted amounts
+    let totalJOD: number | null = null;
+    let totalUSD: number | null = null;
+    let label = "";
+
+    if (mode === "live" && courseRow.live_price_usd != null) {
+      const orig = courseRow.live_price_usd;
+      totalUSD = Math.round(applyDiscount(orig, discount));
+      const saved = orig - totalUSD;
+      label = discount.type === "percent"
+        ? `خصم ${discount.value}% — وفّرت $${saved}`
+        : `خصم $${discount.value} — المبلغ $${totalUSD}`;
+    } else if (mode === "onsite" && courseRow.onsite_price_jod != null) {
+      const orig = courseRow.onsite_price_jod;
+      totalJOD = Math.round(applyDiscount(orig, discount));
+      const saved = orig - totalJOD;
+      label = discount.type === "percent"
+        ? `خصم ${discount.value}% — وفّرت ${saved} د.أ`
+        : `خصم ${discount.value} د.أ — المبلغ ${totalJOD} د.أ`;
+    } else {
+      res.status(400).json({ error: "طريقة الحضور غير متاحة" });
+      return;
+    }
+
+    res.json({ ok: true, totalUSD, totalJOD, label });
+  } catch (err) {
+    logger.error({ err }, "validate-discount failed");
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
 // ── POST /checkout/session ─────────────────────────────────
 router.post("/checkout/session", async (req, res) => {
   let reservedOrderId: string | null = null;
@@ -83,6 +173,7 @@ router.post("/checkout/session", async (req, res) => {
       cohortTimeAr,
       cohortTrainer,
       cohortPlatform,
+      trackSlug,
       customer,
       discountCode,
       consultantRef,
@@ -96,11 +187,18 @@ router.post("/checkout/session", async (req, res) => {
       cohortTimeAr: string;
       cohortTrainer: string;
       cohortPlatform: string;
+      trackSlug?: string;
       customer: CustomerInfo;
       discountCode?: string;
       consultantRef?: number;
     };
 
+    if (courseSlug === "masar-soti" && !["deposit", "full"].includes(plan)) {
+      res.status(400).json({ error: "خطة الدفع غير صالحة" }); return;
+    }
+    if (courseSlug === "masar-soti" && discountCode) {
+      res.status(400).json({ error: "لا يمكن دمج خصم إضافي مع سعر الماستركلاس" }); return;
+    }
     const { rows: courseRows } = await pool.query<{
       onsite_price_jod: number | null;
       live_price_usd: number | null;
@@ -144,7 +242,7 @@ router.post("/checkout/session", async (req, res) => {
     // ── Server-side cohort validation — reject mismatched / unknown cohorts ─
     let validCohortId: number;
     try {
-      validCohortId = await validateCohort(courseSlug, mode, cohortId);
+      validCohortId = await validateCohort(courseSlug, mode, cohortId, trackSlug);
     } catch (err: any) {
       const code = err?.message ?? "COHORT_MISMATCH";
       logger.warn({ courseSlug, mode, cohortId, code }, "Cohort validation failed");
@@ -211,6 +309,12 @@ router.post("/checkout/session", async (req, res) => {
       }
     }
 
+    if (courseSlug === "masar-soti") {
+      totalJOD = paidJOD = remainingJOD = 0;
+      totalUSD = effectivePlan === "deposit" ? 750 : 700;
+      chargeUSD = effectivePlan === "deposit" ? 250 : 700;
+      installments = [];
+    }
     // ── Create hold ──────────────────────────────────────────
     const holdId  = await createHold(validCohortId);
     const orderId = await generateOrderId();
@@ -251,6 +355,8 @@ router.post("/checkout/session", async (req, res) => {
         cohortId:      String(validCohortId),
         courseSlug,    mode,
         plan:          effectivePlan,
+        paymentType:   effectivePlan,
+        remainingUSD:  String(Math.max(0, totalUSD - chargeUSD)),
         courseName,
         totalJOD:      String(totalJOD),
         totalUSD:      String(totalUSD),
@@ -443,9 +549,12 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   const totalJOD = parseInt(meta.totalJOD ?? "0", 10);
   const totalUSD = parseInt(meta.totalUSD ?? "0", 10);
   const chargedUsd = parseFloat(meta.chargeUSD ?? String((s.amount_total ?? 0) / 100));
+  const voiceMasterclassUSD = meta.courseSlug === "masar-soti" && totalJOD === 0 && totalUSD > 0;
 
   let paidJOD = 0, remainingJOD = 0, status: string;
-  if (mode === "live") {
+  if (voiceMasterclassUSD) {
+    status = plan === "deposit" ? "deposit_paid" : "paid_full";
+  } else if (mode === "live") {
     status = "paid_full";
   } else if (plan === "full") {
     status = "paid_full";
@@ -463,7 +572,15 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
 
   const now = new Date().toISOString();
   let installments: InstallmentRecord[];
-  if (mode === "live") {
+  if (voiceMasterclassUSD) {
+    installments = plan === "deposit"
+      ? [
+          { seq: 1, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: now },
+          { seq: 2, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
+          { seq: 3, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
+        ]
+      : [{ seq: 1, amountJOD: 0, amountUSD: 700, method: "stripe", paidAt: now }];
+  } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {
     installments = [{ seq: 1, amountJOD: dep, method: "stripe", paidAt: now }];
@@ -598,17 +715,19 @@ router.get("/cohorts/seats", async (_req, res) => {
   try {
     const { rows } = await pool.query<{
       cohort_id: number; capacity: number; enrolled: number; is_open: boolean;
-      course_slug: string; level: string; mode: string; trainer_name: string;
+       course_slug: string; level: string; track_slug: string | null; mode: string; trainer_name: string;
       start_date: string; end_date: string; days_ar: string;
       time_24: string | null; time_ar: string | null; platform: string;
     }>(`
       SELECT s.cohort_id, s.capacity, s.enrolled, s.is_open,
-             c.course_slug, c.level, c.mode, c.trainer_name,
+              c.course_slug, c.level, c.track_slug, c.mode, c.trainer_name,
              to_char(c.start_date, 'YYYY-MM-DD') AS start_date,
              to_char(c.end_date,   'YYYY-MM-DD') AS end_date,
              c.days_ar, c.time_24, c.time_ar, c.platform
       FROM cohort_seats s
-      JOIN cohorts c ON c.id = s.cohort_id
+       JOIN cohorts c ON c.id = s.cohort_id
+       JOIN courses course ON course.slug = c.course_slug
+       WHERE c.is_active = true AND course.status = 'active'
     `);
 
     // Plain YYYY-MM-DD, string-compared against today in the same format —
@@ -627,6 +746,7 @@ router.get("/cohorts/seats", async (_req, res) => {
         isOpen:      row.is_open,
         courseSlug:  row.course_slug,
         level:       row.level,
+        trackSlug:   row.track_slug,
         mode:        row.mode,
         trainer:     row.trainer_name,
         start:       row.start_date,
@@ -650,13 +770,10 @@ router.get("/cohorts/seats", async (_req, res) => {
 // ── GET /checkout/config — publishable key for frontend ───
 router.get("/checkout/config", async (_req, res) => {
   try {
-    const { secretKey, publishableKey: connectorPublishableKey } = await getStripeCredentials();
-    // Some connector deployments provide only the server key. Retain the
-    // established environment-key path for those deployments, while always
-    // preferring a browser key supplied by the active connector.
-    const publishableKey = connectorPublishableKey ?? process.env.STRIPE_PUBLISHABLE_KEY;
+    const { secretKey, publishableKey: resolvedPublishableKey } = await getStripeCredentials();
+    const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY?.trim() || resolvedPublishableKey;
     if (!publishableKey) {
-      logger.warn("Stripe connector and STRIPE_PUBLISHABLE_KEY are both missing");
+      logger.warn("STRIPE_PUBLISHABLE_KEY is missing");
       res.status(503).json({ error: "Stripe not configured" });
       return;
     }
@@ -692,6 +809,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
       cohortTimeAr,
       cohortTrainer,
       cohortPlatform,
+      trackSlug,
       customer,
       discountCode,
       consultantRef,
@@ -705,11 +823,18 @@ router.post("/checkout/payment-intent", async (req, res) => {
       cohortTimeAr: string;
       cohortTrainer: string;
       cohortPlatform: string;
+      trackSlug?: string;
       customer: CustomerInfo;
       discountCode?: string;
       consultantRef?: number;
     };
 
+    if (courseSlug === "masar-soti" && !["deposit", "full"].includes(plan)) {
+      res.status(400).json({ error: "خطة الدفع غير صالحة" }); return;
+    }
+    if (courseSlug === "masar-soti" && discountCode) {
+      res.status(400).json({ error: "لا يمكن دمج خصم إضافي مع سعر الماستركلاس" }); return;
+    }
     const { rows: courseRows2 } = await pool.query<{
       onsite_price_jod: number | null;
       live_price_usd: number | null;
@@ -753,7 +878,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
     // ── Server-side cohort validation — reject mismatched / unknown cohorts ─
     let validCohortId: number;
     try {
-      validCohortId = await validateCohort(courseSlug, mode, cohortId);
+      validCohortId = await validateCohort(courseSlug, mode, cohortId, trackSlug);
     } catch (err: any) {
       const code = err?.message ?? "COHORT_MISMATCH";
       logger.warn({ courseSlug, mode, cohortId, code }, "Cohort validation failed");
@@ -797,10 +922,15 @@ router.post("/checkout/payment-intent", async (req, res) => {
         chargeUSD = jodToChargeUSD(DEPOSIT_JOD);
       }
     }
-    const paidJOD = mode === "onsite"
+    if (courseSlug === "masar-soti") {
+      totalJOD = 0;
+      totalUSD = effectivePlan === "deposit" ? 750 : 700;
+      chargeUSD = effectivePlan === "deposit" ? 250 : 700;
+    }
+    const paidJOD = mode === "onsite" && courseSlug !== "masar-soti"
       ? (effectivePlan === "full" ? totalJOD : DEPOSIT_JOD)
       : 0;
-    const remainingJOD = mode === "onsite" && effectivePlan === "deposit"
+    const remainingJOD = mode === "onsite" && courseSlug !== "masar-soti" && effectivePlan === "deposit"
       ? totalJOD - paidJOD
       : 0;
 
@@ -832,6 +962,8 @@ router.post("/checkout/payment-intent", async (req, res) => {
         cohortId:      String(validCohortId),
         courseSlug,    mode,
         plan:          effectivePlan,
+        paymentType:   effectivePlan,
+        remainingUSD:  String(Math.max(0, totalUSD - chargeUSD)),
         courseName,
         totalJOD:      String(totalJOD),
         totalUSD:      String(totalUSD),
@@ -934,9 +1066,12 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
   const totalJOD  = parseInt(meta.totalJOD ?? "0", 10);
   const totalUSD  = parseInt(meta.totalUSD ?? "0", 10);
   const chargedUsd = parseFloat(meta.chargeUSD ?? String((pi.amount ?? 0) / 100));
+  const voiceMasterclassUSD = meta.courseSlug === "masar-soti" && totalJOD === 0 && totalUSD > 0;
 
   let paidJOD = 0, remainingJOD = 0, status: string;
-  if (mode === "live" && plan === "deposit") {
+  if (voiceMasterclassUSD) {
+    status = plan === "deposit" ? "deposit_paid" : "paid_full";
+  } else if (mode === "live" && plan === "deposit") {
     status = "deposit_paid";
   } else if (mode === "live") {
     status = "paid_full";
@@ -956,7 +1091,15 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
 
   const now = new Date().toISOString();
   let installments: InstallmentRecord[];
-  if (mode === "live" && plan === "deposit") {
+  if (voiceMasterclassUSD) {
+    installments = plan === "deposit"
+      ? [
+          { seq: 1, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: now },
+          { seq: 2, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
+          { seq: 3, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
+        ]
+      : [{ seq: 1, amountJOD: 0, amountUSD: 700, method: "stripe", paidAt: now }];
+  } else if (mode === "live" && plan === "deposit") {
     installments = [
       { seq: 1, amountJOD: 0, method: "stripe", paidAt: now  },
       { seq: 2, amountJOD: 0, method: "stripe", paidAt: null },

@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+.kacl-studio {
+  --kacl-gold: #ffd17a;
+  --kacl-ink: #fff8eb;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 850px;
+  padding: clamp(64px, 8vw, 102px) 24px 68px;
+  color: var(--kacl-ink);
+  direction: rtl;
+  font-family: 'Tajawal', sans-serif;
+  background-color: #19212a;
+  background-image:
+    linear-gradient(90deg, rgba(18,27,36,.76) 0%, rgba(18,27,36,.70) 52%, rgba(17,26,36,.79) 100%),
+    url('/__mockup/images/student-studio-foam.jpg');
+  background-position: center, center 43%;
+  background-size: cover;
+}
+.kacl-studio *, .kacl-studio *::before, .kacl-studio *::after { box-sizing: border-box; }
+.kacl-studio button, .kacl-studio input, .kacl-studio h2, .kacl-studio h3, .kacl-studio p, .kacl-studio span { font-family: 'Tajawal', sans-serif; }
+.kacl-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 52% at 0% 0%, rgba(255,190,103,.43) 0%, rgba(255,173,91,.23) 24%, rgba(255,171,102,.10) 49%, transparent 76%),
+    linear-gradient(124deg, rgba(255,195,123,.25) 0%, rgba(250,175,105,.10) 32%, transparent 65%);
+  mix-blend-mode: screen;
+}
+.kacl-wrap { position: relative; max-width: 1080px; margin: 0 auto; }
+.kacl-header { max-width: 695px; margin: 0 0 44px auto; text-align: right; }
+.kacl-eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 6px 15px; border: 1px solid rgba(255,220,166,.42); border-radius: 999px; color: #ffe2b5; background: rgba(28,31,34,.55); font-size: 13px; font-weight: 700; }
+.kacl-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #ffd17a; box-shadow: 0 0 12px rgba(255,193,108,.76); }
+.kacl-title { margin: 15px 0 10px; color: #fff8ec; font-size: clamp(34px, 4.1vw, 51px); font-weight: 900; line-height: 1.15; text-shadow: 0 2px 20px rgba(13,20,26,.35); }
+.kacl-title em { color: #ffd17a; font-style: normal; }
+.kacl-intro { max-width: 565px; margin: 0; color: #eee5d8; font-size: 17px; line-height: 1.85; text-shadow: 0 1px 7px rgba(9,16,22,.6); }
+.kacl-grid { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.kacl-grid::before { content: ""; position: absolute; z-index: -1; inset: -20px -22px; border: 1px solid rgba(255,211,151,.24); border-radius: 23px; background: linear-gradient(115deg,rgba(19,27,35,.68),rgba(14,23,32,.81)),url('/__mockup/images/student-studio-diffuser.jpg') center/cover; box-shadow: 0 24px 70px rgba(4,9,15,.23); }
+.kacl-card { position: relative; overflow: hidden; min-height: 238px; padding: 25px 27px 21px; border: 1px solid rgba(255,245,224,.2); border-radius: 17px; background: linear-gradient(130deg,rgba(35,39,41,.89),rgba(13,23,33,.94) 74%); box-shadow: inset 0 1px rgba(255,255,255,.08),0 18px 34px rgba(4,9,15,.2); transition: transform .28s ease,border-color .28s ease; }
+.kacl-card:hover { transform: translateY(-4px); border-color: rgba(255,213,151,.56); }
+.kacl-card::after { content: ""; position: absolute; width: 175px; height: 175px; top: -121px; left: -79px; border: 1px solid rgba(255,217,160,.22); border-radius: 50%; box-shadow: 0 0 0 25px rgba(255,217,160,.035),0 0 0 50px rgba(255,217,160,.025); pointer-events: none; }
+.kacl-card__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.kacl-card h3 { margin: 0; color: #fff9ed; font-size: 23px; font-weight: 900; line-height: 1.25; }
+.kacl-index { color: #f3c988; font-family: 'Poppins',sans-serif !important; font-size: 12px; letter-spacing: .08em; direction: ltr; }
+.kacl-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.kacl-tags span { padding: 3px 10px 4px; border: 1px solid rgba(255,216,158,.39); border-radius: 999px; color: #ffe0ae; background: rgba(224,164,91,.13); font-size: 12px; font-weight: 700; }
+.kacl-player { position: relative; margin-top: 24px; }
+.kacl-error { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; color: #ffd0c6; font-size: 12.5px; font-weight: 700; }
+.kacl-player__bar { display: grid; grid-template-columns: 43px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 10px; border: 1px solid rgba(255,247,232,.14); border-radius: 13px; background: rgba(5,11,17,.57); }
+.kacl-play { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; color: #382b1a; background: #ffd17a; cursor: pointer; transition: transform .2s ease,background .2s ease; }
+.kacl-play:hover { transform: scale(1.06); background: #ffdfa1; }
+.kacl-play:disabled { cursor: wait; }
+.kacl-spin { animation: kacl-spin .9s linear infinite; }
+@keyframes kacl-spin { to { transform: rotate(360deg); } }
+.kacl-seek { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: center; min-width: 0; direction: ltr; }
+.kacl-time { color: #e1d9cd; font-family: 'Poppins',sans-serif !important; font-size: 10px; white-space: nowrap; }
+.kacl-volume { display: flex; align-items: center; gap: 7px; direction: ltr; }
+.kacl-volume button { display: grid; place-items: center; padding: 3px; border: 0; color: #ffd17a; background: transparent; cursor: pointer; }
+.kacl-range { --fill: 0%; width: 100%; height: 16px; margin: 0; appearance: none; background: linear-gradient(to right,#ffd17a 0 var(--fill),rgba(255,255,255,.24) var(--fill) 100%) center/100% 3px no-repeat; cursor: pointer; }
+.kacl-range:disabled { cursor: default; opacity: .55; }
+.kacl-range::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+.kacl-range::-webkit-slider-thumb { width: 11px; height: 11px; margin-top: -4px; border: 2px solid #18212a; border-radius: 50%; appearance: none; background: #ffd17a; }
+.kacl-range::-moz-range-track { height: 3px; background: transparent; }
+.kacl-range::-moz-range-progress { height: 3px; background: #ffd17a; }
+.kacl-range::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid #18212a; border-radius: 50%; background: #ffd17a; }
+.kacl-volume .kacl-range { width: 54px; }
+.kacl-foot { display: flex; align-items: center; gap: 14px; margin: 48px 0 0; color: #eadfce; font-size: 12px; }
+.kacl-foot__line { width: 56px; height: 1px; background: rgba(255,218,166,.55); }
+.kacl-foot__mark { margin-right: auto; color: rgba(255,224,181,.77); font-family: 'Poppins',sans-serif !important; font-size: 10px; letter-spacing: .08em; direction: ltr; }
+.kacl-studio button:focus-visible,.kacl-studio input:focus-visible { outline: 2px solid #fff1d1; outline-offset: 3px; }
+@media(max-width:700px) {
+  .kacl-studio { min-height: 0; padding: 60px 16px 54px; background-position: center,54% center; }
+  .kacl-header { margin-bottom: 32px; }
+  .kacl-grid { grid-template-columns: 1fr; gap: 14px; }
+  .kacl-grid::before { inset: -16px -8px; }
+  .kacl-card { min-height: 0; padding: 22px 18px 17px; }
+  .kacl-title { font-size: 34px; }
+  .kacl-intro { font-size: 15.5px; }
+  .kacl-player__bar { grid-template-columns: 42px minmax(0,1fr); }
+  .kacl-volume { grid-column: 2; justify-content: flex-end; margin-top: -4px; }
+}
+@media(prefers-reduced-motion:reduce) { .kacl-card,.kacl-play { transition: none; } .kacl-spin { animation-duration: 2s; } }

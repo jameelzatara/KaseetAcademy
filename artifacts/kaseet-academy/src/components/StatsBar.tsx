@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import wajeezLogo from '@assets/wajeez-logo_1785422080937.png';
 import mediaLogos from '@assets/wajeez-media-logos-light.png';
 import { STATS } from '../data/stats';
+import HomeImage from './HomeImage';
 
 /* ── Smooth counter hook ── */
 function useCountUp(target: number, duration = 1800, active = false) {
@@ -9,15 +10,17 @@ function useCountUp(target: number, duration = 1800, active = false) {
   useEffect(() => {
     if (!active) return;
     let start: number | null = null;
+    let frame = 0;
     const step = (ts: number) => {
       if (!start) start = ts;
       const progress = Math.min((ts - start) / duration, 1);
       // ease-out cubic
       const ease = 1 - Math.pow(1 - progress, 3);
       setVal(Math.round(ease * target));
-      if (progress < 1) requestAnimationFrame(step);
+      if (progress < 1) frame = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }, [active, target, duration]);
   return active ? val : target;
 }
@@ -107,7 +110,7 @@ export default function StatsBar() {
           <div className="text-[rgba(252,251,251,0.62)] text-[12px]">أكبر منصّة صوتية في الشرق الأوسط</div>
           <div className="mt-2 pt-2 border-t border-[rgba(255,255,255,0.12)]">
             <div className="text-[10px] font-semibold tracking-[0.02em] text-[#FFC107] mb-1">موثوق إعلامياً</div>
-            <img
+            <HomeImage
               src={mediaLogos}
               alt="BBC، الوطن، وForbes Middle East"
               className="w-[185px] max-w-full h-auto max-h-[22px] object-contain object-right"
@@ -115,7 +118,7 @@ export default function StatsBar() {
           </div>
         </div>
         <div className="w-11 h-11 bg-white rounded-[11px] flex items-center justify-center shadow-sm shrink-0">
-          <img src={wajeezLogo} alt="وجيز" className="w-8 h-8 object-contain" />
+          <HomeImage src={wajeezLogo} alt="وجيز" className="w-8 h-8 object-contain" />
         </div>
       </a>
     </div>

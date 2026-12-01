@@ -10,8 +10,8 @@ import CoursePageLayout, { type CoursePageLayoutProps } from '../components/Cour
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useCoursePricing } from '../hooks/useCoursePricing';
 
-import heroCover from '@assets/دورة_الاعلام_1785758462657.png';
-import ranaImg   from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import heroCover from '@assets/optimized/presenter-cover-900.webp';
+import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import ayaImg    from '@assets/اية_القماز_1785619557679.jpeg';
 
 const GOLD_INK = '#8A6200';
@@ -35,7 +35,7 @@ const config: CoursePageLayoutProps = {
       price: '180',
       currency: 'JOD',
       cohortFilter: 'onsite',
-      badgeSeats: '≤25 متدرّباً',
+      badgeSeats: '10 طلاب',
       badgeMeetings: '8 جلسات',
       badgeHours: '16 ساعة تدريبية',
       brochure: { href: '/brochures/presenter.pdf', label: 'تحميل البروشور', style: 'gold' },

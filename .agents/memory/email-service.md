@@ -28,3 +28,9 @@ Changed from in-memory counter (resets on restart → always KS-ORD-YYYY-0101) t
 - `sendEmail()` in `artifacts/api-server/src/lib/email.ts` uses `fetch` to call Brevo API
 - Attachments supported via `attachment` array in Brevo body (base64)
 - Failures are logged to `email_log` table but never block payment processing
+
+## Email images must use stable un-hashed URLs
+Never reference hashed Vite dist assets (e.g. `/assets/logo-XXXX.png`) in email templates — the hash changes every rebuild and silently breaks images in already-designed templates. Serve email images from `public/` (un-hashed, e.g. `/img/email-logo.png`) and allow an `EMAIL_LOGO_URL` env override.
+
+## PDF Arabic verification trick
+To visually verify the Arabic receipt PDF: generate via `buildOrderConfirmationMessage` with tsx, then `pdftoppm -png` and view the image. PDFKit/fontkit shapes and orders pure-Arabic runs correctly; `preparePdfText` adds bidi embedding marks for mixed runs.

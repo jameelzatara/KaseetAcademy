@@ -10,7 +10,7 @@
 // ── Auth ────────────────────────────────────────────────────────────────────
 
 export interface AdminUser {
-  role: 'admin' | 'consultant';
+  role: 'admin' | 'consultant' | 'sound_engineer';
   id: number | null;
   name: string;
   email: string | null;
@@ -51,6 +51,7 @@ export interface KpiResponse {
 export interface Installment {
   seq: 1 | 2 | 3;
   amountJOD: number;
+  amountUSD?: number;
   method: string;
   paidAt: string | null;
   reference?: string | null;
@@ -103,6 +104,9 @@ export interface OrderDetailResponse {
 // ── Dues (GET /admin/dues) ────────────────────────────────────────────────────
 
 export interface DueRow {
+  total_usd?: number;
+  paid_usd?: number;
+  remaining_usd?: number;
   id: string;
   first_name: string | null;
   last_name: string | null;
@@ -130,6 +134,16 @@ export interface CohortSeat {
   capacity: number;
   enrolled: number;
   isOpen: boolean;
+  courseSlug?: string;
+  level?: 'beginner' | 'advanced';
+  mode?: 'onsite' | 'live';
+  trainer?: string;
+  start?: string;
+  end?: string;
+  days?: string;
+  timeAr?: string | null;
+  platform?: string;
+  status?: 'open' | 'running';
   updatedAt?: string | null;
 }
 

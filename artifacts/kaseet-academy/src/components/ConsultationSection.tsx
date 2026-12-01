@@ -1,5 +1,6 @@
 // ── Free Consultation Section — ياقوت الخشاشنة المستشارة التعليمية ───
 import consultantImg from '@assets/consultant_1785431795181.jpeg';
+import HomeImage from './HomeImage';
 import { MessageCircle } from 'lucide-react';
 
 const GOLD = '#FFC107';
@@ -182,7 +183,7 @@ export default function ConsultationSection() {
                   boxShadow: '0 0 36px 8px rgba(255,193,7,0.18)',
                   pointerEvents: 'none',
                 }} />
-                <img
+                <HomeImage
                   src={consultantImg}
                   alt="ياقوت الخشاشنة — المستشارة التعليمية"
                   width={140}

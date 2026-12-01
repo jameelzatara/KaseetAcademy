@@ -53,6 +53,10 @@ export default defineConfig({
   // ⑥ prerender — قائمة المسارات الثابتة للـbuild
   // الصفحات الديناميكية (/trainers/:slug، /blog/:slug) تُضاف في prerender.mjs تلقائيًا
   build: {
+    minify: 'esbuild',
+    cssMinify: true,
+    cssCodeSplit: true,
+    assetsInlineLimit: 0,
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
   },

@@ -1,0 +1,11 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const audio = JSON.parse(await readFile('artifacts/kaseet-academy/src/data/home-audio-previews.json', 'utf8'));
+const images = await readFile('artifacts/kaseet-academy/src/data/home-images.ts', 'utf8');
+const paths = new Set<string>(Object.values(audio).map((v: any) => v.url));
+const covers = JSON.parse(await readFile('artifacts/kaseet-academy/src/data/reel-covers.json', 'utf8'));
+for (const cover of Object.values(covers) as { src: string }[]) paths.add(cover.src);
+for (const match of images.matchAll(/\/api\/graduation-projects\/media\/[a-f0-9-]{36}/g)) paths.add(match[0]);
+if (![...paths].every(p => /^\/api\/graduation-projects\/media\/[a-f0-9-]{36}$/.test(p))) throw new Error('Invalid homepage derivative');
+await writeFile('artifacts/api-server/src/lib/homeMediaPaths.json', JSON.stringify([...paths].sort(), null, 2));
+await writeFile('artifacts/api-server/src/lib/homeAudioSources.json', JSON.stringify(Object.fromEntries(Object.entries(audio).map(([source, preview]: [string, any]) => [preview.url, source])), null, 2));
+console.log(`Registered ${paths.size} public homepage derivatives; no original uploads modified.`);

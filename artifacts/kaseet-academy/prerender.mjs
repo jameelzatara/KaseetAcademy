@@ -1,188 +1,172 @@
 /**
- * ⑥ prerender.mjs — Post-build OG meta injector
+ * Build-time HTML metadata prerenderer.
  *
- * يعمل بعد `vite build` ويكتب ملف index.html ثابتًا لكل مسار
- * يحتوي على وسوم OG / Twitter الصحيحة حتى تظهر المعاينة على
- * واتساب وتيليغرام وتويتر وغيرها.
- *
- * لا يحتاج puppeteer ولا SSR — مجرد Node.js خالص.
+ * Vite produces one SPA shell. This script copies that shell to each public,
+ * indexable route and gives every copy crawler-visible metadata and structured
+ * data. Static route metadata comes from the shared workspace manifest.
  */
-
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { marked } from 'marked';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DIST  = join(__dirname, 'dist/public');
-const BASE  = 'https://kaseet.com';
-const IMAGE = `${BASE}/og-default.jpg`;   // صورة OG افتراضية
-
-/* ── Blog posts (يطابق content/blog/*.md) ────────────── */
-const BLOG = [
-  { slug: 'ratha-lisp',          title: 'لُثغة حرف الراء — لماذا تحدث؟ وهل يمكن علاجها بعد سنّ معيّنة؟', desc: 'صوتك هو هويتك، وطريقة نطقك للحروف أوّل انطباع تتركه. دليل عملي لفهم لثغة الراء وعلاجها بخمسة تمارين.' },
-  { slug: 'lazy-mouth',          title: 'ظاهرة الفم الكسول — لماذا يبدو كلامك غير واضح رغم سلامة صوتك؟', desc: 'خمول العضلات النطقية يبتلع الحروف ويجعل الكلام متداخلاً. كيف تشخّصه في دقيقة، وكيف تعالجه في أسبوعين.' },
-  { slug: 'voiceover-markets',   title: 'الأسواق الخمسة للتعليق الصوتي — أيّها يناسب صوتك؟',              desc: 'الإعلانات والوثائقي والكتب الصوتية والدبلجة والمحتوى الرقمي. ما يطلبه كلّ سوق منك.' },
-  { slug: 'home-studio',         title: 'استوديو منزلي بلا ميزانية — الغرفة أهمّ من الميكروفون',           desc: 'ثلاث مراحل للمعدّات لا تقفز مرحلة، وحقيقة غير مريحة عن الغرفة.' },
-  { slug: 'mic-fright',          title: 'رهبة الميكروفون — لماذا يتغيّر صوتك لحظة الضغط على «تسجيل»؟',   desc: 'ظاهرة فسيولوجية لا نفسية فقط. أربع تقنيات تُعيدك إلى طبيعتك أمام الميكروفون.' },
-  { slug: '90-days-plan',        title: 'خطّة التسعين يوماً — من صفر إلى أوّل عمل صوتي مدفوع',           desc: 'ليست خطّة للإتقان. هذه خطّة لتصل إلى أوّل عمل مدفوع.' },
-  { slug: 'voiceover-vs-dubbing',title: 'التعليق الصوتي والدبلجة والتمثيل الصوتي — ما الفرق فعلاً؟',      desc: 'ثلاث مهن يخلط بينها الجميع، ولكلٍّ سوقها ومهارتها الحاكمة وأجرها.' },
-  { slug: 'find-your-voice-type',title: 'صوتك لأيّ مجال يصلح؟ خمسة عناصر تكشف خامتك الحقيقية',          desc: 'لا يوجد صوت صالح لكلّ شيء. خمسة عناصر تقنية تحدّد أين يقف صوتك في السوق.' },
-  { slug: 'warmup-exercises',    title: 'سبعة تمارين صوتية قبل أيّ تسجيل أو محاضرة أو اجتماع',           desc: 'عشر دقائق تفرق بين صوت متعب وصوت جاهز. تمارين تنفّس وإحماء ومخارج.' },
-  { slug: 'where-clients-are',   title: 'أين تجد عملاء التعليق الصوتي فعلاً؟ ثلاث قنوات في السوق العربي', desc: 'منصّات العمل الحرّ، والاستوديوهات، والشبكة الشخصية. أيّها يعطي أوّل عمل.' },
-];
-
-/* ── Course pages ─────────────────────────────────────── */
-const COURSES = [
-  { slug: 'voiceover',           title: 'دورة التعليق الصوتي',                               desc: 'دورة احترافية في التعليق الصوتي — حضوري وأونلاين LIVE' },
-  { slug: 'masar-soti',          title: 'مسار صوتي',                                          desc: 'المسار التدريبي الشامل للأداء الصوتي' },
-  { slug: 'masterclass-elam',    title: 'ماستركلاس الإعلام',                                  desc: 'ماستركلاس المذيع المحترف ومهارات الإعلام الرقمي' },
-  { slug: 'masterclass-voice',   title: 'ماستركلاس التعليق والأداء الصوتي',                   desc: 'ماستركلاس التعليق والأداء الصوتي الاحترافي' },
-  { slug: 'masterclass-khataba', title: 'ماستركلاس الخطابة والتواصل القيادي',                  desc: 'ماستركلاس الخطابة والإلقاء الجماهيري المؤثر' },
-  { slug: 'asasiyat',            title: 'أساسيات التعليق والأداء الصوتي',                      desc: 'دورة أساسيات التعليق والأداء الصوتي — المستوى التأسيسي' },
-];
-
-/* ── Trainers ─────────────────────────────────────────── */
-const TRAINERS = [
-  { slug: 'yasar-abdo',           name: 'يسار عبده',        title: 'مدرّبة الأداء الصوتي والتعليق' },
-  { slug: 'rana-azzam',           name: 'رنا العزّام',       title: 'مدرّبة الخطابة والتواصل' },
-  { slug: 'omar-darabkeh',        name: 'عمر الدرابكة',     title: 'مدرّب الإعلام والبودكاست' },
-  { slug: 'dr-soheib-khawaldeh',  name: 'د. صهيب الخوالدة', title: 'مدرّب اللغة العربية والتحرير' },
-];
-
-/* ── Static pages ─────────────────────────────────────── */
-const STATIC = [
-  { path: '/blog',           title: 'أدلة مجانية ومقالات | كاسيت',              desc: 'محتوى تعليمي معمّق من خبراء كاسيت — اقرأ المقال ثم حمّل الدليل الكامل مجانًا.' },
-  { path: '/trainers',       title: 'فريق المدرّبين | كاسيت أكاديمي',           desc: 'محترفون يجمعون بين الممارسة الميدانية والأسلوب التعليمي المتقن.' },
-  { path: '/events',         title: 'الأحداث القادمة | كاسيت أكاديمي',          desc: 'ورش عمل وأحداث مباشرة قادمة في كاسيت أكاديمي.' },
-  { path: '/privacy-policy', title: 'سياسة الخصوصية | كاسيت',                  desc: '' },
-  { path: '/terms',          title: 'الشروط والأحكام | كاسيت',                  desc: '' },
-  { path: '/refund-policy',  title: 'سياسة الاسترداد | كاسيت',                 desc: '' },
-];
-
-/* ── Helpers ───────────────────────────────────────────── */
-function esc(s) {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function injectMeta(template, { title, desc, url, image = IMAGE }) {
-  const t = esc(title); const d = esc(desc); const u = esc(url); const i = esc(image);
-  const tags = [
-    `<title>${t}</title>`,
-    `<meta name="description" content="${d}" />`,
-    `<meta property="og:title" content="${t}" />`,
-    `<meta property="og:description" content="${d}" />`,
-    `<meta property="og:url" content="${u}" />`,
-    `<meta property="og:image" content="${i}" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:locale" content="ar_JO" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${t}" />`,
-    `<meta name="twitter:description" content="${d}" />`,
-    `<meta name="twitter:image" content="${i}" />`,
-  ].join('\n    ');
-  return template
-    .replace(/<title>[^<]*<\/title>/, '')      // أزل العنوان القديم
-    .replace('</head>', `    ${tags}\n  </head>`);
-}
-
-/* ── محلّل frontmatter خفيف ────────────────────────────── */
-function parseFm(raw) {
-  const data = {};
-  if (!raw.startsWith('---')) return { data, content: raw };
-  const end = raw.indexOf('\n---', 3);
-  if (end === -1) return { data, content: raw };
-  const fm      = raw.slice(4, end);
-  const content = raw.slice(end + 4).trimStart();
-  for (const line of fm.split('\n')) {
-    const c = line.indexOf(':');
-    if (c === -1) continue;
-    const k = line.slice(0, c).trim();
-    const v = line.slice(c + 1).trim();
-    if (!k) continue;
-    if (v === 'true') data[k] = true;
-    else if (/^\d+$/.test(v)) data[k] = Number(v);
-    else data[k] = v;
-  }
-  return { data, content };
-}
-
-/* ── تحميل بيانات المقالات من الملفّات ─────────────────── */
+const DIST = join(__dirname, 'dist/public');
 const CONTENT_DIR = join(__dirname, 'content/blog');
-const MD_POSTS = {};
-try {
-  for (const file of readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md'))) {
-    const raw = readFileSync(join(CONTENT_DIR, file), 'utf-8');
-    const { data, content } = parseFm(raw);
-    if (data.slug) MD_POSTS[data.slug] = { data, content };
-  }
-} catch { /* الملفّات غير موجودة — يُهمَل */ }
+const ROUTES_FILE = join(__dirname, '../../lib/public-routes.json');
+const BASE = 'https://kaseet.com';
+const IMAGE = `${BASE}/og-image.jpg`;
+const ORGANIZATION_ID = `${BASE}/#organization`;
 
-function write(dir, meta, articleBody = null) {
-  mkdirSync(dir, { recursive: true });
-  let html = injectMeta(template, meta);
-  if (articleBody) {
-    // حقن المحتوى المقروء بالآلة في noscript (مرئي لـ Google وcurl لا للمستخدم)
-    const noscript = `<noscript><article lang="ar" dir="rtl"><h1>${esc(meta.title)}</h1>${articleBody}</article></noscript>`;
-    html = html.replace('</body>', `  ${noscript}\n</body>`);
-  }
-  writeFileSync(join(dir, 'index.html'), html);
+const PAGES = JSON.parse(readFileSync(ROUTES_FILE, 'utf8'))
+  .filter((route) => route.prerender !== false);
+
+function esc(value = '') {
+  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/* ── Main ──────────────────────────────────────────────── */
-let template;
-try {
-  template = readFileSync(join(DIST, 'index.html'), 'utf-8');
-} catch {
-  console.error('⛔ لم يُعثر على dist/public/index.html — شغّل vite build أولًا');
+function parseFrontmatter(raw) {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) return { data: {}, content: raw };
+  const data = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const separator = line.indexOf(':');
+    if (separator < 1) continue;
+    const key = line.slice(0, separator).trim();
+    let value = line.slice(separator + 1).trim();
+    value = value.replace(/^(['"])([\s\S]*)\1$/, '$2');
+    data[key] = value;
+  }
+  return { data, content: match[2].trim() };
+}
+
+function loadPosts() {
+  if (!existsSync(CONTENT_DIR)) throw new Error(`Blog content directory not found: ${CONTENT_DIR}`);
+  return readdirSync(CONTENT_DIR)
+    .filter((file) => file.endsWith('.md'))
+    .sort()
+    .map((file) => {
+      const { data, content } = parseFrontmatter(readFileSync(join(CONTENT_DIR, file), 'utf8'));
+      const slug = data.slug || file.replace(/\.md$/, '');
+      if (!data.title || !data.description || !data.publishedAt) {
+        throw new Error(`Missing title, description, or publishedAt in content/blog/${file}`);
+      }
+      return { slug, title: data.title, desc: data.description, publishedAt: data.publishedAt, author: data.author || 'كاسيت أكاديمي', content };
+    });
+}
+
+function jsonLd(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+function schemasFor(page, post) {
+  if (page.schema === 'home') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'كاسيت أكاديمي', url: BASE, logo: IMAGE, image: IMAGE },
+        { '@type': 'LocalBusiness', '@id': `${BASE}/#localbusiness`, name: 'كاسيت أكاديمي', url: BASE, image: IMAGE, description: page.desc, address: { '@type': 'PostalAddress', addressLocality: 'عمّان', addressCountry: 'JO' }, parentOrganization: { '@id': ORGANIZATION_ID } },
+      ],
+    };
+  }
+  if (post) {
+    return {
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.desc,
+      url: absoluteUrl(page.path), mainEntityOfPage: absoluteUrl(page.path), datePublished: post.publishedAt,
+      dateModified: post.publishedAt, inLanguage: 'ar', image: IMAGE,
+      author: { '@type': 'Organization', name: post.author, url: BASE }, publisher: { '@id': ORGANIZATION_ID },
+    };
+  }
+  if (page.schema === 'course') {
+    return { '@context': 'https://schema.org', '@type': 'Course', name: page.title, description: page.desc, url: absoluteUrl(page.path), image: IMAGE, inLanguage: 'ar', provider: { '@id': ORGANIZATION_ID } };
+  }
+  return null;
+}
+
+function absoluteUrl(path) {
+  return path === '/' ? `${BASE}/` : `${BASE}${path}`;
+}
+
+function removeManagedTags(html) {
+  html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>\s*/gi, '');
+  html = html.replace(/<link\b[^>]*\brel=(["'])canonical\1[^>]*>\s*/gi, '');
+  html = html.replace(/<script\b[^>]*\btype=(["'])application\/ld\+json\1[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+  return html.replace(/<meta\b[^>]*>\s*/gi, (tag) => {
+    const managed = /\b(?:name|property)=(["'])(?:description|robots|og:[^"']+|twitter:[^"']+)\1/i.test(tag);
+    return managed ? '' : tag;
+  });
+}
+
+function render(template, page, { post, articleBody } = {}) {
+  const url = absoluteUrl(page.path);
+  const type = post ? 'article' : 'website';
+  const schema = schemasFor(page, post);
+  const tags = [
+    `<title>${esc(page.title)}</title>`,
+    `<meta name="description" content="${esc(page.desc)}" />`,
+    `<link rel="canonical" href="${esc(url)}" />`,
+    '<meta name="robots" content="index,follow" />',
+    `<meta property="og:type" content="${type}" />`,
+    `<meta property="og:site_name" content="كاسيت أكاديمي" />`,
+    '<meta property="og:locale" content="ar_JO" />',
+    `<meta property="og:url" content="${esc(url)}" />`,
+    `<meta property="og:title" content="${esc(page.title)}" />`,
+    `<meta property="og:description" content="${esc(page.desc)}" />`,
+    `<meta property="og:image" content="${IMAGE}" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+    `<meta name="twitter:title" content="${esc(page.title)}" />`,
+    `<meta name="twitter:description" content="${esc(page.desc)}" />`,
+    `<meta name="twitter:image" content="${IMAGE}" />`,
+    schema ? `<script type="application/ld+json">${jsonLd(schema)}</script>` : '',
+  ].filter(Boolean).join('\n    ');
+  let html = removeManagedTags(template).replace('</head>', `    ${tags}\n  </head>`);
+  if (articleBody) {
+    html = html.replace('</body>', `  <noscript><article lang="ar" dir="rtl"><h1>${esc(post.title)}</h1>${articleBody}</article></noscript>\n</body>`);
+  }
+  return html;
+}
+
+function outputDirectory(path) {
+  return path === '/' ? DIST : join(DIST, path.slice(1));
+}
+
+function clearPreviousPrerenders() {
+  // Delete only directories this generator owns, including legacy stale routes.
+  for (const dir of ['blog', 'courses', 'trainers', 'events', 'privacy-policy', 'terms', 'refund-policy', 'masterclass-elam', 'masterclass-voice', 'masterclass-khataba', 'masar-elami', 'masar-soti', 'masar-khataba']) {
+    rmSync(join(DIST, dir), { recursive: true, force: true });
+  }
+}
+
+const templatePath = join(DIST, 'index.html');
+if (!existsSync(templatePath)) {
+  console.error('⛔ dist/public/index.html was not found — run vite build first.');
   process.exit(1);
 }
 
+// Keep the inline branded shell paintable while the main stylesheet travels.
+// React mounts independently; reveal it only after its styles are ready.
+const template = readFileSync(templatePath, 'utf8')
+  .replace(' data-css-ready', '')
+  .replace(/<link rel="stylesheet"([^>]*href="[^"]+\.css"[^>]*)>/g,
+    '<link rel="preload" as="style"$1 onload="this.onload=null;this.rel=\'stylesheet\';document.documentElement.setAttribute(\'data-css-ready\',\'\')"><noscript><link rel="stylesheet"$1></noscript>');
+const posts = loadPosts();
+clearPreviousPrerenders();
+
 let count = 0;
-
-// مقالات المدوّنة — مع حقن المحتوى
-for (const p of BLOG) {
-  const md  = MD_POSTS[p.slug];
-  const body = md ? marked(md.content) : null;
-  const ogImg = `${BASE}/og-blog-${p.slug}.jpg`;
-  write(
-    join(DIST, 'blog', p.slug),
-    { title: `${p.title} | مدوّنة كاسيت`, desc: p.desc, url: `${BASE}/blog/${p.slug}`, image: ogImg },
-    body,
-  );
-  count++;
+for (const page of PAGES) {
+  const dir = outputDirectory(page.path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), render(template, page));
+  count += 1;
+}
+for (const post of posts) {
+  const page = { path: `/blog/${post.slug}`, title: `${post.title} | مدوّنة كاسيت`, desc: post.desc };
+  const dir = outputDirectory(page.path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), render(template, page, { post, articleBody: marked.parse(post.content) }));
+  count += 1;
 }
 
-// فهرس المدوّنة
-write(join(DIST, 'blog'), { title: 'أدلة مجانية ومقالات | كاسيت', desc: 'محتوى تعليمي معمّق من خبراء كاسيت — اقرأ المقال ثم حمّل الدليل الكامل مجانًا.', url: `${BASE}/blog` });
-count++;
-
-// صفحات الدورات
-for (const c of COURSES) {
-  write(join(DIST, 'courses', c.slug), { title: `${c.title} | كاسيت أكاديمي`, desc: c.desc, url: `${BASE}/courses/${c.slug}` });
-  count++;
-}
-
-// قائمة المدرّبين وصفحاتهم
-write(join(DIST, 'trainers'), { title: 'فريق المدرّبين | كاسيت أكاديمي', desc: 'محترفون يجمعون بين الممارسة الميدانية والأسلوب التعليمي المتقن.', url: `${BASE}/trainers` });
-count++;
-for (const t of TRAINERS) {
-  write(join(DIST, 'trainers', t.slug), {
-    title: `${t.name} — ${t.title} | كاسيت`,
-    desc:  `تعرّف على ${t.name}، ${t.title} في كاسيت أكاديمي`,
-    url:   `${BASE}/trainers/${t.slug}`,
-  });
-  count++;
-}
-
-// صفحة الأحداث
-write(join(DIST, 'events'), { title: 'الأحداث القادمة | كاسيت أكاديمي', desc: 'ورش عمل وأحداث مباشرة قادمة.', url: `${BASE}/events` });
-count++;
-
-// الصفحات الثابتة
-for (const s of STATIC) {
-  write(join(DIST, s.path.slice(1)), { title: s.title, desc: s.desc, url: `${BASE}${s.path}` });
-  count++;
-}
-
-console.log(`✅ Prerendered ${count} routes → dist/public/`);
+console.log(`✅ Prerendered ${count} public routes (including root index) → dist/public/`);

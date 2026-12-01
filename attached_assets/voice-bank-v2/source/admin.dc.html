@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta charset="utf-8">
+<title>لوحة تحكم الأصوات — كاسيت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<script src="./kaseet-store.js"></script>
+<style>
+  body{margin:0;background:#1F2838}
+  a{color:#FFC107;text-decoration:none}
+  a:hover{color:#FFD75E}
+  button,input,select{font-family:'Tajawal',sans-serif}
+  select option{background:#2C374B;color:#FFFFFF}
+</style>
+</helmet>
+
+<div dir="rtl" lang="ar" style="font-family:'Tajawal',sans-serif;background:#1F2838;color:#FFFFFF;min-height:100vh;padding-bottom:80px">
+
+  <div style="border-bottom:1px solid rgba(255,255,255,.08)">
+    <div style="max-width:1200px;margin:0 auto;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:16px">
+        <img src="assets/sm/logo.png" alt="كاسيت" style="height:40px;width:auto;display:block">
+        <span style="font-size:14px;font-weight:700;color:#AAB5C7;border-right:1px solid rgba(255,255,255,.18);padding-right:16px">لوحة التحكم</span>
+      </div>
+      <a href="أصوات كاسيت للعملاء.dc.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.25);color:#FFFFFF;font-size:15px;font-weight:800;padding:10px 18px;border-radius:999px" style-hover="border-color:#FFC107;color:#FFC107">عرض صفحة الأصوات <span>←</span></a>
+    </div>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:36px 28px 0">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:12px;letter-spacing:.22em;color:#FFC107;font-weight:700">VOICE BANK</div>
+        <h1 style="margin:6px 0 0 0;font-size:36px;font-weight:900;line-height:1.2">الأصوات <span style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:600;color:#8C97AB">{{ total }}</span></h1>
+      </div>
+      <button onClick="{{ openNew }}" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:none;background:#FFC107;color:#1F2838;font-size:16px;font-weight:800;padding:14px 26px;border-radius:999px" style-hover="background:#FFD75E">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>إضافة صوت
+      </button>
+    </div>
+
+    <div style="margin-top:24px;position:relative;max-width:420px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" style="position:absolute;right:16px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input value="{{ q }}" onChange="{{ onSearch }}" placeholder="ابحث باسم المعلّق" style="width:100%;box-sizing:border-box;background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:13px 46px 13px 18px;color:#FFFFFF;font-size:16px;outline:none" style-focus="border-color:#FFC107">
+    </div>
+
+    <div style="margin-top:22px;background:#2C374B;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:10px">
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:{{ cols }};gap:14px;padding:10px 14px;font-size:13px;font-weight:700;color:#8C97AB;border-bottom:1px solid rgba(255,255,255,.08)">
+          <span></span><span>الصوت</span><span>الاستخدام</span><span>التسجيلات</span><span>تاريخ الإضافة</span><span></span>
+        </div>
+      </sc-if>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+        <div style="display:grid;grid-template-columns:{{ cols }};gap:14px;align-items:center;padding:12px 14px;border-radius:14px" style-hover="background:rgba(255,255,255,.04)">
+          <img src="{{ r.cover }}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#1F2838">
+          <div style="min-width:0">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:17px;font-weight:800"><span style="white-space:nowrap">{{ r.name }}</span>
+              <sc-if value="{{ r.featured }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:800;color:#FFC107;border:1px solid rgba(255,193,7,.5);padding:2px 8px;border-radius:999px">مثبّت</span></sc-if>
+              <sc-if value="{{ r.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:800;color:#1F2838;background:#FFC107;padding:2px 8px;border-radius:999px">جديد</span></sc-if>
+            </div>
+            <div style="font-size:13px;color:#AAB5C7;margin-top:2px">{{ r.meta }}</div>
+          </div>
+          <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size:14px;color:#DCE3ED">{{ r.type }}</span>
+            <span style="font-size:14px;color:#DCE3ED">{{ r.count }}</span>
+            <span style="font-family:'Poppins',sans-serif;font-size:14px;color:#AAB5C7;text-align:right" dir="ltr">{{ r.added }}</span>
+          </sc-if>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">
+            <button onClick="{{ r.toggleFeatured }}" aria-label="تثبيت" title="تثبيت في الأعلى" style="width:40px;height:40px;border-radius:50%;cursor:pointer;border:1px solid {{ r.starBorder }};background:transparent;color:{{ r.starColor }};display:grid;place-content:center;padding:0" style-hover="border-color:#FFC107">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ r.starFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"></path></svg>
+            </button>
+            <button onClick="{{ r.edit }}" style="height:40px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;font-size:14px;font-weight:800;padding:0 16px" style-hover="border-color:#FFC107;color:#FFC107">تعديل</button>
+            <button onClick="{{ r.remove }}" aria-label="حذف" style="height:40px;min-width:40px;border-radius:999px;cursor:pointer;border:1px solid {{ r.delBorder }};background:{{ r.delBg }};color:{{ r.delFg }};font-size:14px;font-weight:800;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>{{ r.delLabel }}
+            </button>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:48px 20px;text-align:center;color:#AAB5C7;font-size:16px">لا توجد أصوات مطابقة.</div>
+      </sc-if>
+    </div>
+    <p style="margin:16px 4px 0 0;font-size:13px;color:#8C97AB;line-height:1.8">الترتيب في صفحة العملاء: المثبّت أولاً، ثم الجديد (آخر ٣٠ يوماً)، ثم الباقي من الأحدث للأقدم.</p>
+  </div>
+
+  <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ close }}" style="position:fixed;inset:0;z-index:40;background:rgba(10,14,22,.65);backdrop-filter:blur(4px)"></div>
+    <div style="position:fixed;top:0;bottom:0;right:0;z-index:41;width:min(580px,100%);background:#1F2838;border-left:1px solid rgba(255,255,255,.1);box-shadow:-20px 0 60px rgba(0,0,0,.4);display:flex;flex-direction:column">
+      <div style="padding:22px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)">
+        <span style="font-size:22px;font-weight:900">{{ drawerTitle }}</span>
+        <button onClick="{{ close }}" aria-label="إغلاق" style="width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.1);color:#FFFFFF;display:grid;place-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+
+      <div style="flex:1;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;gap:18px;align-items:center">
+          <label style="cursor:pointer;flex-shrink:0;position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;border:1.5px dashed rgba(255,255,255,.3);background:#2C374B;display:grid;place-content:center">
+            <input type="file" accept="image/*" onChange="{{ on.cover }}" style="display:none">
+            <sc-if value="{{ f.hasCover }}" hint-placeholder-val="{{ false }}"><img src="{{ f.coverUrl }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></sc-if>
+            <sc-if value="{{ f.noCover }}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#AAB5C7" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg></sc-if>
+          </label>
+          <div style="font-size:14px;color:#AAB5C7;line-height:1.7">صورة المعلّق<br>مربّعة، ويفضّل ٨٠٠×٨٠٠ بكسل.</div>
+        </div>
+
+        <label style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:14px;font-weight:800;color:#DCE3ED">الاسم</span>
+          <input value="{{ f.name }}" onChange="{{ on.name }}" placeholder="مثال: سارة الخطيب" style="background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;color:#FFFFFF;font-size:16px;outline:none" style-focus="border-color:#FFC107">
+        </label>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:14px;font-weight:800;color:#DCE3ED">الجنس</span>
+          <div style="display:flex;gap:8px">
+            <sc-for list="{{ genderOpts }}" as="g" hint-placeholder-count="2">
+              <button onClick="{{ g.select }}" style="flex:1;cursor:pointer;border:1px solid {{ g.border }};background:{{ g.bg }};color:{{ g.fg }};font-size:15px;font-weight:800;padding:11px;border-radius:12px">{{ g.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+          <label style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:800;color:#DCE3ED">الاستخدام الأساسي</span>
+            <select value="{{ f.type }}" onChange="{{ on.type }}" style="background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;color:#FFFFFF;font-size:15px;outline:none">
+              <sc-for list="{{ cats }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:800;color:#DCE3ED">الفئة العمرية</span>
+            <select value="{{ f.age }}" onChange="{{ on.age }}" style="background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;color:#FFFFFF;font-size:15px;outline:none">
+              <sc-for list="{{ ages }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:800;color:#DCE3ED">اللهجة</span>
+            <select value="{{ f.dialect }}" onChange="{{ on.dialect }}" style="background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;color:#FFFFFF;font-size:15px;outline:none">
+              <sc-for list="{{ dialects }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for>
+            </select>
+          </label>
+        </div>
+
+        <label style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:14px;font-weight:800;color:#DCE3ED">طابع الصوت</span>
+          <input value="{{ f.tones }}" onChange="{{ on.tones }}" placeholder="مثال: دافئ، واثق" style="background:#2C374B;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;color:#FFFFFF;font-size:16px;outline:none" style-focus="border-color:#FFC107">
+          <span style="font-size:12px;color:#8C97AB">افصل بين الكلمات بفاصلة.</span>
+        </label>
+
+        <button onClick="{{ on.featured }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:#2C374B;color:#FFFFFF;border-radius:14px;padding:14px 16px;text-align:right">
+          <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:800">تثبيت في أعلى الجدول</span><span style="font-size:12px;color:#8C97AB">يظهر قبل الأصوات الجديدة.</span></span>
+          <span style="width:46px;height:26px;border-radius:999px;background:{{ f.switchBg }};position:relative;flex-shrink:0"><span style="position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;right:{{ f.knob }}"></span></span>
+        </button>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)">
+            <span style="font-size:18px;font-weight:900">التسجيلات</span>
+            <span style="font-size:13px;color:#8C97AB">{{ f.sampleCount }}</span>
+          </div>
+          <sc-for list="{{ f.samples }}" as="s" hint-placeholder-count="2">
+            <div style="background:#2C374B;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px">
+                <select value="{{ s.cat }}" onChange="{{ s.onCat }}" style="flex:0 0 130px;background:#1F2838;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;color:#FFFFFF;font-size:14px;outline:none">
+                  <sc-for list="{{ cats }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for>
+                </select>
+                <input value="{{ s.title }}" onChange="{{ s.onTitle }}" placeholder="عنوان التسجيل" style="flex:1;min-width:0;background:#1F2838;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;color:#FFFFFF;font-size:15px;outline:none" style-focus="border-color:#FFC107">
+                <button onClick="{{ s.remove }}" aria-label="حذف التسجيل" style="flex-shrink:0;width:40px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:transparent;color:#AAB5C7;display:grid;place-content:center;padding:0" style-hover="color:#FF8A80;border-color:#FF8A80"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+              </div>
+              <label style="cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px dashed {{ s.dropBorder }};border-radius:10px;padding:10px 12px">
+                <input type="file" accept="audio/*" onChange="{{ s.onFile }}" style="display:none">
+                <span style="width:32px;height:32px;border-radius:50%;background:{{ s.iconBg }};color:{{ s.iconFg }};display:grid;place-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg></span>
+                <span style="flex:1;min-width:0;font-size:14px;color:{{ s.fileColor }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ s.fileLabel }}</span>
+                <span style="font-family:'Poppins',sans-serif;font-size:13px;color:#AAB5C7" dir="ltr">{{ s.durText }}</span>
+              </label>
+            </div>
+          </sc-for>
+          <button onClick="{{ on.addSample }}" style="cursor:pointer;border:1.5px dashed rgba(255,193,7,.5);background:transparent;color:#FFC107;font-size:15px;font-weight:800;padding:13px;border-radius:14px" style-hover="background:rgba(255,193,7,.08)">+ إضافة تسجيل</button>
+        </div>
+      </div>
+
+      <div style="padding:16px 26px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button onClick="{{ save }}" style="cursor:pointer;border:none;background:#FFC107;color:#1F2838;font-size:16px;font-weight:800;padding:13px 30px;border-radius:999px;opacity:{{ saveOpacity }}" style-hover="background:#FFD75E">{{ saveLabel }}</button>
+        <button onClick="{{ close }}" style="cursor:pointer;border:1px solid rgba(255,255,255,.22);background:transparent;color:#FFFFFF;font-size:15px;font-weight:800;padding:12px 22px;border-radius:999px">إلغاء</button>
+        <span style="font-size:14px;font-weight:700;color:#FF8A80">{{ error }}</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:60;background:#FFFFFF;color:#1F2838;font-size:15px;font-weight:800;padding:12px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.35)">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { voices: [], q: '', editing: null, form: null, confirmDel: null, toast: null, error: '', saving: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
+  urls = new WeakMap();
+  onResize = () => this.setState({ w: window.innerWidth });
+  componentDidMount() {
+    window.addEventListener('resize', this.onResize);
+    this.boot();
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  S() { return window.KaseetStore; }
+  boot() {
+    const S = this.S();
+    if (!S) { if ((this.tries = (this.tries || 0) + 1) < 30) setTimeout(() => this.boot(), 150); return; }
+    S.load().then(v => this.setState({ voices: v && v.length ? v : S.defaults.map(x => ({ ...x, tones: [...x.tones], samples: x.samples.map(s => [...s]) })) }));
+  }
+  url(c) {
+    if (!c) return 'assets/sm/logo.png';
+    if (!(c instanceof Blob)) return c;
+    if (!this.urls.has(c)) this.urls.set(c, URL.createObjectURL(c));
+    return this.urls.get(c);
+  }
+  today() { return new Date().toISOString().slice(0, 10); }
+  rec(n) { return n === 0 ? 'لا تسجيلات' : n === 1 ? 'تسجيل واحد' : n === 2 ? 'تسجيلان' : n <= 10 ? n + ' تسجيلات' : n + ' تسجيلاً'; }
+  fmt(s) { return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: null }), 2200); }
+  persist(voices, msg) {
+    this.setState({ voices });
+    return this.S().save(voices).then(() => msg && this.flash(msg)).catch(() => this.flash('تعذّر الحفظ — المساحة ممتلئة؟'));
+  }
+  blank() {
+    const S = this.S();
+    return { name: '', gender: 'أنثى', age: S.ages[2], dialect: S.dialects[0], type: S.categories[0], tones: '', cover: null, featured: false, added: this.today(), samples: [{ cat: S.categories[0], title: '', dur: 0 }] };
+  }
+  openEdit(i) {
+    const v = this.state.voices[i];
+    this.setState({ editing: true, idx: i, error: '', confirmDel: null, form: {
+      name: v.name, gender: v.gender, age: v.age, dialect: v.dialect, type: v.type, tones: (v.tones || []).join('، '),
+      cover: v.cover, featured: !!v.featured, added: v.added || this.today(),
+      samples: v.samples.map(s => ({ cat: s[0], title: s[1], dur: s[2], file: s[3], fileName: s[4] }))
+    } });
+  }
+  setF(patch) { this.setState(s => ({ form: { ...s.form, ...patch }, error: '' })); }
+  setSample(k, patch) { this.setState(s => ({ form: { ...s.form, samples: s.form.samples.map((x, j) => j === k ? { ...x, ...patch } : x) }, error: '' })); }
+  readAudio(k, file) {
+    if (!file) return;
+    this.setSample(k, { loading: true, fileName: file.name });
+    const u = URL.createObjectURL(file);
+    const a = new Audio();
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => { this.setSample(k, { file, dur: Math.round(a.duration) || 0, loading: false }); URL.revokeObjectURL(u); };
+    a.onerror = () => { this.setSample(k, { loading: false, fileName: null }); this.setState({ error: 'الملف ليس ملف صوت صالحاً.' }); URL.revokeObjectURL(u); };
+    a.src = u;
+  }
+  save() {
+    const f = this.state.form;
+    if (!f.name.trim()) return this.setState({ error: 'اكتب اسم المعلّق.' });
+    const samples = f.samples.filter(s => s.title.trim() || s.file);
+    if (!samples.length) return this.setState({ error: 'أضف تسجيلاً واحداً على الأقل.' });
+    if (samples.some(s => !s.title.trim())) return this.setState({ error: 'كل تسجيل يحتاج عنواناً.' });
+    if (samples.some(s => s.loading)) return this.setState({ error: 'انتظر حتى يكتمل رفع الملفات.' });
+    if (samples.some(s => !s.file && !s.dur)) return this.setState({ error: 'ارفع ملف الصوت لكل تسجيل.' });
+    const v = {
+      name: f.name.trim(), added: f.added, featured: f.featured, gender: f.gender, age: f.age, dialect: f.dialect, type: f.type,
+      tones: f.tones.split(/[،,]/).map(t => t.trim()).filter(Boolean), cover: f.cover,
+      samples: samples.map(s => s.file ? [s.cat, s.title.trim(), s.dur, s.file, s.fileName] : [s.cat, s.title.trim(), s.dur])
+    };
+    const voices = [...this.state.voices];
+    if (this.state.idx == null) voices.push(v); else voices[this.state.idx] = v;
+    this.setState({ editing: null, form: null });
+    this.persist(voices, this.state.idx == null ? 'تمت إضافة الصوت' : 'تم حفظ التعديلات');
+  }
+  renderVals() {
+    const S = this.S() || { categories: [], ages: [], dialects: [] };
+    const { voices, q, editing, form, confirmDel, toast, error, w } = this.state;
+    const wide = w >= 980;
+    const now = Date.now(), NEW_MS = 30 * 864e5;
+    const isNew = v => now - Date.parse(v.added) < NEW_MS;
+    const rows = voices.map((v, i) => ({ v, i }))
+      .filter(({ v }) => !q.trim() || v.name.includes(q.trim()))
+      .sort((a, b) => (b.v.featured - a.v.featured) || (isNew(b.v) - isNew(a.v)) || (Date.parse(b.v.added) - Date.parse(a.v.added)))
+      .map(({ v, i }) => {
+        const del = confirmDel === i;
+        return {
+          name: v.name, cover: this.url(v.cover), type: v.type, added: v.added, featured: !!v.featured, isNew: isNew(v),
+          count: this.rec(v.samples.length),
+          meta: wide ? [v.gender, v.age, v.dialect].join(' · ') : [v.type, v.dialect, this.rec(v.samples.length)].join(' · '),
+          starFill: v.featured ? '#FFC107' : 'none', starColor: v.featured ? '#FFC107' : '#AAB5C7',
+          starBorder: v.featured ? 'rgba(255,193,7,.5)' : 'rgba(255,255,255,.22)',
+          toggleFeatured: () => this.persist(voices.map((x, j) => j === i ? { ...x, featured: !x.featured } : x), v.featured ? 'أُلغي التثبيت' : 'تم التثبيت'),
+          edit: () => this.openEdit(i),
+          delLabel: del ? 'تأكيد الحذف' : '',
+          delBg: del ? '#FF8A80' : 'transparent', delFg: del ? '#1F2838' : '#AAB5C7',
+          delBorder: del ? '#FF8A80' : 'rgba(255,255,255,.22)',
+          remove: () => {
+            if (!del) { this.setState({ confirmDel: i }); clearTimeout(this.dt); this.dt = setTimeout(() => this.setState({ confirmDel: null }), 3000); return; }
+            this.setState({ confirmDel: null });
+            this.persist(voices.filter((_, j) => j !== i), 'تم حذف الصوت');
+          }
+        };
+      });
+    let f = {}, on = {}, genderOpts = [];
+    if (form) {
+      f = {
+        ...form,
+        hasCover: !!form.cover, noCover: !form.cover, coverUrl: form.cover ? this.url(form.cover) : '',
+        switchBg: form.featured ? '#FFC107' : 'rgba(255,255,255,.18)', knob: form.featured ? '23px' : '3px',
+        sampleCount: this.rec(form.samples.length),
+        samples: form.samples.map((s, k) => ({
+          cat: s.cat, title: s.title,
+          fileLabel: s.loading ? 'جارٍ القراءة…' : s.fileName ? s.fileName : s.dur ? 'تسجيل تجريبي — ارفع الملف الحقيقي' : 'ارفع ملف الصوت (MP3 أو WAV)',
+          fileColor: s.file ? '#FFFFFF' : '#AAB5C7',
+          dropBorder: s.file ? 'rgba(255,193,7,.5)' : 'rgba(255,255,255,.22)',
+          iconBg: s.file ? '#FFC107' : 'rgba(255,255,255,.1)', iconFg: s.file ? '#1F2838' : '#FFFFFF',
+          durText: s.dur ? this.fmt(s.dur) : '',
+          onCat: e => this.setSample(k, { cat: e.target.value }),
+          onTitle: e => this.setSample(k, { title: e.target.value }),
+          onFile: e => this.readAudio(k, e.target.files && e.target.files[0]),
+          remove: () => this.setState(st => ({ form: { ...st.form, samples: st.form.samples.filter((_, j) => j !== k) } }))
+        }))
+      };
+      on = {
+        name: e => this.setF({ name: e.target.value }),
+        tones: e => this.setF({ tones: e.target.value }),
+        type: e => this.setF({ type: e.target.value }),
+        age: e => this.setF({ age: e.target.value }),
+        dialect: e => this.setF({ dialect: e.target.value }),
+        featured: () => this.setF({ featured: !form.featured }),
+        cover: e => { const file = e.target.files && e.target.files[0]; if (file) this.setF({ cover: file }); },
+        addSample: () => this.setF({ samples: [...form.samples, { cat: form.type, title: '', dur: 0 }] })
+      };
+      genderOpts = ['أنثى', 'ذكر'].map(g => ({
+        label: g, bg: form.gender === g ? '#FFFFFF' : 'transparent', fg: form.gender === g ? '#1F2838' : '#FFFFFF',
+        border: form.gender === g ? '#FFFFFF' : 'rgba(255,255,255,.2)', select: () => this.setF({ gender: g })
+      }));
+    }
+    return {
+      total: String(voices.length), q, onSearch: e => this.setState({ q: e.target.value }),
+      wide, cols: wide ? '52px minmax(0,1fr) 90px 90px 100px 220px' : '52px minmax(0,1fr) auto',
+      rows, empty: rows.length === 0,
+      openNew: () => this.setState({ editing: true, idx: null, form: this.blank(), error: '' }),
+      editing: !!editing, close: () => this.setState({ editing: null, form: null }),
+      drawerTitle: this.state.idx == null ? 'إضافة صوت جديد' : 'تعديل الصوت',
+      f, on, genderOpts, cats: S.categories, ages: S.ages, dialects: S.dialects,
+      save: () => this.save(), saveLabel: this.state.idx == null ? 'إضافة الصوت' : 'حفظ التعديلات', saveOpacity: '1',
+      error, hasToast: !!toast, toast: toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -36,18 +36,26 @@ Calls `createOrderWithSeat`, then `notifyOrderCompleted` + `sendOrderConfirmatio
 - 305: masar-elami onsite, 306: masar-elami live
 
 ### Pricing (pricing.ts)
-- masar-soti: 550 JOD / $750 USD
+- Voice Masterclass (masar-soti): both onsite and live use USD; $250 deposit plus two $250 payments ($750 total), or $700 full payment.
 - masar-khataba: 500 JOD / $700 USD
 - masar-elami: 700 JOD / $1000 USD
 - Deposit for onsite: 50 JOD (DEPOSIT_JOD constant in currency.ts)
 
+## Voice Masterclass pricing scope
+
+Only the pricing card on /masterclass-voice and its checkout/accounting should change for this offer. Preserve other sections and every other course's pricing, especially basic voice-over. The user explicitly chose the same USD offer for both attendance modes.
+
+**Why:** The user emphasized page-only scope and confirmed both online and in-person use $250 now/$500 remaining or $700 in full. Attendance mode therefore must not determine the currency for this Masterclass.
+
+**How to apply:** Retain deposit/full metadata and USD balances without inventing JOD debt for onsite attendees. The first-session guarantee offers transfer to a future cohort or another course when contacted within 24 hours, not a refund.
+
 ## Stripe Key Source
 
-Checkout always reads the Stripe secret key from the active Replit Stripe connection. It prefers a publishable key supplied by that same connection, but falls back to `STRIPE_PUBLISHABLE_KEY` when a connector deployment supplies only the server credential.
+Checkout reads the Stripe credentials from `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` when those environment secrets are configured. The legacy Replit Stripe connection remains a compatibility fallback for older deployments.
 
-**Why:** Replit connection responses can differ by environment. Removing the established environment fallback makes Stripe Elements unavailable when only a secret key is injected; blindly using it can pair a Sandbox secret with a stale live browser key.
+**Why:** The active deployment is configured with explicit Live-mode Secrets, and a read-only Stripe balance request confirmed the secret is accepted. The environment keys must take priority so the browser and server use the same mode.
 
-**How to apply:** Fetch connection credentials uncached, prefer its browser key, and otherwise use the environment fallback only when it has the same `test`/`live` mode as the secret. Reject a mismatch rather than returning a broken Stripe Elements configuration. Validate a `pk_test_` browser flow before allowing the separately configured live deployment.
+**How to apply:** Prefer `process.env` credentials, validate that the publishable and secret key modes match, and reject a mismatch rather than returning a broken Stripe configuration. Never print credential values in logs. Keep managed webhook setup restricted to production.
 
 ## Managed webhook lifecycle
 

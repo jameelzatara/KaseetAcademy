@@ -51,7 +51,6 @@ export default function TrainerDetailPage() {
     description: trainer?.bio ?? '',
   });
 
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, []);
 
   // Course JSON-LD for each course the trainer teaches
   useEffect(() => {
@@ -187,7 +186,7 @@ export default function TrainerDetailPage() {
               الدورات التي يُدرّسها
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {trainer.courses.map((c) => (
+              {trainer.courses.filter(c => c !== 'public-speaking' && c !== 'masar-khataba').map((c) => (
                 <Link key={c} href={COURSE_PATHS[c] ?? '/'} style={{ textDecoration: 'none' }}>
                   <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',

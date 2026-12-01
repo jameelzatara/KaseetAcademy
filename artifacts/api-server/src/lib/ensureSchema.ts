@@ -9,6 +9,56 @@ import { pool } from "@workspace/db";
 import { logger } from "./logger.js";
 
 const DDL = `
+CREATE TABLE IF NOT EXISTS graduation_projects (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  student_name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  audio_url TEXT NOT NULL,
+  cover_url TEXT NOT NULL DEFAULT '',
+  published BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- One-time imports must not republish or recreate projects after an editor
+-- deliberately hides, edits, or deletes them.
+CREATE TABLE IF NOT EXISTS app_data_imports (
+  name TEXT PRIMARY KEY,
+  imported_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+WITH claimed AS (
+  INSERT INTO app_data_imports(name) VALUES ('homepage-audio-portfolio')
+  ON CONFLICT DO NOTHING RETURNING name
+)
+INSERT INTO graduation_projects(title,student_name,category,description,audio_url,published)
+SELECT p.title,p.student,p.category,p.description,p.audio,true
+FROM (VALUES
+  ('أداء صوتي — طارق المومني','طارق المومني','وثائقي','وثائقي · إعلاني · قصصي','/api/graduation-projects/media/12834d1f-51a9-47eb-825a-c90423ccb6ae'),
+  ('أداء صوتي — هنادي البلوي','هنادي البلوي','بودكاست','بودكاست · وثائقي · توعوي','/api/graduation-projects/media/953a548e-69d4-4ed1-9cac-f49f0c73620c'),
+  ('أداء صوتي — رغد يغنم','رغد يغنم','تأمل','تأمل · درامي · شعر','/api/graduation-projects/media/ccc9ba64-56d3-41f8-8a06-2bd6dda9fc5e'),
+  ('أداء صوتي — ليلاس جروان','ليلاس جروان','إخباري','إخباري · دوبلاج · رسمي','/api/graduation-projects/media/6df6b164-9ccc-4be1-96f7-e29b5a55988b')
+) AS p(title,student,category,description,audio)
+WHERE EXISTS (SELECT 1 FROM claimed);
+
+ALTER TABLE graduation_projects ADD COLUMN IF NOT EXISTS segments JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE graduation_projects ADD COLUMN IF NOT EXISTS duration_seconds DOUBLE PRECISION;
+ALTER TABLE graduation_projects ADD COLUMN IF NOT EXISTS accent TEXT NOT NULL DEFAULT 'gold';
+-- Durations measured from the original MP3s with ffprobe, not sample UI values.
+WITH claimed AS (
+  INSERT INTO app_data_imports(name) VALUES ('homepage-audio-durations')
+  ON CONFLICT DO NOTHING RETURNING name
+)
+UPDATE graduation_projects g SET duration_seconds=p.duration
+FROM (VALUES
+  ('/api/graduation-projects/media/12834d1f-51a9-47eb-825a-c90423ccb6ae',249.288),
+  ('/api/graduation-projects/media/953a548e-69d4-4ed1-9cac-f49f0c73620c',341.655510),
+  ('/api/graduation-projects/media/ccc9ba64-56d3-41f8-8a06-2bd6dda9fc5e',411.480816),
+  ('/api/graduation-projects/media/6df6b164-9ccc-4be1-96f7-e29b5a55988b',405.211429)
+) p(audio,duration)
+WHERE g.audio_url=p.audio AND g.duration_seconds IS NULL AND EXISTS(SELECT 1 FROM claimed);
+
 CREATE TABLE IF NOT EXISTS consultant_accounts (
   id            SERIAL PRIMARY KEY,
   name          TEXT NOT NULL,
@@ -92,6 +142,15 @@ CREATE TABLE IF NOT EXISTS discount_reservations (
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- Exchange rates — populated by the rates scheduler at startup
+CREATE TABLE IF NOT EXISTS exchange_rates (
+  id         SERIAL PRIMARY KEY,
+  base       TEXT NOT NULL,
+  rates      JSONB NOT NULL,
+  source     TEXT NOT NULL DEFAULT 'open.er-api.com',
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Cohort IDs below 500 are reserved for the legacy hardcoded roster
 -- (seeded once by seedCohortsIfEmpty); the import script assigns new
 -- cohorts IDs from this sequence so they never collide.
@@ -100,7 +159,9 @@ CREATE SEQUENCE IF NOT EXISTS cohorts_id_seq START 500;
 CREATE TABLE IF NOT EXISTS cohorts (
   id            INTEGER PRIMARY KEY,
   course_slug   TEXT NOT NULL,
+  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
   level         TEXT NOT NULL DEFAULT 'beginner',
+   track_slug    TEXT,
   mode          TEXT NOT NULL,
   trainer_name  TEXT NOT NULL,
   start_date    DATE NOT NULL,
@@ -115,6 +176,8 @@ CREATE TABLE IF NOT EXISTS cohorts (
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS consultant_id INTEGER;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_code TEXT;
+ALTER TABLE cohorts ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE cohorts ADD COLUMN IF NOT EXISTS track_slug TEXT;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS price_locked BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS image_url TEXT;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS short_description TEXT;

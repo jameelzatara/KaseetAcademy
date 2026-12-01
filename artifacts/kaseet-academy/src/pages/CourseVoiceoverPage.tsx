@@ -13,9 +13,9 @@ import { useCoursePricing } from '../hooks/useCoursePricing';
 import ayaImg    from '@assets/اية_القماز_1786367975413.jpeg';
 import yaqoutImg from '@assets/ياقوت_الخشاشنة_المستشارة_1786367971950.jpeg';
 import yasar     from '@assets/المدربة_يسار_عبده_1785855126478.jpeg';
-import rana      from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import rana      from '@assets/optimized/trainer-rana-900.webp';
 import omar      from '@assets/trainer-omar_1785428945248.jpg';
-import heroCover from '@assets/voiceover-group-photo_1785690181212.jpg';
+import heroCover from '@assets/optimized/voiceover-cover-1600.webp';
 
 const GOLD_INK = '#8A6200';
 
@@ -39,7 +39,7 @@ const config: CoursePageLayoutProps = {
       price: '218',
       currency: 'JOD',
       cohortFilter: 'onsite',
-      badgeSeats: '15 مقعداً',
+      badgeSeats: '10 مقاعد حضوري',
       badgeMeetings: '8 محاضرات',
       badgeHours: '16 ساعة',
       brochure: { href: '/brochures/voiceover-inperson.pdf', label: 'بروشور الحضوري', style: 'gold' },
@@ -55,7 +55,7 @@ const config: CoursePageLayoutProps = {
       price: '150',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: '10 مقاعد محدودة',
+      badgeSeats: '10 مقاعد أونلاين',
       badgeMeetings: '6 محاضرات',
       badgeHours: '12 ساعة',
       brochure: { href: '/brochures/voiceover-online.pdf', label: 'بروشور الأونلاين', style: 'teal' },

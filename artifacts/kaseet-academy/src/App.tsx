@@ -1,28 +1,23 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { ClerkProvider } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { arSA } from '@clerk/localizations';
+import { lazy, Suspense } from 'react';
 import { Route, Switch, Router as WouterRouter, Redirect, useLocation } from 'wouter';
 import { CurrencyProvider } from '@/context/CurrencyContext';
-// AuthProvider removed — student auth deleted (⑤)
 import ScrollToTop from '@/components/ScrollToTop';
-import Analytics   from '@/components/Analytics';
 import Navbar from '@/components/Navbar';
-import AuthScreen from '@/components/AuthScreen';
+import { RouteLoadErrorBoundary, RouteLoadingState } from '@/components/RouteLoadState';
 // Home stays eager — it's the first paint for most visitors.
 import Home from '@/pages/Home';
 
 // Everything else is route-split: each page ships as its own chunk instead
 // of bloating the initial bundle every visitor downloads on the homepage.
+const AuthRoute                = lazy(() => import('@/components/AuthRoute'));
 const CourseVoiceoverPage      = lazy(() => import('@/pages/CourseVoiceoverPage'));
 const CourseBasicsPage         = lazy(() => import('@/pages/CourseBasicsPage'));
 const CourseVoiceoverLivePage  = lazy(() => import('@/pages/CourseVoiceoverLivePage'));
+const CourseVoiceoverAdvancedPage = lazy(() => import('@/pages/CourseVoiceoverAdvancedPage'));
 const CoursePresenterPage      = lazy(() => import('@/pages/CoursePresenterPage'));
 const CourseArabicLanguagePage = lazy(() => import('@/pages/CourseArabicLanguagePage'));
-const CoursePublicSpeakingPage = lazy(() => import('@/pages/CoursePublicSpeakingPage'));
 const MasarElamiPage           = lazy(() => import('@/pages/MasarElamiPage'));
 const MasarSotiPage            = lazy(() => import('@/pages/MasarSotiPage'));
-const MasarKhatabaPage         = lazy(() => import('@/pages/MasarKhatabaPage'));
 const VoiceTestPage            = lazy(() => import('@/pages/VoiceTestPage'));
 const PrivacyPolicyPage        = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const TermsPage                = lazy(() => import('@/pages/TermsPage'));
@@ -37,69 +32,37 @@ const TrainersPage             = lazy(() => import('@/pages/TrainersPage'));
 const TrainerDetailPage        = lazy(() => import('@/pages/TrainerDetailPage'));
 const BlogIndexPage            = lazy(() => import('@/pages/BlogIndexPage'));
 const BlogPostPage             = lazy(() => import('@/pages/BlogPostPage'));
+const GenericCoursePage        = lazy(() => import('@/pages/GenericCoursePage'));
+const VoicesPage              = lazy(() => import('@/pages/voice-bank/PublicEntry'));
+const VoiceAdminPage          = lazy(() => import('@/pages/voice-bank/AdminEntry'));
 const NotFoundPage             = lazy(() => import('@/pages/not-found'));
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
-// This is intentionally empty in development and injected by the platform for
-// published builds. Clerk uses the direct development API when it is empty.
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
-
-function stripBase(path: string): string {
-  return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
-}
-
-function ClerkShell({ children }: { children: ReactNode }) {
-  const [, setLocation] = useLocation();
-  return (
-    <ClerkProvider
-      publishableKey={clerkPubKey}
-      proxyUrl={clerkProxyUrl}
-      localization={arSA}
-      signInUrl={`${basePath}/sign-in`}
-      signUpUrl={`${basePath}/sign-up`}
-      routerPush={(to) => setLocation(stripBase(to))}
-      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
-    >
-      {children}
-    </ClerkProvider>
-  );
-}
-
-function AuthRoute({ mode }: { mode: 'sign-in' | 'sign-up' }) {
-  return (
-    <>
-      <Home />
-      <AuthScreen mode={mode} basePath={basePath} />
-    </>
-  );
-}
 
 function Router() {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={null}>
+      <RouteLoadErrorBoundary>
+      <Suspense fallback={<RouteLoadingState />}>
       <Switch>
         {/* Clerk needs these exact optional wildcard routes for OAuth callbacks. */}
-        <Route path="/sign-in/*?" component={() => <AuthRoute mode="sign-in" />} />
-        <Route path="/sign-up/*?" component={() => <AuthRoute mode="sign-up" />} />
+        <Route path="/sign-in/*?" component={() => <AuthRoute mode="sign-in" basePath={basePath} />} />
+        <Route path="/sign-up/*?" component={() => <AuthRoute mode="sign-up" basePath={basePath} />} />
         <Route path="/" component={Home} />
 
         {/* Course detail pages */}
         <Route path="/courses/voiceover"        component={CourseVoiceoverPage} />
         <Route path="/courses/voiceover-basics" component={CourseBasicsPage} />
         <Route path="/courses/voiceover-live"   component={CourseVoiceoverLivePage} />
+        <Route path="/courses/voiceover-advanced" component={CourseVoiceoverAdvancedPage} />
         <Route path="/courses/presenter"        component={CoursePresenterPage} />
         <Route path="/courses/arabic-language"  component={CourseArabicLanguagePage} />
-        <Route path="/courses/public-speaking"  component={CoursePublicSpeakingPage} />
+        <Route path="/courses/public-speaking"  component={NotFoundPage} />
 
         {/* Masterclass pages — new canonical routes */}
         <Route path="/masterclass-elam"    component={MasarElamiPage} />
         <Route path="/masterclass-voice"   component={MasarSotiPage} />
-        <Route path="/masterclass-khataba" component={MasarKhatabaPage} />
+        <Route path="/masterclass-khataba" component={NotFoundPage} />
 
         {/* Client-side 301 redirects from old paths */}
         <Route path="/masar-elami"    component={() => <Redirect to="/masterclass-elam" />} />
@@ -113,6 +76,9 @@ function Router() {
         <Route path="/admin"                    component={AdminDashboard} />
 
         {/* Community & Resources */}
+        <Route path="/voices/admin"            component={VoiceAdminPage} />
+        <Route path="/voices"                  component={VoicesPage} />
+        <Route path="/graduation-projects/*?"  component={() => <Redirect to="/voices" />} />
         <Route path="/events"                   component={EventsPage} />
         <Route path="/trainers/:slug"           component={TrainerDetailPage} />
         <Route path="/trainers"                 component={TrainersPage} />
@@ -132,10 +98,14 @@ function Router() {
         <Route path="/kaseet-academy" component={() => <Redirect to="/" />} />
         <Route path="/kaseet-academy/:rest*" component={() => <Redirect to="/" />} />
 
+        {/* Catch-all dynamic course page (must be after explicit course routes) */}
+        <Route path="/courses/:slug" component={GenericCoursePage} />
+
         {/* 404 */}
         <Route component={NotFoundPage} />
       </Switch>
       </Suspense>
+      </RouteLoadErrorBoundary>
     </>
   );
 }
@@ -143,20 +113,17 @@ function Router() {
 /** Hide the public site navbar on the full-screen admin dashboard. */
 function ChromeAwareNavbar() {
   const [location] = useLocation();
-  if (location.startsWith('/admin')) return null;
+  if (location.startsWith('/admin') || location === '/voices' || location.startsWith('/voices/')) return null;
   return <Navbar />;
 }
 
 function App() {
   return (
     <WouterRouter base={basePath}>
-      <ClerkShell>
-        <CurrencyProvider>
-        <Analytics />
+      <CurrencyProvider>
         <ChromeAwareNavbar />
         <Router />
-        </CurrencyProvider>
-      </ClerkShell>
+      </CurrencyProvider>
     </WouterRouter>
   );
 }

@@ -8,11 +8,12 @@ import {
 import { Link } from 'wouter';
 import logoImg    from '@assets/logo_1785422080938.png';
 import wajeezLogo from '@assets/wajeez-logo_1785422080937.png';
+import HomeImage from './HomeImage';
 
-/* ── JSON-LD — EducationalOrganization (no aggregateRating) ── */
+/* ── JSON-LD — Educational organization and local business ── */
 const JSON_LD = {
   '@context': 'https://schema.org',
-  '@type': 'EducationalOrganization',
+  '@type': ['EducationalOrganization', 'LocalBusiness'],
   name: 'كاسيت أكاديمي',
   alternateName: 'Kaseet Academy',
   url: 'https://kaseet.com',
@@ -60,14 +61,15 @@ interface NavLink { label: string; href: string; internal: boolean; gold?: boole
 const NAV_LINKS: NavLink[] = [
   { label: 'الرئيسية',                              href: '/',                  internal: true },
   { label: 'الدورات',                               href: '/#courses',          internal: false },
+  { label: 'دورة التعليق الصوتي',                   href: '/courses/voiceover', internal: true },
+  { label: 'دورة أساسيات التعليق الصوتي',           href: '/courses/voiceover-basics', internal: true },
   { label: 'ماستركلاس الإعلام',                     href: '/masterclass-elam',  internal: true },
   { label: 'ماستركلاس التعليق والأداء الصوتي',      href: '/masterclass-voice', internal: true },
-  { label: 'ماستركلاس الخطابة والتواصل القيادي',    href: '/masterclass-khataba', internal: true },
   { label: 'المدرّبون',                              href: '/trainers',          internal: true },
   { label: 'الأحداث',                               href: '/events',            internal: true },
   { label: 'المدوّنة والأدلة',                      href: '/blog',              internal: true },
   { label: 'الاستشارة المجانية',                    href: '/#consultant',       internal: false },
-  { label: 'سمّعنا صوتك',  href: `${import.meta.env.BASE_URL ?? '/'}voice-test.html`, internal: false, gold: true },
+  { label: 'سمّعنا صوتك',  href: '/voice-test.html', internal: false, gold: true },
 ];
 
 const LEGAL_LINKS = [
@@ -129,7 +131,7 @@ export default function SiteFooter() {
 
             {/* ── Col 1: Brand ── */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <img src={logoImg} alt="كاسيت أكاديمي" width={58} style={{ width: 58, height: 'auto', objectFit: 'contain' }}/>
+              <HomeImage src={logoImg} alt="كاسيت أكاديمي" width={58} style={{ width: 58, height: 'auto', objectFit: 'contain' }}/>
               <p style={{ fontFamily: F, fontSize: 13.5, color: T2, lineHeight: 1.85, margin: 0, maxWidth: 260 }}>
                 الأكاديمية الأولى في الشرق الأوسط لتدريب الأداء الصوتي، التعليق، البودكاست، والإعلام المرئي.
               </p>
@@ -284,7 +286,7 @@ export default function SiteFooter() {
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       flexShrink: 0,
                     }}>
-                      <img src={wajeezLogo} alt="وجيز" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+                      <HomeImage src={wajeezLogo} alt="وجيز" style={{ width: 28, height: 28, objectFit: 'contain' }} />
                     </div>
                   </a>
                   <div>

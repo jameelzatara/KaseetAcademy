@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Star, ChevronRight, ChevronLeft, MapPin, BadgeCheck } from 'lucide-react';
 import SectionHeader, { Gold } from './SectionHeader';
 import rawData from '../data/testimonials.json';
+import HomeImage from './HomeImage';
 
 /* ── Constants ─────────────────────────────────────────── */
 const PLACE_URL = 'https://maps.app.goo.gl/WmBQBMA6f3nbb6gn7';
@@ -66,7 +67,7 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
       padding: 2,
       background: `linear-gradient(140deg, ${GOLD}, rgba(255,193,7,.22))`,
     }}>
-      <img
+      <HomeImage
         src={src}
         alt={name}
         onError={() => setErr(true)}

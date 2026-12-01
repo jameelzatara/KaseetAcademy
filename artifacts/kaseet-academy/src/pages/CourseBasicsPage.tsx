@@ -11,9 +11,9 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import ayaImg    from '@assets/اية_القماز_1785619557679.jpeg';
 import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
 import yasar     from '@assets/course_01_instructor_1785428932171.jpeg';
-import rana      from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import rana      from '@assets/optimized/trainer-rana-900.webp';
 import omar      from '@assets/trainer-omar_1785428945248.jpg';
-import heroCover from '@assets/course_02_cover_1785675184235.jpg';
+import heroCover from '@assets/optimized/voiceover-basics-cover-1600.webp';
 
 const GOLD_INK = '#8A6200';
 
@@ -38,7 +38,7 @@ const config: CoursePageLayoutProps = {
       strikePrice: '260',
       currency: 'JOD',
       cohortFilter: 'onsite',
-      badgeSeats: '15 مقعداً',
+      badgeSeats: '10 مقاعد حضوري',
       badgeMeetings: '8 محاضرات',
       badgeHours: '16 ساعة',
       waPhone: '962790234483',
@@ -56,7 +56,7 @@ const config: CoursePageLayoutProps = {
       strikePrice: '200',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: '10 مقاعد محدودة',
+      badgeSeats: '10 مقاعد أونلاين',
       badgeMeetings: '6 محاضرات',
       badgeHours: '12 ساعة',
       waPhone: '962771052222',

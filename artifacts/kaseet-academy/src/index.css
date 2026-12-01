@@ -1,6 +1,58 @@
 @layer theme, base, clerk, components, utilities;
-@import 'tailwindcss';
-@import '@clerk/themes/shadcn.css';
+@import 'tailwindcss' source(none);
+@source './';
+
+/* ── Reel embed iframe force-fill ── */
+.reel-embed-frame {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 520px !important;
+  border-radius: 16px !important;
+  border: none !important;
+  overflow: hidden !important;
+  scrollbar-width: none;
+}
+.reel-embed-frame::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+@media (max-width: 600px) {
+  .reel-embed-frame { min-height: 260px !important; }
+}
+
+@keyframes ka-hero-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ka-hero-word {
+  from { opacity: 0; transform: translateY(110%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ka-pop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ka-hero-enter {
+  animation: ka-hero-enter .8s .1s both ease-out;
+}
+
+.ka-hero-enter--delayed { animation-delay: .3s; }
+.ka-hero-enter--subtext { animation-delay: .6s; }
+.ka-hero-enter--cta { animation-delay: .8s; }
+.ka-hero-enter--indicator { animation-delay: 1s; animation-duration: 1s; }
+.ka-hero-word { animation: ka-hero-word .5s both ease-in-out; }
+.ka-pop-in { animation: ka-pop-in .18s both ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-hero-enter,
+  .ka-hero-word,
+  .ka-pop-in {
+    animation: none;
+  }
+}
 
 /* ── Neon blob animations (registration section of course pages) ── */
 @keyframes ka-blob-1 {
@@ -19,17 +71,6 @@
 .ka-blob-2 { animation: ka-blob-2 22s ease-in-out infinite; }
 .ka-blob-3 { animation: ka-blob-3 16s ease-in-out infinite; }
 
-/* ── Reel embed iframe force-fill ── */
-.reel-embed-wrap iframe {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 520px !important;
-  border-radius: 16px !important;
-  border: none !important;
-}
-@media (max-width: 600px) {
-  .reel-embed-wrap iframe { min-height: 260px !important; }
-}
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -126,8 +167,29 @@ body::before {
   }
 }
 
-/* ── Soti & Khataba track/schedule grids: scroll rather than overflow on mobile ── */
+/* ── Masterclass content: readable single-column layouts on phones ── */
 @media (max-width: 640px) {
+  .masar-masterclass-page .masar-hero-facts,
+  .masar-masterclass-page .masar-audience-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .masar-masterclass-page .masar-portfolio-row {
+    grid-template-columns: 34px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 12px 16px !important;
+  }
+  .masar-masterclass-page .masar-portfolio-row > :nth-child(2) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .masar-masterclass-page .masar-portfolio-row > :nth-child(3),
+  .masar-masterclass-page .masar-portfolio-row > :nth-child(4) {
+    display: none !important;
+  }
+  .masar-masterclass-page .masar-phase-label {
+    white-space: normal !important;
+    text-align: center;
+  }
   .soti-track-grid-row {
     grid-template-columns: 36px 1fr !important;
   }
@@ -769,8 +831,6 @@ small, .meta { font-size: 13.5px }
 .reel-wrap--light::after {
   display: none;
 }
-
-
 /* ── Blog article images ───────────────────────── */
 .blog-figure {
   margin: 2em 0;

@@ -1,0 +1,14 @@
+/* Homepage only. Keep geometry/colors, avoid large mobile GPU backing surfaces. */
+@media (max-width: 767px) {
+  .home-memory-orbs { display: none !important; }
+  .home-memory *, .home-memory *::before, .home-memory *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .home-memory [style*="blur("], .home-memory .ksg-halo,
+  .home-memory .ksg-glow-y, .home-memory .ksg-glow-b {
+    filter: none !important;
+  }
+}

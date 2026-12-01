@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'wouter';
 import SectionHeader, { Gold } from './SectionHeader';
 
+import HomeImage from './HomeImage';
 import mediaTrackImg     from '@assets/media-track_1785431174381.jpeg';
 import voiceoverTrackImg from '@assets/voiceover-track_1785431174382.jpeg';
 import publicSpeakingImg from '@assets/engage-your-audience-2_1787084523466.jpg';
@@ -96,7 +97,7 @@ function TrackCard({ track }: { track: Track }) {
     <>
       {/* Cover image */}
       <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden', flexShrink: 0 }}>
-        <img
+        <HomeImage
           src={track.image}
           alt={track.title}
           style={{
@@ -270,11 +271,11 @@ export default function TracksSection() {
         {/* 3-column grid */}
         <div className="tracks-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           gridAutoRows: '1fr',
           gap: 24,
         }}>
-          {TRACKS.map(track => <TrackCard key={track.id} track={track} />)}
+          {TRACKS.filter(track => track.route !== '/masterclass-khataba').map(track => <TrackCard key={track.id} track={track} />)}
         </div>
 
         {/* Browse all button */}

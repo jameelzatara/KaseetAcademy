@@ -1,17 +1,55 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
 import HeroSection        from '@/components/HeroSection';
 import ReelsSection       from '@/components/ReelsSection';
 import CoursesSection     from '@/components/CoursesSection';
-import TracksSection      from '@/components/TracksSection';
-import ConsultationSection from '@/components/ConsultationSection';
-import TestimonialsSection from '@/components/TestimonialsSection';
-import FAQSection         from '@/components/FAQSection';
-import SiteFooter         from '@/components/SiteFooter';
+import { usePageMeta }    from '@/hooks/usePageMeta';
+import { HomeMediaContext } from '@/components/HomeImage';
+import './home-memory.css';
+
+const HomeSecondaryContent = lazy(() => import('@/components/HomeSecondaryContent'));
+
+function DeferredHomeSecondaryContent() {
+  const [ready, setReady] = useState(() => ['#student-projects', '#graduation-projects'].includes(window.location.hash));
+
+  useEffect(() => {
+    const load = () => setReady(true);
+    const idleCallback = window.requestIdleCallback?.(load, { timeout: 1500 });
+
+    if (idleCallback !== undefined) {
+      return () => window.cancelIdleCallback?.(idleCallback);
+    }
+
+    const timeout = window.setTimeout(load, 400);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !window.location.hash) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector(window.location.hash)?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <HomeSecondaryContent />
+    </Suspense>
+  );
+}
 
 export default function Home() {
+  usePageMeta({
+    title: 'كاسيت أكاديمي',
+    description: 'ماستركلاسات احترافية في الأداء الصوتي والإعلام وفن الخطابة في عمّان. طوّر صوتك ومهاراتك الإعلامية مع مدرّبي كاسيت أكاديمي.',
+  });
+
   return (
     <>
       {/* ── Global ambient light orbs (fixed behind all content) ── */}
-      <div aria-hidden="true" style={{
+      <div className="home-memory-orbs" aria-hidden="true" style={{
         position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden',
       }}>
         {/* Gold orb — upper-right quadrant */}
@@ -31,16 +69,14 @@ export default function Home() {
       </div>
 
       {/* ── Page content — z-index above global layers ── */}
-      <main className="w-full" dir="rtl" style={{ position: 'relative', zIndex: 1 }}>
+      <HomeMediaContext.Provider value={true}>
+      <main className="w-full home-memory" dir="rtl" style={{ position: 'relative', zIndex: 1 }}>
         <HeroSection />
         <div id="reels"><ReelsSection lightEmbed /></div>
         <div id="courses"><CoursesSection /></div>
-        <div id="tracks"><TracksSection /></div>
-        <ConsultationSection />
-        <div id="testimonials"><TestimonialsSection /></div>
-        <FAQSection />
-        <SiteFooter />
+        <DeferredHomeSecondaryContent />
       </main>
+      </HomeMediaContext.Provider>
     </>
   );
 }
