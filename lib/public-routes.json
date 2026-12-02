@@ -15,10 +15,11 @@
     "priority": 1
   },
   {
-    "path": "/voice-test.html",
+    "path": "/voice-test",
+    "title": "سمّعنا صوتك — تقييم صوتي مجاني",
+    "desc": "سجّل دقيقة بصوتك، ويرسل لك مدرّب خلال 48 ساعة تقريراً يحدّد المجالات الأنسب لصوتك ومن أين تبدأ، مع خصم 20% على دورة أساسيات التعليق الصوتي.",
     "changefreq": "monthly",
-    "priority": 0.9,
-    "prerender": false
+    "priority": 0.9
   },
   {
     "path": "/blog",

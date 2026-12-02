@@ -20,7 +20,12 @@ export type DiscountError =
   | "CODE_INACTIVE"
   | "CODE_EXPIRED"
   | "CODE_EXHAUSTED"
-  | "CODE_WRONG_COURSE";
+  | "CODE_WRONG_COURSE"
+  | "CODE_PENDING_REPORT"
+  | "CODE_VOICE_BASICS_ONLY";
+
+/** created_by marker for the single-use codes issued by /voice-test submissions. */
+export const VOICE_EVALUATION_ISSUER = "voice-evaluation";
 
 /**
  * Validates a discount code for a given course.
@@ -32,16 +37,20 @@ export async function validateDiscountCode(
 ): Promise<ValidDiscount> {
   const code = rawCode.trim().toUpperCase();
   const { rows } = await pool.query(
-    `SELECT id, code, type, value, applies_to, max_uses, used_count, expires_at, is_active
+    `SELECT id, code, type, value, applies_to, max_uses, used_count, expires_at, is_active, created_by
      FROM discount_codes WHERE code = $1`,
     [code],
   );
   if (!rows.length) throw new Error("CODE_NOT_FOUND");
   const d = rows[0];
-  if (!d.is_active) throw new Error("CODE_INACTIVE");
+  const voiceCode = d.created_by === VOICE_EVALUATION_ISSUER;
+  // Voice-evaluation codes are issued inactive and switch on when the coach's report is sent.
+  if (!d.is_active) throw new Error(voiceCode && !d.expires_at ? "CODE_PENDING_REPORT" : "CODE_INACTIVE");
   if (d.expires_at && new Date(d.expires_at) < new Date()) throw new Error("CODE_EXPIRED");
   if (d.max_uses != null && d.used_count >= d.max_uses) throw new Error("CODE_EXHAUSTED");
-  if (d.applies_to !== "all" && d.applies_to !== courseSlug) throw new Error("CODE_WRONG_COURSE");
+  if (d.applies_to !== "all" && d.applies_to !== courseSlug) {
+    throw new Error(voiceCode ? "CODE_VOICE_BASICS_ONLY" : "CODE_WRONG_COURSE");
+  }
   return {
     id: d.id,
     code: d.code,
@@ -235,4 +244,6 @@ export const DISCOUNT_ERROR_AR: Record<DiscountError, string> = {
   CODE_EXPIRED:      "انتهت صلاحية كود الخصم",
   CODE_EXHAUSTED:    "استُنفدت مرات استخدام هذا الكود",
   CODE_WRONG_COURSE: "هذا الكود لا ينطبق على هذه الدورة",
+  CODE_PENDING_REPORT: "يتفعّل هذا الكود عند وصول تقرير تقييمك الصوتي، ثمّ يبقى صالحاً 7 أيام",
+  CODE_VOICE_BASICS_ONLY: "كود التقييم الصوتي خاص بدورة أساسيات التعليق الصوتي",
 };

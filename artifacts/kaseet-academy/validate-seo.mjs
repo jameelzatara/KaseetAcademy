@@ -128,9 +128,7 @@ function validateSitemapContract(prerenderedRoutes) {
 
   for (const entry of manifest) {
     const route = entry.path;
-    if (route === '/voice-test.html') {
-      if (!existsSync(join(DIST, 'voice-test.html'))) fail('/voice-test.html is listed in sitemap but missing from build');
-    } else if (entry.prerender !== false && !prerenderedRoutes.has(route)) {
+    if (entry.prerender !== false && !prerenderedRoutes.has(route)) {
       fail(`${route} is listed in sitemap but has no prerendered page`);
     }
   }

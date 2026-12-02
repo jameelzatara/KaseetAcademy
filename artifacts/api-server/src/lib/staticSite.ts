@@ -15,6 +15,10 @@ import { logger } from "./logger.js";
 // Paths owned by the API — never answered by the static site.
 const isApiPath = (p: string) => p === "/api" || p.startsWith("/api/") || p === "/sitemap.xml" || p.startsWith("/sitemap");
 
+export const LEGACY_REDIRECTS: Record<string, string> = {
+  "/voice-test.html": "/voice-test",
+};
+
 function defaultRoot(): string {
   // dist/index.mjs → artifacts/api-server/dist → artifacts/kaseet-academy/dist/public
   const here = dirname(fileURLToPath(import.meta.url));
@@ -39,6 +43,14 @@ export function mountStaticSite(app: Express): void {
     );
 
   const site = express.Router();
+
+  // Old URLs still shared in bios and messages → their React routes (query string kept).
+  for (const [from, to] of Object.entries(LEGACY_REDIRECTS)) {
+    site.get(from, (req: Request, res: Response) => {
+      const q = req.originalUrl.indexOf("?");
+      res.redirect(301, to + (q >= 0 ? req.originalUrl.slice(q) : ""));
+    });
+  }
 
   // Precompressed text avoids spending CPU compressing the same bundles per request.
   site.use((req: Request, res: Response, next: NextFunction) => {

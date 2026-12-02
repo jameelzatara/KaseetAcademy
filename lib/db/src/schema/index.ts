@@ -233,6 +233,21 @@ export const voiceEvaluationsTable = pgTable("voice_evaluations", {
   reviewer:      text("reviewer"),                        // assigned reviewer name
   status:        text("status").notNull().default("pending"), // pending | reviewed | accepted | rejected
   notes:         text("notes"),
+  // ── Self-serve submissions from /voice-test (NULL on rows added by staff) ──
+  code:            text("code").unique(),                  // KS-VC-XXXXXX — also the single-use discount code
+  country:         text("country"),
+  category:        text("category"),                       // ads | doc | dub | corp
+  level:           text("level"),
+  goal:            text("goal"),
+  startWhen:       text("start_when"),
+  metrics:         jsonb("metrics"),                        // instant in-browser measurements
+  durationSeconds: doublePrecision("duration_seconds"),
+  audioKey:        text("audio_key"),                       // R2 object key
+  audioMime:       text("audio_mime"),
+  audioBytes:      integer("audio_bytes"),
+  consentAt:       timestamp("consent_at"),
+  discountCodeId:  integer("discount_code_id"),             // discount_codes.id (20% Basics, single use)
+  reportSentAt:    timestamp("report_sent_at"),             // set when staff mark it reviewed → code goes live
   submittedAt:   timestamp("submitted_at").defaultNow().notNull(),
   updatedAt:     timestamp("updated_at").defaultNow().notNull(),
 });

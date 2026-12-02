@@ -11,6 +11,7 @@
  */
 import { Router } from "express";
 import bcrypt from "bcryptjs";
+import { activateVoiceDiscount, signVoiceAudio } from "../lib/voiceEvaluations.js";
 import { db, pool, consultantAccountsTable, discountCodesTable, coursesTable, ordersTable, voiceEvaluationsTable, instagramLeadsTable } from "@workspace/db";
 import { eq, desc, asc } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
@@ -489,7 +490,24 @@ router.delete("/courses/:slug", requireStaff, async (req, res) => {
 router.get("/voice-evaluations", requireStaff, async (_req, res) => {
   try {
     const evals = await db.select().from(voiceEvaluationsTable).orderBy(desc(voiceEvaluationsTable.submittedAt));
-    res.json({ evaluations: evals });
+    // Discount state for self-serve submissions (code is live / used / expired).
+    const ids = evals.map((e) => e.discountCodeId).filter((x): x is number => x != null);
+    const codes = ids.length
+      ? (await pool.query(
+          `SELECT id, is_active, expires_at, used_count FROM discount_codes WHERE id = ANY($1::int[])`, [ids],
+        )).rows as { id: number; is_active: boolean; expires_at: string | null; used_count: number }[]
+      : [];
+    const byId = new Map(codes.map((c) => [c.id, c]));
+    res.json({
+      evaluations: evals.map((e) => {
+        const d = e.discountCodeId != null ? byId.get(e.discountCodeId) : undefined;
+        return {
+          ...e,
+          hasAudio: Boolean(e.audioKey),
+          discount: d ? { active: d.is_active, expiresAt: d.expires_at, used: d.used_count > 0 } : null,
+        };
+      }),
+    });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
   }
@@ -505,6 +523,19 @@ router.post("/voice-evaluations", requireStaff, async (req, res) => {
       name, phone, audioRef: audioRef ?? null, reviewer: reviewer ?? null, notes: notes ?? null,
     }).returning({ id: voiceEvaluationsTable.id });
     res.json({ ok: true, id: created.id });
+  } catch {
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// Short-lived link to the recording in R2 (the admin page sets it as <audio src>).
+router.get("/voice-evaluations/:id/audio", requireStaff, async (req, res) => {
+  try {
+    const id = parseInt(String(req.params.id), 10);
+    const [ev] = await db.select({ key: voiceEvaluationsTable.audioKey, mime: voiceEvaluationsTable.audioMime })
+      .from(voiceEvaluationsTable).where(eq(voiceEvaluationsTable.id, id));
+    if (!ev?.key) { res.status(404).json({ error: "لا يوجد تسجيل محفوظ لهذا الطلب" }); return; }
+    res.set("Cache-Control", "no-store").json({ url: await signVoiceAudio(ev.key, ev.mime) });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
   }
@@ -527,7 +558,11 @@ router.put("/voice-evaluations/:id", requireStaff, async (req, res) => {
     if (notes !== undefined) updates.notes = notes;
     if (audioRef !== undefined) updates.audioRef = audioRef;
     await db.update(voiceEvaluationsTable).set(updates).where(eq(voiceEvaluationsTable.id, id));
-    res.json({ ok: true });
+    // Report sent → the submission's 20% Basics code goes live for 7 days (first time only).
+    const activated = status === "reviewed" || status === "accepted"
+      ? await activateVoiceDiscount(id)
+      : null;
+    res.json({ ok: true, ...(activated ? { discountActivated: { code: activated.code, expiresAt: activated.expiresAt } } : {}) });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
   }

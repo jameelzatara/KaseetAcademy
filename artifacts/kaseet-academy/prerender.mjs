@@ -158,6 +158,7 @@ const ROUTE_HINTS = {
   '/courses/arabic-language': { module: 'src/pages/CourseArabicLanguagePage.tsx', image: 'arabic-language-cover-900' },
   '/masterclass-elam': { module: 'src/pages/MasarElamiPage.tsx', image: 'media-masterclass-cover-1600' },
   '/masterclass-voice': { module: 'src/pages/MasarSotiPage.tsx' },
+  '/voice-test': { module: 'src/pages/VoiceTestPage.tsx', image: 'voice-hero-1400' },
   '/voices': { module: 'src/pages/voice-bank/PublicEntry.tsx' },
   '/events': { module: 'src/pages/EventsPage.tsx' },
   '/trainers': { module: 'src/pages/TrainersPage.tsx' },

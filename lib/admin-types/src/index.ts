@@ -288,6 +288,14 @@ export interface VoiceEvaluation {
   /** Server returns submittedAt (not createdAt) */
   submittedAt: string;
   updatedAt?: string | null;
+  /** Self-serve /voice-test submissions: reference + single-use 20% Basics discount code. */
+  code?: string | null;
+  country?: string | null;
+  category?: 'ads' | 'doc' | 'dub' | 'corp' | null;
+  durationSeconds?: number | null;
+  hasAudio?: boolean;
+  reportSentAt?: string | null;
+  discount?: { active: boolean; expiresAt: string | null; used: boolean } | null;
 }
 
 export interface VoiceEvaluationsResponse {

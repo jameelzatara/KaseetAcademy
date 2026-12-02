@@ -183,6 +183,24 @@ ALTER TABLE courses ADD COLUMN IF NOT EXISTS image_url TEXT;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS short_description TEXT;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT false;
+
+-- Voice evaluation self-serve submissions (/voice-test): audio in R2, one code per submission.
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS code TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS country TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS category TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS level TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS goal TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS start_when TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS metrics JSONB;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS duration_seconds DOUBLE PRECISION;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS audio_key TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS audio_mime TEXT;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS audio_bytes INTEGER;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS consent_at TIMESTAMP;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS discount_code_id INTEGER;
+ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS report_sent_at TIMESTAMP;
+CREATE UNIQUE INDEX IF NOT EXISTS voice_evaluations_code_key ON voice_evaluations (code);
+CREATE INDEX IF NOT EXISTS voice_evaluations_phone_idx ON voice_evaluations (phone, submitted_at);
 `;
 
 export async function ensureAdminSchema(): Promise<void> {

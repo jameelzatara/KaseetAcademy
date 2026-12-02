@@ -1,6 +1,6 @@
 /** Section 9 — التقييمات الصوتية («سمّعنا صوتك»). Staff. */
 import { useEffect, useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Headphones } from 'lucide-react';
 import { api, waLink, fmtDate } from '../api';
 import { Modal, Field, TableCard, useToast } from '../components';
 import type { VoiceEvaluation } from '@workspace/admin-types';
@@ -8,6 +8,20 @@ import type { VoiceEvaluation } from '@workspace/admin-types';
 const STATUS: Record<string, string> = {
   pending: 'بانتظار المراجعة', reviewed: 'رُوجع', accepted: 'مقبول ✓', rejected: 'مرفوض',
 };
+
+const CATEGORY: Record<string, string> = {
+  ads: 'إعلانات', doc: 'وثائقي', dub: 'دبلجة', corp: 'مؤسسي',
+};
+
+/** State of the submission's single-use 20% Voiceover Basics code. */
+function codeState(r: VoiceEvaluation): { label: string; color: string } {
+  const d = r.discount;
+  if (!d) return { label: '', color: 'var(--t4)' };
+  if (d.used) return { label: 'استُخدم', color: '#6FD79B' };
+  if (!d.active) return { label: 'يتفعّل مع التقرير', color: 'var(--t4)' };
+  if (d.expiresAt && new Date(d.expiresAt) < new Date()) return { label: 'انتهى', color: '#E8836F' };
+  return { label: `فعّال حتى ${fmtDate(d.expiresAt!)}`, color: '#FFC107' };
+}
 
 const emptyForm = { name: '', phone: '', audioRef: '', reviewer: '', notes: '' };
 
@@ -18,6 +32,14 @@ export default function VoiceEvals() {
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [err, setErr] = useState('');
+  const [audio, setAudio] = useState<Record<number, string>>({});
+
+  async function listen(id: number) {
+    try {
+      const { url } = await api<{ url: string }>(`/admin/voice-evaluations/${id}/audio`);
+      setAudio(a => ({ ...a, [id]: url }));
+    } catch (e: any) { toast(e.message, 'err'); }
+  }
 
   const load = () => {
     setLoading(true);
@@ -48,8 +70,13 @@ export default function VoiceEvals() {
 
   async function update(id: number, patch: Partial<VoiceEvaluation>) {
     try {
-      await api(`/admin/voice-evaluations/${id}`, { method: 'PUT', body: patch });
+      const out = await api<{ discountActivated?: { code: string; expiresAt: string } }>(
+        `/admin/voice-evaluations/${id}`, { method: 'PUT', body: patch });
       setRows(prev => prev.map(r => r.id === id ? { ...r, ...patch } : r));
+      if (out?.discountActivated) {
+        toast(`تفعّل الكود ${out.discountActivated.code} حتى ${fmtDate(out.discountActivated.expiresAt)}`);
+        load();
+      }
     } catch (e: any) { toast(e.message, 'err'); }
   }
 
@@ -65,18 +92,34 @@ export default function VoiceEvals() {
         </>}
       >
         <table>
-          <thead><tr><th>الاسم</th><th>الهاتف</th><th>التسجيل</th><th>الحالة</th><th>المُراجِعة</th><th>ملاحظات</th><th>تاريخ الإرسال</th><th /></tr></thead>
+          <thead><tr><th>الاسم</th><th>الهاتف</th><th>الكود · خصم 20%</th><th>التسجيل</th><th>الحالة</th><th>المُراجِعة</th><th>ملاحظات</th><th>تاريخ الإرسال</th><th /></tr></thead>
           <tbody>
             {rows.map(r => (
               <tr key={r.id}>
                 <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{r.name}</td>
                 <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{r.phone}</td>
                 <td>
-                  {r.audioRef
+                  {r.code
+                    ? <>
+                        <span className="num" style={{ direction: 'ltr', fontWeight: 700, color: 'var(--t1)' }}>{r.code}</span>
+                        <div style={{ fontSize: 11, color: codeState(r).color }}>{codeState(r).label}</div>
+                      </>
+                    : '—'}
+                </td>
+                <td>
+                  {r.hasAudio
+                    ? (audio[r.id]
+                        ? <audio controls autoPlay src={audio[r.id]} style={{ height: 32, maxWidth: 220 }} />
+                        : <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => listen(r.id)}>
+                            <Headphones size={13} /> استماع{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}
+                          </button>)
+                    : null}
+                  {r.category && <div style={{ fontSize: 11, color: 'var(--t4)', marginTop: 4 }}>{CATEGORY[r.category] ?? r.category}{r.country ? ` · ${r.country}` : ''}</div>}
+                  {!r.hasAudio && (r.audioRef
                     ? (/^https?:\/\//.test(r.audioRef)
                         ? <a href={r.audioRef} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--violet)' }}>🎧 استماع</a>
                         : <span className="num" style={{ fontSize: 11.5, color: 'var(--t4)' }}>{r.audioRef}</span>)
-                    : '—'}
+                    : '—')}
                 </td>
                 <td>
                   <select className="ka-inline-select" value={r.status} onChange={e => update(r.id, { status: e.target.value as any })}>
@@ -93,7 +136,9 @@ export default function VoiceEvals() {
                 </td>
                 <td>{fmtDate(r.submittedAt)}</td>
                 <td>
-                  <a href={waLink(r.phone, `أهلاً ${r.name} 👋\nبخصوص طلب التقييم الصوتي في أكاديمية قصيت —`)} target="_blank" rel="noopener noreferrer"
+                  <a href={waLink(r.phone, r.code && r.discount?.active && r.discount.expiresAt
+                      ? `أهلاً ${r.name} 👋\nتقرير تقييمك الصوتي من كاسيت أكاديمي جاهز.\n\nكود خصمك: ${r.code}\nخصم 20% على دورة أساسيات التعليق الصوتي (حضوري أو أونلاين)، صالح حتى ${fmtDate(r.discount.expiresAt)} ولاستخدام واحد. اكتبه في خانة «عندك كود خصم؟» عند الدفع.`
+                      : `أهلاً ${r.name} 👋\nبخصوص طلب التقييم الصوتي في كاسيت أكاديمي —`)} target="_blank" rel="noopener noreferrer"
                     className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }}>💬</a>
                 </td>
               </tr>

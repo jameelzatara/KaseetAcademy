@@ -100,7 +100,7 @@ export default function Navbar() {
 
             {/* CTA */}
             <a
-              href={`${import.meta.env.BASE_URL}voice-test.html`}
+              href={`${import.meta.env.BASE_URL}voice-test`}
               style={{
                 background: '#FFC107', color: '#121927',
                 fontFamily: 'Tajawal, sans-serif', fontWeight: 700,

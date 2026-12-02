@@ -1,103 +1,102 @@
 /**
- * Public voice-evaluation submission endpoint.
- * Called from voice-test.html when a visitor submits their audio sample.
- * Stores name + phone + audioRef (the KS-VC-XXXX code) into voice_evaluations
- * so the admin dashboard shows the entry immediately with status "pending".
+ * POST /api/voice-evaluation — public submission endpoint for /voice-test.
  *
- * No authentication required — this is a public-facing form endpoint.
- * Basic in-memory IP rate limit: 3 submissions per IP per hour.
+ * Body: the raw recording (audio/webm, audio/mp4, …), max 10 MB.
+ * Header X-Voice-Meta: base64url(JSON) with name, phone, category, consent, ….
+ *
+ * The server checks the real file type from its first bytes, the length, and the
+ * fields; stores the audio in R2; then writes ONE voice_evaluations row plus its
+ * single-use 20% Voiceover Basics code (inactive until the report is sent) and
+ * returns that code. Nothing is stored if any check fails.
  */
-import { Router } from "express";
-import { db, voiceEvaluationsTable } from "@workspace/db";
+import express, { Router } from "express";
 import { logger } from "../lib/logger.js";
+import {
+  AUDIO_MAX_BYTES, AUDIO_MIN_BYTES, MAX_SECONDS, MIN_SECONDS, VOICE_DISCOUNT,
+  createVoiceEvaluation, hasRecentSubmission, parseMetaHeader, probeDuration,
+  sniffAudio, storeVoiceAudio,
+} from "../lib/voiceEvaluations.js";
 
 const router = Router();
 
-// ── Rate limiting ─────────────────────────────────────────────────────────────
-// Lightweight in-memory store: ip → list of submission timestamps within the window.
-// Uses req.ip (set by Express via `app.set("trust proxy", 1)`) — the value is
-// determined by Replit's TLS-terminating proxy and cannot be spoofed by callers.
+// ── Rate limiting (per instance, in memory) ─────────────────
 const rateLimitMap = new Map<string, number[]>();
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_PER_WINDOW = 3;
+const MAX_PER_WINDOW = 5;
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
+export function isRateLimited(ip: string, now = Date.now()): boolean {
   const cutoff = now - WINDOW_MS;
-  // Keep only timestamps inside the current window
   const hits = (rateLimitMap.get(ip) ?? []).filter((t) => t > cutoff);
   if (hits.length >= MAX_PER_WINDOW) {
-    // Store the pruned list back (avoids unbounded growth for blocked IPs)
     rateLimitMap.set(ip, hits);
     return true;
   }
   hits.push(now);
-  if (hits.length === 0) {
-    rateLimitMap.delete(ip); // evict empty entries immediately
-  } else {
-    rateLimitMap.set(ip, hits);
-  }
-  // Periodic full eviction: remove IPs with no hits in the current window.
-  // Bounded to run at most once per ~1 000 requests to keep overhead low.
-  if (rateLimitMap.size > 500 && Math.random() < 0.002) {
-    for (const [k, v] of rateLimitMap) {
-      if (v.every((t) => t <= cutoff)) rateLimitMap.delete(k);
-    }
+  rateLimitMap.set(ip, hits);
+  if (rateLimitMap.size > 500) {
+    for (const [k, v] of rateLimitMap) if (v.every((t) => t <= cutoff)) rateLimitMap.delete(k);
   }
   return false;
 }
+export function resetVoiceRateLimit() { rateLimitMap.clear(); }
 
-// ── POST /voice-evaluation ────────────────────────────────────────────────────
-router.post("/voice-evaluation", async (req, res) => {
-  // req.ip is resolved by Express using app.set("trust proxy", 1) —
-  // Replit's TLS proxy populates X-Forwarded-For and Express validates it;
-  // callers cannot spoof this value.
-  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+const fail = (res: express.Response, status: number, error: string, message: string) =>
+  res.status(status).json({ ok: false, error, message });
 
-  if (isRateLimited(ip)) {
-    res.status(429).json({ error: "حاول مرة أخرى بعد ساعة" });
-    return;
-  }
+router.post(
+  "/voice-evaluation",
+  express.raw({ type: () => true, limit: AUDIO_MAX_BYTES }),
+  async (req, res) => {
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    if (isRateLimited(ip)) {
+      fail(res, 429, "RATE_LIMITED", "وصلتنا محاولات كثيرة من هذا الجهاز. حاول بعد ساعة، أو أرسل تسجيلك على واتساب.");
+      return;
+    }
 
-  const { name, phone, code, email, country, category } = req.body as {
-    name?: string;
-    phone?: string;
-    code?: string;
-    email?: string;
-    country?: string;
-    category?: string;
-  };
+    const meta = parseMetaHeader(req.get("x-voice-meta"));
+    if (!meta) {
+      fail(res, 400, "BAD_FIELDS", "تحقّق من الاسم ورقم الواتساب والموافقة، ثمّ أعد الإرسال.");
+      return;
+    }
 
-  if (!name?.trim() || !phone?.trim()) {
-    res.status(400).json({ error: "الاسم ورقم الواتساب مطلوبان" });
-    return;
-  }
+    const body: Uint8Array = Buffer.isBuffer(req.body) ? req.body : new Uint8Array();
+    if (body.length < AUDIO_MIN_BYTES) {
+      fail(res, 400, "NO_AUDIO", "لم يصلنا تسجيل صالح. سجّل عشرين ثانية على الأقلّ ثمّ أعد الإرسال.");
+      return;
+    }
+    const kind = sniffAudio(body);
+    if (!kind) {
+      fail(res, 415, "BAD_AUDIO", "صيغة التسجيل غير مدعومة. جرّب Chrome أو Safari بآخر إصدار.");
+      return;
+    }
 
-  // audioRef stores the KS-VC-XXXX submission code so staff can cross-reference
-  // the entry with the Google Sheet where the full audio is stored.
-  const audioRef = code?.trim()
-    ? code.trim() + (category ? ` · ${category}` : "") + (email ? ` · ${email}` : "")
-    : null;
+    const fileSeconds = await probeDuration(body, kind.mime);
+    const seconds = fileSeconds ?? meta.durationSec ?? 0;
+    if (seconds < MIN_SECONDS || seconds > MAX_SECONDS) {
+      fail(res, 400, "BAD_DURATION", "مدّة التسجيل يجب أن تكون بين عشرين ثانية ودقيقة ونصف.");
+      return;
+    }
 
-  const notes = [country, email].filter(Boolean).join(" · ") || null;
-
-  try {
-    const [created] = await db
-      .insert(voiceEvaluationsTable)
-      .values({
-        name: name.trim(),
-        phone: phone.trim(),
-        audioRef,
-        notes,
-      })
-      .returning({ id: voiceEvaluationsTable.id });
-
-    logger.info({ id: created.id, name: name.trim() }, "voice-evaluation submitted");
-    res.json({ ok: true, id: created.id });
-  } catch (err) {
-    logger.error({ err }, "voice-evaluation insert error");
-    res.status(500).json({ error: "خطأ في الخادم" });
-  }
-});
+    try {
+      if (await hasRecentSubmission(meta.phone)) {
+        fail(res, 409, "DUPLICATE", "وصلتنا عيّنة من هذا الرقم خلال الأسبوع، وتقريرك في الطريق. للاستفسار راسل ياقوت على واتساب.");
+        return;
+      }
+      const key = await storeVoiceAudio(body, kind.mime, kind.ext);
+      const { id, code } = await createVoiceEvaluation(meta, {
+        key, mime: kind.mime, bytes: body.length, durationSec: Math.round(seconds * 10) / 10,
+      });
+      logger.info({ id, code, bytes: body.length, mime: kind.mime }, "voice-evaluation submitted");
+      res.status(201).json({
+        ok: true,
+        code,
+        discount: { percent: VOICE_DISCOUNT.percent, courseSlug: VOICE_DISCOUNT.courseSlug, validDays: VOICE_DISCOUNT.validDays },
+      });
+    } catch (err) {
+      logger.error({ err }, "voice-evaluation submission failed");
+      fail(res, 500, "SERVER", "تعذّر حفظ عيّنتك الآن. جرّب بعد قليل، أو أرسل تسجيلك على واتساب.");
+    }
+  },
+);
 
 export default router;

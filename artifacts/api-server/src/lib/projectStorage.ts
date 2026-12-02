@@ -19,7 +19,7 @@ export function mediaId(path: string): string | null {
  *   S3_REGION            optional, defaults to "auto" (correct for R2)
  */
 let client: S3Client | null = null;
-function storage(): { s3: S3Client; bucket: string } {
+export function storage(): { s3: S3Client; bucket: string } {
   const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = process.env;
   if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
     throw new Error("Storage not configured");
