@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { Info, ChevronRight, ChevronLeft, Lock, CreditCard, Check, ChevronDown, Tag, CheckCircle2, X } from 'lucide-react';
+import { Info, ChevronRight, Lock, Check, ChevronDown, Tag, CheckCircle2, X, ShieldCheck, Loader2, Video, MapPin, CalendarDays, Clock, UserRound } from 'lucide-react';
+import KaseetLoader from '@/components/KaseetLoader';
+import './CheckoutPage.css';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
 
 // ─── Types ────────────────────────────────────────────────
@@ -14,11 +16,6 @@ interface Cohort {
   enrolled: number; remaining: number;
   isOpen?: boolean;
   track?: 'documentary' | 'dubbing' | 'ivr-ads';
-}
-
-interface Customer {
-  firstName: string; lastName: string; email: string;
-  phone: string; country: string; city: string;
 }
 
 interface LiveCohort {
@@ -120,20 +117,6 @@ const DIAL_COUNTRIES = [
 
 type DialCountry = Exclude<typeof DIAL_COUNTRIES[number], null>;
 
-const COUNTRY_OPTIONS = [
-  'الأردن', 'فلسطين', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين',
-  'عُمان', 'مصر', 'سوريا', 'لبنان', 'العراق', 'اليمن', 'ليبيا', 'تونس',
-  'الجزائر', 'المغرب', 'السودان', 'الصومال', 'موريتانيا', 'جيبوتي',
-  'تركيا', 'إيران', 'أفغانستان', 'باكستان', 'الهند', 'بنغلاديش', 'نيبال',
-  'سريلانكا', 'ماليزيا', 'إندونيسيا', 'سنغافورة', 'تايلاند', 'الفلبين',
-  'الصين', 'اليابان', 'كوريا الجنوبية', 'أستراليا', 'نيوزيلندا',
-  'الولايات المتحدة', 'كندا', 'المملكة المتحدة', 'ألمانيا', 'فرنسا',
-  'إيطاليا', 'إسبانيا', 'البرتغال', 'هولندا', 'بلجيكا', 'سويسرا',
-  'النمسا', 'السويد', 'النرويج', 'الدنمارك', 'فنلندا', 'بولندا',
-  'أوكرانيا', 'روسيا', 'نيجيريا', 'غانا', 'كينيا', 'جنوب أفريقيا',
-  'إثيوبيا', 'البرازيل', 'المكسيك', 'الأرجنتين', 'كولومبيا',
-] as const;
-
 /** Drop leading zero from local number, prepend country code → E.164 without + */
 function buildPhone(dialCode: string, local: string): string {
   const digits = local.replace(/\D/g, '').replace(/^0+/, '');
@@ -148,17 +131,6 @@ function validatePhone(dialCode: string, local: string): string | null {
   if (digits.length > entry.max) return `رقم الهاتف طويل، الحدّ الأقصى ${entry.max} أرقام`;
   return null;
 }
-
-// ─── Design tokens ────────────────────────────────────────
-const DARK = '#0D0B14';
-const CREAM = '#F5F4F0';
-const CREAM_CARD = '#FDFCF8';
-const INK = '#18202F';
-const INK2 = '#4B5563';
-const GOLD = '#E6A817';
-const GREEN = '#16a34a';
-const CREAM_LINE = 'rgba(24,32,47,.1)';
-const F = "'Tajawal', 'Cairo', Arial, sans-serif";
 
 const API = '/api';
 
@@ -177,11 +149,10 @@ export default function CheckoutPage() {
   const trackParam = query.get('track');
 
   const [, navigate] = useLocation();
-  const [step, setStep] = useState(1);
   const [plan, setPlan] = useState<Plan>(modeParam === 'live' ? 'full' : 'deposit');
-  const [customer, setCustomer] = useState<Customer>({
-    firstName: '', lastName: '', email: '', phone: '', country: 'الأردن', city: '',
-  });
+  const [fullName, setFullName] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [showDiscount, setShowDiscount] = useState(false);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState('');
   const [dialCode,  setDialCode]  = useState('962'); // Jordan default
@@ -226,22 +197,24 @@ export default function CheckoutPage() {
     : true; // unknown until loaded — let the loading gate handle it
 
   if (pricingLoading || cohortsLoading) return (
-    <div style={{ minHeight: '100vh', background: CREAM, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F }}>
-      <span style={{ color: INK2, fontSize: 15 }}>جارٍ التحميل…</span>
-    </div>
+    <main className="co"><div className="co-state" role="status" aria-label="جارٍ التحميل"><KaseetLoader width={110} /></div></main>
   );
 
   if (cohortsError || !cohort || !cohortBookable || !apiPricing || !modeAvailable || (courseSlug === 'voiceover-advanced' && !trackParam)) return (
-    <main dir="rtl" style={{ minHeight: '100vh', background: CREAM, display: 'grid', placeItems: 'center', fontFamily: F, padding: 24 }}>
-      <div style={{ maxWidth: 480, textAlign: 'center', color: INK }} role="alert">
-        <h1 style={{ fontSize: 24, fontWeight: 800 }}>تعذّر فتح الحجز</h1>
-        <p style={{ color: INK2, margin: '16px 0' }}>
-          {cohortsError || !apiPricing
-            ? 'تعذّر تحميل بيانات الحجز. يرجى إعادة المحاولة.'
-            : 'الشعبة المختارة غير متاحة للحجز حالياً. يرجى العودة إلى الدورة واختيار شعبة متاحة.'}
-        </p>
-        <button onClick={() => window.location.reload()} style={{ padding: '12px 24px', margin: 8, borderRadius: 10, background: GOLD, border: 0, cursor: 'pointer' }}>إعادة المحاولة</button>
-        <button onClick={() => navigate(`/courses/${encodeURIComponent(courseSlug || 'voiceover')}`)} style={{ padding: '12px 24px', margin: 8, borderRadius: 10, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, cursor: 'pointer' }}>العودة إلى الدورة</button>
+    <main className="co">
+      <div className="co-state" role="alert">
+        <div>
+          <h1>تعذّر فتح الحجز</h1>
+          <p>
+            {cohortsError || !apiPricing
+              ? 'تعذّر تحميل بيانات الحجز. يرجى إعادة المحاولة.'
+              : 'الشعبة المختارة غير متاحة للحجز حالياً. يرجى العودة إلى الدورة واختيار شعبة متاحة.'}
+          </p>
+          <div className="co-state-actions">
+            <button type="button" className="co-pay" onClick={() => window.location.reload()}>إعادة المحاولة</button>
+            <button type="button" className="co-btn-ghost" onClick={() => navigate(`/courses/${encodeURIComponent(courseSlug || 'voiceover')}`)}>العودة إلى الدورة</button>
+          </div>
+        </div>
       </div>
     </main>
   );
@@ -254,9 +227,6 @@ export default function CheckoutPage() {
   // Apply discount if validated
   const effectiveTotalJOD = discountedTotalJOD ?? totalJOD;
   const effectiveTotalUSD = discountedTotalUSD ?? totalUSD;
-  const effectiveDep = plan === 'deposit'
-    ? Math.max(DEPOSIT_JOD, Math.round(effectiveTotalJOD * (dep / (totalJOD || 1))))
-    : dep; // only used for display in deposit rows
 
   const nowJOD = isLive ? 0 : plan === 'full' ? effectiveTotalJOD : dep;
   const nowUSD = isLive ? effectiveTotalUSD : jodToUSD(nowJOD);
@@ -297,19 +267,9 @@ export default function CheckoutPage() {
     setDiscountedTotalUSD(null); setDiscountedTotalJOD(null); setDiscountInput('');
   }
 
-  // ── Step 2 → 3 advance ────────────────────────────────────
-  function advanceToStep3() {
-    if (!customer.firstName) { setError('الاسم الأول مطلوب'); return; }
-    const phoneErr = validatePhone(dialCode, localPhone);
-    if (phoneErr) { setError(phoneErr); return; }
-    // Build E.164-style phone and store in customer
-    const fullPhone = buildPhone(dialCode, localPhone);
-    setCustomer(c => ({ ...c, phone: fullPhone }));
-    setError('');
-    setStep(3);
-  }
-
   // ── Submit ────────────────────────────────────────────────
+  // One screen, two questions (name + WhatsApp number). Stripe's hosted page
+  // collects the email and card, or Apple Pay / Google Pay do it in one tap.
   async function handlePay() {
     // The cohort can disappear if the page state refreshes while the form is open.
     if (!cohort) {
@@ -317,13 +277,18 @@ export default function CheckoutPage() {
       return;
     }
     const selectedCohort = cohort;
-    // Ensure phone is built (in case customer was set before dialCode synced)
-    const fullPhone = buildPhone(dialCode, localPhone);
-    const custToSend = { ...customer, phone: fullPhone || customer.phone };
-    if (!custToSend.firstName || !custToSend.phone) {
-      setError('الاسم الأول والهاتف مطلوبان');
-      return;
-    }
+    const name = fullName.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) { setError('اكتب اسمك'); nameRef.current?.focus(); return; }
+    const phoneErr = validatePhone(dialCode, localPhone);
+    if (phoneErr) { setError(phoneErr); return; }
+    const [firstName, ...rest] = name.split(' ');
+    const dial = DIAL_COUNTRIES.find(c => c && c.code === dialCode) as DialCountry | undefined;
+    const custToSend = {
+      firstName,
+      lastName: rest.join(' '),
+      phone: buildPhone(dialCode, localPhone),
+      country: dial?.label ?? '',
+    };
     setLoading(true);
     setError('');
     try {
@@ -366,454 +331,221 @@ export default function CheckoutPage() {
     }
   }
 
-  // ── Progress bar ──────────────────────────────────────────
-  const steps = ['اختيار الخطّة', 'بياناتك', 'الدفع الآمن'];
+  const isDeposit = !isLive && plan === 'deposit';
+  const dueTodayLabel = isLive ? `$${effectiveTotalUSD}` : `${nowJOD} د.أ`;
+  const payAmount = <bdi dir="ltr">${nowUSD}</bdi>;
+  const totalBefore = isLive ? totalUSD : totalJOD;
+  const totalAfter = isLive ? effectiveTotalUSD : effectiveTotalJOD;
+  const saved = discountCode && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
+  const money = (n: number) => (isLive ? `$${n}` : `${n} د.أ`);
+  const phoneInvalid = Boolean(error) && /رقم|الهاتف|رمز/.test(error);
+  const nameInvalid = error === 'اكتب اسمك';
 
   return (
-    <div style={{ minHeight: '100vh', background: CREAM, fontFamily: F, direction: 'rtl', paddingTop: 80 }}>
-      {/* Header */}
-      <div style={{ maxWidth: 680, margin: '0 auto', padding: '32px 20px 0' }}>
-        <button
-          onClick={() => step > 1 ? setStep(s => s - 1) : navigate(`/courses/${courseSlug}`)}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontFamily: F, fontSize: 13.5, fontWeight: 700, color: INK2, marginBottom: 24 }}
-        >
-          <ChevronRight size={15} /> العودة
-        </button>
+    <main className="co">
+      <div className="co-wrap">
+        <div className="co-top">
+          <button type="button" className="co-back" onClick={() => navigate(`/courses/${courseSlug}`)}>
+            <ChevronRight size={18} /> العودة للدورة
+          </button>
+          <span className="co-secure"><ShieldCheck size={15} /> دفع آمن ومشفّر</span>
+        </div>
 
-        {/* Progress */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 32, alignItems: 'center' }}>
-          {steps.map((label, i) => {
-            const n = i + 1;
-            const active = n === step;
-            const done = n < step;
-            return (
-              <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, flex: n < 3 ? 1 : 'none' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
-                  <div style={{
-                    width: 28, height: 28, borderRadius: '50%',
-                    background: done ? GREEN : active ? DARK : 'rgba(24,32,47,.12)',
-                    color: done || active ? '#fff' : INK2,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 12, fontWeight: 800, flexShrink: 0,
-                  }}>
-                    {done ? <Check size={13} strokeWidth={3} /> : n}
-                  </div>
-                  <span style={{ fontSize: 13, fontWeight: active ? 700 : 500, color: active ? INK : INK2 }}>{label}</span>
+        <header className="co-head">
+          <h1>إتمام الحجز</h1>
+          <p>خطوة واحدة وتنضم للدفعة: اسمك ورقمك، ثم الدفع.</p>
+        </header>
+
+        <div className="co-grid">
+          {/* ── Form ─────────────────────────────────────── */}
+          <form
+            className="co-card"
+            noValidate
+            onSubmit={e => { e.preventDefault(); if (!loading) handlePay(); }}
+          >
+            {!isLive && (
+              <section className="co-section" aria-labelledby="co-plan-h">
+                <h2 id="co-plan-h"><span className="co-num">١</span> طريقة الدفع</h2>
+                <div className="co-plans" role="radiogroup" aria-labelledby="co-plan-h">
+                  <PlanChoice
+                    selected={plan === 'deposit'} onSelect={() => setPlan('deposit')}
+                    title="احجز بعربون" price={`${dep} د.أ`} sub={`والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً`} badge="الأكثر اختياراً"
+                  />
+                  <PlanChoice
+                    selected={plan === 'full'} onSelect={() => setPlan('full')}
+                    title="ادفع كاملاً" price={`${effectiveTotalJOD} د.أ`} sub={saved ? `بدلاً من ${totalJOD} د.أ` : 'دفعة واحدة'}
+                  />
                 </div>
-                {n < 3 && <div style={{ flex: 1, height: 2, background: done ? GREEN : 'rgba(24,32,47,.1)', borderRadius: 2 }} />}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Course badge */}
-        <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 16, padding: '16px 20px', marginBottom: 24 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: INK2, marginBottom: 4 }}>{modeLabel}</div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: INK }}>{courseName}</div>
-          <div style={{ fontSize: 13.5, color: INK2, marginTop: 4 }}>
-            الدفعة #{cohort.id} · {cohort.start_ar} · {cohort.days} · {cohort.time_ar}
-          </div>
-          <div style={{ fontSize: 13, color: INK2, marginTop: 2 }}>{cohort.trainer} · {cohort.platform}</div>
-        </div>
-
-        {/* ── STEP 1: Plan ─────────────────────────────────── */}
-        {step === 1 && (
-          <div>
-            {isLive ? (
-              <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 16, padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 18, color: INK }}>دفعة واحدة كاملة</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: INK, marginTop: 8 }}>${totalUSD} <span style={{ fontSize: 14, fontWeight: 600, color: INK2 }}>دولار</span></div>
-              </div>
-            ) : (
-              <>
-                {/* Deposit option */}
-                <PlanCard
-                  selected={plan === 'deposit'}
-                  onSelect={() => setPlan('deposit')}
-                  title="التقسيط — حجز مقعد الآن"
-                  badge="الأكثر اختياراً"
-                  rows={[
-                    { label: 'تدفع الآن (حجز المقعد)', value: `${dep} د.أ`, highlight: true },
-                    { label: 'الدفعة الثانية', value: `${inst2} د.أ` },
-                    { label: 'الدفعة الثالثة', value: `${inst3} د.أ` },
-                    { label: 'الإجمالي', value: `${totalJOD} د.أ` },
-                  ]}
-                  note="الدفعتان الثانية والثالثة تُرتَّبان مع مستشارتك أثناء الدورة — تحويلاً أو نقداً."
-                />
-                {/* Full payment option */}
-                <PlanCard
-                  selected={plan === 'full'}
-                  onSelect={() => setPlan('full')}
-                  title="الدفعة الكاملة"
-                  rows={[{ label: 'تدفع الآن', value: `${totalJOD} د.أ`, highlight: true }]}
-                />
-              </>
+              </section>
             )}
 
-            {/* ── Discount code box ─────────────────────────── */}
-            {discountCode ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(22,163,74,.08)', border: '1px solid rgba(22,163,74,.3)', borderRadius: 12, padding: '12px 16px', marginBottom: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckCircle2 size={16} style={{ color: GREEN, flexShrink: 0 }} />
-                  <div>
-                    <span style={{ fontSize: 13.5, fontWeight: 800, color: INK }}>كود الخصم: {discountCode}</span>
-                    {discountLabel && <span style={{ display: 'block', fontSize: 12.5, color: GREEN }}>{discountLabel}</span>}
-                  </div>
-                </div>
-                <button onClick={removeDiscount} style={{ background: 'none', border: 'none', cursor: 'pointer', color: INK2, padding: 4, display: 'flex' }}>
-                  <X size={16} />
-                </button>
+            <section className="co-section" aria-labelledby="co-you-h">
+              <h2 id="co-you-h">{!isLive && <span className="co-num">٢</span>} بياناتك</h2>
+              <div className="co-field">
+                <label className="co-label" htmlFor="co-name">الاسم الكامل</label>
+                <input
+                  id="co-name" ref={nameRef} className="co-input" value={fullName}
+                  autoComplete="name" enterKeyHint="next" aria-invalid={nameInvalid}
+                  onChange={e => { setFullName(e.target.value); setError(''); }}
+                  placeholder="مثال: محمد الأحمد"
+                />
               </div>
-            ) : (
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <Tag size={14} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: INK2, pointerEvents: 'none' }} />
+              <PhoneField
+                dialCode={dialCode}
+                localPhone={localPhone}
+                invalid={phoneInvalid}
+                onDialChange={setDialCode}
+                onLocalChange={v => { setLocalPhone(v); setError(''); }}
+              />
+            </section>
+
+            <div style={{ marginTop: 18 }}>
+              {discountCode ? (
+                <div className="co-applied">
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                    <CheckCircle2 size={18} color="#15803D" />
+                    <div>
+                      <b>تم تطبيق الكود {discountCode}</b>
+                      {discountLabel && <small>{discountLabel}</small>}
+                    </div>
+                  </div>
+                  <button type="button" className="co-icon-btn" onClick={removeDiscount} aria-label="إزالة كود الخصم"><X size={16} /></button>
+                </div>
+              ) : showDiscount ? (
+                <div>
+                  <div className="co-discount">
                     <input
-                      ref={discountInputRef}
-                      value={discountInput}
+                      ref={discountInputRef} className="co-input" value={discountInput} autoFocus
+                      aria-label="كود الخصم" placeholder="كود الخصم" aria-invalid={Boolean(discountErr)}
                       onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountErr(''); }}
-                      onKeyDown={e => e.key === 'Enter' && applyDiscount()}
-                      placeholder="كود الخصم (اختياري)"
-                      style={{ width: '100%', padding: '11px 38px 11px 14px', border: `1.5px solid ${discountErr ? 'rgba(220,38,38,.5)' : CREAM_LINE}`, borderRadius: 10, fontFamily: F, fontSize: 14, color: INK, background: '#fff', boxSizing: 'border-box', direction: 'rtl', outline: 'none' }}
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyDiscount(); } }}
                     />
+                    <button type="button" className="co-btn-sec" onClick={applyDiscount} disabled={discountChecking || !discountInput.trim()}>
+                      {discountChecking ? <Loader2 size={16} className="co-spin" /> : 'تطبيق'}
+                    </button>
                   </div>
-                  <button
-                    onClick={applyDiscount}
-                    disabled={discountChecking || !discountInput.trim()}
-                    style={{ padding: '11px 18px', background: discountChecking || !discountInput.trim() ? 'rgba(24,32,47,.15)' : DARK, color: '#fff', border: 'none', borderRadius: 10, fontFamily: F, fontWeight: 700, fontSize: 14, cursor: discountChecking || !discountInput.trim() ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
-                  >
-                    {discountChecking ? '…' : 'تطبيق'}
-                  </button>
+                  {discountErr && <p className="co-err">{discountErr}</p>}
                 </div>
-                {discountErr && <div style={{ fontSize: 12.5, color: '#dc2626', marginTop: 6 }}>{discountErr}</div>}
-              </div>
-            )}
-
-            {/* FX notice for JOD courses */}
-            {showFxNotice && (
-              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.35)', borderRadius: 14, padding: '16px 18px', marginBottom: 16 }}>
-                <Info size={17} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <b style={{ display: 'block', fontSize: 15, color: INK }}>
-                    سعر البرنامج: {plan === 'full' ? effectiveTotalJOD : dep} ديناراً أردنياً
-                    {discountCode && totalJOD !== effectiveTotalJOD && <span style={{ color: INK2, fontWeight: 400, textDecoration: 'line-through', marginInlineStart: 8, fontSize: 13 }}>{plan === 'full' ? totalJOD : dep}</span>}
-                  </b>
-                  <span style={{ display: 'block', fontSize: 14, color: INK2, marginTop: 4 }}>
-                    يُحصَّل ما يعادل <b>${nowUSD}</b> بالدولار الأمريكي
-                  </span>
-                  <small style={{ display: 'block', fontSize: 12.5, color: INK2, marginTop: 6, opacity: .75 }}>
-                    قد يضيف بنكك عمولة تحويل عملة تتراوح بين 2% و3%
-                  </small>
-                </div>
-              </div>
-            )}
-
-            <button
-              onClick={() => setStep(2)}
-              style={{ width: '100%', padding: '14px 0', background: DARK, color: '#fff', border: 'none', borderRadius: 14, fontFamily: F, fontWeight: 800, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-            >
-              التالي <ChevronLeft size={18} />
-            </button>
-          </div>
-        )}
-
-        {/* ── STEP 2: Customer form ──────────────────────── */}
-        {step === 2 && (
-          <div>
-            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 16, padding: '20px 24px', marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 20px', fontWeight: 800, fontSize: 17, color: INK }}>بياناتك</h3>
-              <div style={{ display: 'grid', gap: 14 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                  <Field label="الاسم الأول *" value={customer.firstName}
-                    onChange={v => setCustomer(c => ({ ...c, firstName: v }))} placeholder="محمد" />
-                  <Field label="اسم العائلة" value={customer.lastName}
-                    onChange={v => setCustomer(c => ({ ...c, lastName: v }))} placeholder="الأحمد" />
-                </div>
-                <Field label="البريد الإلكتروني" value={customer.email} type="email"
-                  onChange={v => setCustomer(c => ({ ...c, email: v }))} placeholder="name@example.com" />
-                <PhoneField
-                  dialCode={dialCode}
-                  localPhone={localPhone}
-                  onDialChange={setDialCode}
-                  onLocalChange={setLocalPhone}
-                />
-                <CountryField
-                  value={customer.country}
-                  onChange={v => setCustomer(c => ({ ...c, country: v }))}
-                />
-                <Field label="المدينة" value={customer.city}
-                  onChange={v => setCustomer(c => ({ ...c, city: v }))} placeholder="عمّان" />
-              </div>
-            </div>
-
-            {error && (
-              <div style={{ background: 'rgba(220,38,38,.08)', border: '1px solid rgba(220,38,38,.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 14, fontSize: 14, color: '#dc2626', fontWeight: 600 }}>
-                {error}
-              </div>
-            )}
-
-            <button
-              onClick={advanceToStep3}
-              disabled={!customer.firstName || !localPhone}
-              style={{ width: '100%', padding: '14px 0', background: !customer.firstName || !localPhone ? 'rgba(24,32,47,.25)' : DARK, color: '#fff', border: 'none', borderRadius: 14, fontFamily: F, fontWeight: 800, fontSize: 16, cursor: !customer.firstName || !localPhone ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-            >
-              التالي <ChevronLeft size={18} />
-            </button>
-          </div>
-        )}
-
-        {/* ── STEP 3: Review & Pay ───────────────────────── */}
-        {step === 3 && (
-          <div>
-            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 16, padding: '20px 24px', marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 16px', fontWeight: 800, fontSize: 17, color: INK }}>ملخّص الطلب</h3>
-              <Row label="الاسم" value={`${customer.firstName} ${customer.lastName}`.trim()} />
-              {customer.email && <Row label="البريد" value={customer.email} />}
-              <Row label="الهاتف" value={customer.phone} />
-              <Row label="الدورة" value={`${courseName} — ${modeLabel}`} />
-              <Row label="الدفعة" value={`#${cohort.id} · ${cohort.start_ar}`} />
-              {discountCode && (
-                <Row label="كود الخصم" value={`${discountCode}${discountLabel ? ` — ${discountLabel}` : ''}`} />
+              ) : (
+                <button type="button" className="co-link" onClick={() => setShowDiscount(true)}>
+                  <Tag size={14} /> عندك كود خصم؟
+                </button>
               )}
-              <div style={{ borderTop: `1px solid ${CREAM_LINE}`, marginTop: 12, paddingTop: 12 }}>
-                {isLive ? (
-                  <>
-                    {discountCode && totalUSD !== effectiveTotalUSD && (
-                      <Row label="السعر الأصلي" value={`$${totalUSD}`} />
-                    )}
-                    <Row label="المبلغ المستحقّ" value={`$${effectiveTotalUSD}`} bold />
-                  </>
-                ) : plan === 'full' ? (
-                  <>
-                    {discountCode && totalJOD !== effectiveTotalJOD && (
-                      <Row label="السعر الأصلي" value={`${totalJOD} د.أ`} />
-                    )}
-                    <Row label="المبلغ المستحقّ" value={`${effectiveTotalJOD} د.أ (ما يعادل $${nowUSD})`} bold />
-                  </>
-                ) : (
-                  <>
-                    <Row label="إجمالي الدورة" value={`${effectiveTotalJOD} د.أ`} />
-                    <Row label="تدفع الآن (حجز المقعد)" value={`${dep} د.أ (ما يعادل $${nowUSD})`} bold />
-                    <Row label="يبقى بعد الحجز" value={`${effectiveTotalJOD - dep} د.أ`} />
-                  </>
-                )}
-              </div>
             </div>
-
-            {showFxNotice && (
-              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.35)', borderRadius: 14, padding: '14px 18px', marginBottom: 16 }}>
-                <Info size={17} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <b style={{ display: 'block', fontSize: 14, color: INK }}>سعر البرنامج: {plan === 'full' ? effectiveTotalJOD : dep} ديناراً أردنياً</b>
-                  <span style={{ display: 'block', fontSize: 13, color: INK2, marginTop: 3 }}>يُحصَّل ما يعادل <b>${nowUSD}</b> بالدولار الأمريكي</span>
-                  <small style={{ display: 'block', fontSize: 12, color: INK2, marginTop: 4, opacity: .75 }}>قد يضيف بنكك عمولة تحويل عملة تتراوح بين 2% و3%</small>
-                </div>
-              </div>
-            )}
 
             {error && (
-              <div style={{ background: 'rgba(220,38,38,.08)', border: '1px solid rgba(220,38,38,.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 14, fontSize: 14, color: '#dc2626', fontWeight: 600 }}>
-                {error}
-              </div>
+              <div className="co-alert" role="alert"><Info size={18} style={{ flexShrink: 0, marginTop: 1 }} /> {error}</div>
             )}
 
-            {/* Pay button */}
-            <button
-              onClick={handlePay}
-              disabled={loading}
-              style={{ width: '100%', padding: '15px 0', background: loading ? 'rgba(24,32,47,.4)' : DARK, color: '#fff', border: 'none', borderRadius: 14, fontFamily: F, fontWeight: 800, fontSize: 16, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 14 }}
-            >
-              <Lock size={17} /> {loading ? 'جارٍ التوجيه…' : `ادفع الآن ← $${nowUSD}`}
-            </button>
-
-            {/* Trust badges */}
-            <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', fontSize: 12.5, color: INK2, opacity: .75, marginBottom: 32 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Lock size={13} /> دفع آمن عبر Stripe</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><CreditCard size={13} /> البطاقات وApple Pay وGoogle Pay عند توفّرها</span>
+            <div className="co-pay-area">
+              <button type="submit" className="co-pay" disabled={loading}>
+                {loading
+                  ? <><Loader2 size={20} className="co-spin" /> جارٍ فتح صفحة الدفع…</>
+                  : <><Lock size={18} strokeWidth={2.6} /> {isDeposit ? <>احجز مقعدك وادفع {payAmount}</> : <>ادفع {payAmount} بأمان</>}</>}
+              </button>
+              <div className="co-methods" aria-label="طرق الدفع المتاحة">
+                <span className="co-method">Apple Pay</span>
+                <span className="co-method">Google Pay</span>
+                <span className="co-method">Visa · Mastercard</span>
+              </div>
+              <p className="co-fine">
+                تنتقل لصفحة الدفع الآمنة من <strong>Stripe</strong>، وفيها تكتب بريدك لاستلام الإيصال.
+                {showFxNotice && <><br />يُحصَّل المبلغ بالدولار ({payAmount}) وقد يضيف بنكك 2–3% عمولة تحويل.</>}
+              </p>
             </div>
-          </div>
-        )}
+          </form>
+
+          {/* ── Order summary ───────────────────────────── */}
+          <aside className="co-summary" aria-label="ملخّص الطلب">
+            <div className="co-sum">
+              <span className="co-chip">{isLive ? <Video size={13} /> : <MapPin size={13} />} {isLive ? 'أونلاين — مباشر تفاعلي' : 'حضوري في استوديو كاسيت'}</span>
+              <h2>{courseName}</h2>
+              <ul className="co-meta">
+                <li><CalendarDays size={16} /> تبدأ {cohort.start_ar} · {cohort.days}</li>
+                {cohort.time_ar && <li><Clock size={16} /> {cohort.time_ar}</li>}
+                <li><UserRound size={16} /> {cohort.trainer}</li>
+                {cohort.platform && <li>{isLive ? <Video size={16} /> : <MapPin size={16} />} {cohort.platform}</li>}
+              </ul>
+              {cohort.remaining <= 5 && (
+                <span className="co-seats">{cohort.remaining === 1 ? 'بقي مقعد واحد' : `بقي ${cohort.remaining} مقاعد`}</span>
+              )}
+
+              <div className="co-lines" data-plain={!saved && !isDeposit ? "" : undefined}>
+                <div className="co-line"><span>سعر الدورة</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
+                {saved > 0 && <div className="co-line co-line--save"><span>خصم {discountCode}</span><span>−{money(saved)}</span></div>}
+                {isDeposit && <div className="co-line"><span>يُدفع لاحقاً على دفعتين</span><span>{inst2 + inst3} د.أ</span></div>}
+              </div>
+              <div className="co-total">
+                <span>{isDeposit ? 'عربون الحجز اليوم' : 'المستحق اليوم'}</span>
+                <div>
+                  <b>{dueTodayLabel}</b>
+                  {!isLive && <small>≈ {payAmount}</small>}
+                </div>
+              </div>
+
+              <ul className="co-perks">
+                <li><CheckCircle2 size={15} /> مقعدك يُحجز فور إتمام الدفع</li>
+                <li><CheckCircle2 size={15} /> إيصال الدفع يصلك على بريدك الإلكتروني</li>
+                {isDeposit && <li><CheckCircle2 size={15} /> باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة</li>}
+              </ul>
+            </div>
+          </aside>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 // ── Sub-components ────────────────────────────────────────
-function PlanCard({ selected, onSelect, title, badge, rows, note }: {
-  selected: boolean; onSelect: () => void; title: string;
-  badge?: string; rows: { label: string; value: string; highlight?: boolean }[];
-  note?: string;
+function PlanChoice({ selected, onSelect, title, price, sub, badge }: {
+  selected: boolean; onSelect: () => void; title: string; price: string; sub: string; badge?: string;
 }) {
-  const CREAM_CARD = '#FDFCF8';
-  const INK = '#18202F';
-  const INK2 = '#4B5563';
-  const CREAM_LINE = 'rgba(24,32,47,.1)';
-  const F = "'Tajawal', 'Cairo', Arial, sans-serif";
   return (
-    <div
-      onClick={onSelect}
-      style={{ background: CREAM_CARD, border: `2px solid ${selected ? INK : CREAM_LINE}`, borderRadius: 16, padding: '18px 20px', marginBottom: 12, cursor: 'pointer', transition: 'border-color .15s', position: 'relative' }}
-    >
-      {badge && (
-        <span style={{ position: 'absolute', top: -10, right: 16, background: '#E6A817', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 10px', borderRadius: 20, fontFamily: F }}>
-          {badge}
-        </span>
-      )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-        <div style={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${selected ? INK : CREAM_LINE}`, background: selected ? INK : 'transparent', flexShrink: 0, transition: 'all .15s', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {selected && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />}
-        </div>
-        <span style={{ fontWeight: 800, fontSize: 15, color: INK }}>{title}</span>
-      </div>
-      {rows.map((r, i) => (
-        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: r.highlight ? 15 : 13.5, fontWeight: r.highlight ? 800 : 500, color: r.highlight ? INK : INK2, borderTop: i > 0 ? `1px solid ${CREAM_LINE}` : 'none', paddingTop: i > 0 ? 8 : 0, marginTop: i > 0 ? 8 : 0 }}>
-          <span>{r.label}</span>
-          <span>{r.value}</span>
-        </div>
-      ))}
-      {note && <p style={{ margin: '12px 0 0', fontSize: 12.5, color: INK2 }}>{note}</p>}
-    </div>
+    <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="co-plan">
+      {badge && <span className="co-plan-badge">{badge}</span>}
+      <span className="co-plan-title">
+        <span className="co-radio">{selected && <Check size={11} strokeWidth={4} color="#fff" />}</span>
+        {title}
+      </span>
+      <span className="co-plan-price">{price}</span>
+      <span className="co-plan-sub">{sub}</span>
+    </button>
   );
 }
 
-function Field({ label, value, onChange, placeholder, type = 'text' }: {
-  label: string; value: string; onChange: (v: string) => void;
-  placeholder?: string; type?: string;
-}) {
-  const INK = '#18202F';
-  const INK2 = '#4B5563';
-  const CREAM_LINE = 'rgba(24,32,47,.1)';
-  const F = "'Tajawal', 'Cairo', Arial, sans-serif";
-  return (
-    <div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK2, marginBottom: 6 }}>{label}</label>
-      <input
-        type={type} value={value} placeholder={placeholder}
-        onChange={e => onChange(e.target.value)}
-        style={{ width: '100%', padding: '10px 14px', border: `1.5px solid ${CREAM_LINE}`, borderRadius: 10, fontFamily: F, fontSize: 14, color: INK, background: '#fff', boxSizing: 'border-box', outline: 'none', direction: 'rtl' }}
-      />
-    </div>
-  );
-}
-
-function CountryField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const INK = '#18202F';
-  const INK2 = '#4B5563';
-  const CREAM_LINE = 'rgba(24,32,47,.1)';
-  const F = "'Tajawal', 'Cairo', Arial, sans-serif";
-
-  return (
-    <div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK2, marginBottom: 6 }}>الدولة *</label>
-      <select
-        value={value}
-        onChange={event => onChange(event.target.value)}
-        style={{ width: '100%', padding: '10px 14px', border: `1.5px solid ${CREAM_LINE}`, borderRadius: 10, fontFamily: F, fontSize: 14, color: INK, background: '#fff', boxSizing: 'border-box', outline: 'none', direction: 'rtl' }}
-      >
-        {COUNTRY_OPTIONS.map(country => <option key={country} value={country}>{country}</option>)}
-      </select>
-    </div>
-  );
-}
-
-function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
-  const INK = '#18202F';
-  const INK2 = '#4B5563';
-  const CREAM_LINE = 'rgba(24,32,47,.1)';
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: bold ? 15 : 14, fontWeight: bold ? 800 : 500, color: bold ? INK : INK2, marginBottom: 8 }}>
-      <span>{label}</span><span>{value}</span>
-    </div>
-  );
-}
-
-// ── PhoneField ────────────────────────────────────────────
-// Country picker (flag + dial code) + numeric local input
-// Drops leading zero automatically; font-size 16px prevents iOS zoom
-function PhoneField({
-  dialCode, localPhone, onDialChange, onLocalChange,
-}: {
+// Country picker (flag + dial code) and the local number in one field.
+// Drops the leading zero automatically; 16px+ font prevents iOS zoom.
+function PhoneField({ dialCode, localPhone, invalid, onDialChange, onLocalChange }: {
   dialCode: string;
   localPhone: string;
+  invalid?: boolean;
   onDialChange: (code: string) => void;
   onLocalChange: (local: string) => void;
 }) {
-  const INK  = '#18202F';
-  const INK2 = '#4B5563';
-  const CREAM_LINE = 'rgba(24,32,47,.1)';
-  const F    = "'Tajawal', 'Cairo', Arial, sans-serif";
-
   const selected = DIAL_COUNTRIES.find(c => c && c.code === dialCode) as DialCountry | undefined;
-
-  function handleLocalChange(val: string) {
-    // Allow digits and common separators; we strip non-digits when building E.164
-    const cleaned = val.replace(/[^\d\s\-()]/g, '');
-    onLocalChange(cleaned);
-  }
-
+  const example = selected?.code === '962' ? '791234567' : selected?.min === 8 ? '50123456' : '501234567';
   return (
-    <div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK2, marginBottom: 6 }}>
-        رقم الهاتف (واتساب) *
-      </label>
-      <div style={{ display: 'flex', gap: 8 }}>
-        {/* Country picker */}
-        <div style={{ position: 'relative', flexShrink: 0 }}>
-          <select
-            value={dialCode}
-            onChange={e => onDialChange(e.target.value)}
-            style={{
-              appearance: 'none',
-              WebkitAppearance: 'none',
-              padding: '10px 32px 10px 10px',
-              border: `1.5px solid ${CREAM_LINE}`,
-              borderRadius: 10,
-              fontFamily: F,
-              fontSize: 14,
-              color: INK,
-              background: '#fff',
-              cursor: 'pointer',
-              minWidth: 110,
-              direction: 'ltr',
-            }}
-          >
+    <div className="co-field">
+      <label className="co-label" htmlFor="co-phone">رقم واتساب</label>
+      <div className="co-phone" data-invalid={invalid ? 'true' : undefined}>
+        <div className="co-phone-dial">
+          <select value={dialCode} onChange={e => onDialChange(e.target.value)} aria-label="رمز الدولة">
             {DIAL_COUNTRIES.map((c, i) =>
               c === null
                 ? <option key={`sep-${i}`} disabled>──────────</option>
                 : <option key={`${c.code}-${i}`} value={c.code}>{c.flag} +{c.code}</option>
             )}
           </select>
-          <ChevronDown
-            size={14}
-            style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: INK2, pointerEvents: 'none' }}
-          />
+          <ChevronDown size={14} />
         </div>
-
-        {/* Number input */}
         <input
-          type="tel"
-          inputMode="numeric"
+          id="co-phone" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="go"
           value={localPhone}
-          onChange={e => handleLocalChange(e.target.value)}
-          placeholder={selected?.min === 9 ? '7xxxxxxxx' : selected?.min === 8 ? '8xxxxxxx' : 'xxxxxxxxxx'}
-          style={{
-            flex: 1,
-            padding: '10px 14px',
-            border: `1.5px solid ${CREAM_LINE}`,
-            borderRadius: 10,
-            fontFamily: F,
-            fontSize: 16, // 16px prevents iOS auto-zoom on focus
-            color: INK,
-            background: '#fff',
-            direction: 'ltr',
-            outline: 'none',
-          }}
+          onChange={e => onLocalChange(e.target.value.replace(/[^\d\s\-()]/g, ''))}
+          placeholder={example}
         />
       </div>
-      <div style={{ fontSize: 12, color: INK2, marginTop: 5, opacity: .75 }}>
-        أدخل الرقم بدون الصفر الأوّل — مثال: {selected?.code === '962' ? '791234567' : '501234567'}
-      </div>
+      <p className="co-hint">بدون الصفر الأوّل. نتواصل معك على هذا الرقم بخصوص الدورة.</p>
     </div>
   );
 }

@@ -586,12 +586,33 @@ export async function processWebhookEvent(
   }
 }
 
+/**
+ * The checkout form only asks for name + phone; Stripe's hosted page collects
+ * the email (and Apple/Google Pay supply it). Fill gaps in our metadata from
+ * what the buyer gave Stripe, so receipts, the admin and the Sheet still get
+ * an email address.
+ */
+export function sessionCustomerMeta(
+  s: Pick<import("stripe").Stripe.Checkout.Session, "metadata" | "customer_details">,
+): Record<string, string> {
+  const meta: Record<string, string> = { ...(s.metadata ?? {}) };
+  const details = s.customer_details;
+  if (!meta.email?.trim() && details?.email) meta.email = details.email;
+  if (!meta.phone?.trim() && details?.phone) meta.phone = details.phone.replace(/\D/g, "");
+  if (!meta.firstName?.trim() && details?.name) {
+    const [first, ...rest] = details.name.trim().split(/\s+/);
+    meta.firstName = first ?? "";
+    if (!meta.lastName?.trim()) meta.lastName = rest.join(" ");
+  }
+  return meta;
+}
+
 // Exported so the polling path (/checkout/status) and tests can call it directly.
 export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Session) {
   // Idempotency guard (also inside createOrderWithSeat transaction)
   if (await orderExistsForSession(s.id)) return;
 
-  const meta = s.metadata ?? {};
+  const meta = sessionCustomerMeta(s);
   const mode     = (meta.mode ?? "live") as "onsite" | "live";
   const plan     = (meta.plan ?? "full") as "full" | "deposit";
   const totalJOD = parseInt(meta.totalJOD ?? "0", 10);

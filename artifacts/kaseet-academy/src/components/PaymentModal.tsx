@@ -862,7 +862,8 @@ export default function PaymentModal({
 
   const handleFormSubmit = async () => {
     const fullPhone = (form.dialCode + form.phoneNumber.trim()).replace(/\s+/g, '');
-    if (!form.firstName.trim()) { setFormErr('الاسم الأول إلزامي'); return; }
+    if (!form.firstName.trim()) { setFormErr('اكتب اسمك'); return; }
+    const [firstName, ...restName] = form.firstName.trim().split(/\s+/);
     if (!form.phoneNumber.trim()) { setFormErr('رقم الجوال إلزامي'); return; }
     if (!form.email.trim()) { setFormErr('البريد الإلكتروني إلزامي'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { setFormErr('البريد الإلكتروني غير صحيح'); return; }
@@ -877,7 +878,7 @@ export default function PaymentModal({
           cohortStartAr, cohortDays, cohortTimeAr, cohortTrainer,
           cohortPlatform: form.mode === 'onsite' ? 'استوديو كاسيت' : 'Google Meet',
           customer: {
-            firstName: form.firstName.trim(), lastName: form.lastName.trim() || undefined,
+            firstName, lastName: restName.join(' ') || undefined,
             phone: fullPhone, email: form.email.trim(), country: form.country || 'الأردن',
             city: form.city.trim() || undefined,
           },
@@ -1043,10 +1044,7 @@ export default function PaymentModal({
                 <div>
                   <SectionLabel>③ بياناتك</SectionLabel>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div className="ka-form-row-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      <Field icon={<User size={15} />} placeholder="الاسم الأول" value={form.firstName} onChange={v => setForm(f => ({ ...f, firstName: v }))} required />
-                      <Field icon={<User size={15} />} placeholder="اسم العائلة" value={form.lastName} onChange={v => setForm(f => ({ ...f, lastName: v }))} />
-                    </div>
+                    <Field icon={<User size={15} />} placeholder="الاسم الكامل" value={form.firstName} onChange={v => setForm(f => ({ ...f, firstName: v }))} required />
                     <PhoneField
                       dialCode={form.dialCode}
                       phoneNumber={form.phoneNumber}
@@ -1057,10 +1055,6 @@ export default function PaymentModal({
                       onNumberChange={v => setForm(f => ({ ...f, phoneNumber: v }))}
                     />
                     <Field icon={<Mail size={15} />} placeholder="البريد الإلكتروني" value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} type="email" inputDir="ltr" required />
-                    <div className="ka-form-row-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      <CountrySelect value={form.country} onChange={v => setForm(f => ({ ...f, country: v }))} />
-                      <Field icon={<MapPin size={15} />} placeholder="المدينة" value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} />
-                    </div>
                   </div>
                 </div>
 
