@@ -489,6 +489,35 @@ router.post("/checkout/alert-team", async (req, res) => {
 });
 
 // ── Webhook verification + async dispatch ─────────────────
+// Stripe signs every delivery with the secret of the endpoint it was sent to.
+// kaseet.com/api/stripe/webhook may be registered more than once (the
+// stripe-sync managed endpoint plus a manually created one), each with its own
+// secret, so a single STRIPE_WEBHOOK_SECRET can't verify every delivery.
+// Candidates: STRIPE_WEBHOOK_SECRET first, then the managed endpoint secrets
+// for the *current* Stripe account only (test-account endpoints stay rejected).
+async function webhookSecretCandidates(
+  stripeSync: Awaited<ReturnType<typeof getStripeSync>>,
+): Promise<string[]> {
+  const secrets: string[] = [];
+  const configured = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+  if (configured) secrets.push(configured);
+  try {
+    const accountId = await stripeSync.getAccountId();
+    const { rows } = await pool.query<{ secret: string | null }>(
+      `SELECT secret FROM stripe._managed_webhooks
+        WHERE account_id = $1 AND secret IS NOT NULL
+        ORDER BY created DESC`,
+      [accountId],
+    );
+    for (const { secret } of rows) {
+      if (secret && !secrets.includes(secret)) secrets.push(secret);
+    }
+  } catch (err) {
+    logger.warn({ err }, "Could not load managed Stripe webhook secrets");
+  }
+  return secrets;
+}
+
 // Called from app.ts — must return the verified event so app can respond 200
 // before we process business logic.
 export async function verifyStripeWebhook(
@@ -496,8 +525,26 @@ export async function verifyStripeWebhook(
   signature: string,
 ): Promise<import("stripe").Stripe.Event> {
   const stripeSync = await getStripeSync();
-  await stripeSync.processWebhook(rawBody, signature); // verifies sig + syncs Stripe tables
-  return JSON.parse(rawBody.toString()) as import("stripe").Stripe.Event;
+  const secrets = await webhookSecretCandidates(stripeSync);
+  if (secrets.length === 0) {
+    throw new Error("No Stripe webhook secret configured");
+  }
+
+  const stripe = await getUncachableStripeClient();
+  let event: import("stripe").Stripe.Event | null = null;
+  let lastError: unknown = null;
+  for (const secret of secrets) {
+    try {
+      event = await stripe.webhooks.constructEventAsync(rawBody, signature, secret);
+      break;
+    } catch (err) {
+      lastError = err; // wrong secret for this endpoint — try the next one
+    }
+  }
+  if (!event) throw lastError ?? new Error("Stripe webhook signature verification failed");
+
+  await stripeSync.processEvent(event); // sync Stripe tables (what processWebhook did)
+  return event;
 }
 
 // ── Business logic — runs AFTER 200 is sent to Stripe ─────
