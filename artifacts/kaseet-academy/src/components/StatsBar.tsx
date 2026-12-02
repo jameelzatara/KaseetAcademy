@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import wajeezLogo from '@assets/optimized/wajeez-logo-96.webp';
+import wajeezLogo from '@assets/optimized/wajeez-logo-160.webp';
 import mediaLogos from '@assets/wajeez-media-logos-light.png';
 import { STATS } from '../data/stats';
 import HomeImage from './HomeImage';
@@ -68,13 +68,13 @@ export default function StatsBar() {
 
         <div className="w-[1px] h-10 bg-[rgba(255,255,255,0.1)]" />
 
-        {/* دورة تدريبية */}
+        {/* دفعة تدريبية */}
         <div className="flex flex-col items-center">
           <div className="text-[#FFC107] font-bold text-[clamp(18px,2.2vw,26px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
             {fmt(courses)}<span>+</span>
           </div>
           <div className="text-[rgba(252,251,251,0.72)] text-[12.5px] font-medium relative pb-1 mb-1">
-            دورة تدريبية
+            دفعة تدريبية
             <span className="absolute bottom-0 left-[12.5%] w-[75%] h-[2px] bg-[#FFC107] rounded-full" />
           </div>
         </div>
@@ -102,23 +102,28 @@ export default function StatsBar() {
         href="https://wajeez.com/"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-3 order-1 md:order-3 no-underline"
+        className="flex items-center gap-3 order-1 md:order-3 no-underline w-full max-w-[290px] md:w-auto md:max-w-none"
         style={{ textDecoration: 'none', cursor: 'pointer' }}
       >
-        <div className="text-right min-w-[214px]">
-          <div className="text-white font-bold text-[14px]">شهادة معتمدة من تطبيق وجيز</div>
-          <div className="text-[rgba(252,251,251,0.62)] text-[12px]">أكبر منصّة صوتية في الشرق الأوسط</div>
-          <div className="mt-2 pt-2 border-t border-[rgba(255,255,255,0.12)]">
-            <div className="text-[10px] font-semibold tracking-[0.02em] text-[#FFC107] mb-1">موثوق إعلامياً</div>
-            <HomeImage
+        <div className="text-right min-w-0 flex-1 md:flex-none md:w-[252px]">
+          <div className="text-white font-bold text-[14px] min-[360px]:text-[15px] leading-snug whitespace-nowrap">شريك أكاديمي لتطبيق وجيز</div>
+          <div className="text-[rgba(252,251,251,0.66)] text-[12.5px] leading-snug mt-0.5">شهادة معتمدة لكل خريج</div>
+          <div className="mt-2.5 pt-2.5 border-t border-[rgba(255,255,255,0.12)]">
+            <div className="text-[11px] font-semibold tracking-[0.02em] text-[#FFC107] mb-1.5">موثوق إعلامياً</div>
+            {/* Full-size source (1040x110, 12 KB): stays crisp on high-density screens. */}
+            <img
               src={mediaLogos}
               alt="BBC، الوطن، وForbes Middle East"
-              className="w-[185px] max-w-full h-auto max-h-[22px] object-contain object-right"
+              width={1040}
+              height={110}
+              loading="lazy"
+              decoding="async"
+              className="block w-full h-auto object-contain object-right"
             />
           </div>
         </div>
-        <div className="w-11 h-11 bg-white rounded-[11px] flex items-center justify-center shadow-sm shrink-0">
-          <HomeImage src={wajeezLogo} alt="وجيز" className="w-8 h-8 object-contain" />
+        <div className="w-14 h-14 md:w-[60px] md:h-[60px] bg-white rounded-[14px] flex items-center justify-center shadow-sm shrink-0">
+          <HomeImage src={wajeezLogo} alt="وجيز" className="w-10 h-10 md:w-11 md:h-11 object-contain" />
         </div>
       </a>
     </div>

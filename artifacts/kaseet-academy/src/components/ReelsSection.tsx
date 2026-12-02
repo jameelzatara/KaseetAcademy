@@ -103,7 +103,7 @@ const arrowBase: CSSProperties = {
 export default function ReelsSection({
   badge = 'من الاستوديو مباشرةً',
   heading = <><Gold>أصوات</Gold> صنعناها معاً</>,
-  description = 'مقاطع حيّة من ورشنا وأعمال متدرّبينا ومدربينا على إنستغرام — اسمع الفرق قبل أن تسجّل.',
+  description = 'من ورشنا ومن أعمال متدرّبينا، اسمع الفرق قبل أن تسجّل.',
   urls,
   lightEmbed = false,
 }: ReelsSectionProps = {}) {
@@ -402,8 +402,8 @@ export default function ReelsSection({
                       display: 'grid', placeItems: 'center',
                       fontFamily: 'Tajawal, sans-serif', fontWeight: 900, fontSize: 12, flexShrink: 0,
                     }}>ك</div>
-                    <span style={{ fontFamily: 'Tajawal, sans-serif', fontWeight: 600, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
-                      من متدرّبي كاسيت
+                    <span dir="ltr" style={{ fontFamily: 'Poppins, Tajawal, sans-serif', fontWeight: 600, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
+                      @kaseetmedia
                     </span>
                   </div>
                   <span style={{ display: 'inline-flex', gap: 1 }}>

@@ -263,8 +263,8 @@ export default function TracksSection() {
         {/* Section header */}
         <SectionHeader
           badge="ماستركلاسات كاسيت"
-          heading={<>كل موهبة تستحق <Gold>ماستركلاساً احترافياً</Gold></>}
-          description="اختر من بين ماستركلاساتنا الأكثر طلباً — كل برنامج صُمِّم ليأخذك خطوة أبعد في عالم الإعلام والصوت والخطابة."
+          heading={<>حين تريد أن <Gold>تتجاوز الأساسيات</Gold></>}
+          description="مسارات من 40 ساعة وأكثر، تنتهي بمشاريع حقيقية في ملفك."
           style={{ marginBottom: 48 }}
         />
 
@@ -292,7 +292,7 @@ export default function TracksSection() {
             onMouseEnter={e => Object.assign(e.currentTarget.style, { color: '#FFC107', borderColor: 'rgba(255,193,7,0.40)', background: 'rgba(255,255,255,0.04)' })}
             onMouseLeave={e => Object.assign(e.currentTarget.style, { color: 'rgba(252,251,251,0.60)', borderColor: 'rgba(255,255,255,0.16)', background: 'transparent' })}
           >
-            استعراض كل الماستركلاسات <ArrowLeft size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            كل الماستركلاسات <ArrowLeft size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </button>
         </div>
       </div>

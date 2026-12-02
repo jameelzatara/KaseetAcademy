@@ -303,7 +303,7 @@ export default function TestimonialsSection() {
         {/* ── Section header ── */}
         <SectionHeader
           badge="آراء الطلاب"
-          heading={<>آراء طلابنا <Gold>وقصص نجاحهم</Gold></>}
+          heading={<>بكلماتهم، <Gold>لا بكلماتنا</Gold></>}
           description="أصوات حقيقية عبرت من الشغف إلى الاحتراف"
           style={{ marginBottom: 16 }}
         />
@@ -385,7 +385,7 @@ export default function TestimonialsSection() {
           textAlign: 'center', fontFamily: F, fontSize: 13, color: T3,
           marginTop: 14, marginBottom: 0,
         }}>
-          {page * perPage + 1}–{Math.min((page + 1) * perPage, REVIEWS.length)} من {REVIEWS.length} مراجعة
+          {REVIEWS.length} مراجعة على خرائط جوجل
         </p>
 
       </div>

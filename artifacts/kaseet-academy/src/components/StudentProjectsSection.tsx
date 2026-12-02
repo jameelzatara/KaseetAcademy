@@ -313,8 +313,8 @@ export default function StudentProjectsSection() {
 
         <div className="ksg-ctas">
           <div className="ksg-cta">
-            <div><div className="ksg-cta-k">للطلاب</div><div className="ksg-cta-t">صوتك هو الحكاية القادمة.</div></div>
-            <a href={WA_COURSE} target="_blank" rel="noreferrer" className="ksg-btn" data-testid="link-grads-signup">سجّل بالدورة <span>←</span></a>
+            <div><div className="ksg-cta-k">للطلاب</div><div className="ksg-cta-t">الصوت التالي هنا قد يكون صوتك.</div></div>
+            <a href={WA_COURSE} target="_blank" rel="noreferrer" className="ksg-btn" data-testid="link-grads-signup">ابدأ قصتك <span>←</span></a>
           </div>
           <div className="ksg-cta">
             <div><div className="ksg-cta-k">للعملاء</div><div className="ksg-cta-t">أعجبك صوت {curName}؟</div></div>

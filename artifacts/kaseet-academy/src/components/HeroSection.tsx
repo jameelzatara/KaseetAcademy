@@ -9,8 +9,8 @@ const rotatingWords = [
   'صوتٍ حكاية',
   'نبرةٍ أثر',
   'حرفٍ رسالة',
-  'موهبةٍ فرصة',
-  'حلمٍ بداية',
+  'صوتٍ جمهوره',
+  'جملةٍ لحظتها',
 ];
 
 const heroImage = homeImages[heroBgDesktop];
@@ -158,7 +158,7 @@ export default function HeroSection() {
           className="ka-hero-enter ka-hero-enter--subtext text-[rgba(252,251,251,0.80)] font-medium text-lg md:text-xl max-w-[640px] leading-relaxed"
           style={{ marginTop: 'clamp(16px,3vh,28px)' }}
         >
-          الأكاديمية الأولى في تدريب التعليق الصوتي، صناعة البودكاست، والإنتاج المرئي.
+          نُدرّبك على التعليق الصوتي والتقديم والبودكاست، حتى يصير صوتك مهنتك.
         </p>
 
         {/* ── Primary CTA ── */}
@@ -188,7 +188,7 @@ export default function HeroSection() {
               boxShadow: '0 6px 24px rgba(255,193,7,0.40)', transform: 'none',
             })}
           >
-            تصفح دوراتنا المتميزة <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />
+            اختر دورتك <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />
           </button>
         </div>
 

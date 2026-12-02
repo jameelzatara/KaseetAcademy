@@ -68,7 +68,7 @@ export default function ConsultationSection() {
                   border: '1px solid rgba(255,193,7,0.30)',
                   color: GOLD, fontSize: 13, fontWeight: 700,
                 }}>
-                  ✦ استشارة مجانية 100%
+                  ✦ استشارة مجانية
                 </span>
               </div>
 
@@ -83,17 +83,6 @@ export default function ConsultationSection() {
                 محتار في اختيار البرنامج الأنسب{' '}
                 <span style={{ color: GOLD }}>لأهدافك؟</span>
               </h2>
-
-              {/* Subtitle */}
-              <p style={{
-                margin: 0,
-                fontSize: 'clamp(14px,1.6vw,17px)',
-                fontWeight: 400,
-                color: 'rgba(252,251,251,0.62)',
-                lineHeight: 1.75,
-              }}>
-                متاحة للإجابة عن استفساراتك
-              </p>
 
               {/* Benefits */}
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>

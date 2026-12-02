@@ -17,7 +17,7 @@ const JSON_LD = {
   name: 'كاسيت أكاديمي',
   alternateName: 'Kaseet Academy',
   url: 'https://kaseet.com',
-  description: 'الأكاديمية الأولى في الشرق الأوسط لتدريب الأداء الصوتي والتعليق والبودكاست والإعلام المرئي',
+  description: 'أكاديمية في عمّان للتدريب العملي على الأداء الصوتي والتعليق والبودكاست والإعلام المرئي',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'عمّان',
@@ -69,7 +69,7 @@ const NAV_LINKS: NavLink[] = [
   { label: 'الأحداث',                               href: '/events',            internal: true },
   { label: 'المدوّنة والأدلة',                      href: '/blog',              internal: true },
   { label: 'الاستشارة المجانية',                    href: '/#consultant',       internal: false },
-  { label: 'سمّعنا صوتك',  href: '/voice-test.html', internal: false, gold: true },
+  { label: 'سمّعنا صوتك',  href: '/voice-test', internal: true, gold: true },
 ];
 
 const LEGAL_LINKS = [
@@ -133,7 +133,7 @@ export default function SiteFooter() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <HomeImage src={logoImg} alt="كاسيت أكاديمي" width={58} style={{ width: 58, height: 'auto', objectFit: 'contain' }}/>
               <p style={{ fontFamily: F, fontSize: 13.5, color: T2, lineHeight: 1.85, margin: 0, maxWidth: 260 }}>
-                الأكاديمية الأولى في الشرق الأوسط لتدريب الأداء الصوتي، التعليق، البودكاست، والإعلام المرئي.
+                تدريب عملي في الأداء الصوتي والتعليق والبودكاست والإعلام المرئي، في عمّان وأونلاين.
               </p>
 
               {/* Social icons */}
@@ -296,7 +296,7 @@ export default function SiteFooter() {
                       </a>
                     </p>
                     <p style={{ fontFamily: F, fontSize: 11, color: T3, margin: '2px 0 0' }}>
-                      أكبر منصّة صوتية في الشرق الأوسط
+                      شريك أكاديمي لكاسيت
                     </p>
                   </div>
                 </div>

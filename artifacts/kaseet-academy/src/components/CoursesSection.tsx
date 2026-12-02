@@ -328,7 +328,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            اكتشف الدورة <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            تفاصيل الدورة والمواعيد <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </Link>
         ) : (
           <a
@@ -345,7 +345,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            اكتشف الدورة <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            تفاصيل الدورة والمواعيد <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </a>
         )}
       </div>
@@ -387,7 +387,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </Link>
         ) : (
           <a
@@ -402,7 +402,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
           </a>
         )}
       </div>
@@ -514,7 +514,7 @@ export default function CoursesSection() {
             fontSize: 'clamp(28px,4.6vw,50px)',
             color: OFF, lineHeight: 1.25, margin: 0,
           }}>
-            دوراتنا <span style={{ color: GOLD }}>المتميّزة</span>
+            ابدأ <span style={{ color: GOLD }}>من هنا</span>
           </h2>
           <p style={{
             fontFamily: F, fontWeight: 500,
@@ -522,7 +522,7 @@ export default function CoursesSection() {
             color: 'rgba(252,251,251,0.72)',
             marginTop: 14, maxWidth: 660, marginInlineStart: 0, lineHeight: 1.8,
           }}>
-            اختر من بين برامجنا الأكثر طلباً — حضوري أو مباشر تفاعلي (Online LIVE)، ومقاعد محدودة.
+            في عمّان أو أونلاين مباشرة، بمجموعات صغيرة تضمن لك وقتاً حقيقياً أمام الميكروفون.
           </p>
 
         </header>
@@ -687,7 +687,7 @@ export default function CoursesSection() {
                 onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'translateY(-2px)')}
                 onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'none')}
               >
-                اكتشف الدورة <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+                تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
               </Link>
             </div>
           </div>
@@ -767,7 +767,7 @@ export default function CoursesSection() {
               color: 'rgba(252,251,251,0.62)', borderColor: 'rgba(255,255,255,0.16)', background: 'transparent',
             })}
           >
-            استعرض كل الدورات
+            كل الدورات
           </a>
         </div>
       </div>
