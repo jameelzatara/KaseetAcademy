@@ -11,16 +11,16 @@ import {
 } from 'lucide-react';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
 import PaymentModal from '../components/PaymentModal';
-import wajeezLogo    from '@assets/wajeez-logo_1785688262989.png';
-import heroShot      from '@assets/engage-your-audience-2_1787084523466.jpg';
-import trainerSohaib from '@assets/instructor-sohaib_1785863334821.jpeg';
+import wajeezLogo    from '@assets/optimized/wajeez-logo-96.webp';
+import heroShot      from '@assets/optimized/auto/engage-your-audience-2_1787084523466.webp';
+import trainerSohaib from '@assets/optimized/auto/instructor-sohaib_1785863334821.webp';
 import trainerOmar   from '@assets/trainer-omar_1785692015818.jpg';
-import advisorImg    from '@assets/ياقوت_الخشاشنة_المستشارة_1785852509109.jpeg';
-import advisorAyaImg from '@assets/0_اية_القماز_1786476075148.jpeg';
-import galleryImg1   from '@assets/khataba-g1.jpg';
-import galleryImg2   from '@assets/khataba-g2.jpg';
-import galleryImg3   from '@assets/khataba-g3.jpg';
-import galleryImg4   from '@assets/khataba-g4.jpg';
+import advisorImg    from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1785852509109.webp';
+import advisorAyaImg from '@assets/optimized/auto/0_اية_القماز_1786476075148.webp';
+import galleryImg1   from '@assets/optimized/auto/khataba-g1.webp';
+import galleryImg2   from '@assets/optimized/auto/khataba-g2.webp';
+import galleryImg3   from '@assets/optimized/auto/khataba-g3.webp';
+import galleryImg4   from '@assets/optimized/auto/khataba-g4.webp';
 
 /* ── tokens ─────────────────────────────────────── */
 const GLD  = GOLD;

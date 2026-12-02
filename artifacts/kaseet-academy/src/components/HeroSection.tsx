@@ -47,7 +47,10 @@ export default function HeroSection() {
         <img
           src={heroImage.src}
           srcSet={heroImage.srcSet}
-          sizes="max(100vw, 126.4vh)"
+          // Phones: the 1280w file is plenty under the dark overlay (the
+          // 1920/2560w files are 267/426 KB and were picked on tall screens).
+          // Keep in sync with homeHeroPreload() in prerender.mjs.
+          sizes="(max-width: 767px) 1280px, max(100vw, 126.4vh)"
           width={heroImage.width}
           height={heroImage.height}
           loading="eager"
@@ -97,8 +100,10 @@ export default function HeroSection() {
       >
 
         {/* Static Headline */}
+        {/* No entrance animation on the headline: it is the page's largest
+            content, so it should paint the moment the app renders. */}
         <h1
-          className="ka-hero-enter text-[clamp(30px,6vw,62px)] font-black leading-[1.2]"
+          className="text-[clamp(30px,6vw,62px)] font-black leading-[1.2]"
           style={{ textShadow: '0 2px 18px rgba(0,0,0,.55)' }}
         >
           <span className="text-[rgba(252,251,251,0.92)] block">

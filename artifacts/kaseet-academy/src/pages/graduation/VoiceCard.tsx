@@ -133,7 +133,9 @@ export default function VoiceCard({ p, index, request, matchStart, onPlay, onSto
           </div>
         )}
 
-        <audio ref={ref} src={src} preload="metadata"
+        {/* The duration comes from the database; only probe the file when it's
+            missing, so opening the page doesn't hit storage once per card. */}
+        <audio ref={ref} src={src} preload={p.durationSeconds ? 'none' : 'metadata'}
           onTimeUpdate={() => setT(ref.current?.currentTime ?? 0)}
           onLoadedMetadata={() => {
             const a = ref.current!; if (Number.isFinite(a.duration)) setMetaD(a.duration);

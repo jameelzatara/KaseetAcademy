@@ -12,7 +12,7 @@ import { useCoursePricing } from '../hooks/useCoursePricing';
 
 import heroCover from '@assets/optimized/arabic-language-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
-import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
+import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
 const GOLD_INK = '#8A6200';
 

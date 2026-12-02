@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import wajeezLogo from '@assets/wajeez-logo_1785422080937.png';
+import wajeezLogo from '@assets/optimized/wajeez-logo-96.webp';
 import mediaLogos from '@assets/wajeez-media-logos-light.png';
 import { STATS } from '../data/stats';
 import HomeImage from './HomeImage';

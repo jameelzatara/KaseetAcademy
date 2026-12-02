@@ -2,9 +2,9 @@ import { AudioLines, BriefcaseBusiness, Mic2, SlidersHorizontal } from 'lucide-r
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-import ayaImg from '@assets/اية_القماز_1786367975413.jpeg';
-import yaqoutImg from '@assets/ياقوت_الخشاشنة_المستشارة_1786367971950.jpeg';
-import yasarImg from '@assets/المدربة_يسار_عبده_1785855126478.jpeg';
+import ayaImg from '@assets/optimized/auto/اية_القماز_1786367975413.webp';
+import yaqoutImg from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1786367971950.webp';
+import yasarImg from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
 import omarImg from '@assets/trainer-omar_1785428945248.jpg';
 import heroCover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 

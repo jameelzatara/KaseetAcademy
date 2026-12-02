@@ -14,12 +14,12 @@ import { FaWhatsapp } from 'react-icons/fa6';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
 import PaymentModal from '../components/PaymentModal';
 
-import wajeezLogo     from '@assets/wajeez-logo_1785688262989.png';
+import wajeezLogo     from '@assets/optimized/wajeez-logo-96.webp';
 import coverMasar     from '@assets/optimized/media-masterclass-cover-1600.webp';
-import instructorRami from '@assets/رامي_ابو_جبارة_1785777158127.png';
+import instructorRami from '@assets/optimized/auto/رامي_ابو_جبارة_1785777158127.webp';
 import instructorRana from '@assets/optimized/trainer-rana-900.webp';
-import advisorYaqout  from '@assets/ياقوت_الخشاشنة_المستشارة_1785852509109.jpeg';
-import advisorAya     from '@assets/0_اية_القماز_1786476075148.jpeg';
+import advisorYaqout  from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1785852509109.webp';
+import advisorAya     from '@assets/optimized/auto/0_اية_القماز_1786476075148.webp';
 
 /* ── tokens — identical to MasarSotiPage ───────────────────────── */
 const GLD  = GOLD;

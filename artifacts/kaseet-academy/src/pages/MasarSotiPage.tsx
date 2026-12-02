@@ -8,12 +8,12 @@ import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
 import PaymentModal from '../components/PaymentModal';
 import ReelsSection from '../components/ReelsSection';
 import { Gold } from '../components/SectionHeader';
-import wajeezLogo   from '@assets/wajeez-logo_1785688262989.png';
-import heroShot     from '@assets/voiceover-track1_1785854995070.jpeg';
-import trainerYasar from '@assets/المدربة_يسار_عبده_1785855126478.jpeg';
+import wajeezLogo   from '@assets/optimized/wajeez-logo-96.webp';
+import heroShot     from '@assets/optimized/auto/voiceover-track1_1785854995070.webp';
+import trainerYasar from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
 import trainerOmar  from '@assets/trainer-omar_1785692015818.jpg';
-import advisorImg   from '@assets/ياقوت_الخشاشنة_المستشارة_1785852509109.jpeg';
-import advisorAyaImg from '@assets/0_اية_القماز_1786476075148.jpeg';
+import advisorImg   from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1785852509109.webp';
+import advisorAyaImg from '@assets/optimized/auto/0_اية_القماز_1786476075148.webp';
 
 /* ── reel IDs ────────────────────────────────────── */
 const SOTI_REEL_URLS = [

@@ -56,15 +56,13 @@ export default function Home() {
         <div style={{
           position: 'absolute', top: '-8%', right: '-6%',
           width: 960, height: 960, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,193,7,0.05) 0%, transparent 68%)',
-          filter: 'blur(90px)',
+          background: 'radial-gradient(circle, rgba(255,193,7,0.05) 0%, transparent 68%)',
         }} />
         {/* Blue orb — lower-left quadrant */}
         <div style={{
           position: 'absolute', bottom: '8%', left: '-6%',
           width: 860, height: 860, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(67,145,255,0.05) 0%, transparent 68%)',
-          filter: 'blur(90px)',
+          background: 'radial-gradient(circle, rgba(67,145,255,0.05) 0%, transparent 68%)',
         }} />
       </div>
 

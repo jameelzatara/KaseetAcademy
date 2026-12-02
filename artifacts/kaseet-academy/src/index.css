@@ -1118,3 +1118,33 @@ small, .meta { font-size: 13.5px }
   .ka-auth-divider { margin: 14px 0; }
   .ka-auth-footer { margin-top: 16px; padding-top: 14px; }
 }
+
+/* ── Branded loader (KaseetLoader) — mirrors #kaseet-boot in index.html ── */
+.ka-loader { display: grid; justify-items: center; gap: 16px; animation: ka-loader-in .35s ease-out both; }
+.ka-loader-logo { position: relative; width: var(--ka-loader-w, 120px); aspect-ratio: 3967 / 2923; filter: drop-shadow(0 8px 22px rgba(255, 193, 7, .14)); }
+.ka-loader-logo img { display: block; width: 100%; height: 100%; }
+.ka-loader-reel { position: absolute; top: 18.45%; width: 6.9%; aspect-ratio: 1; translate: -50% -50%; animation: ka-loader-spin 1.1s linear infinite; }
+.ka-loader-reel--l { left: 40.65%; }
+.ka-loader-reel--r { left: 58.8%; }
+.ka-loader-tape { position: relative; width: calc(var(--ka-loader-w, 120px) * .8); height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.ka-loader-tape::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: 3px; background: linear-gradient(90deg, transparent, #FFC107, transparent); animation: ka-loader-tape 1.25s ease-in-out infinite; }
+@keyframes ka-loader-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes ka-loader-spin { to { rotate: -360deg; } }
+@keyframes ka-loader-tape { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ka-loader, .ka-loader-reel, .ka-loader-tape::after { animation: none; }
+}
+
+/* Smooth scrolling on phones and touch devices.
+   backdrop-filter re-blurs whatever is behind an element on every scroll
+   frame. On the fixed header and the fixed "book now" bars that happens the
+   whole time the page moves, which is the main cause of scroll stutter on
+   mid-range phones. Their backgrounds are already 92-96% opaque, so the blur
+   is barely visible: drop it on touch/small screens and nudge opacity up. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  header.nav.is-solid { background: rgba(26,37,51,.97) !important; }
+}

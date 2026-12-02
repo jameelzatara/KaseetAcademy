@@ -55,11 +55,14 @@ export function mountStaticSite(app: Express): void {
     res.sendFile(compressed, { cacheControl: false }, (err) => { if (err) next(err); });
   });
   site.use(express.static(root, { setHeaders: cache }));
+  // Routes without a prerendered copy get the generic shell (spa.html), which
+  // has no route-specific preloads; fall back to index.html for older builds.
+  const shell = existsSync(resolve(root, "spa.html")) ? "spa.html" : "index.html";
   site.get("/{*path}", (req: Request, res: Response, next: NextFunction) => {
     // Missing chunks must fail, not return an HTML SPA shell.
     if (extname(req.path)) { res.sendStatus(404); return; }
     res.setHeader("Cache-Control", "no-cache");
-    res.sendFile(resolve(root, "index.html"), { cacheControl: false }, (err) => { if (err) next(err); });
+    res.sendFile(resolve(root, shell), { cacheControl: false }, (err) => { if (err) next(err); });
   });
 
   app.use((req, res, next) => (isApiPath(req.path) ? next() : site(req, res, next)));

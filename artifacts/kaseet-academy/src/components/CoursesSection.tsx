@@ -4,11 +4,11 @@ import { Clock, CheckCircle2, ArrowLeft, Star, MapPin, Wifi, BookOpen } from 'lu
 import { Link } from 'wouter';
 
 import coverYasar       from '@assets/optimized/voiceover-cover-900.webp';
-import instructorYasar  from '@assets/course_01_instructor_1785428932171.jpeg';
+import instructorYasar  from '@assets/optimized/auto/course_01_instructor_1785428932171.webp';
 import coverOmar        from '@assets/optimized/course-omar-cover-1200.webp';
 import instructorOmar   from '@assets/trainer-omar_1785692015818.jpg';
-import coverSohaib      from '@assets/cover-public-speaking-tedx_1785692401460.jpeg';
-import instructorSohaib from '@assets/instructor-sohaib_1785692401461.jpeg';
+import coverSohaib      from '@assets/optimized/auto/cover-public-speaking-tedx_1785692401460.webp';
+import instructorSohaib from '@assets/optimized/auto/instructor-sohaib_1785692401461.webp';
 import coverRana        from '@assets/optimized/arabic-language-cover-900.webp';
 import instructorRana   from '@assets/optimized/trainer-rana-900.webp';
 import coverPresenter   from '@assets/optimized/presenter-cover-900.webp';

@@ -10,10 +10,10 @@ import CoursePageLayout, { type CoursePageLayoutProps } from '../components/Cour
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useCoursePricing } from '../hooks/useCoursePricing';
 
-import heroCover  from '@assets/cover-public-speaking-tedx_1785865159100.jpeg';
-import sohaibImg  from '@assets/instructor-sohaib_1785692401461.jpeg';
-import ayaImg     from '@assets/اية_القماز_1785619557679.jpeg';
-import yaqoutImg  from '@assets/ياقوت__1785619557679.jpeg';
+import heroCover  from '@assets/optimized/auto/cover-public-speaking-tedx_1785865159100.webp';
+import sohaibImg  from '@assets/optimized/auto/instructor-sohaib_1785692401461.webp';
+import ayaImg     from '@assets/optimized/auto/اية_القماز_1785619557679.webp';
+import yaqoutImg  from '@assets/optimized/yaqout-400.webp';
 
 const GOLD_INK = '#8A6200';
 

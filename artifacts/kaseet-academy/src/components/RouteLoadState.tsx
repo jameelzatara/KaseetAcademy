@@ -1,5 +1,6 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
-import { LoaderCircle, RefreshCw, TriangleAlert } from 'lucide-react';
+import { RefreshCw, TriangleAlert } from 'lucide-react';
+import KaseetLoader from './KaseetLoader';
 
 const FONT = "'Tajawal', sans-serif";
 
@@ -26,19 +27,7 @@ export function RouteLoadingState() {
         pointerEvents: 'none',
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          display: 'grid',
-          placeItems: 'center',
-          width: 34,
-          height: 34,
-          color: '#FFC107',
-          opacity: 0.9,
-        }}
-      >
-        <LoaderCircle size={25} className="animate-spin" strokeWidth={2} />
-      </span>
+      <KaseetLoader width={110} />
     </div>
   );
 }

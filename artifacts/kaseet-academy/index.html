@@ -32,6 +32,9 @@
     <link rel="shortcut icon" href="%BASE_URL%favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
 
+    <!-- Loading-screen logo: tiny, fetched first so the branded loader paints immediately -->
+    <link rel="preload" as="image" href="%BASE_URL%kaseet-loader.webp" type="image/webp" fetchpriority="high" />
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,15 +43,43 @@
   </head>
   <body>
     <style>
-      #kaseet-boot{position:fixed;inset:0;z-index:2147483647;background:#1F2838;color:#FFC107;display:grid;place-content:center;text-align:center;font:700 28px system-ui}
-      #kaseet-boot img{width:80px;height:80px;object-fit:contain;margin:0 auto 16px}
-      #kaseet-boot span{width:24px;height:24px;border:2px solid #ffffff26;border-top-color:#FFC107;border-radius:50%;margin:20px auto;animation:boot-spin .9s linear infinite}
-      html[data-app-mounted][data-css-ready] #kaseet-boot{display:none}
+      /* Branded loader: the Kaseet cassette with its two reels spinning, and a
+         yellow "tape" running underneath. Visible from the first paint (no
+         delayed fade-in: on busy phones that postponed it), fades out once the
+         app has mounted. */
+      #kaseet-boot{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(120% 90% at 50% 40%,#26324a 0%,#1F2838 55%,#161d2a 100%);display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .35s ease,visibility 0s linear .35s}
+      #kaseet-boot .kb-inner{display:grid;justify-items:center;gap:22px}
+      #kaseet-boot .kb-logo{position:relative;width:min(46vw,190px);aspect-ratio:3967/2923;filter:drop-shadow(0 10px 28px rgba(255,193,7,.16))}
+      #kaseet-boot .kb-logo img{display:block;width:100%;height:100%}
+      #kaseet-boot .kb-reel{position:absolute;top:18.45%;width:6.9%;aspect-ratio:1;translate:-50% -50%;animation:kb-spin 1.1s linear infinite}
+      #kaseet-boot .kb-reel.l{left:40.65%}
+      #kaseet-boot .kb-reel.r{left:58.8%}
+      #kaseet-boot .kb-tape{position:relative;width:min(40vw,150px);height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+      #kaseet-boot .kb-tape::after{content:"";position:absolute;inset:0 auto 0 0;width:38%;border-radius:3px;background:linear-gradient(90deg,transparent,#FFC107,transparent);animation:kb-tape 1.25s ease-in-out infinite}
+      html[data-app-mounted][data-css-ready] #kaseet-boot{opacity:0;visibility:hidden;pointer-events:none}
       html:not([data-css-ready]) #root{visibility:hidden}
-      @keyframes boot-spin{to{transform:rotate(360deg)}}
-      @media(prefers-reduced-motion:reduce){#kaseet-boot span{animation:none}}
+      @keyframes kb-spin{to{rotate:-360deg}}
+      @keyframes kb-tape{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
+      @media(prefers-reduced-motion:reduce){#kaseet-boot .kb-reel,#kaseet-boot .kb-tape::after{animation:none}}
     </style>
-    <div id="kaseet-boot" role="status" aria-label="جارٍ تحميل كاسيت"><img src="%BASE_URL%favicon.png" alt="" width="80" height="80">كاسيت<span aria-hidden="true"></span></div>
+    <div id="kaseet-boot" role="status" aria-label="جارٍ تحميل كاسيت أكاديمي">
+      <div class="kb-inner" aria-hidden="true">
+        <div class="kb-logo">
+          <img src="%BASE_URL%kaseet-loader.webp" alt="" width="260" height="192" fetchpriority="high">
+          <svg class="kb-reel l" viewBox="0 0 20 20"><use href="#kb-reel"/></svg>
+          <svg class="kb-reel r" viewBox="0 0 20 20"><use href="#kb-reel"/></svg>
+        </div>
+        <div class="kb-tape"></div>
+      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="kb-reel" viewBox="0 0 20 20">
+          <circle cx="10" cy="10" r="9.6" fill="#fff" stroke="#3b3b3b" stroke-width=".5"/>
+          <circle cx="10" cy="10" r="8.1" fill="#3b3b3b"/>
+          <g fill="#fff"><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3"/><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3" transform="rotate(60 10 10)"/><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3" transform="rotate(120 10 10)"/><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3" transform="rotate(180 10 10)"/><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3" transform="rotate(240 10 10)"/><rect x="9.1" y="1.6" width="1.8" height="3" rx=".3" transform="rotate(300 10 10)"/></g>
+          <circle cx="10" cy="10" r="2.2" fill="#fff"/>
+        </symbol>
+      </svg>
+    </div>
     <script>
       performance.mark('kaseet:html');
       new PerformanceObserver(function(list){list.getEntries().forEach(function(e){console.debug('[startup]',e.name,Math.round(e.startTime),Math.round(e.duration));});}).observe({entryTypes:['paint','measure']});

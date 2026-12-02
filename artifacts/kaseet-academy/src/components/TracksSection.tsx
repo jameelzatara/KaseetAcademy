@@ -5,9 +5,9 @@ import { Link } from 'wouter';
 import SectionHeader, { Gold } from './SectionHeader';
 
 import HomeImage from './HomeImage';
-import mediaTrackImg     from '@assets/media-track_1785431174381.jpeg';
-import voiceoverTrackImg from '@assets/voiceover-track_1785431174382.jpeg';
-import publicSpeakingImg from '@assets/engage-your-audience-2_1787084523466.jpg';
+import mediaTrackImg     from '@assets/optimized/auto/media-track_1785431174381.webp';
+import voiceoverTrackImg from '@assets/optimized/auto/voiceover-track_1785431174382.webp';
+import publicSpeakingImg from '@assets/optimized/auto/engage-your-audience-2_1787084523466.webp';
 
 interface Track {
   id:              number;

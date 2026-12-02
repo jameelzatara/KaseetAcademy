@@ -10,8 +10,8 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { getTrainer } from '../data/trainers';
 
 // صور المدرّبين
-import yasar from '@assets/المدربة_يسار_عبده_1785855126478.jpeg';
-import rana  from '@assets/trainer-rana-azzam_1785428982698.JPG';
+import yasar from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
+import rana  from '@assets/optimized/auto/trainer-rana-azzam_1785428982698.webp';
 import omar  from '@assets/trainer-omar_1785428945248.jpg';
 
 const PHOTOS: Record<string, string> = {

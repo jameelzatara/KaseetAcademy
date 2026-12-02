@@ -7,10 +7,10 @@ import { AudioLines, Volume2, SlidersHorizontal, Mic, Sparkles, Briefcase, Audio
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-import heroCover from '@assets/optimized/voiceover-cover-1600.webp';
+import heroCover from '@assets/optimized/voiceover-cover-900.webp';
 import omarImg   from '@assets/trainer-omar_1785428945248.jpg';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
-import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
+import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
 const GOLD_INK = '#8A6200';
 

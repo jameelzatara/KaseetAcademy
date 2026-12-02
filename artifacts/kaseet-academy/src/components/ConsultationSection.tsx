@@ -1,5 +1,5 @@
 // ── Free Consultation Section — ياقوت الخشاشنة المستشارة التعليمية ───
-import consultantImg from '@assets/consultant_1785431795181.jpeg';
+import consultantImg from '@assets/optimized/auto/consultant_1785431795181.webp';
 import HomeImage from './HomeImage';
 import { MessageCircle } from 'lucide-react';
 

@@ -4,8 +4,8 @@ import VoiceCard, { type PlayRequest } from './graduation/VoiceCard';
 import SiteFooter from '@/components/SiteFooter';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { trackEvent } from '@/lib/analytics';
-import studioFoam from '@assets/Wide-website-background-texture-close-up-of-a-professional-rec_1791299406387.jpg';
-import studioDiffuser from '@assets/generated_images/kaseet-studio-diffuser.jpg';
+import studioFoam from '@assets/optimized/auto/Wide-website-background-texture-close-up-of-a-professional-rec_1791299406387.webp';
+import studioDiffuser from '@assets/optimized/auto/kaseet-studio-diffuser.webp';
 import './GraduationProjectsPage.css';
 
 export interface GraduationProject {

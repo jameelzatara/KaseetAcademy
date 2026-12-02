@@ -117,16 +117,25 @@ export default function ReelsSection({
   const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const [loadedReels, setLoadedReels] = useState<Set<number>>(() => new Set());
+  // Instagram's player is >1 MB of third-party code. Show the cover + play
+  // button until the visitor taps one; after that, the center reel mounts its
+  // player directly (they have shown they want to watch).
+  const [started, setStarted] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const go = (dir: 1 | -1) => setCur(prev => (prev + dir + n) % n);
 
-  // All devices: the center card is the only possible live embed.
+  // All devices: the center card is the only possible live embed, and only
+  // after the visitor has tapped play (or when a reel has no cover image).
   // Neighbors use compressed, genuine cover images instead.
+  const coverFor = (index: number) => {
+    const code = activeUrls[index]?.replace(/\/+$/, '').split('/').pop() ?? '';
+    return (reelCovers as Record<string, { src: string; bytes: number }>)[code];
+  };
   const preloadIndices = new Set(
-    nearby && pageVisible && !audioActive
+    nearby && pageVisible && !audioActive && (started || !coverFor(cur))
       ? [cur]
       : [],
   );
@@ -184,7 +193,10 @@ export default function ReelsSection({
   }, [nearby, cur, mobile, pageVisible, audioActive, homeMemory]);
 
   useEffect(() => {
-    if (paused || mobile || homeMemory || !pageVisible || !nearby || n < 2 || !loadedReels.has(cur)) {
+    // Before the first tap the carousel rotates through covers; once a player
+    // is mounted, wait for it to load before advancing (as before).
+    const waitingForPlayer = preloadIndices.has(cur) && !loadedReels.has(cur);
+    if (paused || mobile || homeMemory || !pageVisible || !nearby || n < 2 || waitingForPlayer) {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -202,7 +214,7 @@ export default function ReelsSection({
         timerRef.current = null;
       }
     };
-  }, [paused, nearby, cur, n, loadedReels, mobile, pageVisible, homeMemory]);
+  }, [paused, nearby, cur, n, loadedReels, mobile, pageVisible, homeMemory, started, audioActive]);
 
   return (
     <section
@@ -325,11 +337,14 @@ export default function ReelsSection({
                         event.stopPropagation();
                         setCur(i);
                         setAudioActive(false);
+                        setStarted(true);
                       }}
                       style={{ position: 'absolute', inset: 0, padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}
                     >
                       <img
                         src={nearby && pageVisible && Math.abs(off) <= 1 ? cover.src : undefined}
+                        // Center cover is the visible card: fetch it first.
+                        fetchPriority={isCenter ? 'high' : 'low'}
                         alt={`غلاف مقطع إنستغرام ${i + 1}`}
                         loading="lazy"
                         decoding="async"

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
-import logo from '@assets/logo_1785422080938.png';
+import logo from '@assets/optimized/kaseet-logo-160.webp';
 import { useCurrency } from '../context/CurrencyContext';
 import { CURRENCY_LIST, CURRENCY_SYMBOLS, CURRENCY_NAMES } from '../data/currency';
 

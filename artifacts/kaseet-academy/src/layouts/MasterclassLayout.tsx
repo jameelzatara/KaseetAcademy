@@ -13,7 +13,7 @@ import MasterclassFaqAccordion from '../components/masterclass/MasterclassFaqAcc
 import MasterclassAdvisorCard from '../components/masterclass/MasterclassAdvisorCard';
 import PaymentModal from '../components/PaymentModal';
 import PageBreadcrumb from '../components/PageBreadcrumb';
-import wajeezLogo from '@assets/wajeez-logo_1785688262989.png';
+import wajeezLogo from '@assets/optimized/wajeez-logo-96.webp';
 
 /* ── design tokens ─────────────────────────────────────────── */
 const GLD  = GOLD;

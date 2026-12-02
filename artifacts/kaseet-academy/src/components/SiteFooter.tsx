@@ -6,8 +6,8 @@ import {
   Clock, ChevronUp,
 } from 'lucide-react';
 import { Link } from 'wouter';
-import logoImg    from '@assets/logo_1785422080938.png';
-import wajeezLogo from '@assets/wajeez-logo_1785422080937.png';
+import logoImg    from '@assets/optimized/kaseet-logo-160.webp';
+import wajeezLogo from '@assets/optimized/wajeez-logo-96.webp';
 import HomeImage from './HomeImage';
 
 /* ── JSON-LD — Educational organization and local business ── */

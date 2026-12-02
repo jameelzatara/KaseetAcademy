@@ -6,7 +6,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useLocation } from 'wouter';
-import logo from '@assets/logo_1785422080938.png';
+import logo from '@assets/optimized/kaseet-logo-160.webp';
 
 type AuthMode = 'sign-in' | 'sign-up';
 

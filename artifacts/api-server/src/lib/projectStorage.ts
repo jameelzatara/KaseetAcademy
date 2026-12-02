@@ -48,6 +48,29 @@ export async function signProjectObject(id: string, method: "GET" | "HEAD" | "PU
   return getSignedUrl(s3, command, { expiresIn: 900 });
 }
 
+/**
+ * Cache-friendly GET link for public media (images, audio, video).
+ *
+ * A normal presigned URL changes on every request (the signature includes the
+ * signing time), so browsers can never reuse a downloaded file and every page
+ * view re-downloads every image. Here the signing time is rounded down to a
+ * 6-hour window, so the same object gets the *same* URL for 6 hours and the
+ * browser cache works. The link stays valid for 7 days from the window start
+ * (the SigV4 maximum), so a cached redirect never points at an expired URL.
+ */
+const PUBLIC_URL_WINDOW_MS = 6 * 60 * 60 * 1000;
+const PUBLIC_URL_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+export async function signPublicProjectObject(id: string, now: number = Date.now()) {
+  if (!idPattern.test(id)) throw new Error("Invalid object");
+  const { s3, bucket } = storage();
+  const signingDate = new Date(Math.floor(now / PUBLIC_URL_WINDOW_MS) * PUBLIC_URL_WINDOW_MS);
+  return getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: projectObjectKey(id) }), {
+    expiresIn: PUBLIC_URL_TTL_SECONDS,
+    signingDate,
+  });
+}
+
 export async function createProjectUpload() {
   const id = randomUUID();
   return { uploadUrl: await signProjectObject(id, "PUT"), objectPath: PREFIX + id };

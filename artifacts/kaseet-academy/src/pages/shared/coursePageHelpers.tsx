@@ -9,7 +9,7 @@ import {
   ChevronDown, Calendar, MapPin, Wifi,
   GraduationCap, ArrowLeft, MessageCircle,
 } from 'lucide-react';
-import wajeezLogo from '@assets/wajeez-logo_1785688262989.png';
+import wajeezLogo from '@assets/optimized/wajeez-logo-96.webp';
 
 /* ── Design tokens ──────────────────────────────────────── */
 export const NAVY  = '#1D2738';

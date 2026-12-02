@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { pool } from "@workspace/db";
 import { requireProjectEditor } from "../middlewares/adminAuth.js";
-import { createProjectUpload, mediaId, signProjectObject, validMedia, verifyProjectMedia } from "../lib/projectStorage.js";
+import { createProjectUpload, mediaId, signProjectObject, signPublicProjectObject, validMedia, verifyProjectMedia } from "../lib/projectStorage.js";
 import { logger } from "../lib/logger.js";
 import { projectInput as input } from "../lib/projectInput.js";
 import { requireVoiceEditor } from "../lib/voiceBankAuth";
@@ -29,9 +29,14 @@ router.get("/graduation-projects/media/:id", async (req, res) => {
   const path = `/api/graduation-projects/media/${req.params.id}`;
   const id = mediaId(path);
   if (!id) { res.sendStatus(404); return; }
+  // Public media: stable signed URL + a cacheable redirect, so browsers reuse
+  // files across page views instead of re-downloading them every time.
+  const redirectPublic = async () => {
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.redirect(await signPublicProjectObject(id));
+  };
   if (publicHomeMedia.has(path) && !homeAudioSources[path]) {
-    res.setHeader("Cache-Control", "no-store");
-    res.redirect(await signProjectObject(id, "GET"));
+    await redirectPublic();
     return;
   }
   const { rows } = await pool.query(
@@ -39,11 +44,14 @@ router.get("/graduation-projects/media/:id", async (req, res) => {
       UNION ALL SELECT v.id FROM voices v WHERE v.published AND
       (v.cover_url=$1 OR EXISTS(SELECT 1 FROM samples s WHERE s.voice_id=v.id AND s.audio_url=$1)) LIMIT 1`, [homeAudioSources[path] ?? path],
   );
-  if (!rows.length) {
-    let allowed = false;
-    await requireVoiceEditor(req, res, () => { allowed = true; });
-    if (!allowed) return;
+  if (rows.length) {
+    await redirectPublic();
+    return;
   }
+  // Unpublished/original uploads: editors only, never cached.
+  let allowed = false;
+  await requireVoiceEditor(req, res, () => { allowed = true; });
+  if (!allowed) return;
   res.setHeader("Cache-Control", "no-store");
   res.redirect(await signProjectObject(id, "GET"));
 });

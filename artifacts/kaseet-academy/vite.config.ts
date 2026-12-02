@@ -57,6 +57,9 @@ export default defineConfig({
     cssMinify: true,
     cssCodeSplit: true,
     assetsInlineLimit: 0,
+    // prerender.mjs reads this to add per-route <link rel="modulepreload"> and
+    // hero-image preloads, then deletes it from the public output.
+    manifest: true,
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
   },

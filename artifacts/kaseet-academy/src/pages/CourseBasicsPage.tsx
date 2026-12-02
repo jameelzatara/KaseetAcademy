@@ -8,12 +8,12 @@ import { AudioLines, Volume2, SlidersHorizontal, Mic, Sparkles, Briefcase } from
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-import ayaImg    from '@assets/اية_القماز_1785619557679.jpeg';
-import yaqoutImg from '@assets/ياقوت__1785619557679.jpeg';
-import yasar     from '@assets/course_01_instructor_1785428932171.jpeg';
+import ayaImg    from '@assets/optimized/auto/اية_القماز_1785619557679.webp';
+import yaqoutImg from '@assets/optimized/yaqout-400.webp';
+import yasar     from '@assets/optimized/auto/course_01_instructor_1785428932171.webp';
 import rana      from '@assets/optimized/trainer-rana-900.webp';
 import omar      from '@assets/trainer-omar_1785428945248.jpg';
-import heroCover from '@assets/optimized/voiceover-basics-cover-1600.webp';
+import heroCover from '@assets/optimized/voiceover-basics-cover-900.webp';
 
 const GOLD_INK = '#8A6200';
 
