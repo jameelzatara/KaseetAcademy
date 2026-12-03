@@ -159,6 +159,13 @@ router.post("/checkout/validate-discount", async (req, res) => {
 });
 
 // ── POST /checkout/session ─────────────────────────────────
+/** Masterclass landing pages — where Stripe's "back" goes for these slugs. */
+const MASTERCLASS_PAGES: Record<string, string> = {
+  "masar-soti": "/masterclass-voice",
+  "masar-elami": "/masterclass-elam",
+  "masar-khataba": "/masterclass-khataba",
+};
+
 router.post("/checkout/session", async (req, res) => {
   let reservedOrderId: string | null = null;
   try {
@@ -380,7 +387,7 @@ router.post("/checkout/session", async (req, res) => {
       },
       payment_intent_data: { description: `كاسيت أكاديمي — طلب ${orderId}` },
       success_url: `${BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url:  `${BASE_URL}/courses/${courseSlug}`,
+      cancel_url:  `${BASE_URL}${MASTERCLASS_PAGES[courseSlug] ?? `/courses/${courseSlug}`}`,
       expires_at:  Math.floor(Date.now() / 1000) + 30 * 60,
     });
 

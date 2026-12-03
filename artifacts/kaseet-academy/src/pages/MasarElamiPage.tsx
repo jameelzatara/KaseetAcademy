@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
-import PaymentModal from '../components/PaymentModal';
+import { masterclassCheckoutUrl } from '../lib/masterclassCheckout';
 import { useMasterclassLive, type MasterclassCohort } from '../hooks/useMasterclassLive';
 import NextCohort from './shared/MasterclassNextCohort';
 import LocalPrice from '../components/LocalPrice';
@@ -275,20 +275,18 @@ const scrollToCheckout = () => {
 export default function MasarElamiPage() {
   const [openIdx,       setOpenIdx]       = useState<number | null>(null);
   const [checkoutMode,  setCheckoutMode]  = useState<'onsite' | 'live'>('onsite');
-  const [modalOpen, setModalOpen] = useState(false);
   const [expandAll,     setExpandAll]     = useState(false);
   // Price, hours and cohorts come from the admin panel (fallbacks only while loading / unset).
   const live = useMasterclassLive('masar-elami');
   const priceJOD = live.onsitePriceJOD ?? 700;
   const priceUSD = live.livePriceUSD ?? 1000;
   const heroHours = live.hours.onsite ?? live.hours.live ?? 40;
-  // A cohort picked from its card ("سجّل الآن") wins over the default soonest-open one.
-  const [picked, setPicked] = useState<{ mode: 'onsite' | 'live'; c: MasterclassCohort } | null>(null);
-  const cohortFor = (m: 'onsite' | 'live') => (picked?.mode === m ? picked.c : live.next[m]);
-  const modeCohort = cohortFor(checkoutMode);
-  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => {
-    setPicked({ mode: m, c }); setCheckoutMode(m); setModalOpen(true);
+  const modeCohort = live.next[checkoutMode];
+  // Booking opens the one-screen checkout with cohort, mode and plan already chosen.
+  const goCheckout = (m: 'onsite' | 'live', cohortId: number) => {
+    window.location.assign(masterclassCheckoutUrl('masar-elami', m, cohortId, 'deposit'));
   };
+  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => goCheckout(m, c.id);
   const [stickyVisible, setStickyVisible] = useState(true);
 
   useEffect(() => {
@@ -885,7 +883,7 @@ export default function MasarElamiPage() {
 
             {/* زر الحجز — only when this mode has an open cohort in the admin panel */}
             {modeCohort ? (
-              <button onClick={() => setModalOpen(true)}
+              <button onClick={() => goCheckout(checkoutMode, modeCohort.id)}
                 style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
                 <Lock size={16} />
                 احجز مقعدك — {checkoutMode === 'onsite' ? 'ادفع 50 ديناراً الآن' : 'ادفع $70 الآن'}
@@ -1019,7 +1017,6 @@ export default function MasarElamiPage() {
         </div>
       </section>
 
-      {/* PaymentModal */}
 
       {/* sticky CTA — mobile only */}
       {stickyVisible && (
@@ -1034,23 +1031,6 @@ export default function MasarElamiPage() {
         </div>
       )}
       <style>{`@media (min-width:769px) { .elam-sticky-cta { display:none !important; } }`}</style>
-
-      <PaymentModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        courseSlug="masar-elami"
-        courseTitle="ماستركلاس الإعلام والأداء الإعلامي"
-        cohortIdOnsite={cohortFor('onsite')?.id ?? 0}
-        cohortIdLive={cohortFor('live')?.id ?? 0}
-        cohortStartAr={modeCohort?.startAr ?? ''}
-        cohortDays={modeCohort?.days ?? ''}
-        cohortTimeAr={modeCohort?.timeAr ?? ''}
-        cohortTrainer={modeCohort?.trainer ?? 'رامي أبو جبارة، رنا العزام'}
-        cohorts={{ onsite: cohortFor('onsite'), live: cohortFor('live') }}
-        priceJOD={priceJOD}
-        priceUSD={priceUSD}
-        initialMode={checkoutMode}
-      />
     </div>
   );
 }

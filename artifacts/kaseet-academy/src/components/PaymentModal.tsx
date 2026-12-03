@@ -256,10 +256,8 @@ function buildOutlookUrl({
 }
 
 /** Voice masterclass USD plan (same for both modes): a third now, or the full price minus $50. Mirrors the server. */
-export function voiceMasterclassAmounts(listUSD: number) {
-  const deposit = Math.round(listUSD / 3);
-  return { deposit, remaining: listUSD - deposit, full: Math.max(0, listUSD - 50), saving: 50 };
-}
+export { voiceMasterclassAmounts } from '@/lib/masterclassCheckout';
+import { voiceMasterclassAmounts } from '@/lib/masterclassCheckout';
 
 /** One bookable cohort for a mode (masterclass pages pass these from the live seats API). */
 export interface ModalCohort {

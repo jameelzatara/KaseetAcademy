@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { ChevronDown, ArrowLeft, MapPin, Wifi, Home, Layers, Clock, Mic, Target, Radio, ShieldCheck, CalendarDays, Users, MessageCircle, Sparkles, CheckCircle2, Lock } from 'lucide-react';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
-import PaymentModal, { voiceMasterclassAmounts } from '../components/PaymentModal';
+import { voiceMasterclassAmounts, masterclassCheckoutUrl } from '../lib/masterclassCheckout';
 import { useMasterclassLive, type MasterclassCohort } from '../hooks/useMasterclassLive';
 import NextCohort from './shared/MasterclassNextCohort';
 import LocalPrice from '../components/LocalPrice';
@@ -109,13 +109,13 @@ const STATIONS = [
     sub:'تعمل تحت قيدين: صوت غيرك، وحركة شفتيه؛ وبينهما ينبغي أن يبدو أداؤك طبيعياً.',
     chips:['مزامنة الشفاه','بناء الشخصية الصوتية','الدوبلاج الدرامي','أصوات الأنيميشن','شخصيات الألعاب','تعدّد الطبقات الصوتية'],
     project:'دوبلاج مشهد درامي، وثلاث شخصيات متمايزة من صوتك.',
-    hours:'4 ساعات', badge:'', note:'' },
+    hours:'3 ساعات', badge:'', note:'' },
   { n:'08', phase:2, standalone:false,
     title:'التعليق التعليمي والتدريبي',
     sub:'سيستمع إليك المتعلّم ساعتين متّصلتين؛ والمهارة كلّها في أن لا يفقد تركيزه.',
     chips:['نبرة الشرح','إيقاع التعلّم','التعليق على الشرائح','محتوى التدريب المؤسسي','المناهج الصوتية','التبسيط الصوتي'],
     project:'وحدة تعليمية صوتية كاملة، جاهزة لمنصّة تعليم إلكتروني.',
-    hours:'4 ساعات', badge:'', note:'' },
+    hours:'2 ساعة', badge:'', note:'' },
   { n:'09', phase:2, standalone:false,
     title:'التسجيلات المؤسسية و IVR',
     sub:'جملة واحدة يسمعها ألف عميل شهرياً؛ أدقّ عمل بأقلّ الكلمات.',
@@ -142,11 +142,24 @@ const STATIONS = [
     hours:'2 ساعة', badge:'', note:'' },
 ] as const;
 
-const PHASE_BANDS = [
-  { from:0,  to:3,  label:'المرحلة الأولى',  sub:'التأسيس · 16 ساعة · 8 جلسات',       color: GLD },
-  { from:3,  to:10, label:'المرحلة الثانية', sub:'التخصّصات · 24 ساعة · 12 جلسة',     color: '#67e8f9' },
-  { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات · 2 جلسة', color: '#a78bfa' },
-];
+/* Phase split differs by mode only in the basics: onsite basics is 16 h (stations 1–3),
+   online basics 12 h (stations 1–2) with "التقنية" (4 h, home studio) moved into phase 2.
+   onsite 16 + 25 + 3 (project) = 44 h · online 12 + 29 + 3 (project) = 44 h. */
+const PHASE_BANDS = {
+  onsite: [
+    { from:0,  to:3,  label:'المرحلة الأولى',  sub:'التأسيس · 16 ساعة',          note:'= دورة الأساسيات الحضورية', color: GLD },
+    { from:3,  to:10, label:'المرحلة الثانية', sub:'التخصّصات · 21 ساعة',        note:'', color: '#67e8f9' },
+    { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات',  note:'', color: '#a78bfa' },
+  ],
+  live: [
+    { from:0,  to:2,  label:'المرحلة الأولى',  sub:'التأسيس · 12 ساعة',             note:'= دورة الأساسيات أونلاين', color: GLD },
+    { from:2,  to:10, label:'المرحلة الثانية', sub:'التقنية والتخصّصات · 25 ساعة', note:'', color: '#67e8f9' },
+    { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات',     note:'', color: '#a78bfa' },
+  ],
+} as const;
+/** Online titles where they differ from onsite. */
+const LIVE_HOURS: Record<string, string> = {};
+const LIVE_TITLES: Record<string, string> = { '03': 'التقنية والاستوديو المنزلي' };
 
 const ALBUM = [
   { n:'01', title:'نصّ محايد · قبل وبعد',          kind:'تأسيس',    hot:false },
@@ -212,7 +225,7 @@ const FAQS = [
 /* ── sub-components ──────────────────────────────── */
 type StationType = typeof STATIONS[number];
 
-function StationItem({ s, open, onToggle }: { s: StationType; open: boolean; onToggle: () => void }) {
+function StationItem({ s, open, onToggle }: { s: Omit<StationType, 'hours' | 'title'> & { hours: string; title: string }; open: boolean; onToggle: () => void }) {
   const isWj = s.badge === 'محطة وجيز';
   return (
     <div
@@ -370,21 +383,20 @@ const scrollToCheckout = () => {
 export default function MasarSotiPage() {
   const [openIdx, setOpenIdx]           = useState<number | null>(null);
   const [checkoutMode, setCheckoutMode] = useState<'onsite' | 'live'>('onsite');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [paymentPlan, setPaymentPlan] = useState<'deposit' | 'full'>('deposit');
   // Price, hours and cohorts come from the admin panel (fallbacks only while loading / unset).
   const live = useMasterclassLive('masar-soti');
   const listUSD = live.livePriceUSD ?? 750;
   const vm = voiceMasterclassAmounts(listUSD);
   const heroHours = live.hours.onsite ?? live.hours.live ?? 44;
-  // A cohort picked from its card ("سجّل الآن") wins over the default soonest-open one.
-  const [picked, setPicked] = useState<{ mode: 'onsite' | 'live'; c: MasterclassCohort } | null>(null);
-  const cohortFor = (m: 'onsite' | 'live') => (picked?.mode === m ? picked.c : live.next[m]);
-  const modeCohort = cohortFor(checkoutMode);
-  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => {
-    setPicked({ mode: m, c }); setCheckoutMode(m); setPaymentPlan('deposit'); setModalOpen(true);
+  const modeCohort = live.next[checkoutMode];
+  // Booking opens the one-screen checkout with cohort, mode and plan already chosen.
+  const goCheckout = (m: 'onsite' | 'live', cohortId: number, plan: 'deposit' | 'full' = 'deposit') => {
+    window.location.assign(masterclassCheckoutUrl('masar-soti', m, cohortId, plan));
   };
+  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => goCheckout(m, c.id);
   const [expandAll, setExpandAll]       = useState(false);
+  const [openPhases, setOpenPhases]     = useState<number[]>([]);
+  const [showAllAlbum, setShowAllAlbum] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(true);
 
   useEffect(() => {
@@ -414,7 +426,12 @@ export default function MasarSotiPage() {
 
   function toggle(i: number) { setOpenIdx(openIdx === i ? null : i); setExpandAll(false); }
   function isOpen(i: number) { return expandAll || openIdx === i; }
-  function handleExpandAll() { setExpandAll(v => !v); setOpenIdx(null); }
+  function handleExpandAll() { setOpenPhases(expandAll ? [] : [0, 1, 2]); setExpandAll(v => !v); setOpenIdx(null); }
+  const togglePhase = (p: number) => setOpenPhases(ps => (ps.includes(p) ? ps.filter(x => x !== p) : [...ps, p]));
+  const bands = PHASE_BANDS[checkoutMode];
+  const stationFor = (st: StationType) => checkoutMode === 'live'
+    ? { ...st, hours: LIVE_HOURS[st.n] ?? st.hours, title: LIVE_TITLES[st.n] ?? st.title }
+    : st;
 
   const WRP: React.CSSProperties = { ...INNER };
   const SH: React.CSSProperties = { textAlign: 'center', marginBottom: 52, direction: 'rtl' };
@@ -466,9 +483,6 @@ export default function MasarSotiPage() {
                 <span style={{ display:'inline-flex', alignItems:'center', gap:7, background:GS, border:`1px solid ${GL}`, color:GLD, fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
                   <Target size={12} strokeWidth={2.2} /> للمبتدئين والصاعدين
                 </span>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:7, background:'rgba(103,232,249,.08)', border:'1px solid rgba(103,232,249,.22)', color:'#67e8f9', fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
-                  <Radio size={12} strokeWidth={2.2} /> إعلانات وبودكاست
-                </span>
               </div>
 
               <h1 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(34px,5vw,58px)', lineHeight: 1.22, letterSpacing: -1.2, margin: '0 0 0', color: OFF }}>
@@ -477,7 +491,7 @@ export default function MasarSotiPage() {
               </h1>
 
               <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 560, marginTop: 16, lineHeight: 1.85 }}>
-                برنامج تدريبي يأخذك من تأسيس الصوت إلى التعامل مع السوق: 12 محطة متسلسلة، 13 مخرجاً صوتياً في محفظتك، ومشروع تخرّج تنتجه داخل استوديو كاسيت — وصوتك يخرج مؤهَّلاً للنشر على تطبيق وجيز.
+                برنامج تدريبي يأخذك من تأسيس الصوت إلى التعامل مع السوق: 12 محطة متسلسلة، 13 مخرجاً صوتياً في محفظتك، ومشروع تخرّج منتَج بيد مهندس صوت — وصوتك يخرج مؤهَّلاً للنشر على تطبيق وجيز.
               </p>
 
               {/* feature cards — 2×2 grid with icons */}
@@ -601,7 +615,7 @@ export default function MasarSotiPage() {
               </div>
               <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>13 مخرجاً</span>
             </div>
-            {ALBUM.map((trk, i) => (
+            {(showAllAlbum ? ALBUM : ALBUM.slice(0, 4)).map((trk, i) => (
               <div key={trk.n} className="soti-track-grid-row masar-portfolio-row" style={{
                 display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center',
                 padding: '13px 28px', borderBottom: '1px solid rgba(24,32,47,.10)',
@@ -615,6 +629,12 @@ export default function MasarSotiPage() {
                   dangerouslySetInnerHTML={{ __html: waveThumb(50 + i) }} />
               </div>
             ))}
+            {!showAllAlbum && (
+              <button type="button" onClick={() => setShowAllAlbum(true)}
+                style={{ display: 'block', width: '100%', padding: '13px 28px', background: 'rgba(24,32,47,.035)', border: 'none', borderBottom: '1px solid rgba(24,32,47,.10)', fontFamily: F, fontSize: 14, fontWeight: 800, color: '#8A6200', cursor: 'pointer' }}>
+                اعرض المخرجات الـ{ALBUM.length} كاملة +
+              </button>
+            )}
             <div className="soti-track-grid-row masar-portfolio-row" style={{ display: 'grid', gridTemplateColumns: '44px 1fr 108px 130px', gap: 14, alignItems: 'center', padding: '14px 28px', background: 'linear-gradient(90deg, rgba(255,193,7,.24), rgba(255,193,7,.08))', borderTop: '1px solid rgba(138,98,0,.28)' }}>
               <span style={{ fontFamily: FP, fontSize: 15, fontWeight: 700, color: '#8A6200' }}>★</span>
               <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: '#8A6200' }}>مشروع التخرّج · Demo Reel منتَج بيد مهندس صوت</span>
@@ -688,37 +708,61 @@ export default function MasarSotiPage() {
               الطريق من التنفّس <span style={{ color: GLD }}>إلى أوّل فاتورة</span>
             </h2>
             <p style={{ fontFamily: F, fontSize: 16.5, color: MUT, maxWidth: 680, marginTop: 14, marginInline: 'auto', lineHeight: 1.8 }}>
-              اثنتا عشرة محطة على اثنتَين وعشرين جلسة، مُختَمة بمرحلة إنتاج فعلي داخل الاستوديو.
-              كلّ محطة إلزامية وبترتيب مقصود.
+              اثنتا عشرة محطة بترتيب مقصود، تُختَم بمشروع تخرّج منتَج بيد مهندس صوت.
+              اختر أسلوب دراستك لترى توزيع الساعات.
             </p>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', maxWidth: 900, margin: '0 auto 18px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', maxWidth: 900, margin: '0 auto 18px' }}>
+            <div role="tablist" aria-label="أسلوب الدراسة" style={{ display: 'inline-flex', gap: 4, background: CARD, border: `1px solid ${CBR}`, borderRadius: 999, padding: 4 }}>
+              {([['onsite', 'حضوري · 44 ساعة'], ['live', 'أونلاين · 44 ساعة']] as const).map(([m, label]) => (
+                <button key={m} role="tab" aria-selected={checkoutMode === m} onClick={() => setCheckoutMode(m)}
+                  style={{ fontFamily: F, fontSize: 13, fontWeight: 800, padding: '8px 16px', borderRadius: 999, border: 'none', cursor: 'pointer',
+                    background: checkoutMode === m ? GLD : 'transparent', color: checkoutMode === m ? '#1A1206' : MUT }}>
+                  {label}
+                </button>
+              ))}
+            </div>
             <button onClick={handleExpandAll}
               style={{ background: CARD, border: `1px solid ${CBR}`, color: MUT, fontFamily: F, fontSize: 13, fontWeight: 700, padding: '9px 18px', borderRadius: 999, cursor: 'pointer' }}>
               {expandAll ? 'إغلاق جميع المحاور' : 'فتح جميع المحاور'}
             </button>
           </div>
 
-          {PHASE_BANDS.map(band => (
-            <div key={band.label} style={{ maxWidth: 900, margin: '0 auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '4px 0', margin: '18px 0 12px' }}>
-                <div style={{ flex: 1, height: 1, background: CBR }} />
-                <span className="masar-phase-label" style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: MUT, whiteSpace: 'nowrap' }}>
-                  {band.label} · <span style={{ color: band.color }}>{band.sub}</span>
-                </span>
-                <div style={{ flex: 1, height: 1, background: CBR }} />
+          <p style={{ maxWidth: 900, margin: '0 auto 14px', fontFamily: F, fontSize: 13.5, color: LT, textAlign: 'center', lineHeight: 1.8 }}>
+            {checkoutMode === 'onsite'
+              ? <>16 ساعة أساسيات حضورية + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: GLD }}>44 ساعة</strong></>
+              : <>12 ساعة أساسيات أونلاين + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: GLD }}>44 ساعة</strong></>}
+          </p>
+          {bands.map((band, p) => {
+            const phaseOpen = openPhases.includes(p);
+            const list = STATIONS.slice(band.from, band.to);
+            return (
+              <div key={band.label} style={{ maxWidth: 900, margin: '0 auto 12px' }}>
+                <button type="button" aria-expanded={phaseOpen} onClick={() => togglePhase(p)}
+                  style={{ width: '100%', textAlign: 'right', display: 'flex', alignItems: 'center', gap: 14, background: phaseOpen ? GS : CARD, border: `1px solid ${phaseOpen ? GL : CBR}`, borderInlineStart: `4px solid ${band.color}`, borderRadius: 14, padding: '16px 20px', cursor: 'pointer' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: F, fontSize: 16, fontWeight: 800, color: OFF }}>
+                      {band.label} · <span style={{ color: band.color }}>{band.sub}</span>
+                    </div>
+                    <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginTop: 4, lineHeight: 1.7 }}>
+                      {band.note ? <strong style={{ color: LT }}>{band.note} · </strong> : null}
+                      {list.map(st => stationFor(st).title).join('، ')}
+                    </div>
+                  </div>
+                  <ChevronDown size={18} color={band.color} style={{ flexShrink: 0, transform: phaseOpen ? 'rotate(180deg)' : 'none', transition: 'transform .25s' }} />
+                </button>
+                {phaseOpen && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+                    {list.map((st, localI) => {
+                      const globalI = band.from + localI;
+                      return <StationItem key={st.n} s={stationFor(st)} open={isOpen(globalI)} onToggle={() => toggle(globalI)} />;
+                    })}
+                  </div>
+                )}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {STATIONS.slice(band.from, band.to).map((s, localI) => {
-                  const globalI = band.from + localI;
-                  return (
-                    <StationItem key={s.n} s={s} open={isOpen(globalI)} onToggle={() => toggle(globalI)} />
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
 
           <div style={{ maxWidth: 900, margin: '32px auto 0', background: `linear-gradient(160deg, rgba(255,193,7,.16), ${CARD} 54%)`, border: `1px solid ${GLD}`, borderRadius: 20, padding: '32px 30px', boxShadow: `0 0 0 1px rgba(255,193,7,.18), 0 26px 70px rgba(0,0,0,.4)` }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
@@ -925,13 +969,17 @@ export default function MasarSotiPage() {
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(103,232,249,.06)', border: '1px solid rgba(103,232,249,.25)', borderRadius: 16, padding: '14px 18px' }}>
               <CheckCircle2 size={18} color="#67e8f9" strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
-                <strong style={{ color: OFF }}>أنهيت دورة الأساسيات معنا؟</strong> الـ12 ساعة الأولى محسوبة لك، فتنضمّ إلى الماستركلاس مباشرة وتكمل <strong style={{ color: '#67e8f9' }}>29 ساعة</strong> فقط.
+                <strong style={{ color: OFF }}>أنهيت دورة الأساسيات معنا؟</strong> ساعاتها محسوبة لك، فتنضمّ إلى الماستركلاس مباشرة وتكمل{' '}
+                <strong style={{ color: '#67e8f9' }}>{checkoutMode === 'onsite' ? '25 ساعة' : '29 ساعة'} + 3 ساعات مشروع التخرّج</strong> فقط.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.06)', border: `1px solid ${GL}`, borderRadius: 16, padding: '14px 18px' }}>
               <Mic size={18} color={GLD} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
-                <strong style={{ color: OFF }}>جديد على التعليق الصوتي؟</strong> تبدأ بـ<a href="/courses/voiceover-live" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات أونلاين</a>، ثمّ تنضمّ إلى الماستركلاس: <strong style={{ color: GLD }}>12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة</strong>.
+                <strong style={{ color: OFF }}>جديد على التعليق الصوتي؟</strong> تبدأ بـ{checkoutMode === 'onsite'
+                  ? <a href="/courses/voiceover" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات الحضورية</a>
+                  : <a href="/courses/voiceover-live" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات أونلاين</a>}، ثمّ تنضمّ إلى الماستركلاس:{' '}
+                <strong style={{ color: GLD }}>{checkoutMode === 'onsite' ? '16 ساعة أساسيات + 25 ساعة ماستركلاس' : '12 ساعة أساسيات + 29 ساعة ماستركلاس'} + 3 ساعات مشروع تخرّج = 44 ساعة</strong>.
               </p>
             </div>
           </div>
@@ -997,13 +1045,13 @@ export default function MasarSotiPage() {
             {/* زر الحجز — only when this mode has an open cohort in the admin panel */}
             {modeCohort ? (
               <>
-                <button onClick={() => { setPaymentPlan('deposit'); setModalOpen(true); }}
+                <button onClick={() => goCheckout(checkoutMode, modeCohort.id, 'deposit')}
                   style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
                   <Lock size={16} />
                   احجز مقعدك – ادفع {vm.deposit}$ الآن
                   <ArrowLeft size={14} />
                 </button>
-                <button onClick={() => { setPaymentPlan('full'); setModalOpen(true); }}
+                <button onClick={() => goCheckout(checkoutMode, modeCohort.id, 'full')}
                   style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GLD, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GLD}`, cursor:'pointer', marginBottom:14 }}>
                   ادفع كاملاً {vm.full}$ ووفّر {vm.saving}$
                 </button>
@@ -1146,24 +1194,6 @@ export default function MasarSotiPage() {
         </div>
       )}
       <style>{`@media (min-width:769px) { .soti-sticky-cta { display:none !important; } }`}</style>
-
-      <PaymentModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        courseSlug="masar-soti"
-        courseTitle="ماستركلاس التعليق والأداء الصوتي"
-        cohortIdOnsite={cohortFor('onsite')?.id ?? 0}
-        cohortIdLive={cohortFor('live')?.id ?? 0}
-        cohortStartAr={modeCohort?.startAr ?? ''}
-        cohortDays={modeCohort?.days ?? ''}
-        cohortTimeAr={modeCohort?.timeAr ?? ''}
-        cohortTrainer={modeCohort?.trainer ?? 'يسار عبده، عمر الدرابكة'}
-        cohorts={{ onsite: cohortFor('onsite'), live: cohortFor('live') }}
-        priceJOD={live.onsitePriceJOD ?? 550}
-        priceUSD={listUSD}
-        initialMode={checkoutMode}
-        initialPlan={paymentPlan}
-      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import KaseetLoader from '@/components/KaseetLoader';
 import LocalPrice from '@/components/LocalPrice';
 import './CheckoutPage.css';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
+import { MASTERCLASS_PAGES, voiceMasterclassAmounts } from '@/lib/masterclassCheckout';
 
 // ─── Types ────────────────────────────────────────────────
 type Mode = 'onsite' | 'live';
@@ -44,7 +45,7 @@ function useCheckoutCohorts() {
           id: seat.cohortId, course: seat.courseSlug, mode: seat.mode,
           status: seat.status, trainer: seat.trainer, start: seat.start,
           start_ar: seat.start
-            ? new Date(`${seat.start}T12:00:00`).toLocaleDateString('ar-JO', { day: 'numeric', month: 'long' })
+            ? new Date(`${seat.start}T12:00:00`).toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
             : '',
           days: seat.days, time_ar: seat.timeAr ?? '', platform: seat.platform,
           capacity: seat.capacity, enrolled: seat.enrolled, remaining: seat.remaining,
@@ -69,9 +70,13 @@ const COURSE_NAMES: Record<string, string> = {
   presenter:           'الدورة المكثّفة: المذيع المحترف',
   'public-speaking':   'فن الخطابة والإلقاء الجماهيري المؤثّر',
   'arabic-language':   'تمكين اللغة العربية وفنون التحرير اللغوي',
+  'masar-soti':        'ماستركلاس التعليق والأداء الصوتي',
+  'masar-elami':       'ماستركلاس الإعلام المتكامل',
+  'masar-khataba':     'ماستركلاس الخطابة',
 };
 
 const DEPOSIT_JOD = 50;
+const DEPOSIT_USD_LIVE = 70; // masterclass online deposit — must match checkout.ts DEPOSIT_USD_LIVE
 const FX_USD = 1.41;
 
 function jodToUSD(jod: number) { return Math.ceil(jod * FX_USD); }
@@ -148,9 +153,14 @@ export default function CheckoutPage() {
   const cohortIdParam = parseInt(query.get('cohort') ?? '0', 10);
   const modeParam = (query.get('mode') ?? 'live') as Mode;
   const trackParam = query.get('track');
+  const planParam = query.get('plan');
+  const isMasterclass = courseSlug in MASTERCLASS_PAGES;
+  const backHref = MASTERCLASS_PAGES[courseSlug] ?? `/courses/${encodeURIComponent(courseSlug || 'voiceover')}`;
 
   const [, navigate] = useLocation();
-  const [plan, setPlan] = useState<Plan>(modeParam === 'live' ? 'full' : 'deposit');
+  const [plan, setPlan] = useState<Plan>(
+    planParam === 'full' || planParam === 'deposit' ? planParam : (modeParam === 'live' && !isMasterclass ? 'full' : 'deposit'),
+  );
   const [fullName, setFullName] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
   const [showDiscount, setShowDiscount] = useState(false);
@@ -178,7 +188,6 @@ export default function CheckoutPage() {
     (c) => c.id === cohortIdParam && c.course === cohortCourseSlug && c.mode === modeParam && (!trackParam || c.track === trackParam),
   );
   const courseName = COURSE_NAMES[courseSlug] ?? courseSlug;
-  const modeLabel = modeParam === 'onsite' ? 'حضوري' : 'مباشر تفاعلي (Online LIVE)';
   const cohortBookable = Boolean(
     cohort && cohort.status === 'open' && cohort.remaining > 0 && cohort.isOpen !== false,
   );
@@ -213,7 +222,7 @@ export default function CheckoutPage() {
           </p>
           <div className="co-state-actions">
             <button type="button" className="co-pay" onClick={() => window.location.reload()}>إعادة المحاولة</button>
-            <button type="button" className="co-btn-ghost" onClick={() => navigate(`/courses/${encodeURIComponent(courseSlug || 'voiceover')}`)}>العودة إلى الدورة</button>
+            <button type="button" className="co-btn-ghost" onClick={() => navigate(backHref)}>العودة إلى الدورة</button>
           </div>
         </div>
       </div>
@@ -229,9 +238,17 @@ export default function CheckoutPage() {
   const effectiveTotalJOD = discountedTotalJOD ?? totalJOD;
   const effectiveTotalUSD = discountedTotalUSD ?? totalUSD;
 
-  const nowJOD = isLive ? 0 : plan === 'full' ? effectiveTotalJOD : dep;
-  const nowUSD = isLive ? effectiveTotalUSD : jodToUSD(nowJOD);
-  const showFxNotice = !isLive; // JOD courses need FX disclosure
+  // Voice masterclass: one USD plan for both modes (thirds, or full minus $50), no discount codes.
+  const vm = courseSlug === 'masar-soti' ? voiceMasterclassAmounts(totalUSD) : null;
+  // Other masterclasses online: $70 now + two instalments, like the API.
+  const liveDeposit = isLive && isMasterclass && !vm;
+  const usd = isLive || Boolean(vm);
+  const showPlans = !isLive || isMasterclass;
+  const nowJOD = usd ? 0 : plan === 'full' ? effectiveTotalJOD : dep;
+  const nowUSD = vm
+    ? (plan === 'full' ? vm.full : vm.deposit)
+    : isLive ? (liveDeposit && plan === 'deposit' ? DEPOSIT_USD_LIVE : effectiveTotalUSD) : jodToUSD(nowJOD);
+  const showFxNotice = !usd; // JOD prices need FX disclosure
 
   // ── Discount: validate via a dry-run POST ─────────────────
   async function applyDiscount() {
@@ -332,13 +349,23 @@ export default function CheckoutPage() {
     }
   }
 
-  const isDeposit = !isLive && plan === 'deposit';
-  const dueTodayLabel = isLive ? `$${effectiveTotalUSD}` : `${nowJOD} د.أ`;
+  const isDeposit = showPlans && plan === 'deposit';
+  const dueTodayLabel = usd ? `$${nowUSD}` : `${nowJOD} د.أ`;
   const payAmount = <bdi dir="ltr">${nowUSD}</bdi>;
-  const totalBefore = isLive ? totalUSD : totalJOD;
-  const totalAfter = isLive ? effectiveTotalUSD : effectiveTotalJOD;
-  const saved = discountCode && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
-  const money = (n: number) => (isLive ? `$${n}` : `${n} د.أ`);
+  const totalBefore = usd ? totalUSD : totalJOD;
+  const totalAfter = vm ? (plan === 'full' ? vm.full : totalUSD) : usd ? effectiveTotalUSD : effectiveTotalJOD;
+  const saved = (discountCode || vm) && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
+  const money = (n: number) => (usd ? `$${n}` : `${n} د.أ`);
+  // What's left after today's payment, split in two instalments.
+  const laterTotal = isDeposit ? (usd ? totalAfter - nowUSD : inst2 + inst3) : 0;
+  const plans = vm
+    ? { dep: { title: 'قسّط على 3 دفعات', price: `$${vm.deposit}`, sub: `اليوم، والباقي $${vm.remaining} على دفعتين` },
+        full: { title: 'ادفع كاملاً', price: `$${vm.full}`, sub: `بدلاً من $${totalUSD}` } }
+    : liveDeposit
+      ? { dep: { title: 'احجز بعربون', price: `$${DEPOSIT_USD_LIVE}`, sub: `والباقي $${effectiveTotalUSD - DEPOSIT_USD_LIVE} على دفعتين` },
+          full: { title: 'ادفع كاملاً', price: `$${effectiveTotalUSD}`, sub: 'دفعة واحدة' } }
+      : { dep: { title: 'احجز بعربون', price: `${dep} د.أ`, sub: `والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً` },
+          full: { title: 'ادفع كاملاً', price: `${effectiveTotalJOD} د.أ`, sub: saved ? `بدلاً من ${totalJOD} د.أ` : 'دفعة واحدة' } };
   const phoneInvalid = Boolean(error) && /رقم|الهاتف|رمز/.test(error);
   const nameInvalid = error === 'اكتب اسمك';
 
@@ -346,15 +373,20 @@ export default function CheckoutPage() {
     <main className="co">
       <div className="co-wrap">
         <div className="co-top">
-          <button type="button" className="co-back" onClick={() => navigate(`/courses/${courseSlug}`)}>
+          <button type="button" className="co-back" onClick={() => navigate(backHref)}>
             <ChevronRight size={18} /> العودة للدورة
           </button>
           <span className="co-secure"><ShieldCheck size={15} /> دفع آمن ومشفّر</span>
         </div>
 
+        <ol className="co-steps" aria-label="خطوات الحجز">
+          <li data-state="done"><span><Check size={12} strokeWidth={3.5} /></span> اخترت الدفعة</li>
+          <li data-state="current"><span>2</span> بياناتك</li>
+          <li><span>3</span> الدفع الآمن</li>
+        </ol>
         <header className="co-head">
           <h1>إتمام الحجز</h1>
-          <p>خطوة واحدة وتنضم للدفعة: اسمك ورقمك، ثم الدفع.</p>
+          <p>دقيقة واحدة: اسمك ورقم واتساب، ثم تدفع بالبطاقة أو Apple Pay أو Google Pay.</p>
         </header>
 
         <div className="co-grid">
@@ -364,24 +396,24 @@ export default function CheckoutPage() {
             noValidate
             onSubmit={e => { e.preventDefault(); if (!loading) handlePay(); }}
           >
-            {!isLive && (
+            {showPlans && (
               <section className="co-section" aria-labelledby="co-plan-h">
-                <h2 id="co-plan-h"><span className="co-num">١</span> طريقة الدفع</h2>
+                <h2 id="co-plan-h"><span className="co-num">1</span> طريقة الدفع</h2>
                 <div className="co-plans" role="radiogroup" aria-labelledby="co-plan-h">
                   <PlanChoice
                     selected={plan === 'deposit'} onSelect={() => setPlan('deposit')}
-                    title="احجز بعربون" price={`${dep} د.أ`} sub={`والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً`} badge="الأكثر اختياراً"
+                    title={plans.dep.title} price={plans.dep.price} sub={plans.dep.sub} badge="الأكثر اختياراً"
                   />
                   <PlanChoice
                     selected={plan === 'full'} onSelect={() => setPlan('full')}
-                    title="ادفع كاملاً" price={`${effectiveTotalJOD} د.أ`} sub={saved ? `بدلاً من ${totalJOD} د.أ` : 'دفعة واحدة'}
+                    title={plans.full.title} price={plans.full.price} sub={plans.full.sub} badge={vm ? `وفّر $${vm.saving}` : undefined}
                   />
                 </div>
               </section>
             )}
 
             <section className="co-section" aria-labelledby="co-you-h">
-              <h2 id="co-you-h">{!isLive && <span className="co-num">٢</span>} بياناتك</h2>
+              <h2 id="co-you-h">{showPlans && <span className="co-num">2</span>} بياناتك</h2>
               <div className="co-field">
                 <label className="co-label" htmlFor="co-name">الاسم الكامل</label>
                 <input
@@ -400,7 +432,7 @@ export default function CheckoutPage() {
               />
             </section>
 
-            <div style={{ marginTop: 18 }}>
+            {!vm && <div style={{ marginTop: 18 }}>
               {discountCode ? (
                 <div className="co-applied">
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -432,7 +464,7 @@ export default function CheckoutPage() {
                   <Tag size={14} /> عندك كود خصم؟
                 </button>
               )}
-            </div>
+            </div>}
 
             {error && (
               <div className="co-alert" role="alert"><Info size={18} style={{ flexShrink: 0, marginTop: 1 }} /> {error}</div>
@@ -472,23 +504,25 @@ export default function CheckoutPage() {
               )}
 
               <div className="co-lines" data-plain={!saved && !isDeposit ? "" : undefined}>
-                <div className="co-line"><span>سعر الدورة</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
-                {saved > 0 && <div className="co-line co-line--save"><span>خصم {discountCode}</span><span>−{money(saved)}</span></div>}
-                {isDeposit && <div className="co-line"><span>يُدفع لاحقاً على دفعتين</span><span>{inst2 + inst3} د.أ</span></div>}
+                <div className="co-line"><span>{isMasterclass ? 'سعر الماستركلاس' : 'سعر الدورة'}</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
+                {saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `خصم ${discountCode}` : 'خصم الدفع الكامل'}</span><span>−{money(saved)}</span></div>}
+                {isDeposit && <div className="co-line"><span>يُدفع لاحقاً على دفعتين</span><span>{money(laterTotal)}</span></div>}
               </div>
               <div className="co-total">
-                <span>{isDeposit ? 'عربون الحجز اليوم' : 'المستحق اليوم'}</span>
+                <span>{isDeposit ? (vm ? 'الدفعة الأولى اليوم' : 'عربون الحجز اليوم') : 'المستحق اليوم'}</span>
                 <div>
                   <b>{dueTodayLabel}</b>
-                  {!isLive && <small>≈ {payAmount}</small>}
-                  <small><LocalPrice jod={isLive ? null : nowJOD} usd={isLive ? effectiveTotalUSD : null} hideFor={['USD']} style={{ opacity: 1, fontSize: 12 }} /></small>
+                  {!usd && <small>≈ {payAmount}</small>}
+                  <small><LocalPrice jod={usd ? null : nowJOD} usd={usd ? nowUSD : null} hideFor={['USD']} style={{ opacity: 1, fontSize: 12 }} /></small>
                 </div>
               </div>
 
               <ul className="co-perks">
                 <li><CheckCircle2 size={15} /> مقعدك يُحجز فور إتمام الدفع</li>
                 <li><CheckCircle2 size={15} /> إيصال الدفع يصلك على بريدك الإلكتروني</li>
-                {isDeposit && <li><CheckCircle2 size={15} /> باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة</li>}
+                {isDeposit && <li><CheckCircle2 size={15} /> باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة، بلا فوائد</li>}
+                {isMasterclass && <li><CheckCircle2 size={15} /> جرّب الجلسة الأولى: إن لم يناسبك ننقل حجزك لدفعة أو دورة أخرى</li>}
+                <li><CheckCircle2 size={15} /> نرسل لك تأكيد الحجز وتفاصيل الدفعة على واتساب</li>
               </ul>
             </div>
           </aside>
