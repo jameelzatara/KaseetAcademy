@@ -196,7 +196,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     setDiscountCode(''); setDiscountLabel(''); setDiscountErr('');
     setDiscountedTotalUSD(null); setDiscountedTotalJOD(null); setDiscountInput('');
-  }, [plan, modeParam]);
+  }, [courseSlug === 'masar-soti' ? null : plan, modeParam]);
 
   // ── Mode validity check — mirrors server-side guard in checkout.ts ──
   const isLive = modeParam === 'live';
@@ -239,7 +239,9 @@ export default function CheckoutPage() {
   const effectiveTotalUSD = discountedTotalUSD ?? totalUSD;
 
   // Voice masterclass: one USD plan for both modes (thirds, or full minus $50), no discount codes.
-  const vm = courseSlug === 'masar-soti' ? voiceMasterclassAmounts(totalUSD) : null;
+  const vmList = discountedTotalUSD ?? totalUSD; // after a masterclass code, if any
+  const vm = courseSlug === 'masar-soti' ? voiceMasterclassAmounts(vmList) : null;
+  const codeSavedUSD = vm && discountCode ? totalUSD - vmList : 0;
   // Other masterclasses online: $70 now + two instalments, like the API.
   const liveDeposit = isLive && isMasterclass && !vm;
   const usd = isLive || Boolean(vm);
@@ -353,8 +355,9 @@ export default function CheckoutPage() {
   const dueTodayLabel = usd ? `$${nowUSD}` : `${nowJOD} د.أ`;
   const payAmount = <bdi dir="ltr">${nowUSD}</bdi>;
   const totalBefore = usd ? totalUSD : totalJOD;
-  const totalAfter = vm ? (plan === 'full' ? vm.full : totalUSD) : usd ? effectiveTotalUSD : effectiveTotalJOD;
+  const totalAfter = vm ? (plan === 'full' ? vm.full : vmList) : usd ? effectiveTotalUSD : effectiveTotalJOD;
   const saved = (discountCode || vm) && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
+  const fullPaySaved = vm && plan === 'full' ? vm.saving : 0;
   const money = (n: number) => (usd ? `$${n}` : `${n} د.أ`);
   // What's left after today's payment, split in two instalments.
   const laterTotal = isDeposit ? (usd ? totalAfter - nowUSD : inst2 + inst3) : 0;
@@ -432,7 +435,7 @@ export default function CheckoutPage() {
               />
             </section>
 
-            {!vm && <div style={{ marginTop: 18 }}>
+            <div style={{ marginTop: 18 }}>
               {discountCode ? (
                 <div className="co-applied">
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -464,7 +467,7 @@ export default function CheckoutPage() {
                   <Tag size={14} /> عندك كود خصم؟
                 </button>
               )}
-            </div>}
+            </div>
 
             {error && (
               <div className="co-alert" role="alert"><Info size={18} style={{ flexShrink: 0, marginTop: 1 }} /> {error}</div>
@@ -505,7 +508,12 @@ export default function CheckoutPage() {
 
               <div className="co-lines" data-plain={!saved && !isDeposit ? "" : undefined}>
                 <div className="co-line"><span>{isMasterclass ? 'سعر الماستركلاس' : 'سعر الدورة'}</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
-                {saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `خصم ${discountCode}` : 'خصم الدفع الكامل'}</span><span>−{money(saved)}</span></div>}
+                {vm ? (
+                  <>
+                    {codeSavedUSD > 0 && <div className="co-line co-line--save"><span>خصم {discountCode}</span><span>−{money(codeSavedUSD)}</span></div>}
+                    {fullPaySaved > 0 && <div className="co-line co-line--save"><span>خصم الدفع الكامل</span><span>−{money(fullPaySaved)}</span></div>}
+                  </>
+                ) : saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `خصم ${discountCode}` : 'خصم الدفع الكامل'}</span><span>−{money(saved)}</span></div>}
                 {isDeposit && <div className="co-line"><span>يُدفع لاحقاً على دفعتين</span><span>{money(laterTotal)}</span></div>}
               </div>
               <div className="co-total">

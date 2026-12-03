@@ -93,9 +93,6 @@ router.post("/checkout/validate-discount", async (req, res) => {
     }
 
     // Get course prices
-    if (courseSlug === "masar-soti") {
-      res.status(400).json({ error: "لا يمكن دمج خصم إضافي مع سعر الماستركلاس" }); return;
-    }
     const { rows: courseRows } = await pool.query<{
       onsite_price_jod: number | null;
       live_price_usd: number | null;
@@ -132,7 +129,17 @@ router.post("/checkout/validate-discount", async (req, res) => {
     let totalUSD: number | null = null;
     let label = "";
 
-    if (mode === "live" && courseRow.live_price_usd != null) {
+    if (courseSlug === "masar-soti") {
+      // One USD price for both modes; only masterclass-specific codes apply (no stacking with course codes).
+      if (discount.appliesTo !== "masar-soti" || courseRow.live_price_usd == null) {
+        res.status(400).json({ error: "هذا الكود لا ينطبق على الماستركلاس", code: "CODE_WRONG_COURSE" });
+        return;
+      }
+      totalUSD = Math.round(applyDiscount(courseRow.live_price_usd, discount));
+      label = discount.type === "percent"
+        ? `خصم ${discount.value}% — السعر $${totalUSD}`
+        : `خصم $${discount.value} — السعر $${totalUSD}`;
+    } else if (mode === "live" && courseRow.live_price_usd != null) {
       const orig = courseRow.live_price_usd;
       totalUSD = Math.round(applyDiscount(orig, discount));
       const saved = orig - totalUSD;
@@ -204,9 +211,6 @@ router.post("/checkout/session", async (req, res) => {
     if (courseSlug === "masar-soti" && !["deposit", "full"].includes(plan)) {
       res.status(400).json({ error: "خطة الدفع غير صالحة" }); return;
     }
-    if (courseSlug === "masar-soti" && discountCode) {
-      res.status(400).json({ error: "لا يمكن دمج خصم إضافي مع سعر الماستركلاس" }); return;
-    }
     const { rows: courseRows } = await pool.query<{
       onsite_price_jod: number | null;
       live_price_usd: number | null;
@@ -242,6 +246,11 @@ router.post("/checkout/session", async (req, res) => {
         });
         return;
       }
+    }
+
+    if (courseSlug === "masar-soti" && discount && discount.appliesTo !== "masar-soti") {
+      res.status(400).json({ error: "هذا الكود لا ينطبق على الماستركلاس", code: "CODE_WRONG_COURSE" });
+      return;
     }
 
     // ── Consultant referral (optional, never blocks checkout) ─
@@ -320,7 +329,11 @@ router.post("/checkout/session", async (req, res) => {
     if (courseSlug === "masar-soti") {
       // Same USD plan for both modes, priced from the admin panel's live price.
       totalJOD = paidJOD = remainingJOD = 0;
-      ({ totalUSD, chargeUSD } = voiceMasterclassPlan(courseRow.live_price_usd!, effectivePlan));
+      // A masterclass code (e.g. BASICS150 for basics graduates) lowers the list price before the plan split.
+      const listUSD = discount
+        ? Math.round(applyDiscount(courseRow.live_price_usd!, discount))
+        : courseRow.live_price_usd!;
+      ({ totalUSD, chargeUSD } = voiceMasterclassPlan(listUSD, effectivePlan));
       installments = [];
     }
     // ── Create hold ──────────────────────────────────────────

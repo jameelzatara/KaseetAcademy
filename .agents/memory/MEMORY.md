@@ -4,7 +4,7 @@
 - [Assets alias path](assets-alias.md) — `@assets` in Vite resolves to `attached_assets/` (root), NOT `src/assets/`; convert/copy files there before importing
 - [Course page structure](course-page-structure.md) — light #F5F4F0 sections + dark #0D0B14 registration; neon blob CSS classes ka-blob-1/2/3 in index.css
 - [ReelsSection props](reels-section-props.md) — ReelsSection accepts badge/heading/description props with defaults matching the homepage; wire new values from caller
-- [MasarSotiPage trainers](masar-soti-trainers.md) — يسار عبده photo: `المدربة_يسار_عبده_1785855126478.jpeg`; رنا العزام removed permanently from this page
+- [MasarSotiPage trainers](masar-soti-trainers.md) — يسار عبده photo: `المدربة_يسار_عبده_1785855126478.jpeg`; رنا العزام re-added 2026-12-03
 - [Course page layout](course-page-layout.md) — all 6 pages use shared CoursePageLayout; cohorts.json uses mode:'live' (not 'online'); thin wrappers only
 - [Masterclass template](masterclass-template.md) — 3 masterclass pages unified under MasterclassLayout; Audience+Method+Outcomes sections conditional; elam CTA→WhatsApp
 - [Stripe Payment System](stripe-payment-system.md) — full checkout system; needs Stripe API keys entered in Replit Integrations to activate

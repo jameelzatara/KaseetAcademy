@@ -15,6 +15,7 @@ import wajeezLogo   from '@assets/optimized/wajeez-logo-96.webp';
 import heroShot     from '@assets/optimized/auto/voiceover-track1_1785854995070.webp';
 import trainerYasar from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
 import trainerOmar  from '@assets/trainer-omar_1785692015818.jpg';
+import trainerRana  from '@assets/optimized/trainer-rana-studio.webp';
 import advisorImg   from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1785852509109.webp';
 import advisorAyaImg from '@assets/optimized/auto/0_اية_القماز_1786476075148.webp';
 
@@ -142,14 +143,16 @@ const STATIONS = [
     hours:'2 ساعة', badge:'', note:'' },
 ] as const;
 
-/* Phase split differs by mode only in the basics: onsite basics is 16 h (stations 1–3),
-   online basics 12 h (stations 1–2) with "التقنية" (4 h, home studio) moved into phase 2.
-   onsite 16 + 25 + 3 (project) = 44 h · online 12 + 29 + 3 (project) = 44 h. */
+/* The full path is 44 h in both modes; a basics graduate skips the hours they already took.
+   onsite: basics 16 h (stations 1–3, incl. "التقنية") + 25 h + 3 h project = 44 h
+   online: basics 12 h (stations 1–2) + 29 h (incl. home-studio "التقنية") + 3 h project = 44 h */
+const PATH_HOURS = 44;
+const BASICS_HOURS = { onsite: 16, live: 12 } as const;
 const PHASE_BANDS = {
   onsite: [
     { from:0,  to:3,  label:'المرحلة الأولى',  sub:'التأسيس · 16 ساعة',          note:'= دورة الأساسيات الحضورية', color: GLD },
     { from:3,  to:10, label:'المرحلة الثانية', sub:'التخصّصات · 21 ساعة',        note:'', color: '#67e8f9' },
-    { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات',  note:'', color: '#a78bfa' },
+    { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات',     note:'', color: '#a78bfa' },
   ],
   live: [
     { from:0,  to:2,  label:'المرحلة الأولى',  sub:'التأسيس · 12 ساعة',             note:'= دورة الأساسيات أونلاين', color: GLD },
@@ -157,7 +160,8 @@ const PHASE_BANDS = {
     { from:10, to:12, label:'المرحلة الثالثة', sub:'الاحتراف والسوق · 4 ساعات',     note:'', color: '#a78bfa' },
   ],
 } as const;
-/** Online titles where they differ from onsite. */
+/** Station hours/titles that differ by mode (onsite basics stations run longer). */
+const ONSITE_HOURS: Record<string, string> = {};
 const LIVE_HOURS: Record<string, string> = {};
 const LIVE_TITLES: Record<string, string> = { '03': 'التقنية والاستوديو المنزلي' };
 
@@ -186,6 +190,10 @@ const TRAINERS = [
     bio:'سجّل بصوته مئات الأفلام الوثائقية والإعلانات التجارية لكبرى الشركات والمؤسسات الإعلامية في الخليج والشرق الأوسط. حاصل على دبلوم الإعلام من الأكاديمية العالمية للفنون والإبداع في فلوريدا، بخبرة تزيد على اثنتَي عشرة سنة في التدريب الصوتي.',
     chips:['الوثائقي','الإعلانات','الإلقاء الخطابي','التدريب الصوتي','التمكين اللغوي'],
     img: trainerOmar, imgPosition: '50% 16%' },
+  { name:'رنا العزام', role:'إعلامية ومدربة أداء ومختصة بالتحرير اللغوي',
+    bio:'الإعلامية رنا محمد العزام معدة ومقدمة برامج فضائية وإذاعية وبودكاست معتمدة. تنقلت بين كبرى المؤسسات الإعلامية مثل: قناة رؤيا الفضائية وقناة صاد وإذاعة حياة FM. عملت لسنوات محررة ومدققة لغوية في مجمع اللغة العربية ومذيعة في إذاعة المجمع. قدمت برامج تدريبية متخصصة لطلبة الإعلام في جامعة البترا ولمؤسسات حكومية كبرى، وحازت لأفضل إنتاج إعلامي حول المرأة العربية.',
+    chips:['قنوات فضائية وإذاعات','جوائز إعلامية','بكالوريوس لغة عربية — اليرموك'],
+    img: trainerRana, imgPosition: '50% 30%' },
 ];
 
 const OUTCOMES = [
@@ -345,7 +353,7 @@ function StudyRow({ variant }: { variant: 'inperson' | 'online' }) {
               {isIP ? 'حضوري — داخل استوديو كاسيت' : 'مباشر تفاعلي (Online LIVE)'}
             </div>
             <div style={{ fontFamily: F, fontSize: 12, color: MUT, marginTop: 2 }}>
-              {isIP ? '12 محطة · 44 ساعة · 22 جلسة' : '12 محطة · 44 ساعة · 22 جلسة'}
+              {'12 محطة · 44 ساعة مع الأساسيات'}
             </div>
           </div>
         </div>
@@ -387,7 +395,9 @@ export default function MasarSotiPage() {
   const live = useMasterclassLive('masar-soti');
   const listUSD = live.livePriceUSD ?? 750;
   const vm = voiceMasterclassAmounts(listUSD);
-  const heroHours = live.hours.onsite ?? live.hours.live ?? 44;
+  // What's left after the basics: onsite 25 + 3 = 28 h, online 29 + 3 = 32 h.
+  const mcHours = (m: 'onsite' | 'live') => PATH_HOURS - BASICS_HOURS[m];
+  const heroHours = PATH_HOURS;
   const modeCohort = live.next[checkoutMode];
   // Booking opens the one-screen checkout with cohort, mode and plan already chosen.
   const goCheckout = (m: 'onsite' | 'live', cohortId: number, plan: 'deposit' | 'full' = 'deposit') => {
@@ -421,7 +431,7 @@ export default function MasarSotiPage() {
 
   usePageMeta({
     title: 'ماستركلاس التعليق والأداء الصوتي',
-    description: 'ماستركلاس 44 ساعة · 22 جلسة في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري ومباشر تفاعلي. شهادة معتمدة من وجيز.',
+    description: 'ماستركلاس 44 ساعة مع مشروع تخرّج في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري ومباشر تفاعلي. شهادة معتمدة من وجيز.',
   });
 
   function toggle(i: number) { setOpenIdx(openIdx === i ? null : i); setExpandAll(false); }
@@ -431,7 +441,7 @@ export default function MasarSotiPage() {
   const bands = PHASE_BANDS[checkoutMode];
   const stationFor = (st: StationType) => checkoutMode === 'live'
     ? { ...st, hours: LIVE_HOURS[st.n] ?? st.hours, title: LIVE_TITLES[st.n] ?? st.title }
-    : st;
+    : { ...st, hours: ONSITE_HOURS[st.n] ?? st.hours, title: st.title };
 
   const WRP: React.CSSProperties = { ...INNER };
   const SH: React.CSSProperties = { textAlign: 'center', marginBottom: 52, direction: 'rtl' };
@@ -970,7 +980,8 @@ export default function MasarSotiPage() {
               <CheckCircle2 size={18} color="#67e8f9" strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
                 <strong style={{ color: OFF }}>أنهيت دورة الأساسيات معنا؟</strong> ساعاتها محسوبة لك، فتنضمّ إلى الماستركلاس مباشرة وتكمل{' '}
-                <strong style={{ color: '#67e8f9' }}>{checkoutMode === 'onsite' ? '25 ساعة' : '29 ساعة'} + 3 ساعات مشروع التخرّج</strong> فقط.
+                <strong style={{ color: '#67e8f9' }}>{mcHours(checkoutMode) - 3} ساعة + 3 ساعات مشروع التخرّج</strong> فقط،
+                ونخصم لك ثمن دورة الأساسيات <strong style={{ color: '#67e8f9' }}>(150$)</strong>: تواصل مع مستشارتك لتتأكّد من تسجيلك وتعطيك كود الخصم الخاص بك.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.06)', border: `1px solid ${GL}`, borderRadius: 16, padding: '14px 18px' }}>
@@ -979,7 +990,7 @@ export default function MasarSotiPage() {
                 <strong style={{ color: OFF }}>جديد على التعليق الصوتي؟</strong> تبدأ بـ{checkoutMode === 'onsite'
                   ? <a href="/courses/voiceover" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات الحضورية</a>
                   : <a href="/courses/voiceover-live" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات أونلاين</a>}، ثمّ تنضمّ إلى الماستركلاس:{' '}
-                <strong style={{ color: GLD }}>{checkoutMode === 'onsite' ? '16 ساعة أساسيات + 25 ساعة ماستركلاس' : '12 ساعة أساسيات + 29 ساعة ماستركلاس'} + 3 ساعات مشروع تخرّج = 44 ساعة</strong>.
+                <strong style={{ color: GLD }}>{checkoutMode === 'onsite' ? '16 ساعة أساسيات + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة' : '12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة'}</strong>.
               </p>
             </div>
           </div>
