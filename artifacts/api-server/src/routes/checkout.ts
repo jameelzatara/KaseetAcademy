@@ -9,7 +9,7 @@ import {
   toMinorUSD,
   splitInstallments,
 } from "../lib/currency.js";
-import { COURSE_NAMES, validateCohort } from "../lib/pricing.js";
+import { COURSE_NAMES, validateCohort, voiceMasterclassInstallments, voiceMasterclassPlan } from "../lib/pricing.js";
 import {
   createHold,
   setHoldSession,
@@ -311,9 +311,9 @@ router.post("/checkout/session", async (req, res) => {
     }
 
     if (courseSlug === "masar-soti") {
+      // Same USD plan for both modes, priced from the admin panel's live price.
       totalJOD = paidJOD = remainingJOD = 0;
-      totalUSD = effectivePlan === "deposit" ? 750 : 700;
-      chargeUSD = effectivePlan === "deposit" ? 250 : 700;
+      ({ totalUSD, chargeUSD } = voiceMasterclassPlan(courseRow.live_price_usd!, effectivePlan));
       installments = [];
     }
     // ── Create hold ──────────────────────────────────────────
@@ -642,13 +642,7 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   const now = new Date().toISOString();
   let installments: InstallmentRecord[];
   if (voiceMasterclassUSD) {
-    installments = plan === "deposit"
-      ? [
-          { seq: 1, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: now },
-          { seq: 2, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
-          { seq: 3, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
-        ]
-      : [{ seq: 1, amountJOD: 0, amountUSD: 700, method: "stripe", paidAt: now }];
+    installments = voiceMasterclassInstallments(totalUSD, plan, now);
   } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {
@@ -992,9 +986,9 @@ router.post("/checkout/payment-intent", async (req, res) => {
       }
     }
     if (courseSlug === "masar-soti") {
+      // Same USD plan for both modes, priced from the admin panel's live price.
       totalJOD = 0;
-      totalUSD = effectivePlan === "deposit" ? 750 : 700;
-      chargeUSD = effectivePlan === "deposit" ? 250 : 700;
+      ({ totalUSD, chargeUSD } = voiceMasterclassPlan(courseRow2.live_price_usd!, effectivePlan));
     }
     const paidJOD = mode === "onsite" && courseSlug !== "masar-soti"
       ? (effectivePlan === "full" ? totalJOD : DEPOSIT_JOD)
@@ -1161,13 +1155,7 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
   const now = new Date().toISOString();
   let installments: InstallmentRecord[];
   if (voiceMasterclassUSD) {
-    installments = plan === "deposit"
-      ? [
-          { seq: 1, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: now },
-          { seq: 2, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
-          { seq: 3, amountJOD: 0, amountUSD: 250, method: "stripe", paidAt: null },
-        ]
-      : [{ seq: 1, amountJOD: 0, amountUSD: 700, method: "stripe", paidAt: now }];
+    installments = voiceMasterclassInstallments(totalUSD, plan, now);
   } else if (mode === "live" && plan === "deposit") {
     installments = [
       { seq: 1, amountJOD: 0, method: "stripe", paidAt: now  },

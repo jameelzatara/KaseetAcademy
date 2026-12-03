@@ -2,7 +2,32 @@
  * Course pricing config — single source of truth for charge amounts.
  * The frontend never dictates amounts; the server computes from this config.
  */
-import { pool } from "@workspace/db";
+import { pool, type InstallmentRecord } from "@workspace/db";
+
+/**
+ * Voice masterclass ("masar-soti") payment plan — the same USD plan for in-person
+ * and live, driven by the course's live price in the admin panel:
+ *   deposit → one third now, two more thirds later (3 Stripe instalments)
+ *   full    → the list price minus a fixed early-payment saving
+ */
+export const VOICE_MASTERCLASS_FULL_SAVING_USD = 50;
+
+export function voiceMasterclassPlan(listUSD: number, plan: "full" | "deposit"): { totalUSD: number; chargeUSD: number } {
+  if (plan === "deposit") return { totalUSD: listUSD, chargeUSD: Math.round(listUSD / 3) };
+  const full = Math.max(0, listUSD - VOICE_MASTERCLASS_FULL_SAVING_USD);
+  return { totalUSD: full, chargeUSD: full };
+}
+
+/** Instalment records for a paid voice-masterclass order (first one paid now). */
+export function voiceMasterclassInstallments(totalUSD: number, plan: "full" | "deposit", paidAt: string): InstallmentRecord[] {
+  if (plan !== "deposit") return [{ seq: 1, amountJOD: 0, amountUSD: totalUSD, method: "stripe", paidAt }];
+  const third = Math.round(totalUSD / 3);
+  return [
+    { seq: 1, amountJOD: 0, amountUSD: third, method: "stripe", paidAt },
+    { seq: 2, amountJOD: 0, amountUSD: third, method: "stripe", paidAt: null },
+    { seq: 3, amountJOD: 0, amountUSD: totalUSD - 2 * third, method: "stripe", paidAt: null },
+  ];
+}
 
 export interface OnsitePricing {
   totalJOD: number;
@@ -59,6 +84,13 @@ export function getPricing(
  * ⚠️  Keep in sync with artifacts/kaseet-academy/src/data/masterclasses.ts
  *     (cohortIdOnsite/cohortIdLive).
  */
+const MASTERCLASS_SLUGS = new Set(["masar-soti", "masar-khataba", "masar-elami"]);
+
+async function hasCohortRows(courseSlug: string): Promise<boolean> {
+  const { rows } = await pool.query(`SELECT 1 FROM cohorts WHERE course_slug = $1 LIMIT 1`, [courseSlug]);
+  return rows.length > 0;
+}
+
 export const COHORT_CATALOG: Record<string, { onsite?: readonly number[]; live?: readonly number[] }> = {
   "masar-soti":    { onsite: [301], live: [302] },
   "masar-khataba": { onsite: [303], live: [304] },
@@ -79,7 +111,12 @@ export async function validateCohort(
   cohortId: number,
   trackSlug?: string,
 ): Promise<number> {
-  const catalog = COHORT_CATALOG[courseSlug];
+  // Masterclasses now use real rows in the `cohorts` table (managed from the admin
+  // panel), like every other course; the static whitelist only covers masterclasses
+  // that have no cohort rows at all.
+  const catalog = MASTERCLASS_SLUGS.has(courseSlug) && !(await hasCohortRows(courseSlug))
+    ? COHORT_CATALOG[courseSlug]
+    : undefined;
   if (catalog) {
     const allowed = mode === "onsite" ? catalog.onsite : catalog.live;
     if (!allowed) throw new Error("MODE_NOT_AVAILABLE");

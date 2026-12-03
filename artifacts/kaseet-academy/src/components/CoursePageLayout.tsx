@@ -12,6 +12,7 @@ import {
   MessageCircle, ArrowLeft, Share2, ShieldCheck, User,
 } from 'lucide-react';
 import ShareModal from './ShareModal';
+import LocalPrice from './LocalPrice';
 import SiteFooter from './SiteFooter';
 import PageBreadcrumb from './PageBreadcrumb';
 import { Link } from 'wouter';
@@ -41,6 +42,14 @@ const WRAP: React.CSSProperties = {
   maxWidth: 1180, margin: '0 auto',
   paddingInline: 'clamp(16px,4vw,48px)',
 };
+
+/** "دفعة واحدة متاحة" / "دفعتان متاحتان" / "3 دفعات متاحة" / "11 دفعة متاحة". */
+function cohortCountLabel(n: number): string {
+  if (n === 0) return 'لا دفعات مفتوحة حالياً';
+  if (n === 1) return 'دفعة واحدة متاحة';
+  if (n === 2) return 'دفعتان متاحتان';
+  return n <= 10 ? `${n} دفعات متاحة` : `${n} دفعة متاحة`;
+}
 
 function waLink(phone: string, msg: string) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
@@ -484,18 +493,16 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
     (cohortLevel ? cohort.level === cohortLevel : (showAdvancedCohorts || cohort.level !== 'advanced')) &&
     (!cohortTrack || cohort.track === cohortTrack);
 
-  // Sold-out cohorts surface first within the open bucket (social proof /
-  // urgency), then available ones, both soonest-first. Already-started
-  // ("running") cohorts render in their own always-last, collapsed section
-  // below — so this one sort plus the existing two-bucket layout together
-  // give the requested 3-tier order without changing any markup.
+  // Bookable cohorts first (soonest first), then sold-out ones, so the first
+  // thing a buyer sees is a cohort they can actually join. Already-started
+  // ("running") cohorts render in their own always-last, collapsed section.
   const openCohorts = useMemo(() =>
     allCohorts
       .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'open')
       .sort((a, b) => {
         const aSoldOut = (a.remaining ?? 0) === 0 || a.isOpen === false;
         const bSoldOut = (b.remaining ?? 0) === 0 || b.isOpen === false;
-        if (aSoldOut !== bSoldOut) return aSoldOut ? -1 : 1;
+        if (aSoldOut !== bSoldOut) return aSoldOut ? 1 : -1;
         return new Date(a.start).getTime() - new Date(b.start).getTime();
       }),
   [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
@@ -508,8 +515,10 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const m of modes) {
+        // Only cohorts someone can still book (open, with seats left).
         counts[m.key] = allCohorts.filter(c =>
           matchesPage(c) && c.mode === m.cohortFilter && c.status === 'open'
+          && (c.remaining ?? 0) > 0 && c.isOpen !== false
       ).length;
     }
     return counts;
@@ -577,7 +586,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
                     <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? GOLD : 'rgba(255,255,255,.08)', color: active ? INK : 'rgba(252,251,251,.55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? GOLD : OFF }}>{m.label}</div>
-                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{openCounts[m.key] ?? 0} دفعات متاحة</div>
+                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{cohortCountLabel(openCounts[m.key] ?? 0)}</div>
                     </div>
                   </div>
                   {active && <div style={{ width: 8, height: 8, borderRadius: '50%', background: GOLD, flexShrink: 0 }} />}
@@ -624,7 +633,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <PlayCircle size={16} color='rgba(252,251,251,.55)' strokeWidth={1.8} />
                 <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgba(252,251,251,.75)' }}>{runCohorts.length} دفعة جارية حالياً</span>
-                <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,.42)', fontWeight: 400 }}>— اكتملت مقاعدها</span>
+                <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,.6)', fontWeight: 400 }}>— بدأت ولا يمكن الانضمام إليها</span>
               </div>
               <ChevronDown size={16} color={MUTED} strokeWidth={2} style={{ transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />
             </button>
@@ -1045,7 +1054,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? GOLD_INK : TEAL);
                 const labelColor = active ? (isGold ? GOLD : TEAL) : INK;
                 const shadow = active ? (isGold ? '0 4px 18px rgba(255,193,7,.26)' : '0 4px 18px rgba(30,122,133,.16)') : 'none';
-                const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? `${openCounts[m.key]} دفعات متاحة` : m.platform);
+                const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key]) : m.platform);
 
                 return (
                   <button key={m.key} role="radio" aria-checked={active}
@@ -1067,6 +1076,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                         {m.currency && <span style={{ fontFamily: F, fontWeight: 600, fontSize: 12, color: INK2 }}>{m.currency}</span>}
                         {m.strikePrice && <span style={{ fontFamily: FP, fontSize: 12, color: INK2, opacity: .42, textDecoration: 'line-through' }}>{m.strikePrice}</span>}
                       </div>
+                      <LocalPrice jod={m.currency === 'JOD' ? Number(m.price) || null : null} usd={m.currency === '$' ? Number(m.price) || null : null} style={{ display: 'block', color: INK2, fontSize: 12 }} />
                     </div>
                   </button>
                 );
@@ -1123,9 +1133,12 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
               )}
               {/* Installment + Share */}
               <div style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 12px', fontFamily: F, fontWeight: 700, fontSize: 12.5, flex: 1, justifyContent: 'center', whiteSpace: 'nowrap', ...installChip }}>
-                  <CreditCard size={14} strokeWidth={1.8} /> بإمكانية التقسيط
-                </span>
+                {/* Deposit booking exists only for in-person (JOD) courses; live is paid in full. */}
+                {activeModeConfig.cohortFilter === 'onsite' && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 12px', fontFamily: F, fontWeight: 700, fontSize: 12.5, flex: 1, justifyContent: 'center', whiteSpace: 'nowrap', ...installChip }}>
+                    <CreditCard size={14} strokeWidth={1.8} /> احجز بعربون 50 د.أ
+                  </span>
+                )}
                 <button onClick={onShare} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, border: 'none', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: GOLD_INK, transition: 'filter .15s', flex: 1, justifyContent: 'center', whiteSpace: 'nowrap' }}
                   onMouseEnter={e => (e.currentTarget.style.filter = 'brightness(1.08)')}
                   onMouseLeave={e => (e.currentTarget.style.filter = 'none')}
@@ -1320,7 +1333,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     for (const m of modes) {
       counts[m.key] = liveSeats.filter(c =>
         c.courseSlug === rosterCourseSlug && c.mode === m.cohortFilter && c.status === 'open' && !!c.timeAr &&
-        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced'))
+        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced')) &&
+        // Only cohorts someone can still book (seats left, not closed).
+        (c.remaining ?? 0) > 0 && c.isOpen !== false
       ).length;
     }
     return counts;

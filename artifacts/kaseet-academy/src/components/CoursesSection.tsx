@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import HomeImage from './HomeImage';
+import LocalPrice from './LocalPrice';
 import { Clock, CheckCircle2, ArrowLeft, Star, MapPin, Wifi, BookOpen } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -114,6 +115,9 @@ interface GCard {
   imgPos:     string;
   instructor: { name: string; role: string; photo: string };
   price:      string;
+  /** Numeric prices for the visitor's-currency hint (in-person JOD preferred). */
+  priceJOD?:  number | null;
+  priceUSD?:  number | null;
   duration:   string;
   searchData: string;
   outcomes:   string[];
@@ -301,8 +305,9 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
           justifyContent: 'space-between',
           borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 11,
         }}>
-          <span style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}>
+          <span style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD, display: 'inline-flex', flexDirection: 'column', gap: 2 }}>
             {card.price}
+            <LocalPrice jod={card.priceJOD ?? null} usd={card.priceJOD != null ? null : (card.priceUSD ?? null)} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
           </span>
           <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -445,7 +450,7 @@ export default function CoursesSection() {
     livePrice:      liveFeatured.livePriceUSD,
     onsiteDuration: durationLine({ ...liveFeatured, onsiteEnabled: true, liveEnabled: false }) || (featuredIsCurated ? FEATURED.onsiteDuration : ''),
     liveDuration:   durationLine({ ...liveFeatured, onsiteEnabled: false, liveEnabled: true }) || (featuredIsCurated ? FEATURED.liveDuration : ''),
-  } : { ...FEATURED, onsiteEnabled: true, liveEnabled: true, onsitePrice: 218, livePrice: 150 };
+  } : { ...FEATURED, onsiteEnabled: true, liveEnabled: true, onsitePrice: 216, livePrice: 150 };
 
   // Grid: all active, non-excluded courses (the hero's course included, same
   // as the original static design), ordered by admin-set display order.
@@ -469,6 +474,8 @@ export default function CoursesSection() {
       cover:    base?.cover ?? live.imageUrl ?? '',
       badge:    modeBadge(live, false) || base?.badge || '',
       price:    priceLine(live) || base?.price || '',
+      priceJOD: live.onsiteEnabled ? live.onsitePriceJOD : null,
+      priceUSD: live.liveEnabled ? live.livePriceUSD : null,
       duration: durationLine(live) || base?.duration || '',
       route:    `/courses/${live.slug}`,
     };
@@ -647,6 +654,7 @@ export default function CoursesSection() {
                     <b style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}>
                       {featured.onsitePrice} <small style={{ fontSize: 11, fontFamily: F }}>د.أ</small>
                     </b>
+                    <LocalPrice jod={featured.onsitePrice} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
                   </div>
                 )}
                 {/* مباشر تفاعلي */}
@@ -668,6 +676,7 @@ export default function CoursesSection() {
                     <b style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}>
                       {featured.livePrice} <small style={{ fontSize: 11, fontFamily: F }}>$</small>
                     </b>
+                    <LocalPrice usd={featured.livePrice} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
                   </div>
                 )}
               </div>
@@ -745,10 +754,10 @@ export default function CoursesSection() {
 
         </div>
 
-        {/* ── Browse-all button ── */}
+        {/* ── Not sure which course? → free advice on WhatsApp (there is no all-courses page) ── */}
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>
           <a
-            href="https://wa.me/962771052222"
+            href={`https://wa.me/962771052222?text=${encodeURIComponent('مرحباً، أحتاج مساعدة في اختيار الدورة المناسبة لي')}`}
             target="_blank" rel="noopener noreferrer"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
@@ -767,7 +776,7 @@ export default function CoursesSection() {
               color: 'rgba(252,251,251,0.62)', borderColor: 'rgba(255,255,255,0.16)', background: 'transparent',
             })}
           >
-            كل الدورات
+            محتار أي دورة تناسبك؟ استشر ياقوت مجاناً
           </a>
         </div>
       </div>

@@ -5,7 +5,10 @@ import { useState, useEffect } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { ChevronDown, ArrowLeft, MapPin, Wifi, Home, Layers, Clock, Mic, Target, Radio, ShieldCheck, CalendarDays, Users, MessageCircle, Sparkles, CheckCircle2, Lock } from 'lucide-react';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
-import PaymentModal from '../components/PaymentModal';
+import PaymentModal, { voiceMasterclassAmounts } from '../components/PaymentModal';
+import { useMasterclassLive, type MasterclassCohort } from '../hooks/useMasterclassLive';
+import NextCohort from './shared/MasterclassNextCohort';
+import LocalPrice from '../components/LocalPrice';
 import ReelsSection from '../components/ReelsSection';
 import { Gold } from '../components/SectionHeader';
 import wajeezLogo   from '@assets/optimized/wajeez-logo-96.webp';
@@ -369,6 +372,18 @@ export default function MasarSotiPage() {
   const [checkoutMode, setCheckoutMode] = useState<'onsite' | 'live'>('onsite');
   const [modalOpen, setModalOpen] = useState(false);
   const [paymentPlan, setPaymentPlan] = useState<'deposit' | 'full'>('deposit');
+  // Price, hours and cohorts come from the admin panel (fallbacks only while loading / unset).
+  const live = useMasterclassLive('masar-soti');
+  const listUSD = live.livePriceUSD ?? 750;
+  const vm = voiceMasterclassAmounts(listUSD);
+  const heroHours = live.hours.onsite ?? live.hours.live ?? 44;
+  // A cohort picked from its card ("سجّل الآن") wins over the default soonest-open one.
+  const [picked, setPicked] = useState<{ mode: 'onsite' | 'live'; c: MasterclassCohort } | null>(null);
+  const cohortFor = (m: 'onsite' | 'live') => (picked?.mode === m ? picked.c : live.next[m]);
+  const modeCohort = cohortFor(checkoutMode);
+  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => {
+    setPicked({ mode: m, c }); setCheckoutMode(m); setPaymentPlan('deposit'); setModalOpen(true);
+  };
   const [expandAll, setExpandAll]       = useState(false);
   const [stickyVisible, setStickyVisible] = useState(true);
 
@@ -477,7 +492,7 @@ export default function MasarSotiPage() {
                 {/* 44 ساعة */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgba(255,255,255,.04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
                   <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink:0 }} />
-                  <b style={{ fontFamily:FP, color:OFF, fontWeight:700 }}>44</b> ساعة تدريبية مكثفة
+                  <b style={{ fontFamily:FP, color:OFF, fontWeight:700 }}>{heroHours}</b> ساعة تدريبية مكثفة
                 </span>
 
                 {/* ★ 13 مخرجاً — dominant */}
@@ -795,25 +810,9 @@ export default function MasarSotiPage() {
               <div style={{ borderTop: `1px solid rgba(255,193,7,.18)`, background: 'rgba(255,193,7,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                   <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GLD, letterSpacing: .5 }}>الفوج القادم</span>
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GLD, letterSpacing: .5 }}>الدفعات القادمة</span>
                 </div>
-                <div style={{ display: 'grid', gap: 9 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CalendarDays size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>
-                      <span style={{ color: MUT, marginInlineEnd: 4 }}>يبدأ</span>
-                      <strong style={{ color: OFF }}>الثلاثاء، 15 أيلول</strong>
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>3 أيام أسبوعياً · الأحد، الثلاثاء، الخميس</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Users size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: '#f87171', fontWeight: 700 }}>المقاعد محدودة</span>
-                  </div>
-                </div>
+                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GLD} onBook={bookCohort('onsite')} />
               </div>
             </div>
 
@@ -825,7 +824,7 @@ export default function MasarSotiPage() {
                     <Wifi size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
-                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>مباشر تفاعلي (Online LIVE)</div>
+                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>أونلاين مباشر</div>
                     <div style={{ fontFamily: F, fontSize: 12, color: MUT, marginTop: 2 }}>من أي مكان في العالم العربي</div>
                   </div>
                 </div>
@@ -846,25 +845,9 @@ export default function MasarSotiPage() {
               <div style={{ borderTop: `1px solid rgba(103,232,249,.18)`, background: 'rgba(103,232,249,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                   <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#67e8f9', flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: '#67e8f9', letterSpacing: .5 }}>الفوج القادم</span>
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: '#67e8f9', letterSpacing: .5 }}>الدفعات القادمة</span>
                 </div>
-                <div style={{ display: 'grid', gap: 9 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CalendarDays size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>
-                      <span style={{ color: MUT, marginInlineEnd: 4 }}>يبدأ</span>
-                      <strong style={{ color: OFF }}>الأربعاء، 16 أيلول</strong>
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Clock size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>يومان أسبوعياً · الأربعاء والسبت</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Users size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: '#f87171', fontWeight: 700 }}>المقاعد محدودة</span>
-                  </div>
-                </div>
+                <NextCohort list={live.upcoming.live} running={live.running.live} color="#67e8f9" onBook={bookCohort('live')} />
               </div>
             </div>
 
@@ -937,6 +920,22 @@ export default function MasarSotiPage() {
             </h2>
           </div>
 
+          {/* ── من أين تبدأ: the masterclass continues from the basics course (phase 1) ── */}
+          <div style={{ maxWidth: 600, marginInline: 'auto', marginBottom: 28, display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(103,232,249,.06)', border: '1px solid rgba(103,232,249,.25)', borderRadius: 16, padding: '14px 18px' }}>
+              <CheckCircle2 size={18} color="#67e8f9" strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
+              <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
+                <strong style={{ color: OFF }}>أنهيت دورة الأساسيات معنا؟</strong> الـ12 ساعة الأولى محسوبة لك، فتنضمّ إلى الماستركلاس مباشرة وتكمل <strong style={{ color: '#67e8f9' }}>29 ساعة</strong> فقط.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.06)', border: `1px solid ${GL}`, borderRadius: 16, padding: '14px 18px' }}>
+              <Mic size={18} color={GLD} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
+              <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
+                <strong style={{ color: OFF }}>جديد على التعليق الصوتي؟</strong> تبدأ بـ<a href="/courses/voiceover-live" style={{ color: GLD, fontWeight: 700 }}>دورة الأساسيات أونلاين</a>، ثمّ تنضمّ إلى الماستركلاس: <strong style={{ color: GLD }}>12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة</strong>.
+              </p>
+            </div>
+          </div>
+
           {/* ── اختيار المسار ── */}
           <div style={{ display:'flex', justifyContent:'center', gap:12, marginBottom:36, flexWrap:'wrap' }}>
             {(['onsite', 'live'] as const).map(mode => {
@@ -954,11 +953,12 @@ export default function MasarSotiPage() {
             {/* السعر */}
             <div style={{ textAlign:'center', marginBottom:28 }}>
               <span style={{ fontFamily:FP, fontWeight:800, fontSize:56, color:GLD }}>
-                750
+                {listUSD}
               </span>
               <span style={{ fontFamily:F, fontWeight:600, fontSize:18, color:MUT, marginInlineStart:8 }}>
                 دولار أمريكي
               </span>
+              <LocalPrice usd={listUSD} style={{ display:'block', marginTop:6, fontSize:14, color:MUT, opacity:1 }} />
             </div>
 
             {/* المميزات */}
@@ -966,8 +966,8 @@ export default function MasarSotiPage() {
               '12 محطة تدريبية متسلسلة',
               '13 تسجيلاً احترافياً بصوتك',
               'شهادة معتمدة من كاسيت وتطبيق وجيز',
-              'Demo Reel احترافي منتَج بالكامل',
-              'مباشر تفاعلي (Online LIVE)',
+              'ديمو صوتي احترافي منتَج بالكامل',
+              checkoutMode === 'onsite' ? 'حضوري في استوديو كاسيت بعمّان' : 'أونلاين مباشر من أي مكان',
             ].map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgba(255,255,255,.03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
                 <CheckCircle2 size={15} color={GLD} strokeWidth={2.5} />
@@ -990,21 +990,32 @@ export default function MasarSotiPage() {
             <div style={{ padding:'14px 18px', borderRadius:12, background:'rgba(255,193,7,0.08)', border:'1px solid rgba(255,193,7,0.22)', margin:'16px 0 22px' }}>
               <p style={{ fontFamily:F, fontSize:13.5, color:GLD, margin:0, lineHeight:1.7 }}>
                 <strong>إمكانية التقسيط:</strong>{' '}
-                ادفع 250$ الآن لتثبيت مقعدك، ثم 250$ × 2 خلال فترة الماستركلاس.
+                ادفع {vm.deposit}$ الآن لتثبيت مقعدك، والباقي ({vm.remaining}$) على دفعتين خلال فترة الماستركلاس.
               </p>
             </div>
 
-            {/* زر الحجز */}
-            <button onClick={() => { setPaymentPlan('deposit'); setModalOpen(true); }}
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
-              <Lock size={16} />
-              احجز مقعدك – ادفع 250$ الآن
-              <ArrowLeft size={14} />
-            </button>
-            <button onClick={() => { setPaymentPlan('full'); setModalOpen(true); }}
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GLD, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GLD}`, cursor:'pointer', marginBottom:14 }}>
-              ادفع كاملاً 700$ ووفّر 50$
-            </button>
+            {/* زر الحجز — only when this mode has an open cohort in the admin panel */}
+            {modeCohort ? (
+              <>
+                <button onClick={() => { setPaymentPlan('deposit'); setModalOpen(true); }}
+                  style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
+                  <Lock size={16} />
+                  احجز مقعدك – ادفع {vm.deposit}$ الآن
+                  <ArrowLeft size={14} />
+                </button>
+                <button onClick={() => { setPaymentPlan('full'); setModalOpen(true); }}
+                  style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GLD, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GLD}`, cursor:'pointer', marginBottom:14 }}>
+                  ادفع كاملاً {vm.full}$ ووفّر {vm.saving}$
+                </button>
+              </>
+            ) : (
+              <a href={checkoutMode === 'onsite' ? waLink(WA_PHONE_ONSITE, 'مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق الحضوري') : waLink(WA_PHONE_ONLINE, 'مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق أونلاين')}
+                target="_blank" rel="noopener noreferrer"
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
+                الحجز يُفتح قريباً — سجّل اهتمامك
+                <ArrowLeft size={14} />
+              </a>
+            )}
 
             {/* الأمان */}
             <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:16, flexWrap:'wrap' }}>
@@ -1056,10 +1067,10 @@ export default function MasarSotiPage() {
             const isOnsite = checkoutMode === 'onsite';
             const advisor = isOnsite
               ? { name: 'آية القماز', role: 'مستشارة المسار الحضوري', img: advisorAyaImg,
-                  msg: 'أهلاً 👋 أنا آية، مستشارة ماستركلاس التعليق الحضوري. أخبريني عن مستواكِ الصوتي الحالي — وأساعدك تختاري نقطة البداية الصح.',
+                  msg: 'أهلاً 👋 أنا آية، مستشارة ماستركلاس التعليق الحضوري. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.',
                   link: waLink(WA_PHONE_ONSITE, 'مرحباً، أودّ حجز استشارة مجانية عن ماستركلاس التعليق الحضوري') }
               : { name: 'ياقوت الخشاشنة', role: 'مستشارة المسار المباشر', img: advisorImg,
-                  msg: 'أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبريني عن مستواكِ الصوتي الحالي — وأساعدك تختاري نقطة البداية الصح.',
+                  msg: 'أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.',
                   link: WA_CONSULT };
             return (
               <div style={{ maxWidth: 480, marginInline: 'auto', borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 64px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -1141,16 +1152,15 @@ export default function MasarSotiPage() {
         onClose={() => setModalOpen(false)}
         courseSlug="masar-soti"
         courseTitle="ماستركلاس التعليق والأداء الصوتي"
-        cohortIdOnsite={301}
-        cohortIdLive={302}
-        cohortStartAr={checkoutMode === 'onsite' ? 'الثلاثاء، 15 أيلول 2026' : 'الأربعاء، 16 أيلول 2026'}
-        cohortStartISOOnsite="2026-09-15"
-        cohortStartISOLive="2026-09-16"
-        cohortDays={checkoutMode === 'onsite' ? 'الأحد، الثلاثاء، الخميس' : 'الأربعاء والسبت'}
-        cohortTimeAr={checkoutMode === 'onsite' ? '5:00 مساءً' : '7:00 مساءً'}
-        cohortTrainer="يسار عبده، عمر شروم"
-        priceJOD={550}
-        priceUSD={750}
+        cohortIdOnsite={cohortFor('onsite')?.id ?? 0}
+        cohortIdLive={cohortFor('live')?.id ?? 0}
+        cohortStartAr={modeCohort?.startAr ?? ''}
+        cohortDays={modeCohort?.days ?? ''}
+        cohortTimeAr={modeCohort?.timeAr ?? ''}
+        cohortTrainer={modeCohort?.trainer ?? 'يسار عبده، عمر الدرابكة'}
+        cohorts={{ onsite: cohortFor('onsite'), live: cohortFor('live') }}
+        priceJOD={live.onsitePriceJOD ?? 550}
+        priceUSD={listUSD}
         initialMode={checkoutMode}
         initialPlan={paymentPlan}
       />

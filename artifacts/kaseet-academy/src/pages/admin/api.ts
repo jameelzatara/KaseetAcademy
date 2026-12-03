@@ -37,6 +37,9 @@ export const COURSE_NAMES: Record<string, string> = {
   'masterclass-elam':    'ماستركلاس الإعلام',
   'masterclass-voice':   'ماستركلاس التعليق',
   'masterclass-khataba': 'ماستركلاس الخطابة',
+  'masar-soti':          'ماستركلاس التعليق والأداء الصوتي',
+  'masar-elami':         'ماستركلاس الإعلام المتكامل',
+  'masar-khataba':       'ماستركلاس الخطابة',
 };
 
 export const ORDER_STATUS: Record<string, { label: string; tone: 'green' | 'gold' | 'violet' | 'red' | 'gray' | 'blue' }> = {

@@ -255,6 +255,22 @@ function buildOutlookUrl({
   return `${base}?${params.toString()}`;
 }
 
+/** Voice masterclass USD plan (same for both modes): a third now, or the full price minus $50. Mirrors the server. */
+export function voiceMasterclassAmounts(listUSD: number) {
+  const deposit = Math.round(listUSD / 3);
+  return { deposit, remaining: listUSD - deposit, full: Math.max(0, listUSD - 50), saving: 50 };
+}
+
+/** One bookable cohort for a mode (masterclass pages pass these from the live seats API). */
+export interface ModalCohort {
+  id: number;
+  startAr: string;
+  startISO?: string;
+  days: string;
+  timeAr: string;
+  trainer: string;
+}
+
 /* ── prop / state types ─────────────────────────────── */
 export interface PaymentModalProps {
   isOpen: boolean;
@@ -273,6 +289,8 @@ export interface PaymentModalProps {
   priceUSD: number;
   initialMode?: 'onsite' | 'live';
   initialPlan?: 'deposit' | 'full';
+  /** Per-mode cohorts. When given, they override the single-cohort props above; a null mode can't be booked. */
+  cohorts?: { onsite: ModalCohort | null; live: ModalCohort | null };
 }
 
 type Step = 'form' | 'payment' | 'polling' | 'pending' | 'success' | 'error';
@@ -435,7 +453,8 @@ function OrderSummary({
     ? displayCurrency !== 'JOD'
     : displayCurrency !== 'USD';
 
-  const charge = voiceMasterclassUSD ? (plan === 'deposit' ? '$250' : '$700') : plan === 'deposit'
+  const vm = voiceMasterclassAmounts(priceUSD);
+  const charge = voiceMasterclassUSD ? (plan === 'deposit' ? `$${vm.deposit}` : `$${vm.full}`) : plan === 'deposit'
     ? (isOnsite ? dispDeposit : dispDepositLive)
     : dispFull;
 
@@ -469,7 +488,7 @@ function OrderSummary({
           </div>
           {plan === 'deposit' && (
             <div style={{ fontFamily: F, fontSize: 11, color: MUT, marginTop: 3 }}>
-              + {voiceMasterclassUSD ? '$500' : isOnsite ? dispRemain : dispRemainLive} لاحقاً على دفعتين
+              + {voiceMasterclassUSD ? `$${vm.remaining}` : isOnsite ? dispRemain : dispRemainLive} لاحقاً على دفعتين
             </div>
           )}
           {isApprox && (
@@ -639,7 +658,8 @@ function StripePaymentForm({
   const [payErr, setPayErr] = useState<string | null>(null);
   const [ready, setReady]   = useState(false);
 
-  const chargeLabel = voiceMasterclassUSD ? (plan === 'deposit' ? '$250' : '$700') : mode === 'live'
+  const vmAmounts = voiceMasterclassAmounts(priceUSD);
+  const chargeLabel = voiceMasterclassUSD ? (plan === 'deposit' ? `$${vmAmounts.deposit}` : `$${vmAmounts.full}`) : mode === 'live'
     ? (plan === 'deposit' ? `$${DEPOSIT_USD}` : `$${priceUSD}`)
     : plan === 'deposit' ? `${DEPOSIT_JOD} ديناراً` : `${priceJOD} ديناراً`;
 
@@ -730,19 +750,32 @@ function StripePaymentForm({
 export default function PaymentModal({
   isOpen, onClose,
   courseSlug, courseTitle,
-  cohortIdOnsite, cohortIdLive,
-  cohortStartAr, cohortDays, cohortTimeAr, cohortTrainer,
-  cohortStartISOOnsite, cohortStartISOLive,
+  cohortIdOnsite: cohortIdOnsiteProp, cohortIdLive: cohortIdLiveProp,
+  cohortStartAr: cohortStartArProp, cohortDays: cohortDaysProp, cohortTimeAr: cohortTimeArProp, cohortTrainer: cohortTrainerProp,
+  cohortStartISOOnsite: cohortStartISOOnsiteProp, cohortStartISOLive: cohortStartISOLiveProp,
   priceJOD, priceUSD,
   initialMode = 'onsite',
   initialPlan = 'deposit',
+  cohorts,
 }: PaymentModalProps) {
   const voiceMasterclassUSD = courseSlug === 'masar-soti';
+  const vm = voiceMasterclassAmounts(priceUSD);
   const [step, setStep]         = useState<Step>('form');
   const [form, setForm]         = useState<FormState>({
     firstName: '', lastName: '', dialCode: '+962', phoneNumber: '',
     email: '', country: 'الأردن', city: '', mode: initialMode, plan: initialPlan,
   });
+  // Cohort details follow the mode chosen inside the modal (masterclasses pass one per mode).
+  const modeCohort = cohorts ? cohorts[form.mode] : undefined;
+  const cohortIdOnsite = cohorts ? (cohorts.onsite?.id ?? null) : cohortIdOnsiteProp;
+  const cohortIdLive = cohorts ? (cohorts.live?.id ?? null) : cohortIdLiveProp;
+  const cohortStartAr = modeCohort?.startAr ?? cohortStartArProp;
+  const cohortDays = modeCohort?.days ?? cohortDaysProp;
+  const cohortTimeAr = modeCohort?.timeAr ?? cohortTimeArProp;
+  const cohortTrainer = modeCohort?.trainer ?? cohortTrainerProp;
+  const cohortStartISOOnsite = cohorts ? cohorts.onsite?.startISO : cohortStartISOOnsiteProp;
+  const cohortStartISOLive = cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp;
+  const modeOpen = (m: 'onsite' | 'live') => !cohorts || Boolean(cohorts[m]);
   const [loading, setLoading]   = useState(false);
   const [formErr, setFormErr]   = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -810,7 +843,7 @@ export default function PaymentModal({
               setForm(f => ({ ...f, mode: data.order!.mode as 'onsite' | 'live' }));
             }
             if (voiceMasterclassUSD) {
-              const paid = data.order.plan === 'deposit' ? 250 : 700;
+              const paid = data.order.plan === 'deposit' ? vm.deposit : vm.full;
               setPaidAmount(paid); setPaidCurrency('USD'); setRemaining(data.order.plan === 'deposit' ? 500 : 0);
             }
             else if (data.order.mode === 'live') { setPaidAmount(data.order.totalUSD); setPaidCurrency('USD'); setRemaining(0); }
@@ -867,9 +900,10 @@ export default function PaymentModal({
     if (!form.phoneNumber.trim()) { setFormErr('رقم الجوال إلزامي'); return; }
     if (!form.email.trim()) { setFormErr('البريد الإلكتروني إلزامي'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { setFormErr('البريد الإلكتروني غير صحيح'); return; }
+    const cohortId = form.mode === 'onsite' ? cohortIdOnsite : cohortIdLive;
+    if (!cohortId) { setFormErr('لا توجد دفعة مفتوحة لهذا النمط حالياً. اختر النمط الآخر أو راسلنا على واتساب.'); return; }
     setFormErr(null); setLoading(true);
     try {
-      const cohortId = form.mode === 'onsite' ? cohortIdOnsite : cohortIdLive;
       const res = await fetch('/api/checkout/payment-intent', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -891,7 +925,7 @@ export default function PaymentModal({
       setPiId(data.paymentIntentId ?? null);
       setOrderId(data.orderId ?? null);
       // Use effective (discounted) amounts for success screen
-      if (voiceMasterclassUSD) { setPaidAmount(form.plan === 'deposit' ? 250 : 700); setPaidCurrency('USD'); setRemaining(form.plan === 'deposit' ? 500 : 0); }
+      if (voiceMasterclassUSD) { setPaidAmount(form.plan === 'deposit' ? vm.deposit : vm.full); setPaidCurrency('USD'); setRemaining(form.plan === 'deposit' ? vm.remaining : 0); }
       else if (form.mode === 'live' && form.plan === 'deposit') { setPaidAmount(DEPOSIT_USD); setPaidCurrency('USD'); setRemaining(effectivePriceUSD - DEPOSIT_USD); }
       else if (form.mode === 'live') { setPaidAmount(effectivePriceUSD); setPaidCurrency('USD'); setRemaining(0); }
       else if (form.plan === 'deposit') { setPaidAmount(DEPOSIT_JOD); setPaidCurrency('JOD'); setRemaining(effectivePriceJOD - DEPOSIT_JOD); }
@@ -979,14 +1013,14 @@ export default function PaymentModal({
                       accent={GLD}
                       accentBg={GS}
                       accentBorder={GL}
-                      onClick={() => setForm(f => ({ ...f, mode: 'onsite' }))}
+                      onClick={() => { if (modeOpen('onsite')) setForm(f => ({ ...f, mode: 'onsite' })); }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                         <MapPin size={13} color={form.mode === 'onsite' ? GLD : MUT} strokeWidth={2.2} />
                         <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'onsite' ? OFF : LT }}>حضوري</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>استوديو كاسيت · عمّان · {cohortStartAr}</div>
-                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLD : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? 750 : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>استوديو كاسيت · عمّان · {modeOpen('onsite') ? (cohorts?.onsite?.startAr ?? cohortStartArProp) : 'الموعد القادم يُعلن قريباً'}</div>
+                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLD : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? priceUSD : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
                     </ModeCard>
 
                     {/* مباشر تفاعلي */}
@@ -995,14 +1029,13 @@ export default function PaymentModal({
                       accent={CYN}
                       accentBg={CS}
                       accentBorder={CL}
-                      onClick={() => setForm(f => ({ ...f, mode: 'live', plan: 'deposit' }))}
+                      onClick={() => { if (modeOpen('live')) setForm(f => ({ ...f, mode: 'live', plan: 'deposit' })); }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                         <Wifi size={13} color={form.mode === 'live' ? CYN : MUT} strokeWidth={2.2} />
-                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>مباشر تفاعلي</span>
-                        <span style={{ fontFamily: F, fontSize: 10, color: CYN, background: CS, border: `1px solid ${CL}`, padding: '1px 6px', borderRadius: 999 }}>Online LIVE</span>
+                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>أونلاين مباشر</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>عن بُعد من أي مكان · {cohortStartAr}</div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>عن بُعد من أي مكان · {modeOpen('live') ? (cohorts?.live?.startAr ?? cohortStartArProp) : 'الموعد القادم يُعلن قريباً'}</div>
                       <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'live' ? CYN : LT, lineHeight: 1 }}>${priceUSD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>USD</span></div>
                     </ModeCard>
                   </div>

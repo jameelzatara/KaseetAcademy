@@ -13,6 +13,9 @@ import {
 import { FaWhatsapp } from 'react-icons/fa6';
 import { GOLD, OFF, F, FP, INNER, waLink } from './shared/coursePageHelpers';
 import PaymentModal from '../components/PaymentModal';
+import { useMasterclassLive, type MasterclassCohort } from '../hooks/useMasterclassLive';
+import NextCohort from './shared/MasterclassNextCohort';
+import LocalPrice from '../components/LocalPrice';
 
 import wajeezLogo     from '@assets/optimized/wajeez-logo-96.webp';
 import coverMasar     from '@assets/optimized/media-masterclass-cover-1600.webp';
@@ -117,9 +120,9 @@ const STATIONS = [
 ] as const;
 
 const PHASE_BANDS = [
-  { from:0, to:2,  label:'المرحلة الأولى',  sub:'التأسيس · 22 ساعة',          color: GLD      },
-  { from:2, to:9,  label:'المرحلة الثانية', sub:'التخصّصات · 62 ساعة',         color: '#67e8f9' },
-  { from:9, to:10, label:'المرحلة الثالثة', sub:'القيادة الإعلامية · 10 ساعات', color: '#a78bfa' },
+  { from:0, to:2,  label:'المرحلة الأولى',  sub:'التأسيس',          color: GLD      },
+  { from:2, to:9,  label:'المرحلة الثانية', sub:'التخصّصات',         color: '#67e8f9' },
+  { from:9, to:10, label:'المرحلة الثالثة', sub:'القيادة الإعلامية', color: '#a78bfa' },
 ];
 
 const PORTFOLIO = [
@@ -274,6 +277,18 @@ export default function MasarElamiPage() {
   const [checkoutMode,  setCheckoutMode]  = useState<'onsite' | 'live'>('onsite');
   const [modalOpen, setModalOpen] = useState(false);
   const [expandAll,     setExpandAll]     = useState(false);
+  // Price, hours and cohorts come from the admin panel (fallbacks only while loading / unset).
+  const live = useMasterclassLive('masar-elami');
+  const priceJOD = live.onsitePriceJOD ?? 700;
+  const priceUSD = live.livePriceUSD ?? 1000;
+  const heroHours = live.hours.onsite ?? live.hours.live ?? 40;
+  // A cohort picked from its card ("سجّل الآن") wins over the default soonest-open one.
+  const [picked, setPicked] = useState<{ mode: 'onsite' | 'live'; c: MasterclassCohort } | null>(null);
+  const cohortFor = (m: 'onsite' | 'live') => (picked?.mode === m ? picked.c : live.next[m]);
+  const modeCohort = cohortFor(checkoutMode);
+  const bookCohort = (m: 'onsite' | 'live') => (c: MasterclassCohort) => {
+    setPicked({ mode: m, c }); setCheckoutMode(m); setModalOpen(true);
+  };
   const [stickyVisible, setStickyVisible] = useState(true);
 
   useEffect(() => {
@@ -363,7 +378,7 @@ export default function MasarElamiPage() {
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgba(255,255,255,.04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
                   <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                  <b style={{ fontFamily: FP, color: OFF, fontWeight: 700 }}>40</b> ساعة تدريبية مكثفة
+                  <b style={{ fontFamily: FP, color: OFF, fontWeight: 700 }}>{heroHours}</b> ساعة تدريبية مكثفة
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgba(255,193,7,.11)', border: `1px solid ${GL}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: GLD, fontWeight: 700 }}>
                   <CheckCircle2 size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
@@ -693,25 +708,9 @@ export default function MasarElamiPage() {
               <div style={{ borderTop: `1px solid rgba(255,193,7,.18)`, background: 'rgba(255,193,7,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                   <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GLD, letterSpacing: .5 }}>الفوج القادم</span>
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GLD, letterSpacing: .5 }}>الدفعات القادمة</span>
                 </div>
-                <div style={{ display: 'grid', gap: 9 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CalendarDays size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>
-                      <span style={{ color: MUT, marginInlineEnd: 4 }}>يبدأ</span>
-                      <strong style={{ color: OFF }}>الثلاثاء، 15 أيلول</strong>
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>يومان أسبوعياً · الأحد والثلاثاء</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Users size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: '#f87171', fontWeight: 700 }}>المقاعد محدودة</span>
-                  </div>
-                </div>
+                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GLD} onBook={bookCohort('onsite')} />
               </div>
             </div>
 
@@ -744,25 +743,9 @@ export default function MasarElamiPage() {
               <div style={{ borderTop: `1px solid rgba(103,232,249,.18)`, background: 'rgba(103,232,249,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                   <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#67e8f9', flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: '#67e8f9', letterSpacing: .5 }}>الفوج القادم</span>
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: '#67e8f9', letterSpacing: .5 }}>الدفعات القادمة</span>
                 </div>
-                <div style={{ display: 'grid', gap: 9 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CalendarDays size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>
-                      <span style={{ color: MUT, marginInlineEnd: 4 }}>يبدأ</span>
-                      <strong style={{ color: OFF }}>الأربعاء، 16 أيلول</strong>
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Clock size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: LT }}>يومان أسبوعياً · الأربعاء والسبت</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Users size={14} color="#67e8f9" strokeWidth={2} style={{ flexShrink: 0 }} />
-                    <span style={{ fontFamily: F, fontSize: 13, color: '#f87171', fontWeight: 700 }}>المقاعد محدودة</span>
-                  </div>
-                </div>
+                <NextCohort list={live.upcoming.live} running={live.running.live} color="#67e8f9" onBook={bookCohort('live')} />
               </div>
             </div>
 
@@ -851,11 +834,12 @@ export default function MasarElamiPage() {
             {/* السعر */}
             <div style={{ textAlign:'center', marginBottom:28 }}>
               <span style={{ fontFamily:FP, fontWeight:800, fontSize:56, color:GLD }}>
-                {checkoutMode === 'onsite' ? '700' : '1000'}
+                {checkoutMode === 'onsite' ? priceJOD : priceUSD}
               </span>
               <span style={{ fontFamily:F, fontWeight:600, fontSize:18, color:MUT, marginInlineStart:8 }}>
                 {checkoutMode === 'onsite' ? 'دينار أردني' : 'دولار أمريكي'}
               </span>
+              <LocalPrice jod={checkoutMode === 'onsite' ? priceJOD : null} usd={checkoutMode === 'live' ? priceUSD : null} style={{ display:'block', marginTop:6, fontSize:14, color:MUT, opacity:1 }} />
             </div>
 
             {/* المميزات */}
@@ -882,7 +866,7 @@ export default function MasarElamiPage() {
             <div style={{ display:'flex', alignItems:'flex-start', gap:13, background:'rgba(255,193,7,.07)', border:'1px solid rgba(255,193,7,.26)', borderRadius:16, padding:'16px 18px', margin:'18px 0' }}>
               <ShieldCheck size={22} color={GLD} strokeWidth={2} style={{ flexShrink:0, marginTop:2 }} />
               <div>
-                <div style={{ fontFamily:F, fontWeight:800, fontSize:14, color:OFF, marginBottom:5 }}>ضمان الجلسة الأولى — Risk Reversal</div>
+                <div style={{ fontFamily:F, fontWeight:800, fontSize:14, color:OFF, marginBottom:5 }}>جرّب الجلسة الأولى بلا مخاطرة</div>
                 <p style={{ fontFamily:F, fontSize:13, color:LT, lineHeight:1.8, margin:0 }}>
                   جرّب الجلسة الأولى كاملة. إن شعرت أنّ الماستركلاس لا يلبّي توقّعاتك، اطلب استرداداً كاملاً لرسومك خلال 24 ساعة من انتهائها — <strong style={{ color:OFF }}>دون أسئلة ولا شروط</strong>.
                 </p>
@@ -899,13 +883,22 @@ export default function MasarElamiPage() {
               </p>
             </div>
 
-            {/* زر الحجز */}
-            <button onClick={() => setModalOpen(true)}
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
-              <Lock size={16} />
-              احجز مقعدك — {checkoutMode === 'onsite' ? 'ادفع 50 ديناراً الآن' : 'ادفع $70 الآن'}
-              <ArrowLeft size={14} />
-            </button>
+            {/* زر الحجز — only when this mode has an open cohort in the admin panel */}
+            {modeCohort ? (
+              <button onClick={() => setModalOpen(true)}
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
+                <Lock size={16} />
+                احجز مقعدك — {checkoutMode === 'onsite' ? 'ادفع 50 ديناراً الآن' : 'ادفع $70 الآن'}
+                <ArrowLeft size={14} />
+              </button>
+            ) : (
+              <a href={checkoutMode === 'onsite' ? waLink(WA_PHONE_ONSITE, 'مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام الحضوري') : waLink(WA_PHONE_LIVE, 'مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام أونلاين')}
+                target="_blank" rel="noopener noreferrer"
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
+                الحجز يُفتح قريباً — سجّل اهتمامك
+                <ArrowLeft size={14} />
+              </a>
+            )}
 
             {/* الأمان */}
             <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:16, flexWrap:'wrap' }}>
@@ -1047,16 +1040,15 @@ export default function MasarElamiPage() {
         onClose={() => setModalOpen(false)}
         courseSlug="masar-elami"
         courseTitle="ماستركلاس الإعلام والأداء الإعلامي"
-        cohortIdOnsite={305}
-        cohortIdLive={306}
-        cohortStartAr={checkoutMode === 'onsite' ? 'الثلاثاء، 15 أيلول 2026' : 'الأربعاء، 16 أيلول 2026'}
-        cohortStartISOOnsite="2026-09-15"
-        cohortStartISOLive="2026-09-16"
-        cohortDays={checkoutMode === 'onsite' ? 'الأحد والثلاثاء' : 'الأربعاء والسبت'}
-        cohortTimeAr={checkoutMode === 'onsite' ? '6:00 مساءً' : '7:00 مساءً'}
-        cohortTrainer="رامي أبو جبارة، رنا العزام"
-        priceJOD={700}
-        priceUSD={1000}
+        cohortIdOnsite={cohortFor('onsite')?.id ?? 0}
+        cohortIdLive={cohortFor('live')?.id ?? 0}
+        cohortStartAr={modeCohort?.startAr ?? ''}
+        cohortDays={modeCohort?.days ?? ''}
+        cohortTimeAr={modeCohort?.timeAr ?? ''}
+        cohortTrainer={modeCohort?.trainer ?? 'رامي أبو جبارة، رنا العزام'}
+        cohorts={{ onsite: cohortFor('onsite'), live: cohortFor('live') }}
+        priceJOD={priceJOD}
+        priceUSD={priceUSD}
         initialMode={checkoutMode}
       />
     </div>

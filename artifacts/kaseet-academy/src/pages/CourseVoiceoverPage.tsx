@@ -36,7 +36,7 @@ const config: CoursePageLayoutProps = {
       label: 'حضوري',
       icon: 'map-pin',
       platform: 'استوديو كاسيت',
-      price: '218',
+      price: '216',
       currency: 'JOD',
       cohortFilter: 'onsite',
       badgeSeats: '10 مقاعد حضوري',

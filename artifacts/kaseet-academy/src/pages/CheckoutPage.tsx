@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { Info, ChevronRight, Lock, Check, ChevronDown, Tag, CheckCircle2, X, ShieldCheck, Loader2, Video, MapPin, CalendarDays, Clock, UserRound } from 'lucide-react';
 import KaseetLoader from '@/components/KaseetLoader';
+import LocalPrice from '@/components/LocalPrice';
 import './CheckoutPage.css';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
 
@@ -480,6 +481,7 @@ export default function CheckoutPage() {
                 <div>
                   <b>{dueTodayLabel}</b>
                   {!isLive && <small>≈ {payAmount}</small>}
+                  <small><LocalPrice jod={isLive ? null : nowJOD} usd={isLive ? effectiveTotalUSD : null} hideFor={['USD']} style={{ opacity: 1, fontSize: 12 }} /></small>
                 </div>
               </div>
 

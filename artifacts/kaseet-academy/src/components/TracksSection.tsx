@@ -278,23 +278,6 @@ export default function TracksSection() {
           {TRACKS.filter(track => track.route !== '/masterclass-khataba').map(track => <TrackCard key={track.id} track={track} />)}
         </div>
 
-        {/* Browse all button */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 40 }}>
-          <button style={{
-            height: 50, padding: '0 32px', borderRadius: 14,
-            fontFamily: 'Tajawal, sans-serif', fontWeight: 600, fontSize: 16,
-            color: 'rgba(252,251,251,0.60)',
-            background: 'transparent',
-            border: '1px solid rgba(255,255,255,0.16)',
-            cursor: 'pointer',
-            transition: 'color 250ms, border-color 250ms, background 250ms',
-          }}
-            onMouseEnter={e => Object.assign(e.currentTarget.style, { color: '#FFC107', borderColor: 'rgba(255,193,7,0.40)', background: 'rgba(255,255,255,0.04)' })}
-            onMouseLeave={e => Object.assign(e.currentTarget.style, { color: 'rgba(252,251,251,0.60)', borderColor: 'rgba(255,255,255,0.16)', background: 'transparent' })}
-          >
-            كل الماستركلاسات <ArrowLeft size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
-          </button>
-        </div>
       </div>
 
       <style>{`

@@ -3,7 +3,7 @@
  * غلاف رفيع — كل المنطق في CoursePageLayout
  */
 
-import { BookOpen, SlidersHorizontal, Star, Mic, Briefcase, Zap, Tv, Video, Award } from 'lucide-react';
+import { BookOpen, SlidersHorizontal, Star, Mic, Briefcase, Zap, FileText, Library, Award } from 'lucide-react';
 import { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
@@ -20,7 +20,7 @@ const config: CoursePageLayoutProps = {
   courseSlug: 'arabic-language',
   title: 'تمكين اللغة العربية وفنون التحرير اللغوي',
   categoryBadge: 'اللغة العربية',
-  description: 'ثماني جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير، وتنتج نصوصاً عربية سليمة وبليغة — بإشراف الإعلامية رنا العزام.',
+  description: 'جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير، وتنتج نصوصاً عربية سليمة وبليغة — بإشراف الإعلامية رنا العزام.',
   heroImage: heroCover,
   heroImagePosition: 'center 30%',
   showBackLink: false,
@@ -35,9 +35,9 @@ const config: CoursePageLayoutProps = {
       price: '150',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: '≤25 متدرّباً',
-      badgeMeetings: '8 جلسات',
-      badgeHours: '16 ساعة تدريبية',
+      badgeSeats: '10 مقاعد',
+      badgeMeetings: '6 جلسات',
+      badgeHours: '12 ساعة تدريبية',
       brochure: { href: '/brochures/arabic-language.pdf', label: 'تحميل البروشور', style: 'gold' },
       waPhone: '962771052222',
       waMessage: 'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (مباشر تفاعلي Online LIVE)',
@@ -50,9 +50,9 @@ const config: CoursePageLayoutProps = {
   ],
 
   shareTitle: 'تمكين اللغة العربية وفنون التحرير — كاسيت أكاديمي',
-  shareDescription: 'ثماني جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير مع رنا العزام',
+  shareDescription: 'جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير مع رنا العزام',
 
-  programDescription: 'دورة متكاملة تعالج اللغة العربية من جذورها: النحو والصرف والإملاء، مع فنون التحرير الأدبي والإعلامي المعاصر. ثماني جلسات مباشرة تحوّلك من كاتب صحيح إلى كاتب مؤثر — بإشراف الإعلامية رنا العزام.',
+  programDescription: 'دورة متكاملة تعالج اللغة العربية من جذورها: النحو والصرف والإملاء، مع فنون التحرير الأدبي والإعلامي المعاصر. جلسات مباشرة تحوّلك من كاتب صحيح إلى كاتب مؤثر — بإشراف الإعلامية رنا العزام.',
 
   advisors: [
     { name: 'ياقوت الخشاشنة', role: 'مستشارة التسجيل · مباشر تفاعلي (Online LIVE)', img: yaqoutImg, href: 'https://wa.me/962771052222' },
@@ -68,13 +68,13 @@ const config: CoursePageLayoutProps = {
   ],
 
   outcomes: [
-    { icon: <Tv size={22} strokeWidth={1.8} color={GOLD_INK} />,    title: 'تقرير صحفي ميداني متكامل',       text: 'إنتاج تقرير صحفي احترافي بمعايير غرف الأخبار، يُستخدم في المحفظة المهنية مباشرة.' },
-    { icon: <Video size={22} strokeWidth={1.8} color={GOLD_INK} />, title: 'تسجيل تقديمي أمام الكاميرا',    text: 'تسجيل أداء تقديمي مُقيَّم مباشرةً من المدربة — وثيقة مهنية تُبرز قدراتك الإعلامية.' },
-    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />, title: 'شهادة معتمدة رسمياً',            text: 'شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.' },
+    { icon: <FileText size={22} strokeWidth={1.8} color={GOLD_INK} />, title: 'نص عربي محرَّر جاهز للنشر',      text: 'مشروعك الختامي: نص إعلامي أو أدبي تحرّره وتدقّقه بنفسك، وتراجعه المدرّبة معك سطراً سطراً.' },
+    { icon: <Library size={22} strokeWidth={1.8} color={GOLD_INK} />,  title: 'حقيبة مرجعية للقواعد والإملاء', text: 'ملخّص عملي لقواعد النحو والإملاء والترقيم الأكثر استخداماً، ترجع إليه في عملك اليومي.' },
+    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />,    title: 'شهادة إتمام',                    text: 'شهادة إتمام من كاسيت أكاديمي بالشراكة مع تطبيق وجيز.' },
   ],
 
   graduationProject: {
-    intro: 'في الجلسة الثامنة يُنتج كل متدرّب مشروعه الختامي بإشراف مباشر من المدربة: <strong style="color:#18202F">تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع النهائي.</strong>',
+    intro: 'في الجلسة الأخيرة يُنتج كل متدرّب مشروعه الختامي بإشراف مباشر من المدربة: <strong style="color:#18202F">تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع النهائي.</strong>',
     sessions: [
       { num: '1', title: 'التحرير والمراجعة اللغوية', body: 'تطبيق شامل لمهارات التحرير والتدقيق على نصوص متنوعة مع تصويب فوري من المدربة.' },
       { num: '2', title: 'المشروع الختامي المتكامل', body: 'إنتاج نص عربي محرَّر ومدقَّق يجمع كل ما تعلّمته — وتقديمه لتقييم المدربة المباشر.' },
@@ -105,7 +105,7 @@ const config: CoursePageLayoutProps = {
   trainers: [
     {
       img: ranaImg, name: 'رنا العزام', title: 'إعلامية ومختصة تحرير لغوي ومدققة لغة',
-      bio: 'معدّة ومقدّمة برامج فضائية وإذاعية معتمدة. محررة ومدققة لغوية في مجمع اللغة العربية الأردني — المرجع اللغوي الأول في المنطقة. حاصلة على بكالوريوس اللغة العربية بتقدير جيد جداً من جامعة اليرموك والمركز الثاني عربياً لأفضل إنتاج إعلامي.',
+      bio: 'معدّة ومقدّمة برامج فضائية وإذاعية معتمدة. محررة ومدققة لغوية في مجمع اللغة العربية الأردني. حاصلة على بكالوريوس اللغة العربية بتقدير جيد جداً من جامعة اليرموك والمركز الثاني عربياً لأفضل إنتاج إعلامي.',
       badges: [
         { label: 'مجمع اللغة العربية — محررة', type: 'qual'    },
         { label: '+10 سنوات خبرة',             type: 'achieve' },
@@ -118,7 +118,7 @@ const config: CoursePageLayoutProps = {
 export default function CourseArabicLanguagePage() {
   usePageMeta({
     title: 'تمكين اللغة العربية وفنون التحرير اللغوي',
-    description: 'دورة 16 ساعة مباشر تفاعلي مع رنا العزام. إتقان النحو والصرف والإملاء وفنون التحرير. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
+    description: 'دورة أونلاين مباشرة مع رنا العزام. إتقان النحو والصرف والإملاء وفنون التحرير. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
   });
   const { pricing, notFound } = useCoursePricing('arabic-language');
   const [, navigate] = useLocation();
