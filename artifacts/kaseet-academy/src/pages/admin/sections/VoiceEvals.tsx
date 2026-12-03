@@ -117,7 +117,9 @@ export default function VoiceEvals() {
                   {r.category && <div style={{ fontSize: 11, color: 'var(--t4)', marginTop: 4 }}>{CATEGORY[r.category] ?? r.category}{r.country ? ` · ${r.country}` : ''}</div>}
                   {!r.hasAudio && (r.audioRef
                     ? (/^https?:\/\//.test(r.audioRef)
-                        ? <a href={r.audioRef} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--violet)' }}>🎧 استماع</a>
+                        ? <a href={r.audioRef} target="_blank" rel="noopener noreferrer" className="ka-btn ka-btn--ghost ka-btn--sm" style={{ color: 'var(--violet)', textDecoration: 'none' }}>
+                            {/drive\.google\.com/.test(r.audioRef) ? <>📁 افتح في الدرايف{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}</> : '🎧 استماع'}
+                          </a>
                         : <span className="num" style={{ fontSize: 11.5, color: 'var(--t4)' }}>{r.audioRef}</span>)
                     : '—')}
                 </td>

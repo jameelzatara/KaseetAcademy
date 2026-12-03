@@ -72,6 +72,12 @@ services:
         sync: false
       - key: SHEETS_WEBHOOK_TOKEN
         sync: false
+      # "سمّعنا صوتك" recordings → Google Drive folder via the Apps Script in
+      # scripts/google-apps-script/kaseet-voice-drive.gs. Unset = recordings stay in R2.
+      - key: VOICE_DRIVE_WEBHOOK_URL
+        sync: false
+      - key: VOICE_DRIVE_WEBHOOK_TOKEN
+        sync: false
       - key: S3_ENDPOINT
         sync: false
       - key: S3_BUCKET

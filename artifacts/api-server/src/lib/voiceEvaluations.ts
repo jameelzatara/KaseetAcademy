@@ -6,7 +6,11 @@
  * a 20% discount on the Voiceover Basics course (slug "voiceover", in person or
  * live). It is created inactive and goes live for 7 days when staff mark the
  * evaluation reviewed — i.e. when the coach's report is sent.
- * The audio itself lives in R2 under voice-evaluations/<uuid>.<ext>.
+ *
+ * The audio goes to the team's Google Drive folder through a small Apps Script
+ * (scripts/google-apps-script/kaseet-voice-drive.gs), named "<code> – <name> – <phone>".
+ * If Drive is not configured or fails, it is kept in R2 (voice-evaluations/<uuid>.<ext>)
+ * so no recording is ever lost.
  */
 import { randomInt, randomUUID } from "node:crypto";
 import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -90,6 +94,40 @@ export function parseMetaHeader(header: string | undefined): Submission | null {
 }
 
 // ── Storage ────────────────────────────────────────────────
+// VOICE_DRIVE_WEBHOOK_URL   = /exec URL of the "Kaseet voice → Drive" Apps Script web app
+// VOICE_DRIVE_WEBHOOK_TOKEN = shared secret printed by its showToken() function
+function driveConfig(): { url: string; token: string } | null {
+  const url = process.env.VOICE_DRIVE_WEBHOOK_URL?.trim();
+  const token = process.env.VOICE_DRIVE_WEBHOOK_TOKEN?.trim();
+  return url && token ? { url, token } : null;
+}
+
+export function voiceFileName(code: string, s: Pick<Submission, "name" | "phone">, ext: string): string {
+  return `${code} – ${s.name} – ${s.phone}.${ext}`;
+}
+
+/** Saves the recording in the evaluations Drive folder; returns its Drive link. */
+export async function uploadVoiceToDrive(
+  buf: Uint8Array, mime: string, fileName: string,
+): Promise<{ fileId: string; url: string }> {
+  const cfg = driveConfig();
+  if (!cfg) throw new Error("Drive upload not configured");
+  const resp = await fetch(cfg.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // Apps Script reads e.postData.contents
+    body: JSON.stringify({ token: cfg.token, fileName, mimeType: mime, audio: Buffer.from(buf).toString("base64") }),
+    redirect: "follow",
+    signal: AbortSignal.timeout(60_000),
+  });
+  const text = await resp.text();
+  let out: { ok?: boolean; fileId?: string; url?: string; error?: string } = {};
+  try { out = JSON.parse(text); } catch { /* HTML error page */ }
+  if (!resp.ok || !out.ok || !out.url || !out.fileId) {
+    throw new Error(`Drive upload failed: HTTP ${resp.status} ${out.error ?? text.slice(0, 120)}`);
+  }
+  return { fileId: out.fileId, url: out.url };
+}
+
 export async function storeVoiceAudio(buf: Uint8Array, mime: string, ext: string): Promise<string> {
   const { s3, bucket } = storage();
   const key = `voice-evaluations/${randomUUID()}.${ext}`;
@@ -117,16 +155,36 @@ export async function hasRecentSubmission(phone: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-/**
- * Creates the discount code (inactive) and the evaluation row in one transaction.
- * Retries with a fresh code on the (very unlikely) collision.
- */
-export async function createVoiceEvaluation(
-  s: Submission,
-  audio: { key: string; mime: string; bytes: number; durationSec: number },
-): Promise<{ id: number; code: string }> {
+/** A fresh code that no discount or evaluation uses yet (picked before the file is named). */
+export async function allocateVoiceCode(): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = newVoiceCode();
+    const { rows } = await pool.query(
+      `SELECT 1 FROM discount_codes WHERE code = $1
+       UNION ALL SELECT 1 FROM voice_evaluations WHERE code = $1 LIMIT 1`,
+      [code],
+    );
+    if (!rows.length) return code;
+  }
+  throw new Error("Could not allocate a unique voice code");
+}
+
+export interface StoredAudio {
+  driveUrl: string | null; // Google Drive link (primary)
+  key: string | null;      // R2 key (fallback when Drive is unavailable)
+  mime: string;
+  bytes: number;
+  durationSec: number;
+  note?: string | null;
+}
+
+/** Creates the discount code (inactive) and the evaluation row in one transaction. */
+export async function createVoiceEvaluation(
+  s: Submission,
+  code: string,
+  audio: StoredAudio,
+): Promise<{ id: number; code: string }> {
+  {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -138,25 +196,23 @@ export async function createVoiceEvaluation(
       const ev = await client.query(
         `INSERT INTO voice_evaluations
            (name, phone, status, code, country, category, level, goal, start_when, metrics,
-            duration_seconds, audio_key, audio_mime, audio_bytes, consent_at, discount_code_id, audio_ref)
-         VALUES ($1,$2,'pending',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW(),$14,$15) RETURNING id`,
+            duration_seconds, audio_key, audio_mime, audio_bytes, consent_at, discount_code_id, audio_ref, notes)
+         VALUES ($1,$2,'pending',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW(),$14,$15,$16) RETURNING id`,
         [
           s.name, s.phone, code, s.country ?? null, s.category, s.level ?? null, s.goal ?? null,
           s.when ?? null, s.metrics ? JSON.stringify(s.metrics) : null, audio.durationSec,
-          audio.key, audio.mime, audio.bytes, disc.rows[0].id, code,
+          audio.key, audio.mime, audio.bytes, disc.rows[0].id, audio.driveUrl ?? code, audio.note ?? null,
         ],
       );
       await client.query("COMMIT");
       return { id: ev.rows[0].id, code };
     } catch (err: unknown) {
       await client.query("ROLLBACK").catch(() => {});
-      if ((err as { code?: string }).code === "23505") continue; // unique violation → new code
       throw err;
     } finally {
       client.release();
     }
   }
-  throw new Error("Could not allocate a unique voice code");
 }
 
 /**

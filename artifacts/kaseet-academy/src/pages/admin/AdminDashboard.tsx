@@ -65,7 +65,7 @@ function Login() {
     <div className="ka-login">
       <form className="ka-login-card" onSubmit={submit}>
         <div className="ka-login-mark"><Lock size={24} /></div>
-        <h1 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 4px' }}>لوحة إدارة قصيت</h1>
+        <h1 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 4px' }}>لوحة إدارة كاسيت</h1>
         <p style={{ fontSize: 12.5, color: '#8893A7', margin: '0 0 22px' }}>دخول الفريق فقط</p>
         <div className="ka-login-tabs">
           <button type="button" className={tab === 'admin' ? 'on' : ''} onClick={() => { setTab('admin'); setErr(''); }}>المدير</button>
@@ -108,7 +108,7 @@ function Shell() {
       <aside className="ka-side">
         <div className="ka-side-brand">
           <div>
-            <b>أكاديمية قصيت</b>
+            <b>كاسيت أكاديمي</b>
             <small>لوحة الإدارة</small>
           </div>
         </div>

@@ -71,6 +71,49 @@ describe("POST /api/voice-evaluation", () => {
     expect(sqls).toContain("COMMIT");
   });
 
+  it("saves the recording in Google Drive as '<code> – <name> – <phone>' when Drive is configured", async () => {
+    process.env.VOICE_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/test/exec";
+    process.env.VOICE_DRIVE_WEBHOOK_TOKEN = "secret";
+    const fetchMock = vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ ok: true, fileId: "f1", url: "https://drive.google.com/file/d/f1/view" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const res = await post(webm(), meta());
+      expect(res.status).toBe(201);
+      const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(sent.token).toBe("secret");
+      expect(sent.mimeType).toBe("audio/webm");
+      expect(sent.fileName).toBe(`${res.body.code} – سارة خالد – 962791234567.webm`);
+      expect(Buffer.from(sent.audio, "base64").length).toBe(20_000);
+      expect(s3Send).not.toHaveBeenCalled(); // Drive is primary; R2 untouched
+      const ev = clientQuery.mock.calls.find((c) => String(c[0]).includes("INSERT INTO voice_evaluations"))!;
+      expect(ev[1]).toContain("https://drive.google.com/file/d/f1/view"); // audio_ref = Drive link
+      expect(ev[1][10]).toBeNull(); // no R2 key
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.VOICE_DRIVE_WEBHOOK_URL;
+      delete process.env.VOICE_DRIVE_WEBHOOK_TOKEN;
+    }
+  });
+
+  it("keeps the recording in R2 with a note when Drive fails", async () => {
+    process.env.VOICE_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/test/exec";
+    process.env.VOICE_DRIVE_WEBHOOK_TOKEN = "secret";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: false, error: "SERVER" }), { status: 200 })));
+    try {
+      const res = await post(webm(), meta());
+      expect(res.status).toBe(201);
+      expect(s3Send).toHaveBeenCalledTimes(1);
+      const ev = clientQuery.mock.calls.find((c) => String(c[0]).includes("INSERT INTO voice_evaluations"))!;
+      expect(ev[1][10]).toMatch(/^voice-evaluations\//);
+      expect(ev[1][15]).toMatch(/احتياطياً/);
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.VOICE_DRIVE_WEBHOOK_URL;
+      delete process.env.VOICE_DRIVE_WEBHOOK_TOKEN;
+    }
+  });
+
   it("rejects missing or invalid fields before storing anything", async () => {
     expect((await post(webm())).body.error).toBe("BAD_FIELDS");
     expect((await post(webm(), meta({ consent: false }))).body.error).toBe("BAD_FIELDS");

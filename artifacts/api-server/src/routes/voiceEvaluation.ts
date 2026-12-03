@@ -5,7 +5,8 @@
  * Header X-Voice-Meta: base64url(JSON) with name, phone, category, consent, ….
  *
  * The server checks the real file type from its first bytes, the length, and the
- * fields; stores the audio in R2; then writes ONE voice_evaluations row plus its
+ * fields; saves the audio in the team's Google Drive folder (R2 if Drive fails);
+ * then writes ONE voice_evaluations row plus its
  * single-use 20% Voiceover Basics code (inactive until the report is sent) and
  * returns that code. Nothing is stored if any check fails.
  */
@@ -13,8 +14,8 @@ import express, { Router } from "express";
 import { logger } from "../lib/logger.js";
 import {
   AUDIO_MAX_BYTES, AUDIO_MIN_BYTES, MAX_SECONDS, MIN_SECONDS, VOICE_DISCOUNT,
-  createVoiceEvaluation, hasRecentSubmission, parseMetaHeader, probeDuration,
-  sniffAudio, storeVoiceAudio,
+  allocateVoiceCode, createVoiceEvaluation, hasRecentSubmission, parseMetaHeader, probeDuration,
+  sniffAudio, storeVoiceAudio, uploadVoiceToDrive, voiceFileName, type StoredAudio,
 } from "../lib/voiceEvaluations.js";
 
 const router = Router();
@@ -82,11 +83,20 @@ router.post(
         fail(res, 409, "DUPLICATE", "وصلتنا عيّنة من هذا الرقم خلال الأسبوع، وتقريرك في الطريق. للاستفسار راسل ياقوت على واتساب.");
         return;
       }
-      const key = await storeVoiceAudio(body, kind.mime, kind.ext);
-      const { id, code } = await createVoiceEvaluation(meta, {
-        key, mime: kind.mime, bytes: body.length, durationSec: Math.round(seconds * 10) / 10,
-      });
-      logger.info({ id, code, bytes: body.length, mime: kind.mime }, "voice-evaluation submitted");
+      const code = await allocateVoiceCode();
+      const base = { mime: kind.mime, bytes: body.length, durationSec: Math.round(seconds * 10) / 10 };
+      let audio: StoredAudio;
+      try {
+        const drive = await uploadVoiceToDrive(body, kind.mime, voiceFileName(code, meta, kind.ext));
+        audio = { ...base, driveUrl: drive.url, key: null };
+      } catch (driveErr) {
+        // Never lose a recording: keep it in R2 and flag it for the team.
+        logger.warn({ err: driveErr, code }, "voice-evaluation: Drive upload failed, storing in R2");
+        audio = { ...base, driveUrl: null, key: await storeVoiceAudio(body, kind.mime, kind.ext),
+          note: "التسجيل محفوظ احتياطياً (تعذّر رفعه إلى الدرايف)" };
+      }
+      const { id } = await createVoiceEvaluation(meta, code, audio);
+      logger.info({ id, code, bytes: body.length, mime: kind.mime, drive: Boolean(audio.driveUrl) }, "voice-evaluation submitted");
       res.status(201).json({
         ok: true,
         code,
