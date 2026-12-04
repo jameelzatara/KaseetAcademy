@@ -1,7 +1,7 @@
 /** Section 7 — المشتركون. Admin only. */
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { api, COURSE_NAMES, ORDER_STATUS, fmtDate } from '../api';
+import { RefreshCw, Download } from 'lucide-react';
+import { api, COURSE_NAMES, ORDER_STATUS, fmtDate, money, downloadCsv } from '../api';
 import { Modal, StatusBadge, TableCard, useToast } from '../components';
 import type { Subscriber, SubscriberOrderRow } from '@workspace/admin-types';
 
@@ -45,12 +45,18 @@ export default function Subscribers() {
   return (
     <>
       <TableCard
-        title={<>المشتركون <span className="num" style={{ color: 'var(--t4)', fontSize: 13 }}>({filtered.length})</span></>}
+        title={<>الطلاب <span className="num" style={{ color: 'var(--t4)', fontSize: 13 }}>({filtered.length})</span></>}
         loading={loading}
-        empty={!loading && filtered.length === 0 && 'لا مشتركين مطابقين'}
+        empty={!loading && filtered.length === 0 && 'لا طلاب مطابقون'}
         actions={<>
           <input className="ka-search" placeholder="بحث بالاسم أو البريد أو الهاتف…" value={search} onChange={e => setSearch(e.target.value)} />
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
+          <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={!filtered.length} onClick={() => downloadCsv('kaseet-students.csv',
+            ['الاسم', 'البريد', 'الهاتف', 'الدولة', 'الدورات', 'عدد الطلبات', 'المدفوع (د.أ)', 'المدفوع ($)', 'آخر طلب'],
+            filtered.map(s => [`${s.firstName ?? ''} ${s.lastName ?? ''}`.trim(), s.email, s.phone, s.country,
+              s.courses.map(c => COURSE_NAMES[c] ?? c).join('، '), s.orderCount, s.totalPaidJOD, s.totalPaidUSD, fmtDate(s.lastOrderAt)]))}>
+            <Download size={13} /> تصدير Excel
+          </button>
         </>}
       >
         <table>
@@ -66,7 +72,7 @@ export default function Subscribers() {
                 <td>{s.country ?? '—'}</td>
                 <td><span className="ka-pills">{s.courses.map(c => <span key={c} className="ka-pill">{COURSE_NAMES[c] ?? c}</span>)}</span></td>
                 <td className="num">{s.orderCount}</td>
-                <td className="num" style={{ color: '#6FD79B', fontWeight: 700 }}>{s.totalPaidJOD.toLocaleString('ar-JO')} د.أ</td>
+                <td className="num" style={{ color: '#6FD79B', fontWeight: 700 }}>{money(s.totalPaidJOD, s.totalPaidUSD)}</td>
                 <td>{fmtDate(s.lastOrderAt)}</td>
               </tr>
             ))}
@@ -75,7 +81,7 @@ export default function Subscribers() {
       </TableCard>
 
       {open && (
-        <Modal title={`سجلّ ${`${open.firstName ?? ''} ${open.lastName ?? ''}`.trim() || 'المشترك'}`} onClose={() => setOpen(null)} width={640}>
+        <Modal title={`سجلّ ${`${open.firstName ?? ''} ${open.lastName ?? ''}`.trim() || 'الطالب'}`} onClose={() => setOpen(null)} width={640}>
           {histLoading ? <div className="ka-empty">جارٍ التحميل…</div>
             : hist.length === 0 ? <div className="ka-empty">لا طلبات</div>
             : (
@@ -89,7 +95,7 @@ export default function Subscribers() {
                         <tr key={o.id}>
                           <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{o.id}</td>
                           <td>{COURSE_NAMES[o.course_slug] ?? o.course_slug}</td>
-                          <td>{o.plan === 'full' ? 'كاملة' : 'عربون'}</td>
+                          <td>{o.plan === 'full' ? 'دفع كامل' : 'على أقساط'}</td>
                           <td className="num">{o.paid_jod} د.أ</td>
                           <td className="num">{Number(o.remaining_jod) > 0 ? `${o.remaining_jod} د.أ` : '—'}</td>
                           <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge></td>

@@ -284,14 +284,17 @@ export async function createOrderWithSeat(params: {
     // Insert relational installments
     for (const inst of params.installments) {
       await client.query(
-        `INSERT INTO installments (order_id, seq, amount_jod, method, paid_at)
-         VALUES ($1, $2, $3, $4, $5)`,
+        `INSERT INTO installments (order_id, seq, amount_jod, method, paid_at, amount_usd)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
         [
           params.orderId,
           inst.seq,
           inst.amountJOD,
           inst.method,
           inst.paidAt ? new Date(inst.paidAt) : null,
+          // Dollar-priced order: the instalment paid at checkout carries what Stripe charged.
+          params.totalJOD === 0 && params.totalUSD > 0 && inst.paidAt && inst.method === "stripe" && inst.seq === 1
+            ? params.chargedUsd : null,
         ],
       );
     }

@@ -6,6 +6,10 @@ import { Modal, Field, StatusBadge, ConfirmDialog, useToast } from '../component
 import { useAdminAuth } from '../context';
 import type { CohortSeat, Order, Course } from '@workspace/admin-types';
 import Courses from './Courses';
+import CohortRoster from './CohortRoster';
+
+type CohortTab = 'open' | 'running' | 'ended';
+const TAB_LABEL: Record<CohortTab, string> = { open: 'قادمة', running: 'جارية', ended: 'منتهية' };
 
 type OperationalCohort = CohortSeat & {
   courseSlug?: string;
@@ -18,7 +22,7 @@ type OperationalCohort = CohortSeat & {
   time24?: string | null;
   timeAr?: string | null;
   platform?: string;
-  status?: 'open' | 'running';
+  status?: CohortTab;
 };
 
 interface FormState {
@@ -72,6 +76,8 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
   const [editErr, setEditErr] = useState('');
   const [deleting, setDeleting] = useState<OperationalCohort | null>(null);
   const [showCourseManager, setShowCourseManager] = useState(false);
+  const [tab, setTab] = useState<CohortTab>('open');
+  const [courseF, setCourseF] = useState('');
 
   const load = () => {
     setLoading(true);
@@ -212,6 +218,14 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
     return placement(a) - placement(b) || (a.start ?? '').localeCompare(b.start ?? '');
   }), [seats]);
   const openMeta = open != null ? seats.find(c => c.cohortId === open) : null;
+  const tabOf = (s: OperationalCohort): CohortTab => s.status ?? 'open';
+  const counts = useMemo(() => {
+    const c: Record<CohortTab, number> = { open: 0, running: 0, ended: 0 };
+    for (const s of seats) if (!courseF || s.courseSlug === courseF) c[tabOf(s)]++;
+    return c;
+  }, [seats, courseF]);
+  const courseSlugs = useMemo(() => Array.from(new Set(seats.map(s => s.courseSlug).filter(Boolean))) as string[], [seats]);
+  const visibleSeats = orderedSeats.filter(s => tabOf(s) === tab && (!courseF || s.courseSlug === courseF));
 
   return (
     <>
@@ -249,9 +263,20 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
           <Courses onCoursesChanged={load} />
         </section>
       )}
+      <div className="ka-tabs" role="tablist" aria-label="حالة الدفعات">
+        {(['open', 'running', 'ended'] as const).map(t => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+            {TAB_LABEL[t]}<span className="num">{counts[t]}</span>
+          </button>
+        ))}
+        <select className="ka-inline-select" value={courseF} onChange={e => setCourseF(e.target.value)} aria-label="الدورة" style={{ marginInlineStart: 'auto' }}>
+          <option value="">كل الدورات</option>
+          {courseSlugs.map(slug => <option key={slug} value={slug}>{COURSE_NAMES[slug] ?? slug}</option>)}
+        </select>
+      </div>
       {loading ? <div className="ka-empty">جارٍ التحميل…</div> : (
         <div className="ka-grid-cards">
-          {orderedSeats.map(s => {
+          {visibleSeats.map(s => {
             const remaining = s.capacity - s.enrolled;
             const isSoldOut = remaining <= 0;
             const courseLabel = s.courseSlug ? (COURSE_NAMES[s.courseSlug] ?? s.courseSlug) : `دفعة #${s.cohortId}`;
@@ -262,13 +287,13 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
                     {courseLabel}
                     <span className="num" style={{ color: 'var(--t4)', fontSize: 12, marginInlineStart: 6 }}>#{s.cohortId}</span>
                   </h3>
-                  <StatusBadge tone={isSoldOut ? 'gray' : s.status === 'running' ? 'blue' : s.isOpen ? 'green' : 'gray'}>
-                    {isSoldOut ? 'نفدت المقاعد' : s.status === 'running' ? 'جارية' : s.isOpen ? 'مفتوح' : 'مغلق'}
+                  <StatusBadge tone={s.status === 'ended' ? 'gray' : s.status === 'running' ? 'blue' : isSoldOut ? 'gray' : s.isOpen ? 'green' : 'gray'}>
+                    {s.status === 'ended' ? 'انتهت' : s.status === 'running' ? 'جارية' : isSoldOut ? 'نفدت المقاعد' : s.isOpen ? 'التسجيل مفتوح' : 'التسجيل مغلق'}
                   </StatusBadge>
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--t3)', display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 14 }}>
-                  <span>{s.mode ? `${s.mode === 'onsite' ? 'حضوري' : 'مباشر'} · ${s.start ?? '—'}` : '—'}</span>
-                  <span>{s.level === 'advanced' ? 'المستوى المتقدم' : 'المستوى التأسيسي'}{s.trainer ? ` · ${s.trainer}` : ''}</span>
+                  <span>{s.mode ? `${s.mode === 'onsite' ? 'حضوري' : 'أونلاين'} · ${s.start ?? '—'}` : '—'}</span>
+                  <span>{s.level === 'advanced' ? 'متقدّم' : 'مبتدئ'}{s.trainer ? ` · ${s.trainer}` : ''}</span>
                   {s.days && <span>{s.days} · {s.timeAr ?? '—'}</span>}
                   <span>
                     السعة <b className="num" style={{ color: 'var(--t1)' }}>{s.capacity}</b> ·
@@ -284,7 +309,8 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
                     <Users size={13} /> الطلاب
                   </button>
                   <button className={`ka-toggle-btn${s.isOpen ? ' is-on' : ''}`} onClick={() => toggleOpen(s.cohortId, !s.isOpen)}>
-                    {s.isOpen ? <><Check size={13} style={{ marginInlineEnd: 4 }} /> التسجيل مفتوح</> : 'فتح التسجيل'}
+                    {/* The button names the action; the badge above shows the state. */}
+                    {s.isOpen ? 'إغلاق التسجيل' : <><Check size={13} style={{ marginInlineEnd: 4 }} /> فتح التسجيل</>}
                   </button>
                   <button className="ka-icon-btn" title="تعديل بيانات الدفعة" onClick={() => openEdit(s)}>
                     <Pencil size={14} />
@@ -296,37 +322,12 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
               </div>
             );
           })}
-          {seats.length === 0 && <div className="ka-empty">لا توجد دفعات</div>}
+          {visibleSeats.length === 0 && <div className="ka-empty">لا دفعات {TAB_LABEL[tab]}{courseF ? ' لهذه الدورة' : ''}</div>}
         </div>
       )}
 
       {open != null && (
-          <Modal title={`طلاب الدفعة #${open}${openMeta?.courseSlug ? ` — ${COURSE_NAMES[openMeta.courseSlug] ?? openMeta.courseSlug}` : ''}`} onClose={() => setOpen(null)} width={640}>
-          {ordersLoading ? <div className="ka-empty">جارٍ التحميل…</div>
-            : cohortOrders.length === 0 ? <div className="ka-empty">لا طلبات في هذه الدفعة</div>
-            : (
-              <div className="ka-table-wrap">
-                <table>
-                  <thead><tr><th>الطالب</th><th>الهاتف</th><th>الحالة</th><th>المتبقّي</th><th>التاريخ</th></tr></thead>
-                  <tbody>
-                    {cohortOrders.map(o => {
-                      const st = ORDER_STATUS[o.status] ?? { label: o.status, tone: 'gray' as const };
-                      const name = `${o.firstName ?? o.customer?.firstName ?? ''} ${o.lastName ?? o.customer?.lastName ?? ''}`.trim();
-                      return (
-                        <tr key={o.id}>
-                          <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{name || '—'}</td>
-                          <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{o.phone ?? o.customer?.phone ?? '—'}</td>
-                          <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge></td>
-                          <td className="num">{(o.remainingJOD ?? 0) > 0 ? `${o.remainingJOD} د.أ` : '—'}</td>
-                          <td>{fmtDate(o.createdAt)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-        </Modal>
+        <CohortRoster cohortId={open} courseSlug={openMeta?.courseSlug} onClose={() => setOpen(null)} />
       )}
 
       {modal && (
@@ -348,18 +349,18 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
 
             <Field label="المستوى">
               <select value={form.level} onChange={e => setForm(f => ({ ...f, level: e.target.value }))}>
-                <option value="beginner">مبتدئ لمتوسط</option>
+                <option value="beginner">مبتدئ</option>
                 <option value="advanced">متقدم</option>
               </select>
             </Field>
           </div>
 
           <div className="ka-grid2">
-            <Field label="النمط (حضوري / مباشر)">
+            <Field label="النمط (حضوري / أونلاين)">
               <select value={form.mode} onChange={e => setForm(f => ({ ...f, mode: e.target.value }))} disabled={!form.courseSlug}>
                 <option value="">-- اختر النمط --</option>
                 {selectedCourse?.onsiteEnabled && <option value="onsite">حضوري</option>}
-                {selectedCourse?.liveEnabled && <option value="live">مباشر تفاعلي (Online LIVE)</option>}
+                {selectedCourse?.liveEnabled && <option value="live">أونلاين (مباشر تفاعلي)</option>}
               </select>
             </Field>
 
@@ -393,7 +394,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
               <input value={form.timeAr} onChange={e => setForm(f => ({ ...f, timeAr: e.target.value }))} placeholder="6:00 - 8:00 مساءً" />
             </Field>
 
-            <Field label="التوقيت (24H لفرز الجدول)">
+            <Field label="التوقيت بصيغة 24 ساعة (لترتيب الجدول)">
               <input type="time" value={form.time24} onChange={e => setForm(f => ({ ...f, time24: e.target.value }))} />
             </Field>
           </div>

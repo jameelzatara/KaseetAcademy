@@ -135,6 +135,14 @@ export async function storeVoiceAudio(buf: Uint8Array, mime: string, ext: string
   return key;
 }
 
+/** Reads a recording kept in R2 (used to retry the Drive upload). */
+export async function readVoiceAudio(key: string): Promise<Uint8Array> {
+  const { s3, bucket } = storage();
+  const out = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  if (!out.Body) throw new Error("empty object");
+  return out.Body.transformToByteArray();
+}
+
 export async function signVoiceAudio(key: string, mime?: string | null): Promise<string> {
   const { s3, bucket } = storage();
   return getSignedUrl(

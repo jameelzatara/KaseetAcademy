@@ -124,7 +124,7 @@ export default function Discounts() {
       <TableCard
         title="أكواد الخصم"
         loading={loading}
-        empty={!loading && codes.length === 0 && 'لا أكواد بعد — أنشئي أول كود'}
+        empty={!loading && codes.length === 0 && 'لا أكواد بعد'}
         actions={<>
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
           <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => { setForm(emptyForm); setErr(''); setModal(true); }}><Plus size={14} /> كود جديد</button>
@@ -132,7 +132,7 @@ export default function Discounts() {
       >
         <table>
           <thead><tr>
-            <th>الكود</th><th>النوع</th><th>القيمة</th><th>ينطبق على</th><th>الاستخدام</th><th>الانتهاء</th><th>أنشأته</th><th>الحالة</th><th />
+            <th>الكود</th><th>النوع</th><th>القيمة</th><th>ينطبق على</th><th>الاستخدام</th><th>الانتهاء</th><th>أنشأه</th><th>الحالة</th><th />
           </tr></thead>
           <tbody>
             {codes.map(c => (
@@ -181,7 +181,7 @@ export default function Discounts() {
             </Field>
           </div>
           <div className="ka-grid2">
-            <Field label="القيمة" hint={!isAdmin ? 'حدّ المستشارة: نسبة حتى 20%' : undefined}>
+            <Field label="القيمة" hint={!isAdmin ? 'حدّ حسابات الفريق: نسبة حتى 20%' : undefined}>
               <input type="number" value={form.value} onChange={e => setForm(f => ({ ...f, value: e.target.value }))} placeholder="20" />
             </Field>
             <Field label="الحدّ الأقصى للاستخدام" hint={!isAdmin ? 'إلزامي حتى 100 استخدام' : 'اتركه فارغاً لعدم التحديد'}>

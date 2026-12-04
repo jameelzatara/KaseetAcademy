@@ -192,7 +192,7 @@ export interface OrderEmailData {
 }
 
 function modeLabel(mode: "onsite" | "live"): string {
-  return mode === "onsite" ? "حضوري — استوديو كاسيت" : "مباشر تفاعلي (Online LIVE)";
+  return mode === "onsite" ? "حضوري — استوديو كاسيت" : "أونلاين — مباشر تفاعلي";
 }
 
 type DetailRow = { label: string; value: string; ltr?: boolean };
@@ -231,12 +231,12 @@ function paymentDetails(data: OrderEmailData): {
     return {
       rows: [
         { label: "إجمالي البرنامج", value: usdText(total), ltr: true },
-        { label: "الدفعة المحصّلة الآن", value: usdText(data.chargedUSD), ltr: true },
+        { label: "المبلغ المدفوع الآن", value: usdText(data.chargedUSD), ltr: true },
         ...(isInstallment ? [{ label: "المتبقي", value: usdText(remaining), ltr: true }] : []),
       ],
-      status: isInstallment ? "تم تثبيت مقعدك بالدفعة الأولى" : "تم سداد البرنامج كاملاً",
+      status: isInstallment ? "تم تثبيت مقعدك بالقسط الأول" : "تم سداد البرنامج كاملاً",
       note: isInstallment
-        ? "هذه هي الدفعة الأولى ضمن خطة من ثلاث دفعات. ستتواصل معك مستشارتك لتنظيم الدفعات المتبقية خلال فترة البرنامج."
+        ? "هذا هو القسط الأول ضمن خطة من ثلاثة أقساط. سيتواصل معك فريقنا لتنظيم الأقساط المتبقية خلال فترة البرنامج."
         : "تم تأكيد سداد البرنامج كاملاً. نترقب انضمامك إلى الدفعة.",
     };
   }
@@ -248,9 +248,9 @@ function paymentDetails(data: OrderEmailData): {
       { label: "المدفوع الآن", value: jodText(data.paidJOD), ltr: true },
       ...(hasRemaining ? [{ label: "المتبقي", value: jodText(data.remainingJOD), ltr: true }] : []),
     ],
-    status: hasRemaining ? "تم تثبيت مقعدك بالدفعة الأولى" : "تم سداد البرنامج كاملاً",
+    status: hasRemaining ? "تم تثبيت مقعدك بالقسط الأول" : "تم سداد البرنامج كاملاً",
     note: hasRemaining
-      ? "هذه هي الدفعة الأولى ضمن خطة من ثلاث دفعات. ستتواصل معك مستشارتك لتنظيم الدفعات المتبقية خلال فترة البرنامج."
+      ? "هذا هو القسط الأول ضمن خطة من ثلاثة أقساط. سيتواصل معك فريقنا لتنظيم الأقساط المتبقية خلال فترة البرنامج."
       : "تم تأكيد سداد البرنامج كاملاً. نترقب انضمامك إلى الدفعة.",
   };
 }
@@ -280,10 +280,10 @@ function plainRows(rows: DetailRow[]): string {
 }
 
 function emailHtml(data: OrderEmailData, payment: ReturnType<typeof paymentDetails>): string {
-  const student = present(`${data.firstName} ${data.lastName}`.trim(), "متدرّبنا العزيز");
+  const student = present(`${data.firstName} ${data.lastName}`.trim(), "بك");
   const fxNotice = data.mode === "onsite" && data.totalJOD > 0
     ? `<p dir="rtl" style="margin:16px 0 0;color:#746f69;font-size:12px;line-height:1.8;text-align:right;direction:rtl">
-        يتم تحصيل الدفعة بالدولار الأمريكي بما يعادل <span dir="ltr" style="white-space:nowrap">${escapeHtml(usdText(data.chargedUSD))}</span>.
+        يتم تحصيل المبلغ بالدولار الأمريكي بما يعادل <span dir="ltr" style="white-space:nowrap">${escapeHtml(usdText(data.chargedUSD))}</span>.
         قد يضيف البنك المُصدر للبطاقة رسوماً للتحويل أو المعالجة.
       </p>`
     : "";
@@ -408,7 +408,7 @@ async function registrationSummaryPdf(data: OrderEmailData, payment: ReturnType<
   const pageWidth = 595.28;
   const side = 48;
   const contentWidth = pageWidth - side * 2;
-  const student = present(`${data.firstName} ${data.lastName}`.trim(), "متدرّبنا العزيز");
+  const student = present(`${data.firstName} ${data.lastName}`.trim(), "بك");
   const writeRight = (
     text: string,
     y: number,
@@ -491,7 +491,7 @@ export async function buildOrderConfirmationMessage(data: OrderEmailData): Promi
 
   const text = `كاسيت أكاديمي — تأكيد تسجيلك
 
-مرحباً ${present(`${data.firstName} ${data.lastName}`.trim(), "متدرّبنا العزيز")}،
+مرحباً ${present(`${data.firstName} ${data.lastName}`.trim(), "بك")}،
 تم تثبيت مقعدك في ${data.courseName}.
 رقم الطلب: ${data.orderId}
 

@@ -222,6 +222,44 @@ BEGIN
 END
 $do$;
 
+-- Dollar amount per instalment (JOD stays in amount_jod) and a "test order" flag.
+ALTER TABLE installments ADD COLUMN IF NOT EXISTS amount_usd NUMERIC;
+ALTER TABLE installments ADD COLUMN IF NOT EXISTS due_at DATE;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_test BOOLEAN NOT NULL DEFAULT FALSE;
+-- Backfill (only touches rows still NULL): manual USD payments recorded as "$X · ref" ...
+UPDATE installments SET amount_usd = substring(reference from '^[$]([0-9]+([.][0-9]+)?)')::numeric
+ WHERE amount_usd IS NULL AND paid_at IS NOT NULL AND method IN ('cash','bank_transfer')
+   AND reference ~ '^[$][0-9]';
+-- ... and the Stripe charge of dollar orders = what was charged minus those manual payments.
+UPDATE installments i SET amount_usd = GREATEST(o.charged_usd - COALESCE((
+    SELECT SUM(m.amount_usd) FROM installments m
+    WHERE m.order_id = o.id AND m.method IN ('cash','bank_transfer') AND m.paid_at IS NOT NULL), 0), 0)
+  FROM orders o
+ WHERE i.order_id = o.id AND i.amount_usd IS NULL AND i.seq = 1 AND i.method = 'stripe'
+   AND i.paid_at IS NOT NULL AND o.total_jod = 0 AND o.total_usd > 0;
+
+-- Paid on Stripe but no order appeared after 20s (logged by the success page).
+CREATE TABLE IF NOT EXISTS missed_webhooks (
+  session_id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE missed_webhooks ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ;
+
+-- One spelling for weekday and trainer names shown on the site and in the panel.
+UPDATE cohorts SET days_ar = replace(days_ar, 'الأثنين', 'الاثنين') WHERE days_ar LIKE '%الأثنين%';
+UPDATE cohorts SET trainer_name = 'عمر الدرابكة' WHERE trainer_name = 'عمر درابكة';
+
+-- Change log for orders: who changed status, payments, due dates, notes or the cohort.
+CREATE TABLE IF NOT EXISTS order_audit (
+  id         SERIAL PRIMARY KEY,
+  order_id   TEXT NOT NULL,
+  actor      TEXT NOT NULL,
+  action     TEXT NOT NULL,
+  details    JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS order_audit_order_idx ON order_audit (order_id, created_at DESC);
+
 -- Who changed which staff account, and how (never the password itself).
 CREATE TABLE IF NOT EXISTS staff_audit (
   id          SERIAL PRIMARY KEY,

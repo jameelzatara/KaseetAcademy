@@ -92,20 +92,26 @@ export async function notifyOrderCompleted(params: {
   phone: string;
   plan: "full" | "deposit";
   mode: "onsite" | "live";
+  cohortId?: number;
+  amountUSD?: number;
+  discountCode?: string | null;
 }): Promise<WhatsAppRecipientResult[]> {
-  const { orderId, courseName, firstName, lastName, phone, plan, mode } = params;
+  const { orderId, courseName, firstName, lastName, phone, plan, mode, cohortId, amountUSD, discountCode } = params;
 
   const planLabel = plan === "full" ? "دفع كامل" : "عربون";
-  const modeLabel = mode === "onsite" ? "حضوري" : "أونلاين LIVE";
+  const modeLabel = mode === "onsite" ? "حضوري" : "أونلاين";
 
   const text = [
-    "✅ طلب دفع جديد — كاسيت أكاديمي",
+    "✅ دفع جديد مستلم — كاسيت أكاديمي",
     `📋 رقم الطلب: ${orderId}`,
     `🎓 الدورة: ${courseName} (${modeLabel})`,
-    `👤 المتدرب: ${firstName} ${lastName}`.trim(),
+    cohortId ? `🗓 الدفعة: #${cohortId}` : null,
+    `👤 الطالب: ${firstName} ${lastName}`.trim(),
     `📞 الهاتف: ${phone}`,
+    amountUSD != null && amountUSD > 0 ? `💵 المبلغ المستلم: $${amountUSD}` : null,
     `💳 نوع الدفع: ${planLabel}`,
-  ].join("\n");
+    discountCode ? `🏷 كود الخصم: ${discountCode}` : null,
+  ].filter(Boolean).join("\n");
 
   return sendWhatsAppNotification(text);
 }

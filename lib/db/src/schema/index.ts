@@ -58,6 +58,7 @@ export const ordersTable = pgTable("orders", {
   notes:           text("notes"),
   consultantId:    integer("consultant_id"),          // referring consultant (nullable)
   discountCode:    text("discount_code"),             // applied discount code (nullable)
+  isTest:          boolean("is_test").notNull().default(false), // test order: kept out of every figure
   createdAt:       timestamp("created_at").defaultNow().notNull(),
   updatedAt:       timestamp("updated_at").defaultNow().notNull(),
 });
@@ -91,6 +92,7 @@ export const installmentsTable = pgTable("installments", {
   orderId:    text("order_id").references(() => ordersTable.id),
   seq:        integer("seq").notNull(),           // 1 | 2 | 3
   amountJod:  numeric("amount_jod").notNull(),
+  amountUsd:  numeric("amount_usd"),             // dollar-priced orders only
   method:     text("method"),                    // stripe | bank_transfer | cash
   paidAt:     timestamp("paid_at"),              // NULL = unpaid
   dueAt:      date("due_at"),

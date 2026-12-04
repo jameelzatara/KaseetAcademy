@@ -1,7 +1,7 @@
 /** Section 9 — التقييمات الصوتية («سمّعنا صوتك»). Staff. */
 import { useEffect, useState } from 'react';
 import { Plus, RefreshCw, Headphones } from 'lucide-react';
-import { api, waLink, fmtDate } from '../api';
+import { api, waLink, fmtDate, waHello, WA_SIGNATURE } from '../api';
 import { Modal, Field, TableCard, ConfirmDialog, useToast } from '../components';
 import type { VoiceEvaluation } from '@workspace/admin-types';
 
@@ -25,6 +25,17 @@ function codeState(r: VoiceEvaluation): { label: string; color: string } {
 
 const emptyForm = { name: '', phone: '', audioRef: '', reviewer: '', notes: '' };
 
+/**
+ * Early submissions stored "KS-VC-1234 · doc · email" in the audio field.
+ * Split it so the category shows in Arabic and the email sits under the name.
+ */
+function legacyRef(ref: string | null | undefined): { category?: string; email?: string } | null {
+  const m = /^KS-VC-\d+\s*·\s*([a-z]+)(?:\s*·\s*(\S+@\S+))?$/.exec(ref ?? '');
+  return m ? { category: m[1], email: m[2] } : null;
+}
+
+type Filter = 'all' | keyof typeof STATUS;
+
 export default function VoiceEvals() {
   const toast = useToast();
   const [rows, setRows] = useState<VoiceEvaluation[]>([]);
@@ -35,6 +46,17 @@ export default function VoiceEvals() {
   const [form, setForm] = useState(emptyForm);
   const [err, setErr] = useState('');
   const [audio, setAudio] = useState<Record<number, string>>({});
+  const [filter, setFilter] = useState<Filter>('all');
+  const count = (f: Filter) => (f === 'all' ? rows.length : rows.filter(r => r.status === f).length);
+  const shown = filter === 'all' ? rows : rows.filter(r => r.status === filter);
+
+  async function retryDrive(id: number) {
+    try {
+      const { url } = await api<{ url: string }>(`/admin/voice-evaluations/${id}/retry-drive`, { method: 'POST' });
+      toast('رُفع التسجيل إلى الدرايف ✅');
+      setRows(prev => prev.map(r => r.id === id ? { ...r, audioRef: url, driveFailed: false } : r));
+    } catch (e: any) { toast(e.message, 'err'); }
+  }
 
   async function listen(id: number) {
     try {
@@ -93,21 +115,31 @@ export default function VoiceEvals() {
           onCancel={() => setActivating(null)}
         />
       )}
+      <div className="ka-tabs" role="tablist" aria-label="حالة التقييمات">
+        {(['all', 'pending', 'reviewed', 'accepted', 'rejected'] as Filter[]).map(f => (
+          <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
+            {f === 'all' ? 'الكل' : STATUS[f]}<span className="num">{count(f)}</span>
+          </button>
+        ))}
+      </div>
       <TableCard
         title="التقييمات الصوتية"
         loading={loading}
-        empty={!loading && rows.length === 0 && 'لا طلبات تقييم بعد'}
+        empty={!loading && shown.length === 0 && (rows.length ? 'لا طلبات بهذه الحالة' : 'لا طلبات تقييم بعد')}
         actions={<>
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
           <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => { setForm(emptyForm); setErr(''); setModal(true); }}><Plus size={14} /> طلب جديد</button>
         </>}
       >
         <table>
-          <thead><tr><th>الاسم</th><th>الهاتف</th><th>الكود · خصم 20%</th><th>التسجيل</th><th>الحالة</th><th>المُراجِعة</th><th>ملاحظات</th><th>تاريخ الإرسال</th><th /></tr></thead>
+          <thead><tr><th>الاسم</th><th>الهاتف</th><th>الكود · خصم 20%</th><th>التسجيل</th><th>الحالة</th><th>المراجِع</th><th>ملاحظات</th><th>تاريخ الإرسال</th><th /></tr></thead>
           <tbody>
-            {rows.map(r => (
+            {shown.map(r => { const legacy = legacyRef(r.audioRef); return (
               <tr key={r.id}>
-                <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{r.name}</td>
+                <td style={{ color: 'var(--t1)', fontWeight: 700 }}>
+                  {r.name}
+                  {legacy?.email && <div style={{ fontSize: 11, color: 'var(--t4)', fontWeight: 400, direction: 'ltr', textAlign: 'right' }}>{legacy.email}</div>}
+                </td>
                 <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{r.phone}</td>
                 <td>
                   {r.code
@@ -125,8 +157,20 @@ export default function VoiceEvals() {
                             <Headphones size={13} /> استماع{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}
                           </button>)
                     : null}
+                  {r.hasAudio && r.driveFailed && (
+                    <div style={{ marginTop: 4 }}>
+                      <span style={{ fontSize: 11, color: 'var(--gold)' }}>⚠️ ليس في الدرايف</span>{' '}
+                      <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => retryDrive(r.id)}>رفع للدرايف</button>
+                    </div>
+                  )}
+                  {r.hasAudio && !r.driveFailed && r.audioRef && /drive\.google\.com/.test(r.audioRef) && (
+                    <a href={r.audioRef} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: 'var(--violet)', display: 'block', marginTop: 4 }}>📁 في الدرايف</a>
+                  )}
                   {r.category && <div style={{ fontSize: 11, color: 'var(--t4)', marginTop: 4 }}>{CATEGORY[r.category] ?? r.category}{r.country ? ` · ${r.country}` : ''}</div>}
-                  {!r.hasAudio && (r.audioRef
+                  {!r.hasAudio && legacy && (
+                    <span style={{ fontSize: 11.5, color: 'var(--t4)' }}>{legacy.category ? (CATEGORY[legacy.category] ?? legacy.category) : '—'}</span>
+                  )}
+                  {!r.hasAudio && !legacy && (r.audioRef
                     ? (/^https?:\/\//.test(r.audioRef)
                         ? <a href={r.audioRef} target="_blank" rel="noopener noreferrer" className="ka-btn ka-btn--ghost ka-btn--sm" style={{ color: 'var(--violet)', textDecoration: 'none' }}>
                             {/drive\.google\.com/.test(r.audioRef) ? <>📁 افتح في الدرايف{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}</> : '🎧 استماع'}
@@ -144,7 +188,7 @@ export default function VoiceEvals() {
                   </select>
                 </td>
                 <td>
-                  <input className="ka-inline-input" style={{ minWidth: 100 }} defaultValue={r.reviewer ?? ''} placeholder="المُراجِعة…"
+                  <input className="ka-inline-input" style={{ minWidth: 100 }} defaultValue={r.reviewer ?? ''} placeholder="المراجِع…"
                     onBlur={e => { if (e.target.value !== (r.reviewer ?? '')) update(r.id, { reviewer: e.target.value }); }} />
                 </td>
                 <td>
@@ -154,12 +198,12 @@ export default function VoiceEvals() {
                 <td>{fmtDate(r.submittedAt)}</td>
                 <td>
                   <a href={waLink(r.phone, r.code && r.discount?.active && r.discount.expiresAt
-                      ? `أهلاً ${r.name} 👋\nتقرير تقييمك الصوتي من كاسيت أكاديمي جاهز.\n\nكود خصمك: ${r.code}\nخصم 20% على دورة أساسيات التعليق الصوتي (حضوري أو أونلاين)، صالح حتى ${fmtDate(r.discount.expiresAt)} ولاستخدام واحد. اكتبه في خانة «عندك كود خصم؟» عند الدفع.`
-                      : `أهلاً ${r.name} 👋\nبخصوص طلب التقييم الصوتي في كاسيت أكاديمي —`)} target="_blank" rel="noopener noreferrer"
+                      ? `${waHello(r.name)}\nتقرير تقييمك الصوتي من كاسيت أكاديمي جاهز.\n\nكود خصمك: ${r.code}\nخصم 20% على دورة أساسيات التعليق الصوتي (حضوري أو أونلاين)، صالح حتى ${fmtDate(r.discount.expiresAt)} ولاستخدام واحد. يُكتب في خانة «عندك كود خصم؟» عند الدفع.${WA_SIGNATURE}`
+                      : `${waHello(r.name)}\nبخصوص طلب التقييم الصوتي في كاسيت أكاديمي —\n${WA_SIGNATURE}`)} target="_blank" rel="noopener noreferrer"
                     className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }}>💬</a>
                 </td>
               </tr>
-            ))}
+            ); })}
           </tbody>
         </table>
       </TableCard>
@@ -170,7 +214,7 @@ export default function VoiceEvals() {
           <Field label="الاسم"><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></Field>
           <Field label="الهاتف (مع رمز الدولة)"><input dir="ltr" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+9627XXXXXXXX" /></Field>
           <Field label="رابط أو مرجع التسجيل الصوتي"><input dir="ltr" value={form.audioRef} onChange={e => setForm(f => ({ ...f, audioRef: e.target.value }))} placeholder="https://…" /></Field>
-          <Field label="المُراجِعة"><input value={form.reviewer} onChange={e => setForm(f => ({ ...f, reviewer: e.target.value }))} /></Field>
+          <Field label="المراجِع"><input value={form.reviewer} onChange={e => setForm(f => ({ ...f, reviewer: e.target.value }))} /></Field>
           <Field label="ملاحظات"><textarea rows={3} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></Field>
           <div className="ka-form-actions">
             <button className="ka-btn ka-btn--violet" style={{ flex: 1, justifyContent: 'center' }} onClick={create}>✓ إضافة</button>

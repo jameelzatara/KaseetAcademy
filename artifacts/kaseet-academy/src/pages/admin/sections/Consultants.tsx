@@ -1,7 +1,7 @@
 /** Section 8 — المستشارون. Admin sees all + CRUD; consultant sees own stats only. */
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, RefreshCw, Power } from 'lucide-react';
-import { api, COURSE_NAMES, fmtDateTime } from '../api';
+import { api, COURSE_NAMES, fmtDateTime, money, countAr, ORDERS_AR } from '../api';
 import { Modal, Field, StatusBadge, KpiCard, TableCard, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
 import type { ConsultantPerformance, ConsultantAccount } from '@workspace/admin-types';
@@ -91,7 +91,7 @@ export default function Consultants() {
         </div>
         <div className="ka-kpis">
           <KpiCard label="طلبات عبر إحالاتك" value={me ? String(me.ordersAll) : '—'} sub={me ? `${me.orders30d} في آخر 30 يوماً` : undefined} loading={loading} />
-          <KpiCard label="إيرادات إحالاتك" gold value={me ? `${me.revenueJOD.toLocaleString('ar-JO')} د.أ` : '—'} loading={loading} />
+          <KpiCard label="إيرادات إحالاتك" gold value={me ? money(me.revenueJOD, me.revenueUSD) : '—'} loading={loading} />
           <KpiCard label="نسبة التحويل" value={me?.conversionRate != null ? `${me.conversionRate}%` : '—'} loading={loading} />
           <KpiCard label="أكثر دورة إحالةً" value={me?.topCourse ? (COURSE_NAMES[me.topCourse] ?? me.topCourse) : '—'} loading={loading} />
         </div>
@@ -121,7 +121,7 @@ export default function Consultants() {
       >
         <table>
           <thead><tr>
-            <th>الاسم</th><th>الدور</th><th>البريد</th><th>آخر دخول</th><th>الطلبات المُحالة</th><th>آخر 30 يوماً</th><th>الإيرادات</th><th>نسبة التحويل</th><th>أكثر دورة</th><th>الحالة</th><th />
+            <th>الاسم</th><th>الدور</th><th>البريد</th><th>آخر دخول</th><th>الإحالات</th><th>الحالة</th><th />
           </tr></thead>
           <tbody>
             {visible.map(r => (
@@ -130,11 +130,19 @@ export default function Consultants() {
                 <td><StatusBadge tone={roleOf(accounts.find(a => a.id === r.id)) === 'sound_engineer' ? 'gold' : roleOf(accounts.find(a => a.id === r.id)) === 'admin' ? 'violet' : 'blue'}>{ROLE_LABEL[roleOf(accounts.find(a => a.id === r.id))]}</StatusBadge></td>
                 <td style={{ direction: 'ltr', textAlign: 'right' }}>{email(r.id)}</td>
                 <td className="num">{fmtDateTime(accounts.find(a => a.id === r.id)?.lastLoginAt ?? null)}</td>
-                <td className="num">{r.ordersAll}</td>
-                <td className="num">{r.orders30d}</td>
-                <td className="num" style={{ color: '#6FD79B', fontWeight: 700 }}>{r.revenueJOD.toLocaleString('ar-JO')} د.أ</td>
-                <td className="num">{r.conversionRate != null ? `${r.conversionRate}%` : '—'}</td>
-                <td>{r.topCourse ? (COURSE_NAMES[r.topCourse] ?? r.topCourse) : '—'}</td>
+                {/* Referrals in one cell — most accounts have none, so no row of zeros. */}
+                <td>
+                  {r.ordersAll > 0 ? (
+                    <>
+                      <span className="num" style={{ color: 'var(--t1)', fontWeight: 700 }}>{countAr(r.ordersAll, ORDERS_AR)}</span>
+                      <span className="num" style={{ color: '#6FD79B', marginInlineStart: 6 }}>{money(r.revenueJOD, r.revenueUSD)}</span>
+                      <div style={{ fontSize: 11, color: 'var(--t4)' }}>
+                        آخر 30 يوماً: <span className="num">{r.orders30d}</span>
+                        {r.topCourse ? ` · ${COURSE_NAMES[r.topCourse] ?? r.topCourse}` : ''}
+                      </div>
+                    </>
+                  ) : '—'}
+                </td>
                 <td><StatusBadge tone={r.isActive ? 'green' : 'gray'}>{r.isActive ? 'فعّال' : 'معطَّل'}</StatusBadge></td>
                 <td style={{ whiteSpace: 'nowrap' }}>
                   <button className="ka-icon-btn" title="تعديل" onClick={() => {

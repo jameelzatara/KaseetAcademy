@@ -33,6 +33,21 @@ const emptyForm: FormState = {
   imageUrl: '', shortDescription: '', displayOrder: '0', isFeatured: false,
 };
 
+/** The voice masterclass charges its live (USD) price for both modes — see voiceMasterclassPlan on the server. */
+const USD_BOTH_MODES = new Set(['masar-soti']);
+
+/** "16 ساعة · 8 جلسات · 250 د.أ", and which details are still missing instead of "؟". */
+function ModeSummary({ hours, sessions, price }: { hours?: number | null; sessions?: number | null; price: string | null }) {
+  const parts = [hours != null ? `${hours} ساعة` : null, sessions != null ? `${sessions} جلسات` : null, price].filter(Boolean);
+  const missing = [hours == null && 'الساعات', sessions == null && 'عدد الجلسات', price == null && 'السعر'].filter(Boolean);
+  return (
+    <>
+      {parts.length > 0 && <b className="num" style={{ color: 'var(--t1)' }}>{parts.join(' · ')}</b>}
+      {missing.length > 0 && <span style={{ color: 'var(--gold)', fontSize: 11.5 }}>{parts.length ? ' · ' : ''}غير مُدخَل: {missing.join('، ')}</span>}
+    </>
+  );
+}
+
 export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () => void } = {}) {
   const { user } = useAdminAuth();
   const isAdmin = user?.role === 'admin';
@@ -159,7 +174,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
     if (next === 'active') {
       const onsiteOk = c.onsiteEnabled && c.onsiteHours && c.onsitePriceJOD;
       const liveOk = c.liveEnabled && c.liveHours && c.livePriceUSD;
-      if (!onsiteOk && !liveOk) { toast('أكملي بيانات نمط واحد على الأقل (ساعات وسعر) قبل التفعيل', 'err'); return; }
+      if (!onsiteOk && !liveOk) { toast('يجب إكمال بيانات نمط واحد على الأقل (ساعات وسعر) قبل التفعيل', 'err'); return; }
     }
     try {
       await api(`/admin/courses/${c.slug}`, { method: 'PUT', body: { status: next } });
@@ -183,7 +198,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
       await api(`/admin/courses/${c.slug}`, { method: 'PUT', body: { status: 'draft' } });
       setCourses(prev => prev.map(x => x.slug === c.slug ? { ...x, status: 'draft' } : x));
       onCoursesChanged?.();
-      toast('أُعيدت الدورة كمسوَّدة — فعّليها لتظهر على الموقع');
+      toast('أُعيدت الدورة كمسوَّدة — لن تظهر على الموقع حتى تُفعَّل');
     } catch (e: any) { toast(e.message, 'err'); }
   }
 
@@ -223,10 +238,13 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: 13, color: 'var(--t3)', marginBottom: 16 }}>
                 <span>حضوري: {c.onsiteEnabled
-                  ? <b style={{ color: 'var(--t1)' }}><span className="num">{c.onsiteHours ?? '؟'}</span> ساعة · <span className="num">{c.onsiteSessions ?? '؟'}</span> جلسات · <span className="num">{c.onsitePriceJOD ?? '؟'}</span> د.أ</b>
+                  ? <ModeSummary hours={c.onsiteHours} sessions={c.onsiteSessions}
+                      price={USD_BOTH_MODES.has(c.slug)
+                        ? (c.livePriceUSD != null ? `$${c.livePriceUSD} (نفس سعر الأونلاين)` : null)
+                        : (c.onsitePriceJOD != null ? `${c.onsitePriceJOD} د.أ` : null)} />
                   : <i style={{ color: 'var(--t4)' }}>غير متاح</i>}</span>
-                <span>مباشر: {c.liveEnabled
-                  ? <b style={{ color: 'var(--t1)' }}><span className="num">{c.liveHours ?? '؟'}</span> ساعة · <span className="num">{c.liveSessions ?? '؟'}</span> جلسات · <span className="num">${c.livePriceUSD ?? '؟'}</span></b>
+                <span>أونلاين: {c.liveEnabled
+                  ? <ModeSummary hours={c.liveHours} sessions={c.liveSessions} price={c.livePriceUSD != null ? `$${c.livePriceUSD}` : null} />
                   : <i style={{ color: 'var(--t4)' }}>غير متاح</i>}</span>
                 <span>السعة: <b className="num" style={{ color: 'var(--t1)' }}>{c.onsiteCapacity ?? c.liveCapacity ?? '—'}</b></span>
                 <span className="num" style={{ fontSize: 11, color: 'var(--t4)', direction: 'ltr', textAlign: 'right' }}>/{c.slug}</span>
@@ -252,7 +270,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
             </div>
           ))}
           {isAdmin && <button className="ka-add-card" onClick={openNew}>
-            <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(107,91,168,.16)', display: 'grid', placeContent: 'center' }}><Plus size={20} /></span>
+            <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center' }}><Plus size={20} /></span>
             <span style={{ fontSize: 13.5, fontWeight: 700 }}>دورة جديدة</span>
           </button>}
         </div>
@@ -261,7 +279,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
       {modal && (
         <Modal
           title={modal.mode === 'new' ? 'دورة جديدة' : `تعديل: ${modal.mode === 'edit' ? modal.course.nameAr : ''}`}
-          sub="املئي الحقول التسويقية فقط — الاسم التقني والرابط يتولّاهما النظام تلقائياً."
+          sub="تكفي الحقول التسويقية — الاسم التقني والرابط يتولّاهما النظام تلقائياً."
           onClose={() => setModal(null)}
         >
           {err && <div className="ka-form-err">{err}</div>}
@@ -288,7 +306,10 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
                 <Field label="الساعات"><input type="number" value={form.onsiteHours} onChange={e => setForm(f => ({ ...f, onsiteHours: e.target.value }))} placeholder="16" /></Field>
                 <Field label="عدد الجلسات"><input type="number" value={form.onsiteSessions} onChange={e => setForm(f => ({ ...f, onsiteSessions: e.target.value }))} placeholder="8" /></Field>
               </div>
-              <Field label="السعر (دينار أردني)" hint={priceDisabled ? 'السعر مقفل — التعديل للمدير فقط' : undefined}>
+              <Field label="السعر (دينار أردني)" hint={
+                USD_BOTH_MODES.has((modal as any)?.course?.slug ?? '')
+                  ? 'هذا الماستركلاس يُدفع بالدولار بسعر الأونلاين في النمطين — هذا الحقل لا يُستخدم.'
+                  : priceDisabled ? 'السعر مقفل — التعديل للمدير فقط' : undefined}>
                 <input type="number" value={form.onsitePrice} onChange={e => setForm(f => ({ ...f, onsitePrice: e.target.value }))} placeholder="250"
                   disabled={priceDisabled} />
               </Field>
@@ -296,7 +317,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
           </div>
 
           <div className="ka-mode-section">
-            <h4>النمط المباشر التفاعلي <StatusBadge tone="gold">اختياري</StatusBadge></h4>
+            <h4>نمط الأونلاين (مباشر تفاعلي) <StatusBadge tone="gold">اختياري</StatusBadge></h4>
             <div className="ka-checkbox-row">
               <input type="checkbox" id="liveEnabled" checked={form.liveEnabled} onChange={e => setForm(f => ({ ...f, liveEnabled: e.target.checked }))} />
               <label htmlFor="liveEnabled">هذه الدورة تُقدَّم مباشرةً تفاعلياً (أونلاين)</label>
@@ -350,7 +371,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
             <span>
               {(() => {
                 const status = computeStatus(form, modal.mode === 'edit' ? modal.course.status : undefined);
-                if (status === 'archived') return <>الدورة <b>مؤرشفة</b> — تعديل هذه البيانات لن يُعيدها للموقع؛ استخدمي زر «إلغاء الأرشفة» من القائمة.</>;
+                if (status === 'archived') return <>الدورة <b>مؤرشفة</b> — تعديل هذه البيانات لن يُعيدها للموقع؛ لإعادتها: زر «إلغاء الأرشفة» في القائمة.</>;
                 return status === 'active'
                   ? <>الدورة ستُحفَظ <b>فعّالة</b> — نمط واحد على الأقل مكتمل الساعات والسعر.</>
                   : <>الدورة ستُحفَظ كـ<b>مسوَّدة</b> ولن تظهر على الموقع حتى تُفعَّل — يلزم نمط واحد على الأقلّ بساعاته وسعره كاملَين.</>;

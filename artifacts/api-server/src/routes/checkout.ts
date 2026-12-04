@@ -21,6 +21,7 @@ import {
 } from "../lib/orderUtils.js";
 import type { CustomerInfo, InstallmentRecord } from "@workspace/db";
 import { logger } from "../lib/logger.js";
+import { normDaysAr, normTimeAr } from "../lib/cohortText.js";
 import { notifyOrderCompleted } from "../lib/whatsapp.js";
 import { sendOrderConfirmation } from "../lib/email.js";
 import {
@@ -592,10 +593,35 @@ export async function processWebhookEvent(
       const charge = event.data.object as import("stripe").Stripe.Charge;
       const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
       if (pi) {
-        await db
-          .update(ordersTable)
-          .set({ status: "refunded", updatedAt: new Date() })
-          .where(eq(ordersTable.paymentIntent, pi));
+        const full = charge.refunded === true || (charge.amount_refunded ?? 0) >= charge.amount;
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const { rows } = await client.query(
+            "SELECT id, status, cohort_id FROM orders WHERE payment_intent = $1 OR stripe_payment_id = $1 FOR UPDATE", [pi]);
+          for (const o of rows) {
+            if (o.status === "refunded") continue;
+            if (!full) {
+              // Partial refund: the student stays enrolled — leave a note for the team to review.
+              const note = `استرداد جزئي من Stripe: $${((charge.amount_refunded ?? 0) / 100).toFixed(2)} من $${(charge.amount / 100).toFixed(2)}`;
+              await client.query(
+                "UPDATE orders SET notes = concat_ws(chr(10), NULLIF(notes, ''), $2::text), updated_at = NOW() WHERE id = $1 AND position($2::text in COALESCE(notes, '')) = 0",
+                [o.id, note]);
+              continue;
+            }
+            await client.query("UPDATE orders SET status = 'refunded', updated_at = NOW() WHERE id = $1", [o.id]);
+            if (["deposit_paid", "partially_paid", "paid_full", "completed"].includes(o.status)) {
+              await client.query(
+                "UPDATE cohort_seats SET enrolled = GREATEST(enrolled - 1, 0), updated_at = NOW() WHERE cohort_id = $1", [o.cohort_id]);
+            }
+          }
+          await client.query("COMMIT");
+        } catch (e) {
+          await client.query("ROLLBACK");
+          throw e;
+        } finally {
+          client.release();
+        }
       }
     } else if (event.type === "charge.dispute.created") {
       const dispute = event.data.object as import("stripe").Stripe.Dispute;
@@ -765,6 +791,7 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
       phone:      meta.phone ?? "",
       plan,
       mode,
+      cohortId, amountUSD: chargedUsd, discountCode: meta.discountCode || null,
     }).catch((err) => logger.warn({ err }, "WhatsApp notification failed silently"));
 
     // ③ Email confirmation — fire-and-forget; failure must not block payment
@@ -834,9 +861,9 @@ router.get("/cohorts/seats", async (_req, res) => {
         trainer:     row.trainer_name,
         start:       row.start_date,
         end:         row.end_date,
-        days:        row.days_ar,
+        days:        normDaysAr(row.days_ar),
         time24:      row.time_24,
-        timeAr:      row.time_ar,
+        timeAr:      normTimeAr(row.time_ar),
         platform:    row.platform,
         status:      started ? "running" : "open",
       };
@@ -1261,6 +1288,7 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
       lastName:   meta.lastName ?? "",
       phone:      meta.phone ?? "",
       plan, mode,
+      cohortId, amountUSD: chargedUsd, discountCode: meta.discountCode || null,
     }).catch((err) => logger.warn({ err }, "WhatsApp notification failed silently"));
     sendOrderConfirmation({
       orderId,

@@ -233,7 +233,7 @@ export default function GraduationProjects() {
                 <td>{r.segments?.length ? r.segments.map(x => x.label).join('، ') : '—'}{r.durationSeconds ? ` · ${toMMSS(r.durationSeconds)}` : ''}</td>
                 <td>{r.category || '—'}</td>
                 <td><StatusBadge tone={r.published ? 'green' : 'gray'}>{r.published ? 'منشور' : 'مسودة'}</StatusBadge></td>
-                <td className="num">{new Date(r.createdAt).toLocaleDateString('ar-JO')}</td>
+                <td className="num">{new Date(r.createdAt).toLocaleDateString('ar-JO-u-nu-latn')}</td>
                 <td style={{ whiteSpace: 'nowrap' }}>
                   <button className="ka-icon-btn" title={r.published ? 'إخفاء' : 'نشر'} onClick={() => togglePublish(r)}>{r.published ? <EyeOff size={14} /> : <Eye size={14} />}</button>
                   <button className="ka-icon-btn" title="تعديل" onClick={() => openEditor(r)}><Pencil size={14} /></button>

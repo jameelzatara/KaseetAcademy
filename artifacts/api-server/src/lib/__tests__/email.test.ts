@@ -175,7 +175,7 @@ describe("buildOrderConfirmationMessage — Arabic registration receipt", () => 
     expect(message.html).toContain("&lt;script&gt;");
     expect(message.html).toContain("$750 USD");
     expect(message.html).toContain("$680 USD");
-    expect(message.text).toContain("ستتواصل معك مستشارتك");
+    expect(message.text).toContain("سيتواصل معك فريقنا");
   });
 
   it("marks Arabic and Latin PDF runs with explicit Unicode directions", () => {

@@ -1,10 +1,13 @@
 /** Admin dashboard root — login (dual role), sidebar shell, section routing. */
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
+import { api } from './api';
+import type { TodayResponse } from '@workspace/admin-types';
 import {
   LayoutDashboard, ShoppingCart, Wallet, Layers, BookOpen, Ticket,
-  Users, Handshake, Mic, Instagram, Settings as SettingsIcon, AudioLines, LogOut, Lock,
+  Users, Handshake, Mic, Instagram, Settings as SettingsIcon, AudioLines, LogOut,
 } from 'lucide-react';
 import './admin.css';
+import logo from '@assets/optimized/kaseet-logo-160.webp';
 import { AdminAuthProvider, useAdminAuth } from './context';
 import { ToastProvider } from './components';
 import Overview from './sections/Overview';
@@ -27,13 +30,13 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
-  { key: 'overview',    label: 'لوحة رئيسية',      sub: 'نظرة سريعة على الأداء',            icon: LayoutDashboard, adminOnly: true,  component: Overview },
-  { key: 'orders',      label: 'الطلبات',           sub: 'إدارة الطلبات والدفعات',           icon: ShoppingCart,                       component: Orders },
+  { key: 'overview',    label: 'الرئيسية',      sub: 'نظرة سريعة على الأداء ومهام اليوم',            icon: LayoutDashboard, adminOnly: true,  component: Overview },
+  { key: 'orders',      label: 'الطلبات',           sub: 'إدارة الطلبات والأقساط',           icon: ShoppingCart,                       component: Orders },
   { key: 'dues',        label: 'المستحقّات',        sub: 'المبالغ المتبقّية على الطلاب',     icon: Wallet,          adminOnly: true,  component: Dues },
   { key: 'cohorts',     label: 'الدفعات والمقاعد', sub: 'سعة الدفعات وحالة التسجيل',        icon: Layers,                             component: Cohorts },
   { key: 'courses',     label: 'إدارة الدورات',     sub: 'إضافة الدورات وتعديلها',           icon: BookOpen,                           component: Courses },
   { key: 'discounts',   label: 'أكواد الخصم',       sub: 'إنشاء الأكواد ومتابعة استخدامها',  icon: Ticket,                             component: Discounts },
-  { key: 'subscribers', label: 'المشتركون',         sub: 'قاعدة بيانات الطلاب',              icon: Users,           adminOnly: true,  component: Subscribers },
+  { key: 'subscribers', label: 'الطلاب',         sub: 'قاعدة بيانات الطلاب',              icon: Users,           adminOnly: true,  component: Subscribers },
   { key: 'consultants', label: 'الفريق والحسابات',  sub: 'حسابات الفريق والأداء والإحالات',                 icon: Handshake,                          component: Consultants },
   { key: 'voice',       label: 'التقييمات الصوتية', sub: 'طلبات «سمّعنا صوتك»',              icon: Mic,                                component: VoiceEvals },
   { key: 'graduation',  label: 'بنك الأصوات',   sub: 'إدارة الأصوات والتسجيلات',        icon: AudioLines,      roles: ['admin', 'sound_engineer'], component: () => <Redirect to="/voices/admin" /> },
@@ -64,8 +67,8 @@ function Login() {
   return (
     <div className="ka-login">
       <form className="ka-login-card" onSubmit={submit}>
-        <div className="ka-login-mark"><Lock size={24} /></div>
-        <h1 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 4px' }}>لوحة إدارة كاسيت</h1>
+        <img className="ka-login-mark" src={logo} alt="كاسيت أكاديمي" />
+        <h1 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 4px' }}>لوحة إدارة كاسيت أكاديمي</h1>
         <p style={{ fontSize: 12.5, color: '#8893A7', margin: '0 0 22px' }}>دخول الفريق فقط</p>
         <div className="ka-login-tabs">
           <button type="button" className={tab === 'admin' ? 'on' : ''} onClick={() => { setTab('admin'); setErr(''); }}>المدير</button>
@@ -103,24 +106,39 @@ function Shell() {
   const current = visible.find(s => s.key === active) ?? visible[0];
   const Active = current.component;
 
+  // Menu badges: what is waiting in each section (refreshed on every section change).
+  const [today, setToday] = useState<TodayResponse | null>(null);
+  useEffect(() => {
+    if (role === 'sound_engineer') return;
+    api<TodayResponse>('/admin/today').then(setToday).catch(() => {});
+  }, [active, role]);
+  const badge: Record<string, number> = {
+    voice: today?.voicePending ?? 0,
+    dues: (today?.overdue ?? 0) + (today?.dueToday ?? 0),
+    settings: today?.missedPayments ?? 0,
+  };
+
   return (
     <div className="ka-shell">
       <aside className="ka-side">
         <div className="ka-side-brand">
+          <img className="ka-side-logo" src={logo} alt="" />
           <div>
             <b>كاسيت أكاديمي</b>
             <small>لوحة الإدارة</small>
           </div>
         </div>
-        {user?.role === 'consultant' && <div className="ka-side-badge">حساب مستشار — {user.name}</div>}
+        {user?.role === 'consultant' && <div className="ka-side-badge">حساب الفريق — {user.name}</div>}
         {user?.role === 'sound_engineer' && <div className="ka-side-badge">مهندس الصوت — {user.name}</div>}
         <nav className="ka-nav">
           {visible.map(s => {
             const Icon = s.icon;
             return (
-              <button key={s.key} className={`ka-nav-item${s.key === current.key ? ' on' : ''}`} onClick={() => setActive(s.key)}>
+              <button key={s.key} className={`ka-nav-item${s.key === current.key ? ' on' : ''}`} onClick={() => setActive(s.key)}
+                title={s.label} aria-current={s.key === current.key ? 'page' : undefined}>
                 <Icon size={16} />
                 <span>{s.label}</span>
+                {badge[s.key] > 0 && <i className="ka-nav-badge" aria-label={`${badge[s.key]} بانتظارك`}>{badge[s.key]}</i>}
               </button>
             );
           })}
@@ -128,7 +146,7 @@ function Shell() {
         <div className="ka-side-foot">
           <button className="ka-logout" onClick={logout}>
             <LogOut size={15} />
-            <span>خروج — {user?.name}</span>
+            <span>خروج<span className="ka-hide-sm"> — {user?.name}</span></span>
           </button>
         </div>
       </aside>

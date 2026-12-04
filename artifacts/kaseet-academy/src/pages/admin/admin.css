@@ -1,7 +1,8 @@
 /* Kaseet Admin Dashboard — dark operational theme (per HTML prototype) */
 .ka-admin {
   --canvas:#1A2533; --card:#22303F; --cardhi:#2B3B4E; --side:#111925;
-  --gold:#FFC107; --goldink:#CE9E1B; --violet:#8B7BC8; --violetbtn:#6B5BA8; --vline:rgba(107,91,168,.35);
+  --gold:#FFC107; --goldink:#CE9E1B; /* Accent = the logo yellow (the --violet* names are kept so components need no change). */
+  --violet:#FFD54F; --violetbtn:#FFC107; --vline:rgba(255,193,7,.35); --ink:#18202F;
   --green:#1F9D57; --red:#C2453C;
   --t1:#FFFFFF; --t2:#C7D1DF; --t3:#9DA9BB; --t4:#8893A7;
   --line:rgba(255,255,255,.09);
@@ -18,14 +19,14 @@
 .ka-side-brand{padding:20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .ka-side-brand b{font-size:16px;font-weight:800;color:var(--gold)}
 .ka-side-brand small{display:block;font-size:10.5px;color:var(--t4);margin-top:1px}
-.ka-side-badge{margin:12px 14px 0;background:rgba(107,91,168,.12);border:1px solid var(--vline);color:var(--violet);font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;text-align:center}
+.ka-side-badge{margin:12px 14px 0;background:rgba(255,193,7,.12);border:1px solid var(--vline);color:var(--violet);font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;text-align:center}
 .ka-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
 .ka-nav-group{font-size:10.5px;color:var(--t4);font-weight:700;margin:14px 10px 6px;letter-spacing:.5px}
 .ka-nav-group:first-child{margin-top:2px}
 .ka-nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--t3);font-size:14px;font-weight:700;cursor:pointer;transition:.15s;background:none;border:0;width:100%;text-align:right;font-family:inherit}
 .ka-nav-item:hover{background:rgba(255,255,255,.05);color:var(--t1)}
-.ka-nav-item.on{background:rgba(107,91,168,.16);color:var(--violet)}
-.ka-nav-badge{margin-inline-start:auto;background:var(--violetbtn);color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;font-family:'Poppins'}
+.ka-nav-item.on{background:rgba(255,193,7,.16);color:var(--violet)}
+.ka-nav-badge{margin-inline-start:auto;background:var(--violetbtn);color:var(--ink);font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;font-family:'Poppins'}
 .ka-side-foot{padding:14px;border-top:1px solid var(--line)}
 .ka-logout{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:var(--t4);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:8px}
 .ka-logout:hover{color:var(--red)}
@@ -37,9 +38,10 @@
 
 /* Buttons */
 .ka-btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:.18s;white-space:nowrap}
-.ka-btn--violet{background:var(--violetbtn);color:#fff}
+.ka-btn--violet{background:var(--violetbtn);color:var(--ink)}
 .ka-btn--violet:hover{filter:brightness(1.12)}
-.ka-btn--gold{background:var(--gold);color:#1A1206}
+.ka-btn--gold{background:transparent;color:var(--gold);border-color:rgba(255,193,7,.55)}
+.ka-btn--gold:hover{background:rgba(255,193,7,.08)}
 .ka-btn--ghost{background:rgba(255,255,255,.05);color:var(--t1);border-color:var(--line)}
 .ka-btn--ghost:hover{border-color:var(--vline)}
 .ka-btn--danger{background:rgba(194,69,60,.14);color:#F0918A;border-color:rgba(194,69,60,.4)}
@@ -50,7 +52,7 @@
 .ka-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
 .ka-badge--green{background:rgba(31,157,87,.16);color:#6FD79B}
 .ka-badge--gray{background:rgba(122,140,163,.16);color:var(--t4)}
-.ka-badge--violet{background:rgba(107,91,168,.18);color:var(--violet)}
+.ka-badge--violet{background:rgba(255,255,255,.08);color:var(--t2)}
 .ka-badge--gold{background:rgba(255,193,7,.14);color:var(--goldink)}
 .ka-badge--red{background:rgba(194,69,60,.16);color:#F0918A}
 .ka-badge--blue{background:rgba(59,130,246,.16);color:#7FB2F7}
@@ -74,17 +76,17 @@
 .ka-card:hover{border-color:var(--vline);background:var(--cardhi)}
 .ka-card.is-advanced{border-color:var(--vline)}
 .ka-card.is-draft{opacity:.72}
-.ka-add-card{border:1.5px dashed var(--vline);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;cursor:pointer;color:var(--violet);transition:.2s;background:rgba(107,91,168,.04)}
-.ka-add-card:hover{background:rgba(107,91,168,.09);border-color:var(--violet)}
+.ka-add-card{border:1.5px dashed var(--vline);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;cursor:pointer;color:var(--violet);transition:.2s;background:rgba(255,193,7,.04)}
+.ka-add-card:hover{background:rgba(255,193,7,.09);border-color:var(--violet)}
 .ka-table-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ka-table-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ka-table-wrap{overflow-x:auto}
 .ka-admin table{width:100%;border-collapse:collapse;font-size:13px}
-.ka-admin thead th{background:var(--side);color:var(--violet);padding:11px 14px;text-align:right;font-weight:700;font-size:11.5px;white-space:nowrap}
+.ka-admin thead th{background:var(--side);color:var(--t3);padding:11px 14px;text-align:right;font-weight:700;font-size:11.5px;white-space:nowrap}
 .ka-admin tbody td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--t2);white-space:nowrap;vertical-align:middle}
 .ka-admin tbody tr:hover td{background:var(--cardhi)}
 .ka-admin tbody tr.clickable{cursor:pointer}
-.ka-code-chip{font-family:'Poppins';font-weight:700;background:rgba(107,91,168,.16);color:var(--violet);padding:5px 12px;border-radius:8px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:0}
+.ka-code-chip{font-family:'Poppins';font-weight:700;background:rgba(255,193,7,.16);color:var(--violet);padding:5px 12px;border-radius:8px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:0}
 .ka-usage-bar{width:70px;height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-inline-end:8px}
 .ka-usage-bar i{display:block;height:100%;background:var(--violetbtn)}
 .ka-icon-btn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;width:30px;height:30px;display:grid;place-content:center;cursor:pointer;color:var(--t3)}
@@ -108,7 +110,7 @@
 .ka-checkbox-row label{font-size:13.5px;color:var(--t2);cursor:pointer}
 .ka-mode-section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .ka-mode-section h4{font-size:13px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.ka-hint-box{background:rgba(107,91,168,.08);border:1px solid var(--vline);border-radius:12px;padding:13px 16px;font-size:12.5px;color:var(--t3);margin-bottom:18px;display:flex;gap:10px;line-height:1.7}
+.ka-hint-box{background:rgba(255,193,7,.08);border:1px solid var(--vline);border-radius:12px;padding:13px 16px;font-size:12.5px;color:var(--t3);margin-bottom:18px;display:flex;gap:10px;line-height:1.7}
 .ka-toggle-btn{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--t3);cursor:pointer;font-family:inherit}
 .ka-toggle-btn.is-on{color:#6FD79B;border-color:rgba(31,157,87,.35)}
 
@@ -127,12 +129,22 @@
 .ka-toast.err{border-color:rgba(194,69,60,.5)}
 
 /* Login */
-.ka-login{position:fixed;inset:0;background:#1A2533;z-index:80;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(ellipse 60% 50% at 30% 20%,rgba(107,91,168,.14),transparent 70%);direction:rtl;font-family:'Tajawal','Cairo',Arial,sans-serif}
-.ka-login-card{width:min(390px,90vw);background:#22303F;border:1px solid rgba(107,91,168,.35);border-radius:20px;padding:38px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);color:#fff}
-.ka-login-mark{width:52px;height:52px;border-radius:14px;background:#FFC107;color:#1A1206;display:grid;place-content:center;margin:0 auto 18px}
+.ka-login{position:fixed;inset:0;background:#1A2533;z-index:80;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(ellipse 60% 50% at 30% 20%,rgba(255,193,7,.14),transparent 70%);direction:rtl;font-family:'Tajawal','Cairo',Arial,sans-serif}
+.ka-login-card{width:min(390px,90vw);background:#22303F;border:1px solid rgba(255,193,7,.35);border-radius:20px;padding:38px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);color:#fff}
+.ka-login-mark{display:block;height:64px;width:auto;margin:0 auto 14px}
+.ka-side-logo{height:38px;width:auto;display:block}
 .ka-login-tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:11px;padding:5px;margin-bottom:20px}
 .ka-login-tabs button{flex:1;padding:9px 0;border:0;border-radius:8px;background:transparent;color:#9DA9BB;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.ka-login-tabs button.on{background:#6B5BA8;color:#fff}
+.ka-login-tabs button.on{background:#FFC107;color:#18202F}
+.ka-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ka-tabs [role=tab]{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--t3);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ka-tabs [role=tab][aria-selected=true]{background:rgba(255,193,7,.18);border-color:var(--vline);color:var(--violet)}
+.ka-tabs [role=tab] .num{opacity:.7;margin-inline-start:4px}
+.ka-tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:18px}
+.ka-task{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);color:var(--t2,var(--t1));font-family:inherit;font-size:13px;text-align:right;cursor:pointer}
+.ka-task:hover{border-color:var(--vline)}
+.ka-task b{font-size:20px;font-family:'Poppins';color:var(--gold)}
+.ka-task.ok b{color:#6FD79B}
 
 .ka-empty{padding:36px 20px;text-align:center;color:var(--t4);font-size:13.5px}
 .ka-expand-panel{background:rgba(255,255,255,.02);border-top:1px solid var(--line);padding:16px 20px}
@@ -140,6 +152,7 @@
 .ka-detail-grid .dl{font-size:11.5px;color:var(--t4)}
 .ka-detail-grid .dv{font-size:13.5px;color:var(--t1);font-weight:600}
 .ka-pills{display:flex;flex-wrap:wrap;gap:5px}
-.ka-pill{background:rgba(107,91,168,.14);color:var(--violet);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
+.ka-pill{background:rgba(255,193,7,.14);color:var(--violet);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
 
-@media(max-width:900px){.ka-shell{grid-template-columns:64px 1fr}.ka-nav-item span,.ka-nav-group,.ka-side-badge,.ka-side-brand div:last-child,.ka-logout span{display:none}.ka-grid-cards{grid-template-columns:1fr}.ka-grid2{grid-template-columns:1fr}}
+/* Phones/tablets: the menu becomes a scrollable bar on top, every item keeps its name. */
+@media(max-width:900px){.ka-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.ka-side{flex-direction:row;align-items:stretch;overflow:visible;border-inline-end:0;border-bottom:1px solid var(--line)}.ka-side-brand,.ka-side-badge,.ka-nav-group,.ka-hide-sm{display:none}.ka-nav{flex:1;flex-direction:row;overflow-x:auto;padding:6px 8px;gap:4px;scrollbar-width:none}.ka-nav::-webkit-scrollbar{display:none}.ka-nav-item{flex:0 0 auto;width:auto;flex-direction:column;gap:3px;padding:7px 10px;font-size:11px;white-space:nowrap;position:relative}.ka-nav-badge{position:absolute;top:2px;inset-inline-end:2px;margin:0;padding:0 5px;font-size:9.5px}.ka-side-foot{padding:6px;border-top:0;border-inline-start:1px solid var(--line);display:flex}.ka-logout{flex-direction:column;justify-content:center;gap:3px;font-size:11px;padding:6px}.ka-topbar{padding:12px 16px}.ka-content{padding:16px 14px 60px}.ka-grid-cards{grid-template-columns:1fr}.ka-grid2{grid-template-columns:1fr}}

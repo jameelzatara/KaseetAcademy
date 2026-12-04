@@ -170,7 +170,7 @@ describe("notifyOrderCompleted", () => {
 
     const [url] = mockFetch.mock.calls[0] as [string];
     const text = new URL(url).searchParams.get("text") ?? "";
-    expect(text).toContain("أونلاين LIVE");
+    expect(text).toContain("أونلاين");
   });
 
   it("labels plan=full correctly as دفع كامل", async () => {

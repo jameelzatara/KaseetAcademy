@@ -65,7 +65,7 @@ export default function InstagramLeads() {
       <TableCard
         title="حملات إنستغرام"
         loading={loading}
-        empty={!loading && rows.length === 0 && 'لا حملات بعد — أضيفي أول حملة'}
+        empty={!loading && rows.length === 0 && 'لا حملات بعد'}
         actions={<>
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
           <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => { setForm(emptyForm); setErr(''); setModal({ mode: 'new' }); }}><Plus size={14} /> حملة جديدة</button>

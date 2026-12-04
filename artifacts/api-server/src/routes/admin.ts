@@ -6,6 +6,37 @@ import { eq, desc, sql, and, gt, lt, gte } from "drizzle-orm";
 import { notifyOrderCompleted } from "../lib/whatsapp.js";
 import { sendOrderConfirmation, sendOrderConfirmationForStoredOrder } from "../lib/email.js";
 import { requireAdmin, requireStaff, ownerSessionKey } from "../middlewares/adminAuth.js";
+import { normDaysAr, normTimeAr } from "../lib/cohortText.js";
+import type { Request } from "express";
+
+/** Who made a change: the staff member's name, or "المدير" for the owner session. */
+function actorOf(req: Request): string {
+  return req.session?.consultantName ?? "المدير";
+}
+
+/**
+ * Adds one line to the order's change log. Called after the change is committed,
+ * and never throws — a logging failure must not undo or block the change itself.
+ */
+async function logOrder(orderId: string, actor: string, action: string, details: Record<string, unknown> = {}) {
+  try {
+    await pool.query(
+      "INSERT INTO order_audit (order_id, actor, action, details) VALUES ($1, $2, $3, $4::jsonb)",
+      [orderId, actor, action, JSON.stringify(details)]);
+  } catch (err) {
+    console.error("order_audit insert failed", err);
+  }
+}
+
+/** Consultants may only touch orders they referred. Returns false (and answers) when not allowed. */
+async function canTouchOrder(req: Request, res: import("express").Response, orderId: string): Promise<boolean> {
+  const { rows: [o] } = await pool.query("SELECT consultant_id FROM orders WHERE id = $1", [orderId]);
+  if (!o) { res.status(404).json({ error: "الطلب غير موجود" }); return false; }
+  if (!req.session?.isAdmin && Number(o.consultant_id) !== Number(req.session?.consultantId)) {
+    res.status(403).json({ error: "غير مصرّح" }); return false;
+  }
+  return true;
+}
 import { isLoginLocked, recordLoginFailure, clearLoginFailures, LOCKED_MESSAGE } from "../middlewares/loginLimiter.js";
 import { fetchAndStoreRates, getLatestRates } from "../lib/ratesFetcher.js";
 
@@ -51,116 +82,140 @@ router.post("/logout", (req, res) => {
 
 // ── GET /admin/kpi ─────────────────────────────────────────
 // 5 indicators per spec §09-1
-router.get("/kpi", requireAdmin, async (req, res) => {
+router.get("/kpi", requireAdmin, async (_req, res) => {
   try {
-    // 1. Revenue collected this month (SUM of paid installments this month)
-    const revThisMonth = await pool.query(`
-      SELECT COALESCE(SUM(i.amount_jod), 0) AS total
-      FROM installments i
-      WHERE i.paid_at IS NOT NULL
-        AND date_trunc('month', i.paid_at) = date_trunc('month', NOW())
-    `);
-    // Last month for delta
-    const revLastMonth = await pool.query(`
-      SELECT COALESCE(SUM(i.amount_jod), 0) AS total
-      FROM installments i
-      WHERE i.paid_at IS NOT NULL
-        AND date_trunc('month', i.paid_at) = date_trunc('month', NOW() - INTERVAL '1 month')
-    `);
-    const revThis = parseFloat(revThisMonth.rows[0].total);
-    const revLast = parseFloat(revLastMonth.rows[0].total);
-    const revDelta = revLast > 0 ? Math.round(((revThis - revLast) / revLast) * 100) : null;
+    // Real orders only: no tests, no refunded/cancelled money.
+    const REAL = `o.is_test = false AND o.status NOT IN ('pending','cancelled','refunded','overbooked')`;
 
-    // 2. Total outstanding dues (remaining_jod on active orders)
+    // 1. Money received this month and last month, per currency (paid instalments).
+    const rev = await pool.query(`
+      SELECT
+        COALESCE(SUM(i.amount_jod) FILTER (WHERE date_trunc('month', i.paid_at) = date_trunc('month', NOW())), 0) AS jod_this,
+        COALESCE(SUM(i.amount_jod) FILTER (WHERE date_trunc('month', i.paid_at) = date_trunc('month', NOW() - INTERVAL '1 month')), 0) AS jod_last,
+        COALESCE(SUM(i.amount_usd) FILTER (WHERE date_trunc('month', i.paid_at) = date_trunc('month', NOW())), 0) AS usd_this,
+        COALESCE(SUM(i.amount_usd) FILTER (WHERE date_trunc('month', i.paid_at) = date_trunc('month', NOW() - INTERVAL '1 month')), 0) AS usd_last
+      FROM installments i JOIN orders o ON o.id = i.order_id
+      WHERE i.paid_at IS NOT NULL AND ${REAL}
+    `);
+    const r0 = rev.rows[0];
+    const revThis = parseFloat(r0.jod_this), revLast = parseFloat(r0.jod_last);
+    const usdThis = parseFloat(r0.usd_this), usdLast = parseFloat(r0.usd_last);
+    // Delta on a JOD-equivalent total (USD × 0.709) so a dollar month isn't shown as a drop.
+    const eqThis = revThis + usdThis * 0.709, eqLast = revLast + usdLast * 0.709;
+    const revDelta = eqLast > 0 ? Math.round(((eqThis - eqLast) / eqLast) * 100) : null;
+
+    // 2. Money still owed — same rule as the Dues list, both currencies, plus how many are overdue
+    //    (past their due date, or 30+ days old when no due date was set).
     const dues = await pool.query(`
-      SELECT COALESCE(SUM(remaining_jod), 0) AS total, COUNT(*) AS count
-      FROM orders
-      WHERE status IN ('deposit_paid','partially_paid')
-        AND remaining_jod > 0
+      SELECT
+        COALESCE(SUM(o.remaining_jod) FILTER (WHERE o.remaining_jod > 0), 0) AS total_jod,
+        COALESCE(SUM(GREATEST(o.total_usd - o.charged_usd, 0)) FILTER (WHERE o.total_jod = 0 AND o.total_usd > 0), 0) AS total_usd,
+        COUNT(*) AS count,
+        COUNT(*) FILTER (WHERE COALESCE(
+          (SELECT MIN(i.due_at) FROM installments i WHERE i.order_id = o.id AND i.paid_at IS NULL),
+          (o.created_at + INTERVAL '30 days')::date) < CURRENT_DATE) AS overdue
+      FROM orders o
+      WHERE o.is_test = false AND o.status IN ('deposit_paid','partially_paid')
+        AND (o.remaining_jod > 0 OR (o.total_jod = 0 AND o.total_usd > o.charged_usd))
     `);
 
-    // 3. Seats available in cohorts starting within 14 days
+    // 3. Open seats in active cohorts that start within the next 14 days.
     const upcomingSeats = await pool.query(`
-      SELECT cs.cohort_id,
-             cs.capacity - cs.enrolled AS available
-      FROM cohort_seats cs
-      WHERE cs.is_open = true
-        AND cs.capacity > cs.enrolled
+      SELECT cs.cohort_id, cs.capacity - cs.enrolled AS available
+      FROM cohort_seats cs JOIN cohorts c ON c.id = cs.cohort_id
+      WHERE cs.is_open = true AND c.is_active = true AND cs.capacity > cs.enrolled
+        AND c.start_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 14
     `);
-    // We'd need to cross-reference with cohorts.json for dates —
-    // return raw seat rows and let frontend merge with static data
     const seatRows: { cohortId: number; available: number }[] =
-      upcomingSeats.rows.map((r: any) => ({
-        cohortId: Number(r.cohort_id),
-        available: Number(r.available),
-      }));
+      upcomingSeats.rows.map((r: any) => ({ cohortId: Number(r.cohort_id), available: Number(r.available) }));
 
-    // 4. New orders in last 7 days
-    const newOrders7 = await pool.query(`
-      SELECT COUNT(*) AS count FROM orders
-      WHERE created_at >= NOW() - INTERVAL '7 days'
-        AND status NOT IN ('pending','cancelled','refunded')
+    // 4. New orders in the last 7 days vs the 7 before.
+    const newOrders = await pool.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE o.created_at >= NOW() - INTERVAL '7 days') AS last7,
+        COUNT(*) FILTER (WHERE o.created_at >= NOW() - INTERVAL '14 days' AND o.created_at < NOW() - INTERVAL '7 days') AS prev7
+      FROM orders o WHERE ${REAL}
     `);
-    const newOrders14 = await pool.query(`
-      SELECT COUNT(*) AS count FROM orders
-      WHERE created_at >= NOW() - INTERVAL '14 days'
-        AND created_at < NOW() - INTERVAL '7 days'
-        AND status NOT IN ('pending','cancelled','refunded')
-    `);
-    const orders7  = parseInt(newOrders7.rows[0].count, 10);
-    const orders14 = parseInt(newOrders14.rows[0].count, 10);
+    const orders7 = parseInt(newOrders.rows[0].last7, 10);
+    const orders14 = parseInt(newOrders.rows[0].prev7, 10);
 
-    // 5. Installment completion rate (deposit payers who cleared remaining)
+    // 5. Instalment completion: deposit orders that are now fully paid.
+    const PAID = `o.status IN ('paid_full','completed')`;
     const completion = await pool.query(`
       SELECT
-        COUNT(*) FILTER (WHERE plan = 'deposit') AS total_deposit,
-        COUNT(*) FILTER (WHERE plan = 'deposit' AND status = 'completed') AS completed_deposit
-      FROM orders
-      WHERE status NOT IN ('pending','cancelled','refunded')
+        COUNT(*) FILTER (WHERE o.plan = 'deposit') AS total,
+        COUNT(*) FILTER (WHERE o.plan = 'deposit' AND ${PAID}) AS done,
+        COUNT(*) FILTER (WHERE o.plan = 'deposit' AND o.created_at < NOW() - INTERVAL '30 days') AS total_last,
+        COUNT(*) FILTER (WHERE o.plan = 'deposit' AND ${PAID} AND o.created_at < NOW() - INTERVAL '30 days') AS done_last
+      FROM orders o WHERE ${REAL}
     `);
-    const totalDep     = parseInt(completion.rows[0].total_deposit, 10);
-    const completedDep = parseInt(completion.rows[0].completed_deposit, 10);
-    const completionPct = totalDep > 0 ? Math.round((completedDep / totalDep) * 100) : null;
-
-    // Last period completion for delta
-    const compLast = await pool.query(`
-      SELECT
-        COUNT(*) FILTER (WHERE plan = 'deposit' AND created_at < NOW() - INTERVAL '30 days') AS total,
-        COUNT(*) FILTER (WHERE plan = 'deposit' AND status = 'completed'
-          AND created_at < NOW() - INTERVAL '30 days') AS completed
-      FROM orders
-      WHERE status NOT IN ('pending','cancelled','refunded')
-    `);
-    const totalL = parseInt(compLast.rows[0].total, 10);
-    const compL  = parseInt(compLast.rows[0].completed, 10);
-    const completionPctLast = totalL > 0 ? Math.round((compL / totalL) * 100) : null;
+    const c0 = completion.rows[0];
+    const completionPct = Number(c0.total) > 0 ? Math.round((Number(c0.done) / Number(c0.total)) * 100) : null;
+    const completionPctLast = Number(c0.total_last) > 0 ? Math.round((Number(c0.done_last) / Number(c0.total_last)) * 100) : null;
 
     res.json({
-      revenue: {
-        thisMonth: revThis,
-        lastMonth: revLast,
-        delta:     revDelta,          // % change, null if no prior data
-      },
+      revenue: { thisMonth: revThis, lastMonth: revLast, thisMonthUSD: usdThis, lastMonthUSD: usdLast, delta: revDelta },
       dues: {
-        total:   parseFloat(dues.rows[0].total),
-        count:   parseInt(dues.rows[0].count, 10),
+        total: parseFloat(dues.rows[0].total_jod),
+        totalUSD: parseFloat(dues.rows[0].total_usd),
+        count: parseInt(dues.rows[0].count, 10),
+        overdue: parseInt(dues.rows[0].overdue, 10),
       },
-      seats: seatRows,                // merge with cohorts.json on frontend
-      newOrders: {
-        last7:    orders7,
-        last14:   orders14,
-        delta:    orders14 > 0 ? orders7 - orders14 : null, // absolute change
-      },
+      seats: seatRows,
+      newOrders: { last7: orders7, last14: orders14, delta: orders14 > 0 ? orders7 - orders14 : null },
       completion: {
-        pct:      completionPct,
-        pctLast:  completionPctLast,
-        delta:    completionPct != null && completionPctLast != null
-                    ? completionPct - completionPctLast
-                    : null,
+        pct: completionPct, pctLast: completionPctLast,
+        delta: completionPct != null && completionPctLast != null ? completionPct - completionPctLast : null,
       },
     });
   } catch (err) {
     console.error("admin/kpi error", err);
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// ── GET /admin/today ───────────────────────────────────────
+// "What needs doing today" — small counts for the overview and the menu badges.
+// Consultants get only the parts that are theirs to act on.
+router.get("/today", requireStaff, async (req, res) => {
+  const isAdmin = !!req.session?.isAdmin;
+  try {
+    const TODAY = `(NOW() AT TIME ZONE 'Asia/Amman')::date`;
+    const [voice, cohorts] = await Promise.all([
+      pool.query(`SELECT COUNT(*)::int AS n FROM voice_evaluations WHERE status = 'pending'`),
+      pool.query(`
+        SELECT c.id AS "cohortId", c.course_slug AS "courseSlug", c.mode,
+               to_char(c.start_date, 'YYYY-MM-DD') AS start, s.enrolled, s.capacity
+        FROM cohorts c JOIN cohort_seats s ON s.cohort_id = c.id
+        WHERE c.is_active = true AND c.start_date BETWEEN ${TODAY} AND ${TODAY} + 7
+        ORDER BY c.start_date, c.id`),
+    ]);
+    const out: Record<string, unknown> = {
+      voicePending: voice.rows[0].n,
+      cohortsThisWeek: cohorts.rows.map((r: any) => ({ ...r, cohortId: Number(r.cohortId), enrolled: Number(r.enrolled), capacity: Number(r.capacity) })),
+    };
+    if (isAdmin) {
+      const { rows: [d] } = await pool.query(`
+        WITH owed AS (
+          SELECT o.id,
+                 (SELECT MIN(i.due_at) FROM installments i WHERE i.order_id = o.id AND i.paid_at IS NULL) AS due
+          FROM orders o
+          WHERE o.is_test = false AND o.status IN ('deposit_paid','partially_paid')
+            AND (o.remaining_jod > 0 OR (o.total_jod = 0 AND o.total_usd > o.charged_usd))
+        )
+        SELECT
+          COUNT(*) FILTER (WHERE due = ${TODAY})::int AS "dueToday",
+          COUNT(*) FILTER (WHERE due < ${TODAY})::int AS "overdue",
+          COUNT(*) FILTER (WHERE due IS NULL)::int AS "noDueDate",
+          (SELECT COUNT(*)::int FROM orders WHERE is_test = false AND status NOT IN ('pending')
+             AND (created_at AT TIME ZONE 'Asia/Amman')::date = ${TODAY}) AS "newOrdersToday",
+          (SELECT COUNT(*)::int FROM missed_webhooks WHERE resolved_at IS NULL) AS "missedPayments"
+        FROM owed`);
+      Object.assign(out, d);
+    }
+    res.json(out);
+  } catch (err) {
+    console.error("admin/today error", err);
     res.status(500).json({ error: "خطأ في الخادم" });
   }
 });
@@ -187,9 +242,33 @@ router.get("/orders", requireStaff, async (req, res) => {
 
     if (status)    orders = orders.filter((o) => o.status === status);
     if (cohortId)  orders = orders.filter((o) => o.cohortId === parseInt(cohortId, 10));
-    if (hasDues === "1") orders = orders.filter((o) => (o.remainingJOD ?? 0) > 0);
+    if (hasDues === "1") orders = orders.filter((o) =>
+      (o.remainingJOD ?? 0) > 0
+      || (o.totalJOD === 0 && (o.totalUSD ?? 0) > Number(o.chargedUsd ?? 0)));
 
-    res.json({ orders });
+    // The relational instalments are the source of truth (the JSONB copy has no dollar amounts or due dates).
+    const ids = orders.map((o) => o.id);
+    const byOrder = new Map<string, any[]>();
+    if (ids.length) {
+      const { rows } = await pool.query(
+        `SELECT order_id, seq, amount_jod, amount_usd, method, paid_at, due_at, reference, recorded_by
+           FROM installments WHERE order_id = ANY($1) ORDER BY order_id, seq, id`, [ids]);
+      for (const r of rows) {
+        const list = byOrder.get(r.order_id) ?? [];
+        list.push({
+          seq: r.seq,
+          amountJOD: parseFloat(r.amount_jod),
+          ...(r.amount_usd != null ? { amountUSD: parseFloat(r.amount_usd) } : {}),
+          method: r.method,
+          paidAt: r.paid_at ? new Date(r.paid_at).toISOString() : null,
+          dueAt: r.due_at ? (r.due_at instanceof Date ? r.due_at.toISOString().slice(0, 10) : String(r.due_at)) : null,
+          reference: r.reference,
+          recordedBy: r.recorded_by,
+        });
+        byOrder.set(r.order_id, list);
+      }
+    }
+    res.json({ orders: orders.map((o) => (byOrder.has(o.id) ? { ...o, installments: byOrder.get(o.id) } : o)) });
   } catch (err) {
     res.status(500).json({ error: "خطأ في الخادم" });
   }
@@ -280,16 +359,17 @@ router.post("/orders/:id/payment", requireAdmin, async (req, res) => {
           "SELECT id FROM installments WHERE order_id = $1 AND paid_at IS NULL ORDER BY seq LIMIT 1", [req.params.id]);
         const note = `$${amount}${reference ? ` · ${reference}` : ""}`;
         if (openRows.length) {
-          await client.query("UPDATE installments SET paid_at = $1, method = $2, reference = $3, recorded_by = $4 WHERE id = $5",
-            [now, method, note, recordedBy, openRows[0].id]);
+          await client.query("UPDATE installments SET paid_at = $1, method = $2, reference = $3, recorded_by = $4, amount_usd = $6 WHERE id = $5",
+            [now, method, note, recordedBy, openRows[0].id, amount]);
         } else {
-          await client.query(`INSERT INTO installments (order_id, seq, amount_jod, method, paid_at, reference, recorded_by)
-            VALUES ($1, COALESCE((SELECT MAX(seq) FROM installments WHERE order_id = $1), 0) + 1, 0, $2, $3, $4, $5)`,
-            [req.params.id, method, now, note, recordedBy]);
+          await client.query(`INSERT INTO installments (order_id, seq, amount_jod, method, paid_at, reference, recorded_by, amount_usd)
+            VALUES ($1, COALESCE((SELECT MAX(seq) FROM installments WHERE order_id = $1), 0) + 1, 0, $2, $3, $4, $5, $6)`,
+            [req.params.id, method, now, note, recordedBy, amount]);
         }
         await client.query("UPDATE orders SET charged_usd = $1, status = $2, updated_at = $3 WHERE id = $4",
           [paidAfter, statusAfter, now, req.params.id]);
         await client.query("COMMIT");
+        await logOrder(String(req.params.id), recordedBy, "payment", { amountUSD: amount, method, status: statusAfter });
         res.json({ ok: true, status: statusAfter, paidUSD: paidAfter, remainingUSD: remainingAfter });
         return;
       }
@@ -349,6 +429,7 @@ router.post("/orders/:id/payment", requireAdmin, async (req, res) => {
       );
 
       await client.query("COMMIT");
+      await logOrder(String(req.params.id), recordedBy, "payment", { seq, method, status: newStatus });
       res.json({ ok: true, status: newStatus, paidJOD, remainingJOD });
     } catch (err) {
       await client.query("ROLLBACK");
@@ -391,6 +472,130 @@ router.post("/orders/:id/resend-email", requireAdmin, async (req, res) => {
 
 // ── POST /admin/orders/:id/status ─────────────────────────
 // Cancel/update order status — no DELETE ever.
+// ── POST /admin/orders/:id/due-date ─────────────────────────
+// Sets (or clears) when an unpaid instalment is due. Without seq, it targets the
+// dollar remainder of a USD order, creating its unpaid instalment if needed.
+router.post("/orders/:id/due-date", requireAdmin, async (req, res) => {
+  const { seq, dueAt } = req.body as { seq?: number | null; dueAt?: string | null };
+  const due = dueAt ? String(dueAt) : null;
+  if (due !== null && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { res.status(400).json({ error: "تاريخ غير صالح" }); return; }
+  const id = String(req.params.id);
+  try {
+    if (seq != null) {
+      const r = await pool.query(
+        "UPDATE installments SET due_at = $1 WHERE order_id = $2 AND seq = $3 AND paid_at IS NULL", [due, id, Number(seq)]);
+      if (!r.rowCount) { res.status(404).json({ error: "القسط غير موجود أو مدفوع مسبقاً" }); return; }
+    } else {
+      const { rows: [o] } = await pool.query("SELECT total_jod, total_usd, charged_usd FROM orders WHERE id = $1", [id]);
+      if (!o) { res.status(404).json({ error: "الطلب غير موجود" }); return; }
+      if (!(Number(o.total_jod) === 0 && Number(o.total_usd) > Number(o.charged_usd ?? 0))) {
+        res.status(400).json({ error: "لا يوجد مبلغ متبقٍّ بالدولار لهذا الطلب" }); return;
+      }
+      const up = await pool.query(
+        `UPDATE installments SET due_at = $1 WHERE id = (
+           SELECT id FROM installments WHERE order_id = $2 AND paid_at IS NULL ORDER BY seq LIMIT 1)`, [due, id]);
+      if (!up.rowCount && due) {
+        await pool.query(
+          `INSERT INTO installments (order_id, seq, amount_jod, due_at)
+           VALUES ($1, COALESCE((SELECT MAX(seq) FROM installments WHERE order_id = $1), 0) + 1, 0, $2)`, [id, due]);
+      }
+    }
+    await logOrder(id, actorOf(req), "due_date", { seq: seq ?? null, dueAt: due });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("due-date error", err);
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// ── POST /admin/orders/:id/notes ────────────────────────────
+router.post("/orders/:id/notes", requireStaff, async (req, res) => {
+  const id = String(req.params.id);
+  const notes = String((req.body as { notes?: unknown })?.notes ?? "").trim().slice(0, 4000);
+  try {
+    if (!(await canTouchOrder(req, res, id))) return;
+    await pool.query("UPDATE orders SET notes = NULLIF($1, ''), updated_at = NOW() WHERE id = $2", [notes, id]);
+    await logOrder(id, actorOf(req), "notes");
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("notes error", err);
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// ── POST /admin/orders/:id/move ─────────────────────────────
+// Moves a student to another cohort of the same course and mode (same price),
+// carrying their seat across. Payments and instalments stay as they are.
+router.post("/orders/:id/move", requireAdmin, async (req, res) => {
+  const id = String(req.params.id);
+  const to = Number((req.body as { cohortId?: unknown })?.cohortId);
+  if (!Number.isInteger(to) || to <= 0) { res.status(400).json({ error: "اختر الدفعة" }); return; }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows: [o] } = await client.query(
+      "SELECT status, cohort_id, course_slug, mode FROM orders WHERE id = $1 FOR UPDATE", [id]);
+    if (!o) { await client.query("ROLLBACK"); res.status(404).json({ error: "الطلب غير موجود" }); return; }
+    if (Number(o.cohort_id) === to) { await client.query("ROLLBACK"); res.status(400).json({ error: "الطالب في هذه الدفعة أصلاً" }); return; }
+    const { rows: [c] } = await client.query(
+      `SELECT c.course_slug, c.mode, c.is_active, s.capacity, s.enrolled
+         FROM cohorts c JOIN cohort_seats s ON s.cohort_id = c.id
+        WHERE c.id = $1 FOR UPDATE OF s`, [to]);
+    if (!c || !c.is_active) { await client.query("ROLLBACK"); res.status(404).json({ error: "الدفعة غير موجودة" }); return; }
+    if (c.course_slug !== o.course_slug || c.mode !== o.mode) {
+      await client.query("ROLLBACK");
+      res.status(400).json({ error: "النقل فقط إلى دفعة من نفس الدورة ونفس النمط (حتى يبقى السعر نفسه)" }); return;
+    }
+    const holds = HOLDS_SEAT.has(o.status);
+    if (holds && Number(c.enrolled) >= Number(c.capacity)) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "الدفعة الجديدة ممتلئة — زِد سعتها أولاً" }); return;
+    }
+    await client.query("UPDATE orders SET cohort_id = $1, updated_at = NOW() WHERE id = $2", [to, id]);
+    if (holds) {
+      await client.query("UPDATE cohort_seats SET enrolled = GREATEST(enrolled - 1, 0), updated_at = NOW() WHERE cohort_id = $1", [o.cohort_id]);
+      await client.query("UPDATE cohort_seats SET enrolled = enrolled + 1, updated_at = NOW() WHERE cohort_id = $1", [to]);
+    }
+    await client.query("COMMIT");
+    await logOrder(id, actorOf(req), "moved", { from: Number(o.cohort_id), to });
+    res.json({ ok: true });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error("move error", err);
+    res.status(500).json({ error: "خطأ في الخادم" });
+  } finally {
+    client.release();
+  }
+});
+
+// ── GET /admin/orders/:id/audit ─────────────────────────────
+router.get("/orders/:id/audit", requireStaff, async (req, res) => {
+  const id = String(req.params.id);
+  try {
+    if (!(await canTouchOrder(req, res, id))) return;
+    const { rows } = await pool.query(
+      `SELECT actor, action, details, created_at AS "createdAt"
+         FROM order_audit WHERE order_id = $1 ORDER BY created_at DESC LIMIT 100`, [id]);
+    res.json({ log: rows });
+  } catch (err) {
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// ── POST /admin/orders/:id/test ─────────────────────────────
+// A test order stays in the list (marked) but is left out of revenue, dues and KPIs.
+router.post("/orders/:id/test", requireAdmin, async (req, res) => {
+  const isTest = (req.body as { isTest?: unknown })?.isTest === true;
+  try {
+    const r = await pool.query("UPDATE orders SET is_test = $1, updated_at = NOW() WHERE id = $2", [isTest, String(req.params.id)]);
+    if (!r.rowCount) { res.status(404).json({ error: "الطلب غير موجود" }); return; }
+    await logOrder(String(req.params.id), actorOf(req), "test", { isTest });
+    res.json({ ok: true, isTest });
+  } catch (err) {
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
 // Cancelling/refunding releases the order's cohort seat (enrolled - 1);
 // reversing a cancellation/refund back to an active status re-reserves it.
 const HOLDS_SEAT = new Set(["deposit_paid", "partially_paid", "paid_full", "completed"]);
@@ -446,6 +651,7 @@ router.post("/orders/:id/status", requireAdmin, async (req, res) => {
     }
 
     await client.query("COMMIT");
+    if (oldStatus !== status) await logOrder(String(req.params.id), actorOf(req), "status", { from: oldStatus, to: status });
     res.json({ ok: true });
   } catch (err) {
     await client.query("ROLLBACK");
@@ -464,14 +670,15 @@ router.get("/cohorts", requireStaff, async (req, res) => {
       cohortId: number; capacity: number; enrolled: number; isOpen: boolean;
       courseSlug: string; level: "beginner" | "advanced"; mode: "onsite" | "live";
       trainer: string; start: string; end: string; days: string; timeAr: string | null; time24: string | null;
-      platform: string; status: "open" | "running"; updatedAt: string | null;
+      platform: string; status: "open" | "running" | "ended"; updatedAt: string | null;
     }>(`
       SELECT s.cohort_id AS "cohortId", s.capacity, s.enrolled, s.is_open AS "isOpen",
              c.course_slug AS "courseSlug", c.level, c.mode, c.trainer_name AS trainer,
              to_char(c.start_date, 'YYYY-MM-DD') AS start,
              to_char(c.end_date, 'YYYY-MM-DD') AS "end",
              c.days_ar AS days, c.time_24 AS "time24", c.time_ar AS "timeAr", c.platform,
-             CASE WHEN c.start_date <= CURRENT_DATE THEN 'running' ELSE 'open' END AS status,
+             CASE WHEN c.end_date < CURRENT_DATE THEN 'ended'
+                  WHEN c.start_date <= CURRENT_DATE THEN 'running' ELSE 'open' END AS status,
              s.updated_at AS "updatedAt"
       FROM cohort_seats s
       JOIN cohorts c ON c.id = s.cohort_id
@@ -480,6 +687,8 @@ router.get("/cohorts", requireStaff, async (req, res) => {
     `);
     const seats = rows.map((seat) => ({
       ...seat,
+      days: normDaysAr(seat.days),
+      timeAr: normTimeAr(seat.timeAr),
       cohortId: Number(seat.cohortId),
       capacity: Number(seat.capacity),
       enrolled: Number(seat.enrolled),
@@ -560,9 +769,9 @@ function parseCohortAdminInput(body: unknown): { value?: CohortAdminInput; error
       trainer,
       start,
       end,
-      days,
+      days: normDaysAr(days),
       time24: nullableText("time24"),
-      timeAr: nullableText("timeAr"),
+      timeAr: normTimeAr(nullableText("timeAr")),
       platform,
       capacity: capacity as number,
       enrolled: enrolled as number,
@@ -886,6 +1095,34 @@ router.get("/email-log", requireAdmin, async (req, res) => {
   }
 });
 
+// ── GET /admin/missed-webhooks ─────────────────────────────
+// Stripe sessions where the buyer saw no confirmation; an order may have arrived later.
+router.get("/missed-webhooks", requireAdmin, async (_req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT m.session_id AS "sessionId", m.created_at AS "createdAt",
+             o.id AS "orderId", o.status AS "orderStatus"
+      FROM missed_webhooks m
+      LEFT JOIN orders o ON o.session_id = m.session_id OR o.stripe_session_id = m.session_id
+      WHERE m.resolved_at IS NULL AND m.created_at > NOW() - INTERVAL '60 days'
+      ORDER BY m.created_at DESC
+      LIMIT 50`);
+    res.json({ missed: rows });
+  } catch (err) {
+    console.error("missed-webhooks error", err);
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+router.post("/missed-webhooks/:sessionId/resolve", requireAdmin, async (req, res) => {
+  try {
+    await pool.query("UPDATE missed_webhooks SET resolved_at = NOW() WHERE session_id = $1", [String(req.params.sessionId)]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
 // ── POST /admin/email-log/:logId/resend ────────────────────
 // يُعيد إرسال البريد من سجل البريد مباشرةً — بدون الحاجة للبحث عن الطلب
 router.post("/email-log/:logId/resend", requireAdmin, async (req, res) => {
@@ -920,18 +1157,8 @@ router.post("/email-log/:logId/resend", requireAdmin, async (req, res) => {
       return void res.status(500).json({ error: result.error ?? "فشل الإرسال" });
     }
 
-    // لا order_id → أعد الإرسال بشكل مباشر إلى نفس العنوان بنفس الموضوع (resend بسيط)
-    const { sendEmail } = await import("../lib/email.js");
-    const simpleResult = await sendEmail({
-      to:      logRow.to_address,
-      subject: logRow.subject,
-      html:    `<p>إعادة إرسال — يرجى مراجعة البريد الأصلي.</p>`,
-      text:    "إعادة إرسال — يرجى مراجعة البريد الأصلي.",
-      tag:     logRow.tag ?? "resend",
-    });
-
-    if (simpleResult.ok) return void res.json({ ok: true, messageId: simpleResult.id });
-    return void res.status(500).json({ error: simpleResult.error ?? "فشل الإرسال" });
+    // No order behind this email: its original content isn't stored, so there is nothing real to resend.
+    return void res.status(400).json({ error: "هذه الرسالة غير مرتبطة بطلب ولا يمكن إعادة إرسالها من هنا" });
 
   } catch (err) {
     console.error("email-log resend error", err);

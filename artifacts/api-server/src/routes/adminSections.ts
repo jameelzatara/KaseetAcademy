@@ -11,10 +11,11 @@
  */
 import { Router } from "express";
 import bcrypt from "bcryptjs";
-import { activateVoiceDiscount, signVoiceAudio } from "../lib/voiceEvaluations.js";
+import { activateVoiceDiscount, signVoiceAudio, readVoiceAudio, uploadVoiceToDrive, voiceFileName } from "../lib/voiceEvaluations.js";
 import { db, pool, consultantAccountsTable, discountCodesTable, coursesTable, ordersTable, voiceEvaluationsTable, instagramLeadsTable } from "@workspace/db";
 import { eq, desc, asc } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
+import { normPhone } from "../lib/phone.js";
 import { requireAdmin, requireStaff, requireAuthenticatedStaff } from "../middlewares/adminAuth.js";
 import { isLoginLocked, recordLoginFailure, clearLoginFailures, LOCKED_MESSAGE } from "../middlewares/loginLimiter.js";
 
@@ -124,7 +125,8 @@ router.get("/consultants/performance", requireStaff, async (req, res) => {
         COUNT(o.id) FILTER (WHERE o.status NOT IN ('pending','cancelled','refunded')
                             AND o.created_at >= NOW() - INTERVAL '30 days') AS orders_30d,
         COUNT(o.id) AS attempts_all,
-        COALESCE(SUM(o.paid_jod) FILTER (WHERE o.status NOT IN ('pending','cancelled','refunded')), 0) AS revenue_jod,
+        COALESCE(SUM(o.paid_jod) FILTER (WHERE o.status NOT IN ('pending','cancelled','refunded') AND o.is_test = false), 0) AS revenue_jod,
+        COALESCE(SUM(o.charged_usd) FILTER (WHERE o.status NOT IN ('pending','cancelled','refunded') AND o.is_test = false AND o.total_jod = 0), 0) AS revenue_usd,
         MODE() WITHIN GROUP (ORDER BY o.course_slug) AS top_course
       FROM consultant_accounts ca
       LEFT JOIN orders o ON o.consultant_id = ca.id
@@ -141,6 +143,7 @@ router.get("/consultants/performance", requireStaff, async (req, res) => {
       ordersAll: Number(r.orders_all),
       orders30d: Number(r.orders_30d),
       revenueJOD: parseFloat(r.revenue_jod),
+      revenueUSD: parseFloat(r.revenue_usd),
       conversionRate: Number(r.attempts_all) > 0
         ? Math.round((Number(r.orders_all) / Number(r.attempts_all)) * 100)
         : null,
@@ -565,6 +568,8 @@ router.get("/voice-evaluations", requireStaff, async (_req, res) => {
         return {
           ...e,
           hasAudio: Boolean(e.audioKey),
+          // Kept only in our storage because the Drive upload failed (or predates Drive).
+          driveFailed: Boolean(e.audioKey) && !/drive\.google\.com/.test(e.audioRef ?? ""),
           discount: d ? { active: d.is_active, expiresAt: d.expires_at, used: d.used_count > 0 } : null,
         };
       }),
@@ -580,8 +585,10 @@ router.post("/voice-evaluations", requireStaff, async (req, res) => {
       name?: string; phone?: string; audioRef?: string; reviewer?: string; notes?: string;
     };
     if (!name || !phone) { res.status(400).json({ error: "الاسم ورقم الهاتف مطلوبان" }); return; }
+    const cleanPhone = normPhone(phone);
+    if (cleanPhone.length < 8) { res.status(400).json({ error: "رقم الهاتف غير صالح — اكتبه مع رمز الدولة" }); return; }
     const [created] = await db.insert(voiceEvaluationsTable).values({
-      name, phone, audioRef: audioRef ?? null, reviewer: reviewer ?? null, notes: notes ?? null,
+      name, phone: cleanPhone, audioRef: audioRef ?? null, reviewer: reviewer ?? null, notes: notes ?? null,
     }).returning({ id: voiceEvaluationsTable.id });
     res.json({ ok: true, id: created.id });
   } catch {
@@ -598,6 +605,43 @@ router.get("/voice-evaluations/:id/audio", requireStaff, async (req, res) => {
     if (!ev?.key) { res.status(404).json({ error: "لا يوجد تسجيل محفوظ لهذا الطلب" }); return; }
     res.set("Cache-Control", "no-store").json({ url: await signVoiceAudio(ev.key, ev.mime) });
   } catch {
+    res.status(500).json({ error: "خطأ في الخادم" });
+  }
+});
+
+// ── POST /admin/voice-evaluations/:id/retry-drive ─────────
+// Sends a recording that is only in our storage to the team's Drive folder.
+const DRIVE_FALLBACK_NOTE = "التسجيل محفوظ احتياطياً (تعذّر رفعه إلى الدرايف)";
+const AUDIO_EXT: Record<string, string> = {
+  "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+  "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/aac": "aac",
+};
+router.post("/voice-evaluations/:id/retry-drive", requireStaff, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "معرّف غير صالح" }); return; }
+  try {
+    const { rows: [e] } = await pool.query(
+      "SELECT code, name, phone, audio_key, audio_mime, audio_ref FROM voice_evaluations WHERE id = $1", [id]);
+    if (!e) { res.status(404).json({ error: "الطلب غير موجود" }); return; }
+    if (!e.audio_key) { res.status(400).json({ error: "لا يوجد تسجيل محفوظ لرفعه" }); return; }
+    if (/drive\.google\.com/.test(e.audio_ref ?? "")) { res.json({ ok: true, url: e.audio_ref }); return; }
+    const mime = String(e.audio_mime ?? "audio/webm").split(";")[0].trim();
+    const ext = AUDIO_EXT[mime] ?? "webm";
+    try {
+      const buf = await readVoiceAudio(e.audio_key);
+      const drive = await uploadVoiceToDrive(buf, mime, voiceFileName(e.code ?? `KS-VC-${id}`, { name: e.name, phone: e.phone }, ext));
+      await pool.query(
+        `UPDATE voice_evaluations
+            SET audio_ref = $1,
+                notes = NULLIF(btrim(replace(COALESCE(notes, ''), $3, ''), ' ·'), '')
+          WHERE id = $2`, [drive.url, id, DRIVE_FALLBACK_NOTE]);
+      res.json({ ok: true, url: drive.url });
+    } catch (err) {
+      logger.warn({ err, id }, "voice-evaluation: Drive retry failed");
+      res.status(502).json({ error: "تعذّر الرفع إلى الدرايف الآن — التسجيل ما زال محفوظاً عندنا، جرّب لاحقاً" });
+    }
+  } catch (err) {
+    logger.error({ err }, "retry-drive error");
     res.status(500).json({ error: "خطأ في الخادم" });
   }
 });
@@ -699,10 +743,11 @@ router.get("/subscribers", requireAdmin, async (_req, res) => {
         MAX(country)    AS country,
         ARRAY_AGG(DISTINCT course_slug) AS courses,
         COUNT(*)        AS order_count,
-        COALESCE(SUM(paid_jod), 0) AS total_paid_jod,
+        COALESCE(SUM(paid_jod) FILTER (WHERE status <> 'refunded'), 0) AS total_paid_jod,
+        COALESCE(SUM(charged_usd) FILTER (WHERE status <> 'refunded' AND total_jod = 0), 0) AS total_paid_usd,
         MAX(created_at) AS last_order_at
       FROM orders
-      WHERE status NOT IN ('pending','cancelled')
+      WHERE status NOT IN ('pending','cancelled') AND is_test = false
       GROUP BY person_key
       ORDER BY last_order_at DESC
     `);
@@ -716,6 +761,7 @@ router.get("/subscribers", requireAdmin, async (_req, res) => {
         courses:      r.courses,
         orderCount:   Number(r.order_count),
         totalPaidJOD: parseFloat(r.total_paid_jod),
+        totalPaidUSD: parseFloat(r.total_paid_usd),
         lastOrderAt:  r.last_order_at,
       })),
     });
@@ -764,7 +810,7 @@ router.get("/dues", requireAdmin, async (_req, res) => {
               FROM installments i WHERE i.order_id = o.id) AS installments
       FROM orders o
       WHERE (o.remaining_jod > 0 OR (o.total_jod = 0 AND o.total_usd > 0 AND o.total_usd > o.charged_usd))
-        AND o.status IN ('deposit_paid','partially_paid')
+        AND o.status IN ('deposit_paid','partially_paid') AND o.is_test = false
       ORDER BY next_due_at ASC NULLS LAST, o.created_at ASC
     `);
     res.json({ dues: rows });

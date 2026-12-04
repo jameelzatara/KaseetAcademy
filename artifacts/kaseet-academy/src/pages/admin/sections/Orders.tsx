@@ -1,16 +1,19 @@
 /** Section 2 — الطلبات. Staff (consultants see only their referred orders — enforced server-side). */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
-import { api, COURSE_NAMES, ORDER_STATUS, waLink, fmtDate } from '../api';
+import { ChevronDown, ChevronUp, RefreshCw, Download } from 'lucide-react';
+import { api, COURSE_NAMES, ORDER_STATUS, waLink, fmtDate, modeLabel, waHello, waAmount, dueReminderText, WA_SIGNATURE, downloadCsv, orderPaid, orderRemaining } from '../api';
 import { Modal, Field, StatusBadge, TableCard, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
-import { currentCohorts } from '@/data/currentCohorts';
 import type { Order } from '@workspace/admin-types';
+import OrderExtras, { type MoveTarget } from './OrderExtras';
 
 export type { Order };
 
-interface CohortRow { id: number; course: string; mode: string; start_ar: string }
-const ALL_COHORTS = currentCohorts as CohortRow[];
+/** Cohorts as stored in the database (same list the Cohorts screen edits). */
+interface CohortOpt {
+  cohortId: number; courseSlug: string; mode: string; start: string; enrolled?: number; capacity?: number;
+  days?: string | null; timeAr?: string | null; platform?: string | null;
+}
 
 function orderName(o: Order) {
   return `${o.firstName ?? o.customer?.firstName ?? ''} ${o.lastName ?? o.customer?.lastName ?? ''}`.trim();
@@ -27,15 +30,26 @@ const CONFIRM_STATUS: Record<string, string> = {
   completed: 'يعني أن الطالب أنهى الدورة. استخدمه فقط بعد انتهائها.',
 };
 
-function waTemplates(o: Order) {
+function waTemplates(o: Order, cohort?: CohortOpt) {
   const name = o.firstName ?? o.customer?.firstName ?? '';
   const course = COURSE_NAMES[o.courseSlug] ?? o.courseSlug;
-  const rem = isVoiceUSD(o) ? remainingUSD(o) : o.remainingJOD ?? 0;
-  return [
-    { label: '📋 تأكيد التسجيل', text: `أهلاً ${name} 🎉\nتمّ تأكيد تسجيلك في ${course} بنجاح!\nرقم طلبك: ${o.id}\nإذا كان لديك أيّ استفسار لا تتردّد في التواصل معنا.` },
-    { label: '💳 تذكير بالدفعة', text: `أهلاً ${name}،\nنذكّركم بأنّ لديكم دفعة متبقّية بقيمة ${rem} ${isVoiceUSD(o) ? 'دولار أمريكي' : 'دينار أردني'} لطلب رقم ${o.id}.\nنرجو ترتيب الدفع في أقرب وقت ممكن. شكراً!` },
-    { label: '📅 تذكير بموعد الدورة', text: `أهلاً ${name} 👋\nنذكّركم بأنّ موعد دورة ${course} على وشك البدء.\nنتطلّع إلى رؤيتكم!` },
-  ].map(t => ({ ...t, href: waLink(orderPhone(o), t.text) }));
+  const usd = isVoiceUSD(o);
+  const rem = usd ? remainingUSD(o) : o.remainingJOD ?? 0;
+  const nextDue = (o.installments ?? []).filter(i => !i.paidAt && i.dueAt).map(i => i.dueAt!).sort()[0] ?? null;
+  const place = o.mode === 'live'
+    ? `أونلاين${cohort?.platform ? ` عبر ${cohort.platform}` : ''} — يصلك رابط الجلسة قبل الموعد`
+    : 'استوديو كاسيت أكاديمي';
+  const schedule = [
+    cohort?.start ? `📅 تبدأ: ${fmtDate(cohort.start)}${cohort.days ? ` (${cohort.days})` : ''}` : null,
+    cohort?.timeAr ? `🕒 الوقت: ${cohort.timeAr}` : null,
+    `📍 المكان: ${place}`,
+  ].filter(Boolean).join('\n');
+  const list = [
+    { label: '📋 تأكيد التسجيل', text: `${waHello(name)}\nتمّ تأكيد تسجيلك في ${course} (${modeLabel(o.mode)}) 🎉\nرقم طلبك: ${o.id}\nلأي استفسار يكفي الرد على هذه الرسالة.${WA_SIGNATURE}` },
+    rem > 0 ? { label: '💳 تذكير بالقسط', text: dueReminderText({ name, orderId: o.id, course, amount: waAmount(rem, usd), dueAt: nextDue }) } : null,
+    { label: '📅 تذكير بموعد الدورة', text: `${waHello(name)}\nنذكّرك بموعد دورة ${course}:\n${schedule}\nنتطلّع لرؤيتك!${WA_SIGNATURE}` },
+  ].filter((t): t is { label: string; text: string } => t != null);
+  return list.map(t => ({ ...t, href: waLink(orderPhone(o), t.text) }));
 }
 
 export default function Orders() {
@@ -54,7 +68,7 @@ export default function Orders() {
   const [toF, setToF]         = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
-  const [bulkText, setBulkText] = useState('أهلاً {الاسم} 👋\n');
+  const [bulkText, setBulkText] = useState(`أهلاً {الاسم} 👋\n${WA_SIGNATURE}`);
   const [paying, setPaying]   = useState<{ id: string; seq: 1 | 2 | 3; usdRemaining?: number; label: string } | null>(null);
   const [payUSD, setPayUSD]   = useState('');
   const [pendingStatus, setPendingStatus] = useState<{ id: string; status: string } | null>(null);
@@ -62,6 +76,10 @@ export default function Orders() {
   const [payRef, setPayRef]   = useState('');
   const [waOpen, setWaOpen]   = useState<string | null>(null);
   const [busy, setBusy]       = useState<string | null>(null);
+  const [cohorts, setCohorts] = useState<CohortOpt[]>([]);
+  useEffect(() => {
+    api<{ seats: CohortOpt[] }>('/admin/cohorts').then(d => setCohorts(d.seats ?? [])).catch(() => {});
+  }, []);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -107,8 +125,24 @@ export default function Orders() {
         body.amountUSD = amount;
       }
       await api(`/admin/orders/${paying.id}/payment`, { method: 'POST', body });
-      toast('سُجّلت الدفعة');
+      toast('سُجّل الدفع');
       setPaying(null); setPayRef('');
+      fetchOrders();
+    } catch (e: any) { toast(e.message, 'err'); }
+  }
+
+  async function setDue(id: string, seq: number | null, dueAt: string) {
+    try {
+      await api(`/admin/orders/${id}/due-date`, { method: 'POST', body: { seq, dueAt: dueAt || null } });
+      toast(dueAt ? `موعد الدفع: ${fmtDate(dueAt)}` : 'أُزيل موعد الدفع');
+      fetchOrders();
+    } catch (e: any) { toast(e.message, 'err'); }
+  }
+
+  async function toggleTest(o: Order) {
+    try {
+      await api(`/admin/orders/${o.id}/test`, { method: 'POST', body: { isTest: !o.isTest } });
+      toast(o.isTest ? 'أصبح طلباً عادياً' : 'عُلِّم كطلب تجريبي — لن يُحسب في الأرقام');
       fetchOrders();
     } catch (e: any) { toast(e.message, 'err'); }
   }
@@ -142,11 +176,15 @@ export default function Orders() {
           <input className="ka-search" placeholder="بحث بالاسم أو الهاتف أو البريد…" value={search} onChange={e => setSearch(e.target.value)} />
           <select className="ka-inline-select" value={statusF} onChange={e => setStatusF(e.target.value)}>
             <option value="">كلّ الحالات</option>
-            {Object.entries(ORDER_STATUS).filter(([k]) => k !== 'overbooked').map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            {Object.entries(ORDER_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
           <select className="ka-inline-select" value={cohortF} onChange={e => setCohortF(e.target.value)}>
             <option value="">كلّ الدفعات</option>
-            {ALL_COHORTS.map(c => <option key={c.id} value={c.id}>#{c.id} — {c.course}</option>)}
+            {cohorts.map(c => (
+              <option key={c.cohortId} value={c.cohortId}>
+                #{c.cohortId} — {COURSE_NAMES[c.courseSlug] ?? c.courseSlug} · {c.mode === 'live' ? 'أونلاين' : 'حضوري'} · {c.start}
+              </option>
+            ))}
           </select>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--t3)', cursor: 'pointer' }}>
             <input type="checkbox" checked={duesF} onChange={e => setDuesF(e.target.checked)} style={{ accentColor: 'var(--violetbtn)' }} /> مستحقّات فقط
@@ -154,6 +192,17 @@ export default function Orders() {
           <input className="ka-inline-select" type="date" value={fromF} onChange={e => setFromF(e.target.value)} title="من تاريخ" />
           <input className="ka-inline-select" type="date" value={toF} onChange={e => setToF(e.target.value)} title="إلى تاريخ" />
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={fetchOrders}><RefreshCw size={13} /> تحديث</button>
+          {isAdmin && (
+            <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={!filtered.length} onClick={() => downloadCsv('kaseet-orders.csv',
+              ['رقم الطلب', 'الطالب', 'الهاتف', 'البريد', 'الدورة', 'النمط', 'الدفعة', 'الحالة', 'تجريبي', 'المدفوع (د.أ)', 'المدفوع ($)', 'المتبقّي (د.أ)', 'المتبقّي ($)', 'كود الخصم', 'التاريخ'],
+              filtered.map(o => {
+                const p = orderPaid(o), r = orderRemaining(o);
+                return [o.id, orderName(o), orderPhone(o), orderEmail(o), COURSE_NAMES[o.courseSlug] ?? o.courseSlug, modeLabel(o.mode),
+                  o.cohortId, ORDER_STATUS[o.status]?.label ?? o.status, o.isTest ? 'نعم' : '', p.jod, p.usd, r.jod, r.usd, o.discountCode ?? '', fmtDate(o.createdAt)];
+              }))}>
+              <Download size={13} /> تصدير Excel
+            </button>
+          )}
           {selected.size > 0 && (
             <button className="ka-btn ka-btn--gold ka-btn--sm" onClick={() => setBulkOpen(true)}>
               💬 رسالة جماعية ({selected.size})
@@ -178,6 +227,10 @@ export default function Orders() {
                   onStatus={s => (CONFIRM_STATUS[s] ? setPendingStatus({ id: o.id, status: s }) : updateStatus(o.id, s))}
                   onPay={(seq, label, usdRemaining) => { setPayUSD(usdRemaining != null ? String(usdRemaining) : ''); setPaying({ id: o.id, seq, label, usdRemaining }); }}
                   onResend={() => resendEmail(o.id)} busy={busy === o.id}
+                  onDue={(seq, d) => setDue(o.id, seq, d)} onTest={() => toggleTest(o)}
+                  cohort={cohorts.find(c => c.cohortId === o.cohortId)}
+                  targets={cohorts.filter(c => c.courseSlug === o.courseSlug && c.mode === o.mode && c.cohortId !== o.cohortId)}
+                  onChanged={fetchOrders}
                   waOpen={waOpen === o.id} onWa={() => setWaOpen(waOpen === o.id ? null : o.id)}
                 />
               );
@@ -188,7 +241,7 @@ export default function Orders() {
 
       {/* Record payment modal */}
       {paying && (
-        <Modal title="تسجيل دفعة يدوية" sub={paying.label} onClose={() => setPaying(null)} width={400}>
+        <Modal title="تسجيل دفع يدوي" sub={paying.label} onClose={() => setPaying(null)} width={400}>
           {paying.usdRemaining != null && (
             <Field label={`المبلغ المستلم بالدولار (المتبقّي $${paying.usdRemaining})`}>
               <input type="number" min={1} max={paying.usdRemaining} step="1" dir="ltr" value={payUSD} onChange={e => setPayUSD(e.target.value)} />
@@ -223,13 +276,13 @@ export default function Orders() {
 
       {/* Bulk WhatsApp modal */}
       {bulkOpen && (
-        <Modal title="رسالة واتساب جماعية" sub="اكتبي الرسالة — {الاسم} تُستبدَل باسم كل طالب، ثم افتحي المحادثات واحدة واحدة." onClose={() => setBulkOpen(false)}>
+        <Modal title="رسالة واتساب جماعية" sub="نص الرسالة — {الاسم} يُستبدَل باسم كل طالب، ثم تُفتح المحادثات واحدة واحدة." onClose={() => setBulkOpen(false)}>
           <Field label="نصّ الرسالة">
             <textarea rows={5} value={bulkText} onChange={e => setBulkText(e.target.value)} />
           </Field>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 260, overflowY: 'auto' }}>
             {selectedOrders.map(o => {
-              const text = bulkText.replaceAll('{الاسم}', o.firstName ?? o.customer?.firstName ?? '');
+              const text = bulkText.replaceAll('{الاسم}', o.firstName ?? o.customer?.firstName ?? '').replace(/ {2,}/g, ' ');
               return (
                 <a key={o.id} href={waLink(orderPhone(o), text)} target="_blank" rel="noopener noreferrer"
                   className="ka-btn ka-btn--ghost ka-btn--sm" style={{ justifyContent: 'space-between', textDecoration: 'none' }}>
@@ -246,25 +299,29 @@ export default function Orders() {
 }
 
 // ── Row + expandable panel ─────────────────────────────────
-function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onStatus, onPay, onResend, busy, waOpen, onWa }: {
+function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onStatus, onPay, onResend, busy, waOpen, onWa, onDue, onTest, cohort, targets, onChanged }: {
   o: Order; st: { label: string; tone: any }; isOpen: boolean; isAdmin: boolean;
   checked: boolean; onCheck: () => void; onToggle: () => void;
   onStatus: (s: string) => void; onPay: (seq: 1 | 2 | 3, label: string, usdRemaining?: number) => void;
   onResend: () => void; busy: boolean; waOpen: boolean; onWa: () => void;
+  onDue: (seq: number | null, dueAt: string) => void; onTest: () => void; cohort?: CohortOpt;
+  targets: MoveTarget[]; onChanged: () => void;
 }) {
+  const openInst = (o.installments ?? []).filter(i => !i.paidAt);
+  const usdDueOpen = isVoiceUSD(o) && remainingUSD(o) > 0 && openInst.length === 0 && !['cancelled', 'refunded'].includes(o.status);
   const email = o.email ?? o.customer?.email ?? '';
-  const templates = waTemplates(o);
+  const templates = waTemplates(o, cohort);
   return (
     <>
-      <tr className="clickable" onClick={onToggle}>
+      <tr className="clickable" onClick={onToggle} style={o.isTest ? { opacity: 0.55 } : undefined}>
         <td onClick={e => e.stopPropagation()}>
           <input type="checkbox" checked={checked} onChange={onCheck} style={{ accentColor: 'var(--violetbtn)' }} />
         </td>
         <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{o.id}</td>
         <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{orderName(o) || '—'}</td>
-        <td>{COURSE_NAMES[o.courseSlug] ?? o.courseSlug} · {o.mode === 'onsite' ? 'حضوري' : 'مباشر'}</td>
+        <td>{COURSE_NAMES[o.courseSlug] ?? o.courseSlug} · {modeLabel(o.mode)}</td>
         <td className="num">#{o.cohortId}</td>
-        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge></td>
+        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge>{o.isTest && <> <StatusBadge tone="gray">🧪 تجريبي</StatusBadge></>}</td>
         <td>{isVoiceUSD(o) ? <span className="num" dir="ltr">${remainingUSD(o)} USD</span> : (o.remainingJOD ?? 0) > 0 ? <span style={{ color: '#F0918A', fontWeight: 700 }}><span className="num">{o.remainingJOD}</span> د.أ</span> : '—'}</td>
         <td>{fmtDate(o.createdAt)}</td>
         <td>{isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</td>
@@ -279,22 +336,28 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
               <div><div className="dl">الإجمالي</div><div className="dv num">{isVoiceUSD(o) || o.mode === 'live' ? `$${o.totalUSD}` : `${o.totalJOD} د.أ`}</div></div>
               <div><div className="dl">المدفوع</div><div className="dv num">{isVoiceUSD(o) ? `$${paidUSD(o)}` : o.mode === 'live' ? `$${o.totalUSD}` : `${o.paidJOD} د.أ`}</div></div>
               {isVoiceUSD(o) && <div><div className="dl">المتبقّي</div><div className="dv num" style={{ color: remainingUSD(o) > 0 ? '#F0918A' : undefined }}>{remainingUSD(o) > 0 ? `$${remainingUSD(o)}` : '—'}</div></div>}
-              {isVoiceUSD(o) && <div><div className="dl">نوع الدفع</div><div className="dv">{o.plan === 'deposit' ? 'على أقساط' : 'دفعة واحدة'}</div></div>}
+              {isVoiceUSD(o) && <div><div className="dl">نوع الدفع</div><div className="dv">{o.plan === 'deposit' ? 'على أقساط' : 'دفع كامل'}</div></div>}
               {o.discountCode && <div><div className="dl">كود الخصم</div><div className="dv num">{o.discountCode}</div></div>}
             </div>
 
             {/* Installments timeline */}
-            {(o.installments?.length ?? 0) > 1 && (
+            {((o.installments?.length ?? 0) > 1 || openInst.length > 0) && (
               <div style={{ marginBottom: 14 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--t3)', marginBottom: 8 }}>الدفعات</div>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--t3)', marginBottom: 8 }}>الأقساط</div>
                 {o.installments.map(inst => (
                   <div key={inst.seq} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7, fontSize: 13, flexWrap: 'wrap' }}>
                     <span className="num" style={{ fontWeight: 700 }}>#{inst.seq}</span>
-                    <span className="num" style={{ color: 'var(--t3)' }}>{inst.amountUSD !== undefined ? `$${inst.amountUSD} USD` : `${inst.amountJOD} د.أ`}</span>
-                    <span style={{ color: 'var(--t4)' }}>{inst.method === 'stripe' ? 'Stripe' : inst.method === 'cash' ? 'نقداً' : 'تحويل'}</span>
+                    <span className="num" style={{ color: 'var(--t3)' }}>{inst.amountUSD != null ? `$${inst.amountUSD}` : isVoiceUSD(o) ? (inst.paidAt ? 'بالدولار' : '—') : `${inst.amountJOD} د.أ`}</span>
+                    {inst.paidAt && <span style={{ color: 'var(--t4)' }}>{inst.method === 'stripe' ? 'Stripe' : inst.method === 'cash' ? 'نقداً' : 'تحويل بنكي'}</span>}
                     {inst.paidAt
                       ? <span style={{ color: '#6FD79B', fontWeight: 700 }}>✓ {fmtDate(inst.paidAt)}</span>
-                      : <span style={{ color: 'var(--gold)' }}>معلّقة</span>}
+                      : <span style={{ color: inst.dueAt && inst.dueAt < new Date().toISOString().slice(0, 10) ? '#F0918A' : 'var(--gold)' }}>
+                          {inst.dueAt ? `مستحقّة ${fmtDate(inst.dueAt)}` : 'معلّقة · بلا موعد'}
+                        </span>}
+                    {!inst.paidAt && isAdmin && (
+                      <input type="date" className="ka-inline-select" aria-label={`موعد القسط ${inst.seq}`} title="موعد الاستحقاق"
+                        defaultValue={inst.dueAt ?? ''} onChange={e => onDue(inst.seq, e.target.value)} />
+                    )}
                     {!inst.paidAt && inst.amountJOD > 0 && isAdmin && (
                       <button className="ka-btn ka-btn--violet ka-btn--sm" style={{ marginInlineStart: 'auto' }} onClick={() => onPay(inst.seq, `القسط ${inst.seq} · ${inst.amountJOD} د.أ`)}>سجّل الدفع</button>
                     )}
@@ -302,6 +365,8 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
                 ))}
               </div>
             )}
+
+            <OrderExtras o={o} isAdmin={isAdmin} targets={targets} onChanged={onChanged} />
 
             {/* Actions */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -315,10 +380,21 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
               )}
               {isAdmin && isVoiceUSD(o) && remainingUSD(o) > 0 && !['cancelled', 'refunded'].includes(o.status) && (
                 <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => onPay(1, `طلب ${o.id} · المتبقّي $${remainingUSD(o)}`, remainingUSD(o))}>
-                  سجّل دفعة بالدولار
+                  سجّل مبلغاً بالدولار
                 </button>
               )}
+              {isAdmin && usdDueOpen && (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--t3)' }}>
+                  موعد دفع المتبقّي
+                  <input type="date" className="ka-inline-select" onChange={e => e.target.value && onDue(null, e.target.value)} />
+                </label>
+              )}
               <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onWa}>💬 رسائل واتساب</button>
+              {isAdmin && (
+                <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onTest} title="الطلب التجريبي لا يُحسب في الإيرادات والمستحقّات">
+                  {o.isTest ? '↩︎ ليس تجريبياً' : '🧪 طلب تجريبي'}
+                </button>
+              )}
               {isAdmin && email && (
                 <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={busy} onClick={onResend}>
                   📧 {busy ? 'جارٍ الإرسال…' : 'إعادة إرسال البريد'}

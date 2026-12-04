@@ -27,11 +27,15 @@ export interface KpiResponse {
   revenue: {
     thisMonth: number;
     lastMonth: number;
+    thisMonthUSD: number;
+    lastMonthUSD: number;
     delta: number | null;
   };
   dues: {
     total: number;
+    totalUSD: number;
     count: number;
+    overdue: number;
   };
   seats: KpiSeatRow[];
   newOrders: {
@@ -44,6 +48,19 @@ export interface KpiResponse {
     pctLast: number | null;
     delta: number | null;
   };
+}
+
+// ── Today (GET /admin/today) ─────────────────────────────────────────────────
+
+export interface TodayResponse {
+  voicePending: number;
+  cohortsThisWeek: { cohortId: number; courseSlug: string; mode: string; start: string; enrolled: number; capacity: number }[];
+  // Admin only:
+  dueToday?: number;
+  overdue?: number;
+  noDueDate?: number;
+  newOrdersToday?: number;
+  missedPayments?: number;
 }
 
 // ── Orders (GET /admin/orders, GET /admin/orders/:id) ─────────────────────────
@@ -88,6 +105,7 @@ export interface Order {
   discountCode?: string | null;
   consultantId?: number | null;
   notes?: string | null;
+  isTest?: boolean;
   createdAt: string;
   updatedAt?: string | null;
 }
@@ -143,7 +161,7 @@ export interface CohortSeat {
   days?: string;
   timeAr?: string | null;
   platform?: string;
-  status?: 'open' | 'running';
+  status?: 'open' | 'running' | 'ended';
   updatedAt?: string | null;
 }
 
@@ -222,6 +240,7 @@ export interface Subscriber {
   courses: string[];
   orderCount: number;
   totalPaidJOD: number;
+  totalPaidUSD: number;
   lastOrderAt: string;
 }
 
@@ -254,6 +273,7 @@ export interface ConsultantPerformance {
   ordersAll: number;
   orders30d: number;
   revenueJOD: number;
+  revenueUSD: number;
   conversionRate: number | null;
   topCourse: string | null;
 }
@@ -294,6 +314,7 @@ export interface VoiceEvaluation {
   category?: 'ads' | 'doc' | 'dub' | 'corp' | null;
   durationSeconds?: number | null;
   hasAudio?: boolean;
+  driveFailed?: boolean;
   reportSentAt?: string | null;
   discount?: { active: boolean; expiresAt: string | null; used: boolean } | null;
 }
