@@ -16,6 +16,23 @@ import { db, pool, consultantAccountsTable, discountCodesTable, coursesTable, or
 import { eq, desc, asc } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 import { requireAdmin, requireStaff, requireAuthenticatedStaff } from "../middlewares/adminAuth.js";
+import { isLoginLocked, recordLoginFailure, clearLoginFailures, LOCKED_MESSAGE } from "../middlewares/loginLimiter.js";
+
+/** A date-only expiry (YYYY-MM-DD) means the whole day in Amman (UTC+3), not UTC midnight. */
+function parseExpiry(v: string | null | undefined): Date | null {
+  if (!v) return null;
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T23:59:59+03:00`) : new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Who is acting, for the staff change log. */
+const actorName = (req: any): string => req.session?.consultantName ? `${req.session.consultantName} (#${req.session.consultantId})` : "المدير";
+async function logStaffChange(req: any, accountId: number, action: string, details: Record<string, unknown> = {}) {
+  try {
+    await pool.query(`INSERT INTO staff_audit (account_id, actor, action, details) VALUES ($1, $2, $3, $4)`,
+      [accountId, actorName(req), action, JSON.stringify(details)]);
+  } catch (err) { logger.error({ err }, "staff_audit insert failed"); }
+}
 
 const router = Router();
 
@@ -38,14 +55,20 @@ const isAdmin = (req: any) => !!req.session?.isAdmin;
 router.post("/consultants/login", async (req, res) => {
   try {
     const { email, password } = req.body as { email?: string; password?: string };
-    if (!email || !password) { res.status(400).json({ error: "البريد وكلمة المرور مطلوبان" }); return; }
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password || password.length > 1024) {
+      res.status(400).json({ error: "البريد وكلمة المرور مطلوبان" }); return;
+    }
+    const normEmail = email.trim().toLowerCase();
+    const keys = [`staff-ip:${req.ip ?? "unknown"}`, `staff-email:${normEmail}`];
+    if (isLoginLocked(keys)) { res.status(429).json({ error: LOCKED_MESSAGE }); return; }
 
     const [acct] = await db.select().from(consultantAccountsTable)
-      .where(eq(consultantAccountsTable.email, email.trim().toLowerCase())).limit(1);
+      .where(eq(consultantAccountsTable.email, normEmail)).limit(1);
 
-    if (!acct || !acct.isActive) { res.status(401).json({ error: "بيانات الدخول غير صحيحة" }); return; }
-    const ok = await bcrypt.compare(password, acct.passwordHash);
-    if (!ok) { res.status(401).json({ error: "بيانات الدخول غير صحيحة" }); return; }
+    const ok = acct && acct.isActive ? await bcrypt.compare(password, acct.passwordHash) : false;
+    if (!acct || !acct.isActive || !ok) { recordLoginFailure(keys); res.status(401).json({ error: "بيانات الدخول غير صحيحة" }); return; }
+    clearLoginFailures(keys);
+    const { rows: verRows } = await pool.query(`SELECT session_version FROM consultant_accounts WHERE id = $1`, [acct.id]);
 
     // Regenerate the session: drops any prior identity (e.g. a lingering
     // owner-admin session) and prevents session fixation.
@@ -55,6 +78,7 @@ router.post("/consultants/login", async (req, res) => {
     req.session.consultantId = acct.id;
     req.session.consultantRole = acct.role;
     req.session.consultantName = acct.name;
+    req.session.consultantSessionVersion = verRows[0]?.session_version ?? 1;
     req.session.isAdmin = acct.role === "admin";
 
     await db.update(consultantAccountsTable)
@@ -160,6 +184,7 @@ router.post("/consultants", requireAdmin, async (req, res) => {
     const [created] = await db.insert(consultantAccountsTable).values({
       name, email: email.trim().toLowerCase(), passwordHash, role,
     }).returning({ id: consultantAccountsTable.id });
+    await logStaffChange(req, created.id, "created", { name, email: email.trim().toLowerCase(), role });
     res.json({ ok: true, id: created.id });
   } catch (err: any) {
     if (err?.code === "23505") { res.status(409).json({ error: "البريد الإلكتروني مستخدم مسبقاً" }); return; }
@@ -171,9 +196,19 @@ router.post("/consultants", requireAdmin, async (req, res) => {
 router.put("/consultants/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(String(req.params.id), 10);
+    if (!Number.isInteger(id)) { res.status(400).json({ error: "رقم الحساب غير صالح" }); return; }
     const { name, email, password, role, isActive } = req.body as {
       name?: string; email?: string; password?: string; role?: string; isActive?: boolean;
     };
+    const [before] = await db.select().from(consultantAccountsTable).where(eq(consultantAccountsTable.id, id)).limit(1);
+    if (!before) { res.status(404).json({ error: "الحساب غير موجود" }); return; }
+    // Nobody can lock themselves out: no disabling or demoting your own account.
+    if (req.session.consultantId === id) {
+      if (isActive === false) { res.status(400).json({ error: "لا يمكنك تعطيل حسابك بنفسك" }); return; }
+      if (role != null && role !== before.role) { res.status(400).json({ error: "لا يمكنك تغيير دور حسابك بنفسك" }); return; }
+    }
+    if (name != null && !String(name).trim()) { res.status(400).json({ error: "الاسم مطلوب" }); return; }
+    if (email != null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) { res.status(400).json({ error: "البريد الإلكتروني غير صالح" }); return; }
     const updates: Record<string, any> = { updatedAt: new Date() };
     if (name != null) updates.name = name;
     if (email != null) updates.email = email.trim().toLowerCase();
@@ -187,6 +222,21 @@ router.put("/consultants/:id", requireAdmin, async (req, res) => {
       updates.passwordHash = await bcrypt.hash(password, 10);
     }
     await db.update(consultantAccountsTable).set(updates).where(eq(consultantAccountsTable.id, id));
+
+    const changes: Record<string, unknown> = {};
+    if (updates.name != null && updates.name !== before.name) changes.name = { from: before.name, to: updates.name };
+    if (updates.email != null && updates.email !== before.email) changes.email = { from: before.email, to: updates.email };
+    if (updates.role != null && updates.role !== before.role) changes.role = { from: before.role, to: updates.role };
+    if (updates.isActive != null && updates.isActive !== before.isActive) changes.isActive = { from: before.isActive, to: updates.isActive };
+    if (updates.passwordHash) changes.password = "changed";
+    // A new password or a deactivation signs the account out everywhere.
+    if (updates.passwordHash || changes.isActive) {
+      await pool.query(`UPDATE consultant_accounts SET session_version = session_version + 1 WHERE id = $1`, [id]);
+    }
+    if (Object.keys(changes).length) {
+      const action = changes.isActive ? (updates.isActive ? "activated" : "deactivated") : changes.role ? "role_changed" : changes.password && Object.keys(changes).length === 1 ? "password_changed" : "updated";
+      await logStaffChange(req, id, action, changes);
+    }
     res.json({ ok: true });
   } catch (err: any) {
     if (err?.code === "23505") { res.status(409).json({ error: "البريد الإلكتروني مستخدم مسبقاً" }); return; }
@@ -194,18 +244,21 @@ router.put("/consultants/:id", requireAdmin, async (req, res) => {
   }
 });
 
-router.delete("/consultants/:id", requireAdmin, async (req, res) => {
+// Staff accounts are never deleted (the DB refuses too) — deactivate instead.
+router.delete("/consultants/:id", requireAdmin, (_req, res) => {
+  res.status(405).json({ error: "لا يمكن حذف حسابات الفريق. عطّل الحساب بدلاً من ذلك." });
+});
+
+// ── GET /admin/consultants/audit — latest staff account changes ──
+router.get("/consultants/audit", requireAdmin, async (_req, res) => {
   try {
-    const id = parseInt(String(req.params.id), 10);
-    // Keep referral history intact: block delete if orders reference this consultant
-    const { rows } = await pool.query(`SELECT COUNT(*) AS c FROM orders WHERE consultant_id = $1`, [id]);
-    if (Number(rows[0].c) > 0) {
-      res.status(409).json({ error: "لا يمكن حذف مستشارة لديها طلبات مسجّلة — عطّلي الحساب بدلاً من ذلك" });
-      return;
-    }
-    await db.delete(consultantAccountsTable).where(eq(consultantAccountsTable.id, id));
-    res.json({ ok: true });
-  } catch {
+    const { rows } = await pool.query(`
+      SELECT a.id, a.account_id AS "accountId", c.name AS "accountName", a.actor, a.action, a.details, a.created_at AS "createdAt"
+      FROM staff_audit a LEFT JOIN consultant_accounts c ON c.id = a.account_id
+      ORDER BY a.created_at DESC LIMIT 50`);
+    res.json({ audit: rows });
+  } catch (err) {
+    logger.error({ err }, "consultants/audit error");
     res.status(500).json({ error: "خطأ في الخادم" });
   }
 });
@@ -214,9 +267,14 @@ router.delete("/consultants/:id", requireAdmin, async (req, res) => {
 // Discount codes
 // ══════════════════════════════════════════════════════════
 
-router.get("/discount-codes", requireStaff, async (_req, res) => {
+router.get("/discount-codes", requireStaff, async (req, res) => {
   try {
-    const codes = await db.select().from(discountCodesTable).orderBy(desc(discountCodesTable.createdAt));
+    const all = await db.select().from(discountCodesTable).orderBy(desc(discountCodesTable.createdAt));
+    // Consultants see their own codes plus the codes customers can use right now — not the admin's old or private ones.
+    const now = Date.now();
+    const codes = isAdmin(req) ? all : all.filter((c) =>
+      c.createdById === req.session.consultantId ||
+      (c.isActive && (!c.expiresAt || new Date(c.expiresAt).getTime() > now) && c.createdBy !== "voice-evaluation"));
     res.json({ codes: codes.map((c) => ({ ...c, passwordHash: undefined })) });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
@@ -260,7 +318,7 @@ router.post("/discount-codes", requireStaff, async (req, res) => {
       value: String(numValue),
       appliesTo,
       maxUses: maxUses ?? null,
-      expiresAt: expiresAt ? new Date(expiresAt) : null,
+      expiresAt: parseExpiry(expiresAt),
       createdById,
       createdBy,
     }).returning({ id: discountCodesTable.id });
@@ -293,9 +351,12 @@ router.put("/discount-codes/:id", requireStaff, async (req, res) => {
       if (!isAdmin(req) && (maxUses == null || Number(maxUses) > 100)) {
         res.status(403).json({ error: "يجب أن يبقى عدد الاستخدامات محدوداً (حتى 100)" }); return;
       }
-      updates.maxUses = maxUses;
+      if (maxUses != null && (!Number.isInteger(Number(maxUses)) || Number(maxUses) < 1)) {
+        res.status(400).json({ error: "عدد الاستخدامات يجب أن يكون رقماً صحيحاً (1 أو أكثر)، أو فارغاً لغير محدود" }); return;
+      }
+      updates.maxUses = maxUses == null ? null : Number(maxUses);
     }
-    if (expiresAt !== undefined) updates.expiresAt = expiresAt ? new Date(expiresAt) : null;
+    if (expiresAt !== undefined) updates.expiresAt = parseExpiry(expiresAt);
     // Value/type/appliesTo edits are admin-only (base pricing control)
     if (value !== undefined || type !== undefined || appliesTo !== undefined) {
       if (!isAdmin(req)) { res.status(403).json({ error: "تعديل قيمة الكود للمدير فقط" }); return; }
@@ -384,7 +445,7 @@ function validateMarketingFields(updates: Record<string, any>): string | null {
   return null;
 }
 
-router.post("/courses", requireStaff, async (req, res) => {
+router.post("/courses", requireAdmin, async (req, res) => {
   try {
     const { slug, nameAr } = req.body as { slug?: string; nameAr?: string };
     if (!slug || !nameAr) { res.status(400).json({ error: "المعرّف والاسم مطلوبان" }); return; }
@@ -406,7 +467,7 @@ router.post("/courses", requireStaff, async (req, res) => {
   }
 });
 
-router.put("/courses/:slug", requireStaff, async (req, res) => {
+router.put("/courses/:slug", requireAdmin, async (req, res) => {
   try {
     const [existing] = await db.select().from(coursesTable).where(eq(coursesTable.slug, String(req.params.slug))).limit(1);
     if (!existing) { res.status(404).json({ error: "الدورة غير موجودة" }); return; }
@@ -428,7 +489,7 @@ router.put("/courses/:slug", requireStaff, async (req, res) => {
   }
 });
 
-router.delete("/courses/:slug", requireStaff, async (req, res) => {
+router.delete("/courses/:slug", requireAdmin, async (req, res) => {
   try {
     const slug = String(req.params.slug);
 
@@ -691,9 +752,9 @@ router.get("/dues", requireAdmin, async (_req, res) => {
     const { rows } = await pool.query(`
       SELECT o.id, o.first_name, o.last_name, o.phone, o.email, o.course_slug, o.cohort_id,
              o.total_jod, o.paid_jod, o.remaining_jod, o.status, o.created_at,
-             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN o.total_usd ELSE 0 END AS total_usd,
-             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN o.charged_usd ELSE 0 END AS paid_usd,
-             CASE WHEN o.course_slug = 'masar-soti' AND o.total_jod = 0 THEN GREATEST(o.total_usd - o.charged_usd, 0) ELSE 0 END AS remaining_usd,
+             CASE WHEN o.total_jod = 0 AND o.total_usd > 0 THEN o.total_usd ELSE 0 END AS total_usd,
+             CASE WHEN o.total_jod = 0 AND o.total_usd > 0 THEN o.charged_usd ELSE 0 END AS paid_usd,
+             CASE WHEN o.total_jod = 0 AND o.total_usd > 0 THEN GREATEST(o.total_usd - o.charged_usd, 0) ELSE 0 END AS remaining_usd,
              (SELECT MIN(i.due_at) FROM installments i
                WHERE i.order_id = o.id AND i.paid_at IS NULL) AS next_due_at,
              (SELECT json_agg(json_build_object(
@@ -702,7 +763,7 @@ router.get("/dues", requireAdmin, async (_req, res) => {
                ) ORDER BY i.seq)
               FROM installments i WHERE i.order_id = o.id) AS installments
       FROM orders o
-      WHERE (o.remaining_jod > 0 OR (o.course_slug = 'masar-soti' AND o.total_jod = 0 AND o.total_usd > o.charged_usd))
+      WHERE (o.remaining_jod > 0 OR (o.total_jod = 0 AND o.total_usd > 0 AND o.total_usd > o.charged_usd))
         AND o.status IN ('deposit_paid','partially_paid')
       ORDER BY next_due_at ASC NULLS LAST, o.created_at ASC
     `);

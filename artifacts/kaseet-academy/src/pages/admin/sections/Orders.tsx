@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 import { api, COURSE_NAMES, ORDER_STATUS, waLink, fmtDate } from '../api';
-import { Modal, Field, StatusBadge, TableCard, useToast } from '../components';
+import { Modal, Field, StatusBadge, TableCard, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
 import { currentCohorts } from '@/data/currentCohorts';
 import type { Order } from '@workspace/admin-types';
@@ -17,8 +17,15 @@ function orderName(o: Order) {
 }
 function orderPhone(o: Order) { return o.phone ?? o.customer?.phone ?? ''; }
 function orderEmail(o: Order) { return o.email ?? o.customer?.email ?? ''; }
-function isVoiceUSD(o: Order) { return o.courseSlug === 'masar-soti' && o.totalJOD === 0 && o.totalUSD > 0; }
-function remainingUSD(o: Order) { return Math.max(0, o.totalUSD - Number(o.chargedUsd ?? 0)); }
+function isVoiceUSD(o: Order) { return o.totalJOD === 0 && o.totalUSD > 0; }
+function paidUSD(o: Order) { return Number(o.chargedUsd ?? 0); }
+function remainingUSD(o: Order) { return Math.max(0, Math.round((o.totalUSD - paidUSD(o)) * 100) / 100); }
+/** Statuses that need a second look before they are applied. */
+const CONFIRM_STATUS: Record<string, string> = {
+  cancelled: 'سيُلغى الطلب ويُحرَّر مقعده في الدفعة.',
+  refunded: 'سيُعلَّم الطلب مُسترَداً ويُحرَّر مقعده. لا يُرجع هذا المال تلقائياً — أرجعه من Stripe أو يدوياً أولاً.',
+  completed: 'يعني أن الطالب أنهى الدورة. استخدمه فقط بعد انتهائها.',
+};
 
 function waTemplates(o: Order) {
   const name = o.firstName ?? o.customer?.firstName ?? '';
@@ -48,7 +55,9 @@ export default function Orders() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState('أهلاً {الاسم} 👋\n');
-  const [paying, setPaying]   = useState<{ id: string; seq: 1 | 2 | 3 } | null>(null);
+  const [paying, setPaying]   = useState<{ id: string; seq: 1 | 2 | 3; usdRemaining?: number; label: string } | null>(null);
+  const [payUSD, setPayUSD]   = useState('');
+  const [pendingStatus, setPendingStatus] = useState<{ id: string; status: string } | null>(null);
   const [payMethod, setPayMethod] = useState<'cash' | 'bank_transfer'>('cash');
   const [payRef, setPayRef]   = useState('');
   const [waOpen, setWaOpen]   = useState<string | null>(null);
@@ -91,7 +100,13 @@ export default function Orders() {
   async function recordPayment() {
     if (!paying) return;
     try {
-      await api(`/admin/orders/${paying.id}/payment`, { method: 'POST', body: { seq: paying.seq, method: payMethod, reference: payRef } });
+      const body: Record<string, unknown> = { seq: paying.seq, method: payMethod, reference: payRef };
+      if (paying.usdRemaining != null) {
+        const amount = Number(payUSD);
+        if (!Number.isFinite(amount) || amount <= 0) { toast('أدخل المبلغ المستلم بالدولار', 'err'); return; }
+        body.amountUSD = amount;
+      }
+      await api(`/admin/orders/${paying.id}/payment`, { method: 'POST', body });
       toast('سُجّلت الدفعة');
       setPaying(null); setPayRef('');
       fetchOrders();
@@ -160,8 +175,8 @@ export default function Orders() {
                   o={o} st={st} isOpen={isOpen} isAdmin={isAdmin}
                   checked={selected.has(o.id)} onCheck={() => toggleSelect(o.id)}
                   onToggle={() => setExpanded(isOpen ? null : o.id)}
-                  onStatus={s => updateStatus(o.id, s)}
-                  onPay={seq => setPaying({ id: o.id, seq })}
+                  onStatus={s => (CONFIRM_STATUS[s] ? setPendingStatus({ id: o.id, status: s }) : updateStatus(o.id, s))}
+                  onPay={(seq, label, usdRemaining) => { setPayUSD(usdRemaining != null ? String(usdRemaining) : ''); setPaying({ id: o.id, seq, label, usdRemaining }); }}
                   onResend={() => resendEmail(o.id)} busy={busy === o.id}
                   waOpen={waOpen === o.id} onWa={() => setWaOpen(waOpen === o.id ? null : o.id)}
                 />
@@ -173,7 +188,12 @@ export default function Orders() {
 
       {/* Record payment modal */}
       {paying && (
-        <Modal title="تسجيل دفعة يدوية" onClose={() => setPaying(null)} width={400}>
+        <Modal title="تسجيل دفعة يدوية" sub={paying.label} onClose={() => setPaying(null)} width={400}>
+          {paying.usdRemaining != null && (
+            <Field label={`المبلغ المستلم بالدولار (المتبقّي $${paying.usdRemaining})`}>
+              <input type="number" min={1} max={paying.usdRemaining} step="1" dir="ltr" value={payUSD} onChange={e => setPayUSD(e.target.value)} />
+            </Field>
+          )}
           <Field label="وسيلة الدفع">
             <select value={payMethod} onChange={e => setPayMethod(e.target.value as any)}>
               <option value="cash">نقداً</option>
@@ -188,6 +208,17 @@ export default function Orders() {
             <button className="ka-btn ka-btn--ghost" onClick={() => setPaying(null)}>إلغاء</button>
           </div>
         </Modal>
+      )}
+
+      {pendingStatus && (
+        <ConfirmDialog
+          title={`تغيير الحالة إلى «${ORDER_STATUS[pendingStatus.status]?.label ?? pendingStatus.status}»`}
+          message={CONFIRM_STATUS[pendingStatus.status]}
+          confirmLabel="تأكيد التغيير"
+          danger={pendingStatus.status !== 'completed'}
+          onConfirm={() => { const p = pendingStatus; setPendingStatus(null); updateStatus(p.id, p.status); }}
+          onCancel={() => setPendingStatus(null)}
+        />
       )}
 
       {/* Bulk WhatsApp modal */}
@@ -218,7 +249,7 @@ export default function Orders() {
 function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onStatus, onPay, onResend, busy, waOpen, onWa }: {
   o: Order; st: { label: string; tone: any }; isOpen: boolean; isAdmin: boolean;
   checked: boolean; onCheck: () => void; onToggle: () => void;
-  onStatus: (s: string) => void; onPay: (seq: 1 | 2 | 3) => void;
+  onStatus: (s: string) => void; onPay: (seq: 1 | 2 | 3, label: string, usdRemaining?: number) => void;
   onResend: () => void; busy: boolean; waOpen: boolean; onWa: () => void;
 }) {
   const email = o.email ?? o.customer?.email ?? '';
@@ -246,8 +277,9 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
               <div><div className="dl">البريد</div><div className="dv" style={{ direction: 'ltr', textAlign: 'right' }}>{email || '—'}</div></div>
               <div><div className="dl">الدولة</div><div className="dv">{o.country ?? o.customer?.country ?? '—'}</div></div>
               <div><div className="dl">الإجمالي</div><div className="dv num">{isVoiceUSD(o) || o.mode === 'live' ? `$${o.totalUSD}` : `${o.totalJOD} د.أ`}</div></div>
-              <div><div className="dl">المدفوع</div><div className="dv num">{isVoiceUSD(o) ? `$${o.chargedUsd}` : o.mode === 'live' ? `$${o.totalUSD}` : `${o.paidJOD} د.أ`}</div></div>
-              {isVoiceUSD(o) && <div><div className="dl">نوع الدفع</div><div className="dv">{o.plan === 'deposit' ? 'عربون (deposit)' : 'كامل (full)'}</div></div>}
+              <div><div className="dl">المدفوع</div><div className="dv num">{isVoiceUSD(o) ? `$${paidUSD(o)}` : o.mode === 'live' ? `$${o.totalUSD}` : `${o.paidJOD} د.أ`}</div></div>
+              {isVoiceUSD(o) && <div><div className="dl">المتبقّي</div><div className="dv num" style={{ color: remainingUSD(o) > 0 ? '#F0918A' : undefined }}>{remainingUSD(o) > 0 ? `$${remainingUSD(o)}` : '—'}</div></div>}
+              {isVoiceUSD(o) && <div><div className="dl">نوع الدفع</div><div className="dv">{o.plan === 'deposit' ? 'على أقساط' : 'دفعة واحدة'}</div></div>}
               {o.discountCode && <div><div className="dl">كود الخصم</div><div className="dv num">{o.discountCode}</div></div>}
             </div>
 
@@ -264,7 +296,7 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
                       ? <span style={{ color: '#6FD79B', fontWeight: 700 }}>✓ {fmtDate(inst.paidAt)}</span>
                       : <span style={{ color: 'var(--gold)' }}>معلّقة</span>}
                     {!inst.paidAt && inst.amountJOD > 0 && isAdmin && (
-                      <button className="ka-btn ka-btn--violet ka-btn--sm" style={{ marginInlineStart: 'auto' }} onClick={() => onPay(inst.seq)}>سجّل الدفع</button>
+                      <button className="ka-btn ka-btn--violet ka-btn--sm" style={{ marginInlineStart: 'auto' }} onClick={() => onPay(inst.seq, `القسط ${inst.seq} · ${inst.amountJOD} د.أ`)}>سجّل الدفع</button>
                     )}
                   </div>
                 ))}
@@ -274,11 +306,17 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
             {/* Actions */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
               {isAdmin && (
-                <select className="ka-inline-select" value={o.status} onChange={e => onStatus(e.target.value)}>
-                  {['deposit_paid', 'partially_paid', 'completed', 'refunded', 'cancelled'].map(s => (
+                <select className="ka-inline-select" value={o.status} onChange={e => onStatus(e.target.value)} aria-label="حالة الطلب">
+                  {/* The current status always shows, even pending/overbooked, so the menu never misreports it. */}
+                  {Array.from(new Set([o.status, 'deposit_paid', 'partially_paid', 'paid_full', 'completed', 'refunded', 'cancelled'])).map(s => (
                     <option key={s} value={s}>{ORDER_STATUS[s]?.label ?? s}</option>
                   ))}
                 </select>
+              )}
+              {isAdmin && isVoiceUSD(o) && remainingUSD(o) > 0 && !['cancelled', 'refunded'].includes(o.status) && (
+                <button className="ka-btn ka-btn--violet ka-btn--sm" onClick={() => onPay(1, `طلب ${o.id} · المتبقّي $${remainingUSD(o)}`, remainingUSD(o))}>
+                  سجّل دفعة بالدولار
+                </button>
               )}
               <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onWa}>💬 رسائل واتساب</button>
               {isAdmin && email && (

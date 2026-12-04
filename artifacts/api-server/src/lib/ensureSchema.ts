@@ -200,6 +200,38 @@ ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS consent_at TIMESTAMP;
 ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS discount_code_id INTEGER;
 ALTER TABLE voice_evaluations ADD COLUMN IF NOT EXISTS report_sent_at TIMESTAMP;
 CREATE UNIQUE INDEX IF NOT EXISTS voice_evaluations_code_key ON voice_evaluations (code);
+
+-- Staff accounts are never deleted (deactivate instead). Enforced in the DB itself,
+-- so no route, script or console query can remove one by accident.
+ALTER TABLE consultant_accounts ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1;
+CREATE OR REPLACE FUNCTION kaseet_block_staff_delete() RETURNS trigger AS $fn$
+BEGIN
+  RAISE EXCEPTION 'staff accounts cannot be deleted; deactivate them instead';
+END;
+$fn$ LANGUAGE plpgsql;
+DO $do$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'consultant_accounts_no_delete') THEN
+    CREATE TRIGGER consultant_accounts_no_delete BEFORE DELETE ON consultant_accounts
+      FOR EACH ROW EXECUTE FUNCTION kaseet_block_staff_delete();
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'consultant_accounts_no_truncate') THEN
+    CREATE TRIGGER consultant_accounts_no_truncate BEFORE TRUNCATE ON consultant_accounts
+      FOR EACH STATEMENT EXECUTE FUNCTION kaseet_block_staff_delete();
+  END IF;
+END
+$do$;
+
+-- Who changed which staff account, and how (never the password itself).
+CREATE TABLE IF NOT EXISTS staff_audit (
+  id          SERIAL PRIMARY KEY,
+  account_id  INTEGER NOT NULL,
+  actor       TEXT NOT NULL,
+  action      TEXT NOT NULL,
+  details     JSONB,
+  created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS staff_audit_created_idx ON staff_audit (created_at DESC);
 CREATE INDEX IF NOT EXISTS voice_evaluations_phone_idx ON voice_evaluations (phone, submitted_at);
 `;
 

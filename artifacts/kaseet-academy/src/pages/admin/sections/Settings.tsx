@@ -36,7 +36,7 @@ export default function Settings() {
         <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800 }}>كلمة مرور المدير</h3>
         <p style={{ fontSize: 12.5, color: 'var(--t4)', margin: 0, lineHeight: 1.7 }}>
           كلمة مرور المدير محفوظة كمتغيّر سرّي في بيئة الاستضافة (ADMIN_PASSWORD) ولا تُعدَّل من هنا.
-          لتغييرها: حدّثي قيمة السرّ في إعدادات Replit ثم أعيدي تشغيل الخادم.
+          لتغييرها: حدّث قيمة ADMIN_PASSWORD في إعدادات Render (Environment) ثم أعد نشر الخادم. بعد التغيير تنتهي كل جلسات المدير القديمة تلقائياً.
         </p>
       </div>
 

@@ -8,6 +8,9 @@ import type { DiscountCode, Course } from '@workspace/admin-types';
 
 type CourseOpt = Pick<Course, 'slug' | 'nameAr'>;
 
+/** The expiry day as staff see it in Amman (YYYY-MM-DD), or '' when there is none. */
+const ammanDay = (d: string | Date | null | undefined) =>
+  d ? new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Amman' }) : '';
 const emptyForm = { code: '', type: 'percent' as 'percent' | 'fixed', value: '', maxUses: '', appliesTo: 'all', expiresAt: '' };
 
 export default function Discounts() {
@@ -71,7 +74,7 @@ export default function Discounts() {
       value: String(Number(c.value)),
       maxUses: c.maxUses != null ? String(c.maxUses) : '',
       appliesTo: c.appliesTo,
-      expiresAt: c.expiresAt ? new Date(c.expiresAt).toISOString().slice(0, 10) : '',
+      expiresAt: ammanDay(c.expiresAt),
     });
     setEditErr('');
     setEditing(c);
@@ -82,8 +85,9 @@ export default function Discounts() {
     if (!editForm.value) { setEditErr('القيمة مطلوبة'); return; }
     const body: Record<string, unknown> = {
       maxUses: editForm.maxUses ? Number(editForm.maxUses) : null,
-      expiresAt: editForm.expiresAt || null,
     };
+    // Only send the expiry when it was changed, so an exact expiry (e.g. a voice-test code) is kept.
+    if (editForm.expiresAt !== ammanDay(editing.expiresAt)) body.expiresAt = editForm.expiresAt || null;
     // value/type/appliesTo are admin-only server-side — only send them for admins,
     // matching the create form's isAdmin gating.
     if (isAdmin) {
@@ -135,7 +139,7 @@ export default function Discounts() {
               <tr key={c.id}>
                 <td><button className="ka-code-chip" onClick={() => copyCode(c.code)} title="نسخ"><Copy size={12} /> {c.code}</button></td>
                 <td>{c.type === 'percent' ? 'نسبة %' : 'مبلغ ثابت'}</td>
-                <td className="num">{c.type === 'percent' ? `${Number(c.value)}%` : `${Number(c.value)} د.أ`}</td>
+                <td className="num">{c.type === 'percent' ? `${Number(c.value)}%` : c.appliesTo === 'masar-soti' ? `$${Number(c.value)}` : `${Number(c.value)} د.أ`}</td>
                 <td>{c.appliesTo === 'all' ? 'كلّ الدورات' : (COURSE_NAMES[c.appliesTo] ?? courses.find(x => x.slug === c.appliesTo)?.nameAr ?? c.appliesTo)}</td>
                 <td><UsageBar used={c.usedCount} max={c.maxUses} /></td>
                 <td>{expired(c) ? <StatusBadge tone="red">منتهي · {fmtDate(c.expiresAt)}</StatusBadge> : fmtDate(c.expiresAt)}</td>
@@ -172,7 +176,7 @@ export default function Discounts() {
             <Field label="النوع">
               <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as any }))}>
                 <option value="percent">نسبة مئوية %</option>
-                {isAdmin && <option value="fixed">مبلغ ثابت (دينار)</option>}
+                {isAdmin && <option value="fixed">{form.appliesTo === 'masar-soti' ? 'مبلغ ثابت (دولار)' : 'مبلغ ثابت (دينار)'}</option>}
               </select>
             </Field>
           </div>
@@ -211,7 +215,7 @@ export default function Discounts() {
             <Field label="النوع" hint={!isAdmin ? 'تعديل النوع للمدير فقط' : undefined}>
               <select value={editForm.type} onChange={e => setEditForm(f => ({ ...f, type: e.target.value as any }))} disabled={!isAdmin}>
                 <option value="percent">نسبة مئوية %</option>
-                <option value="fixed">مبلغ ثابت (دينار)</option>
+                <option value="fixed">{editForm.appliesTo === 'masar-soti' ? 'مبلغ ثابت (دولار)' : 'مبلغ ثابت (دينار)'}</option>
               </select>
             </Field>
             <Field label="القيمة" hint={!isAdmin ? 'تعديل القيمة للمدير فقط' : undefined}>

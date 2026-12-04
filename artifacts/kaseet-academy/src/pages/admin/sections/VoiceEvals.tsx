@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, RefreshCw, Headphones } from 'lucide-react';
 import { api, waLink, fmtDate } from '../api';
-import { Modal, Field, TableCard, useToast } from '../components';
+import { Modal, Field, TableCard, ConfirmDialog, useToast } from '../components';
 import type { VoiceEvaluation } from '@workspace/admin-types';
 
 const STATUS: Record<string, string> = {
@@ -28,6 +28,8 @@ const emptyForm = { name: '', phone: '', audioRef: '', reviewer: '', notes: '' }
 export default function VoiceEvals() {
   const toast = useToast();
   const [rows, setRows] = useState<VoiceEvaluation[]>([]);
+  // Marking reviewed/accepted starts the student's 7-day code for good — confirm first.
+  const [activating, setActivating] = useState<{ row: VoiceEvaluation; status: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -82,6 +84,15 @@ export default function VoiceEvals() {
 
   return (
     <>
+      {activating && (
+        <ConfirmDialog
+          title={`تغيير الحالة إلى «${STATUS[activating.status]}»`}
+          message={`سيتفعّل كود خصم ${activating.row.name} (${activating.row.code ?? ''}) لمدة 7 أيام من الآن، ولا يمكن إيقاف هذا لاحقاً. تأكّد أن التقرير جاهز للإرسال.`}
+          confirmLabel="تأكيد وتفعيل الكود"
+          onConfirm={() => { const a = activating; setActivating(null); update(a.row.id, { status: a.status as any }); }}
+          onCancel={() => setActivating(null)}
+        />
+      )}
       <TableCard
         title="التقييمات الصوتية"
         loading={loading}
@@ -124,7 +135,11 @@ export default function VoiceEvals() {
                     : '—')}
                 </td>
                 <td>
-                  <select className="ka-inline-select" value={r.status} onChange={e => update(r.id, { status: e.target.value as any })}>
+                  <select className="ka-inline-select" value={r.status} onChange={e => {
+                    const status = e.target.value;
+                    const startsCode = (status === 'reviewed' || status === 'accepted') && r.discount && !r.discount.active && !r.discount.used;
+                    if (startsCode) setActivating({ row: r, status }); else update(r.id, { status: status as any });
+                  }}>
                     {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </td>

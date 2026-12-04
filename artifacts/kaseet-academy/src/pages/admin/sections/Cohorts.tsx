@@ -30,6 +30,8 @@ interface FormState {
   end: string;
   days: string;
   time24: string;
+  /** Stored value (may be a range like 17:00-19:00); kept when the start time is not changed. */
+  time24Orig: string;
   timeAr: string;
   platform: string;
   capacity: string;
@@ -46,6 +48,7 @@ const emptyForm: FormState = {
   end: '',
   days: '',
   time24: '',
+  time24Orig: '',
   timeAr: '',
   platform: '',
   capacity: '',
@@ -55,6 +58,7 @@ const emptyForm: FormState = {
 
 export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
   const { user } = useAdminAuth();
+  const isAdmin = user?.role === 'admin';
   const toast = useToast();
   const [seats, setSeats] = useState<OperationalCohort[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -119,7 +123,8 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
       start: s.start ?? '',
       end: s.end ?? '',
       days: s.days ?? '',
-      time24: s.time24 ?? '',
+      time24: (s.time24 ?? '').slice(0, 5),
+      time24Orig: s.time24 ?? '',
       timeAr: s.timeAr ?? '',
       platform: s.platform ?? '',
       capacity: String(s.capacity ?? ''),
@@ -155,7 +160,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
       start: form.start.trim(),
       end: form.end.trim(),
       days: form.days.trim(),
-      time24: form.time24.trim() || null,
+      time24: form.time24Orig && form.time24.trim() === form.time24Orig.slice(0, 5) ? form.time24Orig : (form.time24.trim() || null),
       timeAr: form.timeAr.trim() || null,
       platform: form.platform.trim(),
       capacity,
@@ -212,6 +217,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {isAdmin && (
           <button
             className="ka-btn ka-btn--gold"
             onClick={() => setShowCourseManager(current => !current)}
@@ -219,6 +225,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
           >
             <BookOpen size={15} /> {showCourseManager ? 'إغلاق إدارة الدورات' : 'إضافة / حذف دورة'}
           </button>
+          )}
           <button className="ka-btn ka-btn--violet" onClick={openNew}>
             <Plus size={15} /> دفعة جديدة وتحديد المدرب والموعد
           </button>
@@ -227,7 +234,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
           <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
         </div>
       </div>
-      {showCourseManager && (
+      {isAdmin && showCourseManager && (
         <section
           className="ka-card"
           style={{ marginBottom: 22, padding: 18, borderColor: 'rgba(240, 180, 41, .45)' }}
@@ -416,8 +423,8 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
       {deleting && (
         <ConfirmDialog
           title="حذف الدفعة"
-          message={`سيتم حذف الدفعة #${deleting.cohortId} نهائياً. لا يمكن التراجع عن هذا الإجراء.`}
-          confirmLabel="حذف نهائي" danger
+          message={`ستختفي الدفعة #${deleting.cohortId} من الموقع ومن اللوحة ويُغلق تسجيلها. لا يمكن حذف دفعة عليها طلبات فعّالة.`}
+          confirmLabel="حذف الدفعة" danger
           onConfirm={doDelete} onCancel={() => setDeleting(null)}
         />
       )}

@@ -206,7 +206,9 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
         <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
-        <button className="ka-btn ka-btn--violet" onClick={openNew}><Plus size={15} /> دورة جديدة</button>
+        {isAdmin
+          ? <button className="ka-btn ka-btn--violet" onClick={openNew}><Plus size={15} /> دورة جديدة</button>
+          : <span style={{ fontSize: 12.5, color: 'var(--t4)', alignSelf: 'center' }}>عرض فقط — تعديل الدورات والأسعار للمدير</span>}
       </div>
       {loading ? <div className="ka-empty">جارٍ التحميل…</div> : (
         <div className="ka-grid-cards">
@@ -229,7 +231,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
                 <span>السعة: <b className="num" style={{ color: 'var(--t1)' }}>{c.onsiteCapacity ?? c.liveCapacity ?? '—'}</b></span>
                 <span className="num" style={{ fontSize: 11, color: 'var(--t4)', direction: 'ltr', textAlign: 'right' }}>/{c.slug}</span>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              {isAdmin && <div style={{ display: 'flex', gap: 8 }}>
                 {c.status === 'archived' ? (
                   <button className="ka-toggle-btn" onClick={() => unarchiveCourse(c)}>
                     <ArchiveRestore size={13} /> إلغاء الأرشفة
@@ -246,13 +248,13 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
                   </button>
                 )}
                 <button className="ka-icon-btn" title="حذف" onClick={() => setDeleting(c)}><Trash2 size={14} /></button>
-              </div>
+              </div>}
             </div>
           ))}
-          <button className="ka-add-card" onClick={openNew}>
+          {isAdmin && <button className="ka-add-card" onClick={openNew}>
             <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(107,91,168,.16)', display: 'grid', placeContent: 'center' }}><Plus size={20} /></span>
             <span style={{ fontSize: 13.5, fontWeight: 700 }}>دورة جديدة</span>
-          </button>
+          </button>}
         </div>
       )}
 

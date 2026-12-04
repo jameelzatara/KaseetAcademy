@@ -27,6 +27,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       .then(me => setUser({ role: toRole(me.role), id: me.id, name: me.name, email: me.email }))
       .catch(() => setUser(null))
       .finally(() => setChecking(false));
+    const onSignedOut = () => setUser(null);
+    window.addEventListener('kaseet-admin-signed-out', onSignedOut);
+    return () => window.removeEventListener('kaseet-admin-signed-out', onSignedOut);
   }, []);
 
   const loginAdmin = useCallback(async (password: string) => {

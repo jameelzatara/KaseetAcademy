@@ -21,6 +21,10 @@ export async function api<T = any>(
   });
   let data: any = null;
   try { data = await resp.json(); } catch { /* empty body */ }
+  // A session that ended (password changed, account disabled) sends the panel back to the login screen.
+  if (resp.status === 401 && !path.endsWith('/login') && !path.endsWith('/consultants/me')) {
+    window.dispatchEvent(new Event('kaseet-admin-signed-out'));
+  }
   if (!resp.ok) throw new ApiError(resp.status, data?.error ?? `خطأ (${resp.status})`);
   return data as T;
 }
@@ -43,10 +47,10 @@ export const COURSE_NAMES: Record<string, string> = {
 };
 
 export const ORDER_STATUS: Record<string, { label: string; tone: 'green' | 'gold' | 'violet' | 'red' | 'gray' | 'blue' }> = {
-  deposit_paid:   { label: 'حجز مدفوع',    tone: 'gold' },
+  deposit_paid:   { label: 'عربون مدفوع',  tone: 'gold' },
   paid_full:      { label: 'مدفوع كاملاً', tone: 'green' },
   partially_paid: { label: 'مدفوع جزئياً', tone: 'blue' },
-  completed:      { label: 'مكتمل',        tone: 'green' },
+  completed:      { label: 'مكتمل (انتهت الدورة)', tone: 'green' },
   refunded:       { label: 'مُسترَد',       tone: 'red' },
   cancelled:      { label: 'ملغى',          tone: 'red' },
   overbooked:     { label: 'حجز زائد',      tone: 'red' },

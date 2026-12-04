@@ -1,10 +1,12 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { db, pool, ordersTable, installmentsTable, cohortSeatsTable } from "@workspace/db";
 import { eq, desc, sql, and, gt, lt, gte } from "drizzle-orm";
 import { notifyOrderCompleted } from "../lib/whatsapp.js";
 import { sendOrderConfirmation, sendOrderConfirmationForStoredOrder } from "../lib/email.js";
-import { requireAdmin, requireStaff } from "../middlewares/adminAuth.js";
+import { requireAdmin, requireStaff, ownerSessionKey } from "../middlewares/adminAuth.js";
+import { isLoginLocked, recordLoginFailure, clearLoginFailures, LOCKED_MESSAGE } from "../middlewares/loginLimiter.js";
 import { fetchAndStoreRates, getLatestRates } from "../lib/ratesFetcher.js";
 
 const router = Router();
@@ -15,22 +17,26 @@ declare module "express-session" {
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 if (!ADMIN_PASSWORD) {
-  throw new Error("ADMIN_PASSWORD environment variable is required — set it in Replit Secrets.");
+  throw new Error("ADMIN_PASSWORD environment variable is required — set it in the hosting environment (Render).");
 }
 
 // ── POST /admin/login ──────────────────────────────────────
 router.post("/login", async (req, res) => {
   const { password } = req.body as { password: string };
-  if (!password) { res.status(400).json({ error: "كلمة المرور مطلوبة" }); return; }
+  if (typeof password !== "string" || !password || password.length > 1024) { res.status(400).json({ error: "كلمة المرور مطلوبة" }); return; }
+  const keys = [`owner:${req.ip ?? "unknown"}`];
+  if (isLoginLocked(keys)) { res.status(429).json({ error: LOCKED_MESSAGE }); return; }
 
   const valid = ADMIN_PASSWORD.startsWith("$2")
     ? await bcrypt.compare(password, ADMIN_PASSWORD)
-    : password === ADMIN_PASSWORD;
+    : timingSafeEqual(createHash("sha256").update(password).digest(), createHash("sha256").update(ADMIN_PASSWORD).digest());
 
-  if (!valid) { res.status(401).json({ error: "كلمة المرور غير صحيحة" }); return; }
+  if (!valid) { recordLoginFailure(keys); res.status(401).json({ error: "كلمة المرور غير صحيحة" }); return; }
+  clearLoginFailures(keys);
   await new Promise<void>((resolve, reject) =>
     req.session.regenerate(err => err ? reject(err) : resolve()));
   req.session.isAdmin = true;
+  req.session.ownerKey = ownerSessionKey();
   res.json({ ok: true });
 });
 
@@ -225,13 +231,15 @@ router.get("/orders/:id", requireStaff, async (req, res) => {
 // Updates both: relational installments table + orders JSONB (for backward compat).
 router.post("/orders/:id/payment", requireAdmin, async (req, res) => {
   try {
-    const { seq, method, reference } = req.body as {
+    const { seq, method, reference, amountUSD } = req.body as {
       seq: 1 | 2 | 3;
       method: "bank_transfer" | "cash";
       reference?: string;
+      amountUSD?: number;
     };
+    if (method !== "bank_transfer" && method !== "cash") { res.status(400).json({ error: "طريقة الدفع غير صالحة" }); return; }
 
-    const recordedBy = (req.session as any)?.adminUser ?? "admin";
+    const recordedBy = req.session.consultantName ?? "المدير";
     const now        = new Date();
 
     const client = await pool.connect();
@@ -250,6 +258,42 @@ router.post("/orders/:id/payment", requireAdmin, async (req, res) => {
         return;
       }
       const order = orderRows[0];
+
+      // Dollar-priced order (no JOD total): add the amount received to what was charged.
+      if (Number(order.total_jod) === 0 && Number(order.total_usd) > 0) {
+        const totalUSD = Number(order.total_usd);
+        const paidBefore = Number(order.charged_usd ?? 0);
+        const remainingBefore = Math.max(0, Math.round((totalUSD - paidBefore) * 100) / 100);
+        const amount = Number(amountUSD);
+        if (remainingBefore <= 0) { await client.query("ROLLBACK"); res.status(400).json({ error: "الطلب مسدّد بالكامل" }); return; }
+        if (!Number.isFinite(amount) || amount <= 0) { await client.query("ROLLBACK"); res.status(400).json({ error: "أدخل المبلغ المستلم بالدولار" }); return; }
+        if (amount > remainingBefore + 0.001) {
+          await client.query("ROLLBACK");
+          res.status(400).json({ error: `المبلغ أكبر من المتبقّي ($${remainingBefore})` });
+          return;
+        }
+        const paidAfter = Math.round((paidBefore + amount) * 100) / 100;
+        const remainingAfter = Math.max(0, Math.round((totalUSD - paidAfter) * 100) / 100);
+        const statusAfter = remainingAfter <= 0 ? "paid_full" : "partially_paid";
+        // Keep a trail: mark the first unpaid instalment row, or add one.
+        const { rows: openRows } = await client.query(
+          "SELECT id FROM installments WHERE order_id = $1 AND paid_at IS NULL ORDER BY seq LIMIT 1", [req.params.id]);
+        const note = `$${amount}${reference ? ` · ${reference}` : ""}`;
+        if (openRows.length) {
+          await client.query("UPDATE installments SET paid_at = $1, method = $2, reference = $3, recorded_by = $4 WHERE id = $5",
+            [now, method, note, recordedBy, openRows[0].id]);
+        } else {
+          await client.query(`INSERT INTO installments (order_id, seq, amount_jod, method, paid_at, reference, recorded_by)
+            VALUES ($1, COALESCE((SELECT MAX(seq) FROM installments WHERE order_id = $1), 0) + 1, 0, $2, $3, $4, $5)`,
+            [req.params.id, method, now, note, recordedBy]);
+        }
+        await client.query("UPDATE orders SET charged_usd = $1, status = $2, updated_at = $3 WHERE id = $4",
+          [paidAfter, statusAfter, now, req.params.id]);
+        await client.query("COMMIT");
+        res.json({ ok: true, status: statusAfter, paidUSD: paidAfter, remainingUSD: remainingAfter });
+        return;
+      }
+
       if (order.remaining_jod <= 0) {
         await client.query("ROLLBACK");
         res.status(400).json({ error: "الطلب مسدّد بالكامل" });
@@ -275,7 +319,7 @@ router.post("/orders/:id/payment", requireAdmin, async (req, res) => {
 
       const paidCount = instRows.filter((i: any) => i.paid_at !== null).length;
       const newStatus =
-        remainingJOD <= 0     ? "completed" :
+        remainingJOD <= 0     ? "paid_full" :
         paidCount === 1       ? "deposit_paid" :
                                 "partially_paid";
 
@@ -349,10 +393,10 @@ router.post("/orders/:id/resend-email", requireAdmin, async (req, res) => {
 // Cancel/update order status — no DELETE ever.
 // Cancelling/refunding releases the order's cohort seat (enrolled - 1);
 // reversing a cancellation/refund back to an active status re-reserves it.
-const RELEASES_SEAT = new Set(["cancelled", "refunded"]);
+const HOLDS_SEAT = new Set(["deposit_paid", "partially_paid", "paid_full", "completed"]);
 router.post("/orders/:id/status", requireAdmin, async (req, res) => {
   const { status, notes } = req.body as { status: string; notes?: string };
-  const allowed = ["cancelled", "refunded", "completed", "partially_paid", "deposit_paid"];
+  const allowed = ["cancelled", "refunded", "completed", "paid_full", "partially_paid", "deposit_paid"];
   if (!allowed.includes(status)) {
     res.status(400).json({ error: "حالة غير صالحة" });
     return;
@@ -363,7 +407,7 @@ router.post("/orders/:id/status", requireAdmin, async (req, res) => {
     await client.query("BEGIN");
 
     const { rows } = await client.query(
-      "SELECT status, cohort_id FROM orders WHERE id = $1 FOR UPDATE",
+      "SELECT status, cohort_id, total_jod, remaining_jod, total_usd, charged_usd FROM orders WHERE id = $1 FOR UPDATE",
       [req.params.id],
     );
     if (!rows.length) {
@@ -372,22 +416,29 @@ router.post("/orders/:id/status", requireAdmin, async (req, res) => {
       return;
     }
     const { status: oldStatus, cohort_id: cohortId } = rows[0];
+    const owesJOD = Number(rows[0].remaining_jod ?? 0);
+    const owesUSD = Number(rows[0].total_jod) === 0 ? Math.max(0, Number(rows[0].total_usd ?? 0) - Number(rows[0].charged_usd ?? 0)) : 0;
+    if ((status === "paid_full" || status === "completed") && (owesJOD > 0 || owesUSD > 0)) {
+      await client.query("ROLLBACK");
+      res.status(400).json({ error: `لا يمكن اعتباره مدفوعاً وعليه ${owesJOD > 0 ? `${owesJOD} د.أ` : `$${owesUSD}`} — سجّل الدفعة أولاً` });
+      return;
+    }
 
     await client.query(
       "UPDATE orders SET status = $1, notes = COALESCE($2, notes), updated_at = NOW() WHERE id = $3",
       [status, notes ?? null, req.params.id],
     );
 
-    const wasReleased = RELEASES_SEAT.has(oldStatus);
-    const isReleased  = RELEASES_SEAT.has(status);
-    if (!wasReleased && isReleased) {
-      // Cancelling/refunding a still-active order — free its seat.
+    const wasHolding = HOLDS_SEAT.has(oldStatus);
+    const isHolding  = HOLDS_SEAT.has(status);
+    if (wasHolding && !isHolding) {
+      // Cancelling/refunding an order that held a seat — free it.
       await client.query(
         "UPDATE cohort_seats SET enrolled = GREATEST(enrolled - 1, 0), updated_at = NOW() WHERE cohort_id = $1",
         [cohortId],
       );
-    } else if (wasReleased && !isReleased) {
-      // Reversing a prior cancellation/refund — re-reserve the seat.
+    } else if (!wasHolding && isHolding) {
+      // Reactivating (or confirming a pending/overbooked order) — take a seat.
       await client.query(
         "UPDATE cohort_seats SET enrolled = enrolled + 1, updated_at = NOW() WHERE cohort_id = $1",
         [cohortId],
@@ -412,14 +463,14 @@ router.get("/cohorts", requireStaff, async (req, res) => {
     const { rows } = await pool.query<{
       cohortId: number; capacity: number; enrolled: number; isOpen: boolean;
       courseSlug: string; level: "beginner" | "advanced"; mode: "onsite" | "live";
-      trainer: string; start: string; end: string; days: string; timeAr: string | null;
+      trainer: string; start: string; end: string; days: string; timeAr: string | null; time24: string | null;
       platform: string; status: "open" | "running"; updatedAt: string | null;
     }>(`
       SELECT s.cohort_id AS "cohortId", s.capacity, s.enrolled, s.is_open AS "isOpen",
              c.course_slug AS "courseSlug", c.level, c.mode, c.trainer_name AS trainer,
              to_char(c.start_date, 'YYYY-MM-DD') AS start,
              to_char(c.end_date, 'YYYY-MM-DD') AS "end",
-             c.days_ar AS days, c.time_ar AS "timeAr", c.platform,
+             c.days_ar AS days, c.time_24 AS "time24", c.time_ar AS "timeAr", c.platform,
              CASE WHEN c.start_date <= CURRENT_DATE THEN 'running' ELSE 'open' END AS status,
              s.updated_at AS "updatedAt"
       FROM cohort_seats s
@@ -672,6 +723,17 @@ router.delete("/cohorts/:id", requireStaff, async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    // A cohort with paying students can't disappear from the panel by accident.
+    const { rows: held } = await client.query(
+      `SELECT COUNT(*)::int AS n FROM orders
+       WHERE cohort_id = $1 AND status IN ('deposit_paid','partially_paid','paid_full','completed','overbooked','pending')`,
+      [cohortId],
+    );
+    if (held[0].n > 0) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: `لا يمكن حذف دفعة عليها ${held[0].n} طلب فعّال. انقل الطلاب أو ألغِ طلباتهم أولاً، أو أغلق التسجيل فقط.` });
+      return;
+    }
     const updated = await client.query(
       `UPDATE cohorts
        SET is_active = false, updated_at = NOW()
