@@ -9,20 +9,23 @@ import {
   toMinorUSD,
   splitInstallments,
 } from "../lib/currency.js";
-import { COURSE_NAMES, validateCohort, voiceMasterclassInstallments, voiceMasterclassPlan } from "../lib/pricing.js";
+import { COURSE_NAMES, validateCohort, voiceMasterclassInstallments, voiceMasterclassPlan, liveDepositInstallments } from "../lib/pricing.js";
+import { rateLimit } from "../lib/rateLimit.js";
 import {
   createHold,
   setHoldSession,
   releaseHoldBySession,
+  releaseHold,
   generateOrderId,
   orderExistsForSession,
   getCohortSeats,
+  countActiveHolds,
   createOrderWithSeat,
 } from "../lib/orderUtils.js";
 import type { CustomerInfo, InstallmentRecord } from "@workspace/db";
 import { logger } from "../lib/logger.js";
 import { normDaysAr, normTimeAr } from "../lib/cohortText.js";
-import { notifyOrderCompleted } from "../lib/whatsapp.js";
+import { notifyOrderCompleted, sendWhatsAppNotification } from "../lib/whatsapp.js";
 import { sendOrderConfirmation } from "../lib/email.js";
 import {
   validateDiscountCode,
@@ -42,6 +45,7 @@ const DEPOSIT_USD_LIVE = 70;
 declare module "express-session" {
   interface SessionData {
     stripeSessionIds?: string[]; // Stripe session IDs initiated by this browser session
+    holdIds?: string[];          // seat holds this browser created (released when it retries)
   }
 }
 
@@ -68,6 +72,37 @@ const BASE_URL =
   process.env.STRIPE_WEBHOOK_BASE_URL ??
   process.env.RENDER_EXTERNAL_URL ??
   "";
+
+// ── Rate limits on public checkout endpoints (per visitor IP) ──
+// Guessing discount codes, reserving seats/codes in bulk, and hammering
+// Stripe through the status endpoints are all cut off here.
+router.use("/checkout/validate-discount", rateLimit({
+  name: "discount", windowMs: 10 * 60_000, max: 15,
+  message: "محاولات كثيرة لكود الخصم. انتظر عشر دقائق ثمّ حاول مجدداً.",
+}));
+router.use(["/checkout/session", "/checkout/payment-intent"], rateLimit({
+  name: "pay", windowMs: 10 * 60_000, max: 8,
+  message: "محاولات دفع كثيرة من هذا الجهاز. انتظر قليلاً أو راسلنا على واتساب.",
+}));
+router.use(["/checkout/status", "/checkout/pi-status"], rateLimit({ name: "status", windowMs: 10 * 60_000, max: 150 }));
+router.use("/checkout/alert-team", rateLimit({ name: "alert", windowMs: 60 * 60_000, max: 5 }));
+
+const STRIPE_SESSION_ID = /^cs_(?:test|live)_[A-Za-z0-9]{10,200}$/;
+const STRIPE_PI_ID = /^pi_[A-Za-z0-9]{10,100}$/;
+
+/** What the success pages need — never the phone, email or the team's notes. */
+function publicOrder(o: typeof ordersTable.$inferSelect) {
+  const c = (o.customer ?? {}) as Partial<CustomerInfo>;
+  return {
+    id: o.id, courseSlug: o.courseSlug, cohortId: o.cohortId, mode: o.mode, plan: o.plan, status: o.status,
+    totalJOD: o.totalJOD, totalUSD: o.totalUSD, paidJOD: o.paidJOD, remainingJOD: o.remainingJOD,
+    chargedUsd: o.chargedUsd,
+    customer: { firstName: o.firstName ?? c.firstName ?? "", lastName: o.lastName ?? c.lastName ?? "" },
+  };
+}
+
+// Buyers already on the payment page hold a seat for up to 30 minutes.
+const SEATS_HELD_MESSAGE = "المقاعد المتبقية محجوزة مؤقتاً لأشخاص يدفعون الآن. جرّب بعد نصف ساعة، أو راسلنا على واتساب لنضعك على قائمة الانتظار.";
 
 // ── POST /checkout/validate-discount ──────────────────────
 // Dry-run: validate a discount code and return the discounted totals.
@@ -269,9 +304,17 @@ router.post("/checkout/session", async (req, res) => {
     }
 
     // Use the server-validated cohortId for all downstream operations
+    // A buyer retrying from this browser gives back the seat they held before,
+    // so their own earlier attempt never blocks them from the last seat.
+    for (const id of req.session.holdIds ?? []) await releaseHold(id);
+    req.session.holdIds = [];
     const seats = await getCohortSeats(validCohortId);
     if (!seats.isOpen || seats.enrolled >= seats.capacity) {
       res.status(409).json({ error: "CAP_REACHED", message: "نفدت مقاعد هذه الدفعة" });
+      return;
+    }
+    if (seats.enrolled + await countActiveHolds(validCohortId) >= seats.capacity) {
+      res.status(409).json({ error: SEATS_HELD_MESSAGE, code: "SEATS_HELD" });
       return;
     }
 
@@ -287,7 +330,9 @@ router.post("/checkout/session", async (req, res) => {
       // Price from DB (not hardcoded map)
       totalUSD = courseRow.live_price_usd!;
       if (discount) totalUSD = Math.round(applyDiscount(totalUSD, discount));
-      if (effectivePlan === "deposit") {
+      // Only masterclasses can be booked online with a deposit; every other
+      // online course is paid in full (the browser's "plan" is not trusted).
+      if (effectivePlan === "deposit" && courseSlug in MASTERCLASS_PAGES) {
         // 3-instalment plan: $70 now, two future Stripe charges
         chargeUSD    = DEPOSIT_USD_LIVE;
         installments = [
@@ -339,6 +384,7 @@ router.post("/checkout/session", async (req, res) => {
     }
     // ── Create hold ──────────────────────────────────────────
     const holdId  = await createHold(validCohortId);
+    req.session.holdIds = [...(req.session.holdIds ?? []), holdId];
     const orderId = await generateOrderId();
 
     // ── Claim the discount use BEFORE issuing a discounted payment ──
@@ -399,7 +445,12 @@ router.post("/checkout/session", async (req, res) => {
         discountCode:  discount?.code ?? "",
         consultantId:  consultantId ? String(consultantId) : "",
       },
-      payment_intent_data: { description: `كاسيت أكاديمي — طلب ${orderId}` },
+      // "hosted" tells onPaymentIntentSucceeded to leave this payment to
+      // checkout.session.completed (otherwise it would create an empty twin order).
+      payment_intent_data: {
+        description: `كاسيت أكاديمي — طلب ${orderId}`,
+        metadata: { source: "hosted", orderRef: orderId },
+      },
       success_url: `${BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${BASE_URL}${MASTERCLASS_PAGES[courseSlug] ?? `/courses/${courseSlug}`}`,
       expires_at:  Math.floor(Date.now() / 1000) + 30 * 60,
@@ -425,7 +476,7 @@ router.post("/checkout/session", async (req, res) => {
 // ── GET /checkout/status ───────────────────────────────────
 router.get("/checkout/status", async (req, res) => {
   const { session_id } = req.query as { session_id: string };
-  if (!session_id) {
+  if (!session_id || !STRIPE_SESSION_ID.test(session_id)) {
     res.status(400).json({ error: "session_id مطلوب" });
     return;
   }
@@ -444,7 +495,7 @@ router.get("/checkout/status", async (req, res) => {
       .limit(1);
 
     if (existingOrder) {
-      res.json({ status: existingOrder.status, order: existingOrder });
+      res.json({ status: existingOrder.status, order: publicOrder(existingOrder) });
       return;
     }
 
@@ -471,7 +522,7 @@ router.get("/checkout/status", async (req, res) => {
         .limit(1);
 
       if (newOrder) {
-        res.json({ status: newOrder.status, order: newOrder });
+        res.json({ status: newOrder.status, order: publicOrder(newOrder) });
         return;
       }
     }
@@ -488,15 +539,9 @@ router.get("/checkout/status", async (req, res) => {
 // Logs to DB so the admin panel can surface unresolved sessions.
 router.post("/checkout/alert-team", async (req, res) => {
   const { sessionId } = req.body as { sessionId?: string };
-  if (!sessionId) { res.status(400).json({ error: "sessionId مطلوب" }); return; }
+  if (!sessionId || !STRIPE_SESSION_ID.test(sessionId)) { res.status(400).json({ error: "sessionId غير صالح" }); return; }
   try {
-    // Ensure table exists (idempotent DDL)
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS missed_webhooks (
-        session_id TEXT PRIMARY KEY,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
+    // Table is created at startup (ensureSchema).
     await pool.query(
       `INSERT INTO missed_webhooks (session_id) VALUES ($1) ON CONFLICT DO NOTHING`,
       [sessionId],
@@ -626,9 +671,13 @@ export async function processWebhookEvent(
     } else if (event.type === "charge.dispute.created") {
       const dispute = event.data.object as import("stripe").Stripe.Dispute;
       logger.error({ dispute }, "⚠️ STRIPE DISPUTE CREATED — needs manual review");
+      sendWhatsAppNotification(
+        `⚠️ اعتراض على دفعة في Stripe\nالمبلغ: $${(dispute.amount / 100).toFixed(2)}\nالسبب: ${dispute.reason}\nيجب الرد من لوحة Stripe قبل الموعد النهائي.`,
+      ).catch(() => {});
     }
   } catch (err) {
     logger.error({ err, eventType: event.type, eventId: event.id }, "Webhook processing error");
+    throw err; // → 500 to Stripe, which retries the event
   }
 }
 
@@ -669,6 +718,9 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   let paidJOD = 0, remainingJOD = 0, status: string;
   if (voiceMasterclassUSD) {
     status = plan === "deposit" ? "deposit_paid" : "paid_full";
+  } else if (mode === "live" && plan === "deposit") {
+    // $70 deposit on an online masterclass — the rest is still owed.
+    status = "deposit_paid";
   } else if (mode === "live") {
     status = "paid_full";
   } else if (plan === "full") {
@@ -689,6 +741,8 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   let installments: InstallmentRecord[];
   if (voiceMasterclassUSD) {
     installments = voiceMasterclassInstallments(totalUSD, plan, now);
+  } else if (mode === "live" && plan === "deposit") {
+    installments = liveDepositInstallments(totalUSD, chargedUsd, now);
   } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {
@@ -752,6 +806,9 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
       { orderId, cohortId },
       "⚠️ OVERBOOKED — seat sold to two buyers simultaneously, manual intervention needed",
     );
+    sendWhatsAppNotification(
+      `⚠️ دفع فوق سعة الدفعة\nالطلب: ${orderId}\nالدفعة: #${cohortId}\nالاسم: ${meta.firstName ?? ""} ${meta.lastName ?? ""}\nالهاتف: ${meta.phone ?? ""}\nالمطلوب: نقل الطالب إلى دفعة أخرى أو استرداد المبلغ من Stripe.`,
+    ).catch(() => {});
     // Still store the order so the team can refund/move the student
     await db.insert(ordersTable).values({
       id:              orderId,
@@ -997,9 +1054,17 @@ router.post("/checkout/payment-intent", async (req, res) => {
     }
 
     // Use the server-validated cohortId for all downstream operations
+    // A buyer retrying from this browser gives back the seat they held before,
+    // so their own earlier attempt never blocks them from the last seat.
+    for (const id of req.session.holdIds ?? []) await releaseHold(id);
+    req.session.holdIds = [];
     const seats = await getCohortSeats(validCohortId);
     if (!seats.isOpen || seats.enrolled >= seats.capacity) {
       res.status(409).json({ error: "CAP_REACHED", message: "نفدت مقاعد هذه الدفعة" });
+      return;
+    }
+    if (seats.enrolled + await countActiveHolds(validCohortId) >= seats.capacity) {
+      res.status(409).json({ error: SEATS_HELD_MESSAGE, code: "SEATS_HELD" });
       return;
     }
 
@@ -1013,7 +1078,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
       // Price from DB (not hardcoded map)
       totalUSD = courseRow2.live_price_usd!;
       if (discount) totalUSD = Math.round(applyDiscount(totalUSD, discount));
-      if (effectivePlan === "deposit") {
+      if (effectivePlan === "deposit" && courseSlug in MASTERCLASS_PAGES) {
         chargeUSD = DEPOSIT_USD_LIVE;
       } else {
         effectivePlan = "full";
@@ -1046,6 +1111,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
 
 
     const holdId  = await createHold(validCohortId);
+    req.session.holdIds = [...(req.session.holdIds ?? []), holdId];
     const orderId = await generateOrderId();
 
     // ── Claim the discount use BEFORE issuing a discounted payment ──
@@ -1114,7 +1180,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
 // ── GET /checkout/pi-status — poll order by PaymentIntent ID ─
 router.get("/checkout/pi-status", async (req, res) => {
   const { pi_id } = req.query as { pi_id: string };
-  if (!pi_id) { res.status(400).json({ error: "pi_id مطلوب" }); return; }
+  if (!pi_id || !STRIPE_PI_ID.test(pi_id)) { res.status(400).json({ error: "pi_id غير صالح" }); return; }
 
   try {
     const [existing] = await db
@@ -1124,7 +1190,7 @@ router.get("/checkout/pi-status", async (req, res) => {
       .limit(1);
 
     if (existing) {
-      res.json({ status: existing.status, order: existing });
+      res.json({ status: existing.status, order: publicOrder(existing) });
       return;
     }
 
@@ -1148,7 +1214,7 @@ router.get("/checkout/pi-status", async (req, res) => {
         .where(eq(ordersTable.paymentIntent, pi_id))
         .limit(1);
       if (newOrder) {
-        res.json({ status: newOrder.status, order: newOrder });
+        res.json({ status: newOrder.status, order: publicOrder(newOrder) });
         return;
       }
     }
@@ -1171,6 +1237,10 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
   if (existing) return;
 
   const meta      = pi.metadata ?? {};
+  // Payments made on Stripe's hosted page are handled by
+  // checkout.session.completed. Without this guard their payment_intent event
+  // created a second, empty "ghost" order (no course, no customer).
+  if (meta.source === "hosted" || !meta.orderId || !meta.courseSlug) return;
   const mode      = (meta.mode ?? "live") as "onsite" | "live";
   const plan      = (meta.plan ?? "full") as "full" | "deposit";
   const totalJOD  = parseInt(meta.totalJOD ?? "0", 10);
@@ -1204,11 +1274,7 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
   if (voiceMasterclassUSD) {
     installments = voiceMasterclassInstallments(totalUSD, plan, now);
   } else if (mode === "live" && plan === "deposit") {
-    installments = [
-      { seq: 1, amountJOD: 0, method: "stripe", paidAt: now  },
-      { seq: 2, amountJOD: 0, method: "stripe", paidAt: null },
-      { seq: 3, amountJOD: 0, method: "stripe", paidAt: null },
-    ];
+    installments = liveDepositInstallments(totalUSD, chargedUsd, now);
   } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {

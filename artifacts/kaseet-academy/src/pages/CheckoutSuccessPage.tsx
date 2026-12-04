@@ -12,6 +12,7 @@ interface Order {
   totalUSD: number;
   paidJOD: number;
   remainingJOD: number;
+  chargedUsd?: string | number | null;
   status: string;
 }
 
@@ -130,7 +131,13 @@ export default function CheckoutSuccessPage() {
 
   const courseName = order ? (COURSE_NAMES[order.courseSlug] ?? order.courseSlug) : '';
   const modeLabel  = order?.mode === 'onsite' ? 'حضوري' : 'مباشر تفاعلي';
-  const isLive     = order?.mode === 'live';
+  // Online orders and the voice masterclass are priced in dollars.
+  const isLive     = order?.mode === 'live' || (order != null && order.totalJOD === 0 && order.totalUSD > 0);
+  const paidUSD    = order ? Number(order.chargedUsd ?? 0) : 0;
+  // Paying in full may carry a discount (voice masterclass), so nothing is left then.
+  const remainingUSD = order && order.plan !== 'full' ? Math.max(0, Math.round(order.totalUSD - paidUSD)) : 0;
+  // Paid, but the seat still needs the team (cohort filled up meanwhile, or refunded).
+  const needsReview = order != null && ['overbooked', 'refunded', 'cancelled'].includes(order.status);
   const advisor    = order ? (ADVISORS[order.mode] ?? DEFAULT_ADVISOR) : DEFAULT_ADVISOR;
 
   const waMsg = order
@@ -215,9 +222,20 @@ export default function CheckoutSuccessPage() {
             {/* Success header card */}
             <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '32px 28px', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
-                <CheckCircle size={44} style={{ color: GREEN, flexShrink: 0 }} />
+                {needsReview
+                  ? <Clock size={44} style={{ color: GOLD, flexShrink: 0 }} />
+                  : <CheckCircle size={44} style={{ color: GREEN, flexShrink: 0 }} />}
                 <div>
-                  <h2 style={{ margin: 0, fontWeight: 900, fontSize: 22, color: INK }}>تمّ تثبيت مقعدك ✅</h2>
+                  <h2 style={{ margin: 0, fontWeight: 900, fontSize: 22, color: INK }}>
+                    {needsReview ? 'وصلتنا دفعتك — سيتواصل معك فريقنا' : 'تمّ تثبيت مقعدك ✅'}
+                  </h2>
+                  {needsReview && (
+                    <div style={{ fontSize: 13.5, color: INK2, marginTop: 6, lineHeight: 1.7 }}>
+                      {order.status === 'overbooked'
+                        ? 'امتلأت الدفعة في اللحظة نفسها التي أتممت فيها الدفع. سيتواصل معك فريقنا خلال يوم عمل لنقلك إلى أقرب دفعة أو إعادة المبلغ كاملاً.'
+                        : 'هذا الطلب قيد المراجعة لدى فريقنا. راسلنا على واتساب إن كان لديك أي سؤال.'}
+                    </div>
+                  )}
                   <div style={{ fontSize: 13, color: INK2, marginTop: 4 }}>
                     رقم الطلب: <b>{order.id}</b>
                   </div>
@@ -229,7 +247,13 @@ export default function CheckoutSuccessPage() {
               <InfoRow label="الاسم"     value={`${order.customer.firstName} ${order.customer.lastName}`} />
 
               {isLive ? (
-                <InfoRow label="الإجمالي" value={`${order.totalUSD} USD`} />
+                <>
+                  <InfoRow label="الإجمالي" value={`$${order.totalUSD}`} />
+                  {paidUSD > 0 && <InfoRow label="المدفوع" value={`$${paidUSD}`} />}
+                  {paidUSD > 0 && remainingUSD > 0 && (
+                    <InfoRow label="المتبقّي" value={`$${remainingUSD}`} highlight />
+                  )}
+                </>
               ) : (
                 <>
                   <InfoRow label="الإجمالي"   value={`${order.totalJOD} ديناراً`} />
@@ -242,14 +266,14 @@ export default function CheckoutSuccessPage() {
             </div>
 
             {/* Installment note */}
-            {!isLive && order.remainingJOD > 0 && (
+            {((!isLive && order.remainingJOD > 0) || (isLive && paidUSD > 0 && remainingUSD > 0)) && (
               <div style={{
                 background: 'rgba(255,193,7,.09)',
                 border: '1px solid rgba(255,193,7,.3)',
                 borderRadius: 14, padding: '14px 18px', marginBottom: 16,
                 fontSize: 13.5, color: INK2,
               }}>
-                ستتواصل معك مستشارتك قبل بدء الدورة بيومين لترتيب الدفعات الباقية — تحويلاً أو نقداً.
+                سيتواصل معك فريقنا قبل بدء الدورة لترتيب الأقساط الباقية.
               </div>
             )}
 

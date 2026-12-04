@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { clientIp } from "./clientIp.js";
 import bcrypt from "bcryptjs";
 import type { Request, Response, NextFunction } from "express";
 import { requireProjectEditor } from "../middlewares/adminAuth";
@@ -14,7 +15,7 @@ export async function requireVoiceEditor(req: Request, res: Response, next: Next
 }
 const attempts = new Map<string, { count: number; until: number }>();
 export async function voiceEngineerLogin(req: Request, res: Response) {
-  const ip = req.ip ?? "unknown";
+  const ip = clientIp(req);
   const now = Date.now();
   for (const [key, row] of attempts) if (row.until <= now) attempts.delete(key);
   const entry = attempts.get(ip) ?? { count: 0, until: now + 900000 };

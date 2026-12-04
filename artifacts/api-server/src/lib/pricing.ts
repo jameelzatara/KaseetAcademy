@@ -29,6 +29,20 @@ export function voiceMasterclassInstallments(totalUSD: number, plan: "full" | "d
   ];
 }
 
+/**
+ * Online masterclass booked with a deposit: $70 today, the rest in two
+ * instalments the team collects later (shown in Dues).
+ */
+export function liveDepositInstallments(totalUSD: number, depositUSD: number, paidAt: string): InstallmentRecord[] {
+  const rest = Math.max(0, Math.round(totalUSD - depositUSD));
+  const half = Math.round(rest / 2);
+  return [
+    { seq: 1, amountJOD: 0, amountUSD: depositUSD, method: "stripe", paidAt },
+    { seq: 2, amountJOD: 0, amountUSD: half, method: "stripe", paidAt: null },
+    { seq: 3, amountJOD: 0, amountUSD: rest - half, method: "stripe", paidAt: null },
+  ];
+}
+
 export interface OnsitePricing {
   totalJOD: number;
 }

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { clientIp } from "../lib/clientIp.js";
 import { z } from "zod";
 import { pool } from "@workspace/db";
 import { createProjectUpload, validMedia } from "../lib/projectStorage";
@@ -38,7 +39,7 @@ const playLimits = new Map<string, { count: number; until: number }>();
 router.post("/voices/:id/play", async(req,res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id <= 0) {res.status(400).json({error:"معرّف غير صالح"});return;}
-  const now=Date.now(), key=req.ip ?? "unknown";
+  const now=Date.now(), key=clientIp(req);
   for (const [ip,entry] of playLimits) if(entry.until<=now) playLimits.delete(ip);
   const entry=playLimits.get(key) ?? {count:0,until:now+60000};
   if(entry.count>=40 || (!playLimits.has(key) && playLimits.size>=10000)){

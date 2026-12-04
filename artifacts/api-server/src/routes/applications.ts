@@ -1,4 +1,5 @@
 import { Router, type Response } from "express";
+import { clientIp } from "../lib/clientIp.js";
 import { sendEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 
@@ -155,7 +156,7 @@ router.post("/apply/voice-talent", async (req, res) => {
     return;
   }
 
-  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  const ip = clientIp(req);
   const rateLimit = reserveSubmissionSlot(ip);
   if (!rateLimit.slot) {
     res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));
@@ -199,7 +200,7 @@ router.post("/apply/trainer", async (req, res) => {
     return;
   }
 
-  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  const ip = clientIp(req);
   const rateLimit = reserveSubmissionSlot(ip);
   if (!rateLimit.slot) {
     res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));

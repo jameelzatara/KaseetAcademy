@@ -270,6 +270,18 @@ CREATE TABLE IF NOT EXISTS staff_audit (
   created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS staff_audit_created_idx ON staff_audit (created_at DESC);
+
+-- General change log: manual seat edits, cohort removal, discount codes.
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id          SERIAL PRIMARY KEY,
+  entity      TEXT NOT NULL,
+  entity_id   TEXT NOT NULL,
+  actor       TEXT NOT NULL,
+  action      TEXT NOT NULL,
+  details     JSONB,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admin_audit_entity_idx ON admin_audit (entity, entity_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS voice_evaluations_phone_idx ON voice_evaluations (phone, submitted_at);
 `;
 

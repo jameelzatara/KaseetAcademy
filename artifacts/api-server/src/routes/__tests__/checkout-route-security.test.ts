@@ -91,12 +91,17 @@ vi.mock("../../lib/orderUtils.js", () => ({
   generateOrderId:       vi.fn().mockResolvedValue("KS-SEC-TEST-001"),
   orderExistsForSession: vi.fn(async () => false),
   getCohortSeats:        vi.fn(async () => ({ capacity: 10, enrolled: 2, isOpen: true })),
+  countActiveHolds:      vi.fn(async () => 0),
+  releaseHold:           vi.fn(),
   createOrderWithSeat:   vi.fn(async () => "created"),
 }));
 
 // ── Mock notifications ─────────────────────────────────────────────────────
 vi.mock("../../lib/email.js",    () => ({ sendOrderConfirmation: vi.fn().mockResolvedValue({ ok: true }) }));
-vi.mock("../../lib/whatsapp.js", () => ({ notifyOrderCompleted: vi.fn().mockResolvedValue([]) }));
+vi.mock("../../lib/whatsapp.js", () => ({
+  notifyOrderCompleted: vi.fn().mockResolvedValue([]),
+  sendWhatsAppNotification: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("../../lib/sheetsSync.js", () => ({ scheduleSheetsSync: vi.fn() }));
 
 // ── Env vars required by app.ts before import ─────────────────────────────
@@ -105,6 +110,7 @@ process.env.DATABASE_URL   = "postgresql://test:test@localhost/test";
 
 import app from "../../app.js";
 import { getUncachableStripeClient } from "../../lib/stripeClient.js";
+import { countActiveHolds, getCohortSeats } from "../../lib/orderUtils.js";
 
 describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => {
   for (const mode of ["onsite", "live"] as const) {
@@ -130,13 +136,31 @@ describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => 
     }
   }
 
-  it("does not change basic voice-over charges", async () => {
+  it("charges a regular online course in full even when the browser asks for a deposit", async () => {
     const stripe = await getUncachableStripeClient();
     const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({
       courseSlug: "voiceover", mode: "live", cohortId: 138, plan: "deposit",
     }));
     expect(res.status).toBe(200);
-    expect(stripe.paymentIntents.create).toHaveBeenLastCalledWith(expect.objectContaining({ amount: 7000 }));
+    const args = vi.mocked(stripe.paymentIntents.create).mock.lastCall![0] as any;
+    expect(args.amount).not.toBe(7000);
+    expect(args.metadata.plan).toBe("full");
+  });
+
+  it("refuses a new buyer when the last seats are held by people paying now", async () => {
+    vi.mocked(getCohortSeats).mockResolvedValueOnce({ capacity: 10, enrolled: 9, isOpen: true });
+    vi.mocked(countActiveHolds).mockResolvedValueOnce(1);
+    const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({ plan: "full" }));
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("SEATS_HELD");
+  });
+
+  it("marks hosted-checkout payments so the payment_intent webhook leaves them alone", async () => {
+    const stripe = await getUncachableStripeClient();
+    const res = await request(app).post("/api/checkout/session").send(sessionBody());
+    expect(res.status).toBe(200);
+    const args = vi.mocked(stripe.checkout.sessions.create).mock.lastCall![0] as any;
+    expect(args.payment_intent_data.metadata.source).toBe("hosted");
   });
 
   it("rejects unsupported plans for this Masterclass", async () => {

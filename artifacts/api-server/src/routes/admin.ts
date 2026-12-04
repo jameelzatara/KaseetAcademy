@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { clientIp } from "../lib/clientIp.js";
+import { logAdminChange } from "../lib/audit.js";
 import bcrypt from "bcryptjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { db, pool, ordersTable, installmentsTable, cohortSeatsTable } from "@workspace/db";
@@ -55,7 +57,7 @@ if (!ADMIN_PASSWORD) {
 router.post("/login", async (req, res) => {
   const { password } = req.body as { password: string };
   if (typeof password !== "string" || !password || password.length > 1024) { res.status(400).json({ error: "كلمة المرور مطلوبة" }); return; }
-  const keys = [`owner:${req.ip ?? "unknown"}`];
+  const keys = [`owner:${clientIp(req)}`];
   if (isLoginLocked(keys)) { res.status(429).json({ error: LOCKED_MESSAGE }); return; }
 
   const valid = ADMIN_PASSWORD.startsWith("$2")
@@ -73,8 +75,11 @@ router.post("/login", async (req, res) => {
 
 // ── POST /admin/logout ─────────────────────────────────────
 router.post("/logout", (req, res) => {
-  req.session.isAdmin = false;
-  res.json({ ok: true });
+  // Destroy the whole session (owner and staff), not just the admin flag.
+  req.session.destroy(() => {
+    res.clearCookie("kaseet.sid", { httpOnly: true, secure: true, sameSite: "lax" });
+    res.json({ ok: true });
+  });
 });
 
 // ── Middleware (shared with adminSections) ─────────────────
@@ -960,6 +965,7 @@ router.delete("/cohorts/:id", requireStaff, async (req, res) => {
       [cohortId],
     );
     await client.query("COMMIT");
+    await logAdminChange(req, "cohort", cohortId, "delete");
     res.json({ ok: true });
   } catch {
     await client.query("ROLLBACK");
@@ -971,11 +977,17 @@ router.delete("/cohorts/:id", requireStaff, async (req, res) => {
 
 // ── POST /admin/cohorts/:id/seats ─────────────────────────
 // Manual seat adjustment (walk-in registrations, correcting enrolled count, etc.)
+// Team accounts may open/close registration; changing the counts is for the
+// manager only, because it overrides what paid orders say. Every change is logged.
 router.post("/cohorts/:id/seats", requireStaff, async (req, res) => {
   try {
     const { enrolled, capacity, isOpen } = req.body as {
       enrolled?: number; capacity?: number; isOpen?: boolean;
     };
+    if ((enrolled != null || capacity != null) && !req.session.isAdmin) {
+      res.status(403).json({ error: "تعديل عدد المقاعد أو المسجّلين للمدير فقط — يمكنك فتح التسجيل أو إغلاقه" });
+      return;
+    }
 
     const isNonNegInt = (n: unknown): n is number =>
       typeof n === "number" && Number.isInteger(n) && n >= 0;
@@ -994,10 +1006,13 @@ router.post("/cohorts/:id/seats", requireStaff, async (req, res) => {
     if (capacity  != null) updates.capacity  = capacity;
     if (isOpen    != null) updates.isOpen    = isOpen;
 
+    const seatCohortId = parseInt(String(req.params.id), 10);
+    const [before] = await db.select().from(cohortSeatsTable)
+      .where(eq(cohortSeatsTable.cohortId, seatCohortId)).limit(1);
     const updated = await db
       .update(cohortSeatsTable)
       .set(updates)
-      .where(eq(cohortSeatsTable.cohortId, parseInt(String(req.params.id), 10)))
+      .where(eq(cohortSeatsTable.cohortId, seatCohortId))
       .returning({ cohortId: cohortSeatsTable.cohortId });
 
     if (!updated.length) {
@@ -1005,6 +1020,10 @@ router.post("/cohorts/:id/seats", requireStaff, async (req, res) => {
       return;
     }
 
+    await logAdminChange(req, "cohort", seatCohortId, "seats", {
+      before: before ? { enrolled: before.enrolled, capacity: before.capacity, isOpen: before.isOpen } : null,
+      after: { enrolled, capacity, isOpen },
+    });
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "خطأ في الخادم" });

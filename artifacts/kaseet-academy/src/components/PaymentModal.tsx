@@ -917,8 +917,8 @@ export default function PaymentModal({
           ...(discountCode ? { discountCode } : {}),
         }),
       });
-      const data = await res.json() as { clientSecret?: string; paymentIntentId?: string; orderId?: string; error?: string };
-      if (!res.ok || !data.clientSecret) { setFormErr(data.error ?? 'حدث خطأ — حاول مجدداً'); setLoading(false); return; }
+      const data = await res.json() as { clientSecret?: string; paymentIntentId?: string; orderId?: string; error?: string; message?: string };
+      if (!res.ok || !data.clientSecret) { setFormErr((data.error === 'CAP_REACHED' ? data.message : data.error) ?? 'حدث خطأ — حاول مجدداً'); setLoading(false); return; }
       setClientSecret(data.clientSecret);
       setPiId(data.paymentIntentId ?? null);
       setOrderId(data.orderId ?? null);

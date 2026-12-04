@@ -30,6 +30,8 @@ vi.mock("../../lib/orderUtils.js", () => ({
   generateOrderId:       vi.fn(() => "KA-MOCK-0001"),
   orderExistsForSession: vi.fn(async () => false),
   getCohortSeats:        vi.fn(),
+  countActiveHolds:      vi.fn(async () => 0),
+  releaseHold:           vi.fn(),
   createOrderWithSeat:   vi.fn(async () => "created"),
 }));
 
@@ -46,6 +48,7 @@ const mockNotifyOrderCompleted = vi.hoisted(() =>
 );
 vi.mock("../../lib/whatsapp.js", () => ({
   notifyOrderCompleted: mockNotifyOrderCompleted,
+  sendWhatsAppNotification: vi.fn().mockResolvedValue([]),
 }));
 
 // ── Import modules under test AFTER all mocks are registered ──────────────
@@ -136,7 +139,7 @@ describe("processWebhookEvent — WhatsApp notification", () => {
     vi.mocked(createOrderWithSeat).mockResolvedValueOnce("overbooked");
     const { db } = await import("@workspace/db");
     vi.mocked(db.insert).mockReturnValue({
-      onConflictDoNothing: vi.fn().mockResolvedValue(undefined),
+      values: vi.fn(() => ({ onConflictDoNothing: vi.fn().mockResolvedValue(undefined) })),
     } as any);
     await processWebhookEvent(makeWebhookEvent(makeCompletedSession()));
     expect(mockNotifyOrderCompleted).not.toHaveBeenCalled();
@@ -185,7 +188,7 @@ describe("processWebhookEvent — email confirmation", () => {
     vi.mocked(createOrderWithSeat).mockResolvedValueOnce("overbooked");
     const { db } = await import("@workspace/db");
     vi.mocked(db.insert).mockReturnValue({
-      onConflictDoNothing: vi.fn().mockResolvedValue(undefined),
+      values: vi.fn(() => ({ onConflictDoNothing: vi.fn().mockResolvedValue(undefined) })),
     } as any);
     await processWebhookEvent(makeWebhookEvent(makeCompletedSession()));
     expect(mockSendOrderConfirmation).not.toHaveBeenCalled();

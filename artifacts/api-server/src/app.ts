@@ -63,11 +63,12 @@ app.use(
 
 // ── CORS ──────────────────────────────────────────────────
 // ⛔ Never reflect arbitrary origins when credentials are allowed.
-// Only the production domain, the host's own public URL, and Replit's dev
-// domains (kept during the move) are permitted.  Unknown origins receive
-// no Access-Control-Allow-Origin header → browser blocks the request.
-const ALLOWED_ORIGIN_RE =
-  /^https:\/\/(?:[\w-]+\.pike\.replit\.dev|[\w-]+\.replit\.dev|kaseet\.com|www\.kaseet\.com)$/;
+// Only the production domain and the host's own public URL are permitted
+// (localhost only outside production). Shared hosting domains such as
+// *.replit.dev are NOT trusted: anyone can publish a page there.
+// Unknown origins receive no Access-Control-Allow-Origin header → browser blocks the request.
+const ALLOWED_ORIGIN_RE = /^https:\/\/(?:kaseet\.com|www\.kaseet\.com)$/;
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 // Render exposes the service's own URL (e.g. https://kaseet-academy.onrender.com),
 // so the site and admin work there before DNS points kaseet.com at it.
@@ -82,7 +83,7 @@ const HOST_ORIGIN = (() => {
 
 function isTrustedOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
-  if (origin === "http://localhost:5173" || origin === "http://localhost:3000") return true;
+  if (!IS_PRODUCTION && (origin === "http://localhost:5173" || origin === "http://localhost:3000")) return true;
   if (HOST_ORIGIN && origin === HOST_ORIGIN) return true;
   return ALLOWED_ORIGIN_RE.test(origin);
 }
@@ -115,17 +116,23 @@ app.post(
       return;
     }
     const signature = Array.isArray(sig) ? sig[0] : sig;
+    let event: Awaited<ReturnType<typeof verifyStripeWebhook>>;
     try {
-      // Verify signature (throws → 400); then respond 200 BEFORE processing
-      const event = await verifyStripeWebhook(req.body as Buffer, signature);
-      res.json({ received: true });
-      // Fire-and-forget business logic (seat decrement, order creation, etc.)
-      processWebhookEvent(event).catch((err) =>
-        logger.error({ err }, "Async webhook processing failed"),
-      );
+      event = await verifyStripeWebhook(req.body as Buffer, signature);
     } catch (err: any) {
       logger.error({ err }, "Stripe webhook signature error");
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: "invalid signature" });
+      return;
+    }
+    // Process BEFORE answering: if saving the order fails (DB blip, restart
+    // mid-deploy) Stripe gets a 500 and retries the event for up to 3 days.
+    // Every handler is idempotent, so a retry never creates a second order.
+    try {
+      await processWebhookEvent(event);
+      res.json({ received: true });
+    } catch (err) {
+      logger.error({ err, eventType: event.type, eventId: event.id }, "Webhook processing failed — Stripe will retry");
+      res.status(500).json({ error: "processing failed" });
     }
   },
 );
@@ -151,8 +158,10 @@ if (!process.env.SESSION_SECRET) {
     cookie: {
       httpOnly: true,
       secure: true,
-      sameSite: "none",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      // Lax: the panel and the site share one origin, so the cookie is never
+      // needed on cross-site requests — and other sites can no longer ride it.
+      sameSite: "lax",
+      maxAge: 3 * 24 * 60 * 60 * 1000,
     },
   }),
 );
@@ -194,7 +203,7 @@ app.use((_req, res, next) => {
 
 // ── Routes ────────────────────────────────────────────────
 // ── CSRF protection for admin mutations ───────────────────
-// Session cookie is SameSite=None, so cross-site form posts would carry it.
+// Defence in depth on top of the SameSite=Lax cookie.
 // Browsers always send an Origin header on cross-site POST — reject untrusted
 // origins on any state-changing /api/admin request. (Requests without an
 // Origin header — curl, server-to-server — are not browser CSRF vectors.)

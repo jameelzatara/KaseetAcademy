@@ -106,16 +106,11 @@ describe("Admin CORS — untrusted origins are blocked", () => {
 
 describe("Admin CORS — trusted origins are allowed", () => {
 
-  it("echoes a valid *.pike.replit.dev origin in ACAO header", async () => {
-    const origin = "https://abc123-00-xyz.pike.replit.dev";
-    const res = await crossOriginGet(origin);
-    expect(res.headers["access-control-allow-origin"]).toBe(origin);
-  });
-
-  it("echoes a valid *.replit.dev origin in ACAO header", async () => {
-    const origin = "https://my-repl.replit.dev";
-    const res = await crossOriginGet(origin);
-    expect(res.headers["access-control-allow-origin"]).toBe(origin);
+  it("does NOT trust shared hosting domains such as *.replit.dev", async () => {
+    for (const origin of ["https://abc123-00-xyz.pike.replit.dev", "https://my-repl.replit.dev"]) {
+      const res = await crossOriginGet(origin);
+      expect(res.headers["access-control-allow-origin"]).toBeFalsy();
+    }
   });
 
   it("echoes kaseet.com in ACAO header (production)", async () => {

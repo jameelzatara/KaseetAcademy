@@ -10,6 +10,8 @@
  *  - requireStaff       → admin OR active consultant
  */
 import { Router } from "express";
+import { clientIp } from "../lib/clientIp.js";
+import { logAdminChange } from "../lib/audit.js";
 import bcrypt from "bcryptjs";
 import { activateVoiceDiscount, signVoiceAudio, readVoiceAudio, uploadVoiceToDrive, voiceFileName } from "../lib/voiceEvaluations.js";
 import { db, pool, consultantAccountsTable, discountCodesTable, coursesTable, ordersTable, voiceEvaluationsTable, instagramLeadsTable } from "@workspace/db";
@@ -60,7 +62,7 @@ router.post("/consultants/login", async (req, res) => {
       res.status(400).json({ error: "البريد وكلمة المرور مطلوبان" }); return;
     }
     const normEmail = email.trim().toLowerCase();
-    const keys = [`staff-ip:${req.ip ?? "unknown"}`, `staff-email:${normEmail}`];
+    const keys = [`staff-ip:${clientIp(req)}`, `staff-email:${normEmail}`];
     if (isLoginLocked(keys)) { res.status(429).json({ error: LOCKED_MESSAGE }); return; }
 
     const [acct] = await db.select().from(consultantAccountsTable)
@@ -325,6 +327,8 @@ router.post("/discount-codes", requireStaff, async (req, res) => {
       createdById,
       createdBy,
     }).returning({ id: discountCodesTable.id });
+    await logAdminChange(req, "discount", code.trim().toUpperCase(), "create",
+      { type, value: numValue, appliesTo, maxUses: maxUses ?? null, expiresAt: expiresAt ?? null });
     res.json({ ok: true, id: created.id });
   } catch (err: any) {
     if (err?.code === "23505") { res.status(409).json({ error: "هذا الكود موجود مسبقاً" }); return; }
@@ -378,6 +382,8 @@ router.put("/discount-codes/:id", requireStaff, async (req, res) => {
       if (appliesTo !== undefined) updates.appliesTo = appliesTo;
     }
     await db.update(discountCodesTable).set(updates).where(eq(discountCodesTable.id, id));
+    const { updatedAt: _u, ...changed } = updates;
+    await logAdminChange(req, "discount", existing.code, "update", changed);
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });
@@ -394,6 +400,8 @@ router.delete("/discount-codes/:id", requireAdmin, async (req, res) => {
       res.status(409).json({ error: "لا يمكن حذف كود مستخدَم — عطّليه بدلاً من ذلك" }); return;
     }
     await db.delete(discountCodesTable).where(eq(discountCodesTable.id, id));
+    await logAdminChange(req, "discount", existing.code, "delete",
+      { type: existing.type, value: existing.value, appliesTo: existing.appliesTo });
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "خطأ في الخادم" });

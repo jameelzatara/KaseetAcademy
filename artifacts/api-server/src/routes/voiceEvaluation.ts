@@ -11,6 +11,7 @@
  * returns that code. Nothing is stored if any check fails.
  */
 import express, { Router } from "express";
+import { clientIp } from "../lib/clientIp.js";
 import { logger } from "../lib/logger.js";
 import {
   AUDIO_MAX_BYTES, AUDIO_MIN_BYTES, MAX_SECONDS, MIN_SECONDS, VOICE_DISCOUNT,
@@ -48,7 +49,7 @@ router.post(
   "/voice-evaluation",
   express.raw({ type: () => true, limit: AUDIO_MAX_BYTES }),
   async (req, res) => {
-    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    const ip = clientIp(req);
     if (isRateLimited(ip)) {
       fail(res, 429, "RATE_LIMITED", "وصلتنا محاولات كثيرة من هذا الجهاز. حاول بعد ساعة، أو أرسل تسجيلك على واتساب.");
       return;
