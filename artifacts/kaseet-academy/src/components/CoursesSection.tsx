@@ -521,7 +521,7 @@ export default function CoursesSection() {
             fontSize: 'clamp(28px,4.6vw,50px)',
             color: OFF, lineHeight: 1.25, margin: 0,
           }}>
-            ابدأ <span style={{ color: GOLD }}>من هنا</span>
+            دوراتنا <span style={{ color: GOLD }}>المتميّزة</span>
           </h2>
           <p style={{
             fontFamily: F, fontWeight: 500,
@@ -739,10 +739,10 @@ export default function CoursesSection() {
           </div>
         </article>
 
-        {/* ── 4-column grid ── */}
+        {/* ── Course grid: one column per course (up to 4), so the row always fills the width ── */}
         <div
           className="courses-grid-4"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 18 }}
+          style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, Math.min(grid.length, 4))}, minmax(0,1fr))`, gap: 18 }}
         >
           {grid.map((card, i) => (
             <GridCard
@@ -791,10 +791,13 @@ export default function CoursesSection() {
         @media (max-width: 900px) {
           .course-hero-card { grid-template-columns: 1fr !important; }
           .ch-media-col    { min-height: 220px !important; order: -1; }
-          .courses-grid-4  { grid-template-columns: repeat(2,1fr) !important; }
+          .courses-grid-4  { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+          /* An odd last card sits centred under the pair instead of alone on one side. */
+          .courses-grid-4 > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
         }
         @media (max-width: 560px) {
           .courses-grid-4 { grid-template-columns: 1fr !important; }
+          .courses-grid-4 > :last-child:nth-child(odd) { width: auto; justify-self: stretch; }
           /* Ensure hover overlay doesn't show on touch-only devices */
           .grid-card-cta { display: block !important; }
         }
