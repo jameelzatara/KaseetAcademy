@@ -32,8 +32,36 @@ export function RouteLoadingState() {
   );
 }
 
-type Props = { children: ReactNode };
-type State = { hasError: boolean };
+/**
+ * After a deploy, page files get new names and the old ones are deleted. A tab
+ * (or cached copy) still running the previous version then asks for a file
+ * that no longer exists. That is not the visitor's fault: reload once to pick
+ * up the new version. The timestamp guard stops a reload loop if the file is
+ * genuinely unreachable (offline, blocked).
+ */
+const RELOAD_KEY = 'kaseet:new-version-reload';
+
+export function isStaleChunkError(error: unknown): boolean {
+  const msg = String((error as { message?: string })?.message ?? error ?? '');
+  return /dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Unable to preload CSS|module script/i.test(msg);
+}
+
+export function reloadForNewVersion(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+    if (Date.now() - last < 20_000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    // Storage blocked (private mode): still reload once per page load.
+    if ((window as { __kaseetReloaded?: boolean }).__kaseetReloaded) return false;
+    (window as { __kaseetReloaded?: boolean }).__kaseetReloaded = true;
+  }
+  window.location.reload();
+  return true;
+}
+
+type Props = { children: ReactNode; resetKey?: string };
+type State = { hasError: boolean; reloading?: boolean };
 
 /**
  * A failed lazy-loaded chunk would otherwise leave the route empty. Reloading
@@ -47,11 +75,21 @@ export class RouteLoadErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (isStaleChunkError(error) && reloadForNewVersion()) {
+      this.setState({ reloading: true });
+      return;
+    }
     console.error('Unable to load route', error, info);
+  }
+
+  componentDidUpdate(prev: Props) {
+    // Moving to another page clears an error left by the previous one.
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) this.setState({ hasError: false, reloading: false });
   }
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.state.reloading) return <RouteLoadingState />;
 
     return (
       <main

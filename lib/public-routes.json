@@ -36,14 +36,7 @@
     "changefreq": "weekly",
     "priority": 0.9
   },
-  {
-    "path": "/courses/voiceover-basics",
-    "title": "دورة أساسيات التعليق والأداء الصوتي",
-    "desc": "ابدأ رحلتك في التعليق الصوتي من الأساس الصحيح مع تمارين تطبيقية للصوت والإلقاء ومخارج الحروف، وتغذية راجعة تساعدك على تطوير أدائك خطوة بخطوة.",
-    "schema": "course",
-    "changefreq": "weekly",
-    "priority": 0.9
-  },
+
   {
     "path": "/courses/voiceover-live",
     "title": "دورة التعليق الصوتي أونلاين LIVE",

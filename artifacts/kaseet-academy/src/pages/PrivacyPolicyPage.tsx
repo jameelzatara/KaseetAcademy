@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
         <div style={{ marginBottom: 28 }} />
         <div style={S.badge}>سياسة الخصوصية</div>
         <h1 style={S.h1}>سياسة الخصوصية وحماية البيانات</h1>
-        <span style={S.date}>آخر تحديث: [تاريخ النشر] — إصدار 1.0</span>
+        <span style={S.date}>آخر تحديث: كانون الأول 2026 — إصدار 1.0</span>
 
         {/* ── 1 ── */}
         <h2 style={S.h2}>1. مقدمة وتعريفات</h2>

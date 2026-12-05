@@ -17,6 +17,11 @@ const isApiPath = (p: string) => p === "/api" || p.startsWith("/api/") || p === 
 
 export const LEGACY_REDIRECTS: Record<string, string> = {
   "/voice-test.html": "/voice-test",
+  // The masterclasses have their own pages; the generic course page showed stale facts.
+  "/courses/masar-soti": "/masterclass-voice/",
+  "/courses/masar-elami": "/masterclass-elam/",
+  // Same course as /courses/voiceover — one page per course.
+  "/courses/voiceover-basics": "/courses/voiceover/",
 };
 
 function defaultRoot(): string {

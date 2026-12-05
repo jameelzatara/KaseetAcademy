@@ -151,7 +151,7 @@ const ROUTE_HINTS = {
   // bundle for bandwidth and delays the first render (LCP 2.6s → 4.5s).
   // homeHeroPreload() is kept for a future server-rendered hero.
   '/courses/voiceover': { module: 'src/pages/CourseVoiceoverPage.tsx', image: 'voiceover-cover-900' },
-  '/courses/voiceover-basics': { module: 'src/pages/CourseBasicsPage.tsx', image: 'voiceover-basics-cover-900' },
+
   '/courses/voiceover-live': { module: 'src/pages/CourseVoiceoverLivePage.tsx', image: 'voiceover-cover-900' },
   '/courses/voiceover-advanced': { module: 'src/pages/CourseVoiceoverAdvancedPage.tsx', image: 'voiceover-advanced-cover-1080' },
   '/courses/presenter': { module: 'src/pages/CoursePresenterPage.tsx', image: 'presenter-cover-900' },

@@ -306,13 +306,19 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
                 <Field label="الساعات"><input type="number" value={form.onsiteHours} onChange={e => setForm(f => ({ ...f, onsiteHours: e.target.value }))} placeholder="16" /></Field>
                 <Field label="عدد الجلسات"><input type="number" value={form.onsiteSessions} onChange={e => setForm(f => ({ ...f, onsiteSessions: e.target.value }))} placeholder="8" /></Field>
               </div>
-              <Field label="السعر (دينار أردني)" hint={
-                USD_BOTH_MODES.has((modal as any)?.course?.slug ?? '')
-                  ? 'هذا الماستركلاس يُدفع بالدولار بسعر الأونلاين في النمطين — هذا الحقل لا يُستخدم.'
-                  : priceDisabled ? 'السعر مقفل — التعديل للمدير فقط' : undefined}>
-                <input type="number" value={form.onsitePrice} onChange={e => setForm(f => ({ ...f, onsitePrice: e.target.value }))} placeholder="250"
-                  disabled={priceDisabled} />
-              </Field>
+              {USD_BOTH_MODES.has((modal as any)?.course?.slug ?? '') ? (
+                // One USD price for both modes: there is no separate onsite price to edit.
+                <Field label="السعر" hint="لتغيير السعر عدّل «سعر الأونلاين» بالأسفل — ينطبق على النمطين.">
+                  <div style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid var(--line)', color: 'var(--t2)', fontSize: 13 }}>
+                    نفس سعر الأونلاين بالدولار{form.livePrice ? <> — <b className="num" style={{ color: 'var(--t1)' }}>${form.livePrice}</b></> : null}
+                  </div>
+                </Field>
+              ) : (
+                <Field label="السعر (دينار أردني)" hint={priceDisabled ? 'السعر مقفل — التعديل للمدير فقط' : undefined}>
+                  <input type="number" value={form.onsitePrice} onChange={e => setForm(f => ({ ...f, onsitePrice: e.target.value }))} placeholder="250"
+                    disabled={priceDisabled} />
+                </Field>
+              )}
             </>}
           </div>
 

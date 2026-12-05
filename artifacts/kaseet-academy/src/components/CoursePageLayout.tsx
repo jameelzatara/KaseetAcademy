@@ -225,6 +225,9 @@ function FillBar({ fill, remaining }: { fill: number | null; remaining: number |
 /* ══════════════════════════════════════════════════════════════
    § CohortRow
    ══════════════════════════════════════════════════════════════ */
+/** One refund promise for every course (matches /refund-policy). */
+export const GUARANTEE_NOTE = 'استرداد كامل خلال 24 ساعة من الجلسة الأولى';
+
 function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, requiresEvaluation = false }: {
   c: Cohort; onRegister: (id: number) => void; accentStyle: 'gold' | 'teal';
   currencyNote?: string; guaranteeNote?: string; requiresEvaluation?: boolean;
@@ -621,7 +624,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
             {openCohorts.map(c => (
               <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle}
-                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
+                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote ?? GUARANTEE_NOTE} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
             ))}
           </div>
         )}

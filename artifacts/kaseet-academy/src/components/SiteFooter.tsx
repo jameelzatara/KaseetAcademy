@@ -61,8 +61,7 @@ interface NavLink { label: string; href: string; internal: boolean; gold?: boole
 const NAV_LINKS: NavLink[] = [
   { label: 'الرئيسية',                              href: '/',                  internal: true },
   { label: 'الدورات',                               href: '/#courses',          internal: false },
-  { label: 'دورة التعليق الصوتي',                   href: '/courses/voiceover', internal: true },
-  { label: 'دورة أساسيات التعليق الصوتي',           href: '/courses/voiceover-basics', internal: true },
+  { label: 'دورة أساسيات التعليق الصوتي',           href: '/courses/voiceover', internal: true },
   { label: 'ماستركلاس الإعلام',                     href: '/masterclass-elam',  internal: true },
   { label: 'ماستركلاس التعليق والأداء الصوتي',      href: '/masterclass-voice', internal: true },
   { label: 'المدرّبون',                              href: '/trainers',          internal: true },

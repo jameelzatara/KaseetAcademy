@@ -46,6 +46,7 @@ const config: CoursePageLayoutProps = {
       waPhone: '962790234483',
       waMessage: 'السلام عليكم، أرغب في التسجيل في دورة أساسيات التعليق والأداء الصوتي (حضوري)',
       accentStyle: 'gold',
+      currencyNote: 'يُحصَّل ما يعادله بالدولار · قد يضيف بنكك 2–3% عمولة تحويل',
     },
     {
       key: 'live',

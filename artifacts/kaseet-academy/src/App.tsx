@@ -11,7 +11,7 @@ import Home from '@/pages/Home';
 // of bloating the initial bundle every visitor downloads on the homepage.
 const AuthRoute                = lazy(() => import('@/components/AuthRoute'));
 const CourseVoiceoverPage      = lazy(() => import('@/pages/CourseVoiceoverPage'));
-const CourseBasicsPage         = lazy(() => import('@/pages/CourseBasicsPage'));
+
 const CourseVoiceoverLivePage  = lazy(() => import('@/pages/CourseVoiceoverLivePage'));
 const CourseVoiceoverAdvancedPage = lazy(() => import('@/pages/CourseVoiceoverAdvancedPage'));
 const CoursePresenterPage      = lazy(() => import('@/pages/CoursePresenterPage'));
@@ -39,10 +39,11 @@ const NotFoundPage             = lazy(() => import('@/pages/not-found'));
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function Router() {
+  const [location] = useLocation();
   return (
     <>
       <ScrollToTop />
-      <RouteLoadErrorBoundary>
+      <RouteLoadErrorBoundary resetKey={location}>
       <Suspense fallback={<RouteLoadingState />}>
       <Switch>
         {/* Clerk needs these exact optional wildcard routes for OAuth callbacks. */}
@@ -52,7 +53,8 @@ function Router() {
 
         {/* Course detail pages */}
         <Route path="/courses/voiceover"        component={CourseVoiceoverPage} />
-        <Route path="/courses/voiceover-basics" component={CourseBasicsPage} />
+        {/* One page per course: the basics URL was a copy of /courses/voiceover. */}
+        <Route path="/courses/voiceover-basics" component={() => <Redirect to="/courses/voiceover" />} />
         <Route path="/courses/voiceover-live"   component={CourseVoiceoverLivePage} />
         <Route path="/courses/voiceover-advanced" component={CourseVoiceoverAdvancedPage} />
         <Route path="/courses/presenter"        component={CoursePresenterPage} />
@@ -99,6 +101,8 @@ function Router() {
         <Route path="/kaseet-academy/:rest*" component={() => <Redirect to="/" />} />
 
         {/* Catch-all dynamic course page (must be after explicit course routes) */}
+        <Route path="/courses/masar-soti"  component={() => <Redirect to="/masterclass-voice" />} />
+        <Route path="/courses/masar-elami" component={() => <Redirect to="/masterclass-elam" />} />
         <Route path="/courses/:slug" component={GenericCoursePage} />
 
         {/* 404 */}

@@ -529,7 +529,7 @@ export default function CheckoutPage() {
                 <li><CheckCircle2 size={15} /> مقعدك يُحجز فور إتمام الدفع</li>
                 <li><CheckCircle2 size={15} /> إيصال الدفع يصلك على بريدك الإلكتروني</li>
                 {isDeposit && <li><CheckCircle2 size={15} /> باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة، بلا فوائد</li>}
-                {isMasterclass && <li><CheckCircle2 size={15} /> جرّب الجلسة الأولى: إن لم يناسبك ننقل حجزك لدفعة أو دورة أخرى</li>}
+                <li><CheckCircle2 size={15} /> جرّب الجلسة الأولى: إن لم تناسبك، نعيد لك المبلغ كاملاً خلال 24 ساعة من انتهائها</li>
                 <li><CheckCircle2 size={15} /> نرسل لك تأكيد الحجز وتفاصيل الدفعة على واتساب</li>
               </ul>
             </div>

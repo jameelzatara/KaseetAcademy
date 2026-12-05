@@ -522,7 +522,7 @@ export default function VoiceTestPage() {
                   <p className="meta">عند الدفع اكتب كودك في خانة «عندك كود خصم؟» فيُخصم 20% من سعر الدورة.</p></div>
 
                 <div className="succ-cta">
-                  <a className="btn btn-gold" href="/courses/voiceover-basics">اطّلع على الدورة والمواعيد <span className="ar">←</span></a>
+                  <a className="btn btn-gold" href="/courses/voiceover">اطّلع على الدورة والمواعيد <span className="ar">←</span></a>
                   <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noopener noreferrer">احكِ مع ياقوت الآن</a>
                 </div>
               </div>

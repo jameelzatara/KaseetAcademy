@@ -77,6 +77,10 @@ async function getBlogEntries(): Promise<SitemapEntry[]> {
   throw new Error("Blog content could not be loaded from any runtime path");
 }
 
+// Courses listed elsewhere in the sitemap (the masterclass pages) or not bookable,
+// so /courses/<slug> must not be offered to search engines for them.
+const NOT_A_COURSE_PAGE = new Set(["masar-soti", "masar-elami", "masar-khataba", "public-speaking"]);
+
 async function getCourseEntries(): Promise<SitemapEntry[]> {
   const { rows } = await pool.query<{ slug: string; updated_at: Date | string | null }>(
     `SELECT slug, updated_at
@@ -87,7 +91,7 @@ async function getCourseEntries(): Promise<SitemapEntry[]> {
   if (rows.length === 0) {
     throw new Error("Production database returned no active courses");
   }
-  return rows.map((course) => ({
+  return rows.filter((course) => !NOT_A_COURSE_PAGE.has(course.slug)).map((course) => ({
     path: `/courses/${course.slug}`,
     changefreq: "weekly",
     priority: 0.9,
