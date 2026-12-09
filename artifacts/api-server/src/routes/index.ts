@@ -11,6 +11,7 @@ import coursesRouter from "./courses";
 import applicationsRouter from "./applications";
 import graduationProjectsRouter from "./graduationProjects";
 import voiceBankRouter from "./voiceBank";
+import studentRouter from "./student";
 
 const router: IRouter = Router();
 
@@ -24,6 +25,7 @@ router.use(voiceEvaluationRouter);
 router.use(applicationsRouter);
 router.use(graduationProjectsRouter);
 router.use(voiceBankRouter);
+router.use(studentRouter);
 router.use("/admin", adminRouter);
 router.use("/admin", adminSectionsRouter);
 

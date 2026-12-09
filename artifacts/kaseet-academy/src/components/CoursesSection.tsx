@@ -1,31 +1,44 @@
 import { useEffect, useState } from 'react';
 import HomeImage from './HomeImage';
-import LocalPrice from './LocalPrice';
-import { Clock, CheckCircle2, ArrowLeft, Star, MapPin, Wifi, BookOpen } from 'lucide-react';
+import { SwitchingPrice } from './LocalPrice';
+import { Clock, CheckCircle2, ArrowLeft, ArrowRight, Star, MapPin, Wifi, BookOpen } from 'lucide-react';
 import { Link } from 'wouter';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 import coverYasar       from '@assets/optimized/voiceover-cover-900.webp';
 import instructorYasar  from '@assets/optimized/auto/course_01_instructor_1785428932171.webp';
 import coverOmar        from '@assets/optimized/course-omar-cover-1200.webp';
 import instructorOmar   from '@assets/trainer-omar_1785692015818.jpg';
-import coverSohaib      from '@assets/optimized/auto/cover-public-speaking-tedx_1785692401460.webp';
-import instructorSohaib from '@assets/optimized/auto/instructor-sohaib_1785692401461.webp';
 import coverRana        from '@assets/optimized/arabic-language-cover-900.webp';
 import instructorRana   from '@assets/optimized/trainer-rana-900.webp';
 import coverPresenter   from '@assets/optimized/presenter-cover-900.webp';
 import coverAdvancedVoiceover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 
 /* ── Tokens ─────────────────────────────────────────────── */
-const NAVY    = '#2C374B';
-const GOLD    = '#FFC107';
-const CARD_BG = '#313d54';
-const OFF     = 'rgba(252,251,251,0.96)';
-const F       = "'Tajawal', sans-serif";
+const NAVY    = '#2C374B';             // text on gold buttons (both themes)
+const GOLD    = '#FFC107';             // fills, icons
+const GOLD_T  = 'var(--k-gold-text)';  // gold used as text
+// Card colours switch with the theme through CSS vars set in the <style> block below.
+const CARD_BG = 'var(--cs-card)';
+const PH_BG   = 'var(--cs-ph)';
+const OFF     = 'rgb(var(--k-fg) / 0.96)';
+const F       = 'var(--font-ar)';
 const FP      = "'Poppins', sans-serif";
 const WA_NUM  = '962771052222';
 
-function waLink(title: string) {
-  return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(`السلام عليكم، أرغب في التسجيل في دورة: ${title}`)}`;
+function waLink(title: string, isEn = false) {
+  const msg = isEn
+    ? `Hello, I would like to enrol in the course: ${title}`
+    : `السلام عليكم، أرغب في التسجيل في دورة: ${title}`;
+  return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+}
+
+/** Forward arrow: points left in Arabic, right in English. */
+function Fwd({ size }: { size: number }) {
+  const { isEn } = useLang();
+  const Icon = isEn ? ArrowRight : ArrowLeft;
+  return <Icon size={size} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />;
 }
 
 /* ── Live course data from the DB (GET /api/courses) ─────── */
@@ -63,7 +76,13 @@ function useLiveCourses() {
 }
 
 /** "حضوري في عمّان · ومباشر تفاعلي (Online LIVE)" style pill, computed from mode availability. */
-function modeBadge(c: Pick<ApiCourse, 'onsiteEnabled' | 'liveEnabled'>, joined: boolean): string {
+function modeBadge(c: Pick<ApiCourse, 'onsiteEnabled' | 'liveEnabled'>, joined: boolean, isEn = false): string {
+  if (isEn) {
+    if (c.onsiteEnabled && c.liveEnabled) return joined ? 'In person in Amman · and Live online' : 'In person & Live online';
+    if (c.liveEnabled) return 'Live online';
+    if (c.onsiteEnabled) return 'In person in Amman';
+    return '';
+  }
   if (c.onsiteEnabled && c.liveEnabled) return joined ? 'حضوري في عمّان · ومباشر تفاعلي (Online LIVE)' : 'حضوري ومباشر تفاعلي (Online LIVE)';
   if (c.liveEnabled) return 'مباشر تفاعلي (Online LIVE)';
   if (c.onsiteEnabled) return 'حضوري في عمّان';
@@ -71,18 +90,19 @@ function modeBadge(c: Pick<ApiCourse, 'onsiteEnabled' | 'liveEnabled'>, joined: 
 }
 
 /** "من 218 د.أ" / "$150" / "218 د.أ · $150" style price line for grid cards. */
-function priceLine(c: ApiCourse): string {
+function priceLine(c: ApiCourse, isEn = false): string {
   const parts: string[] = [];
-  if (c.onsiteEnabled && c.onsitePriceJOD != null) parts.push(`${c.onsitePriceJOD} د.أ`);
+  if (c.onsiteEnabled && c.onsitePriceJOD != null) parts.push(isEn ? `${c.onsitePriceJOD} JOD` : `${c.onsitePriceJOD} د.أ`);
   if (c.liveEnabled && c.livePriceUSD != null) parts.push(`$${c.livePriceUSD}`);
   return parts.join(' · ');
 }
 
 /** "16 ساعة / 8 جلسات" — prefers onsite hours, falls back to live. */
-function durationLine(c: ApiCourse): string {
+function durationLine(c: ApiCourse, isEn = false): string {
   const hours = c.onsiteEnabled ? c.onsiteHours : c.liveHours;
   const sessions = c.onsiteEnabled ? c.onsiteSessions : c.liveSessions;
   if (hours == null) return '';
+  if (isEn) return sessions != null ? `${hours} hrs / ${sessions} sessions` : `${hours} hrs`;
   return sessions != null ? `${hours} ساعة / ${sessions} جلسات` : `${hours} ساعة`;
 }
 
@@ -104,6 +124,22 @@ const FEATURED = {
   liveDuration:   '12 ساعة (6 لقاءات)',
   cover:   coverYasar,
   imgPos:  'center 25%',
+};
+
+/* English copy for the featured card (same slug) */
+const FEATURED_EN = {
+  type:        'In person in Amman (Kaseet Studio) · and Live online',
+  level:       'Foundation stage',
+  title:       'Voice-over & Voice Performance Fundamentals',
+  desc:        'A complete programme for building a professional voice from scratch: from articulation, breath control and vocal range to a voice portfolio that is ready for the market. Available in person in Amman and live online.',
+  trainers: [
+    { photo: instructorYasar, name: 'Yasar Abdo' },
+    { photo: instructorRana,  name: 'Rana Al-Azzam' },
+    { photo: instructorOmar,  name: 'Omar Al-Darabkeh' },
+  ],
+  trainerLine: 'Yasar Abdo · Rana Al-Azzam · Omar Al-Darabkeh',
+  onsiteDuration: '16 hours (8 sessions)',
+  liveDuration:   '12 hours (6 sessions)',
 };
 
 /* ── Grid card type ─────────────────────────────────────── */
@@ -133,6 +169,8 @@ const GRID: GCard[] = [
     imgPos:   'center 32%',
     instructor: { name: 'أ. عمر الدرابكة', role: 'معلّق صوتي ومدرب أداء', photo: instructorOmar },
     price:    '250 د.أ · $350',
+    priceJOD: 250,
+    priceUSD: 350,
     duration: '16 ساعة / 8 جلسات',
     searchData: 'التعليق الصوتي المسار المتقدم عمر الدرابكة يسار عبده voice over',
     outcomes: [
@@ -150,6 +188,7 @@ const GRID: GCard[] = [
     imgPos:   'center 42%',
     instructor: { name: 'أ. رنا محمد العزام', role: 'إعلامية ومدربة أداء ومختصة تحرير لغوي', photo: instructorRana },
     price:    '250 د.أ',
+    priceJOD: 250,
     duration: '16 ساعة / 8 جلسات',
     searchData: 'المذيع المحترف الاعلامي رنا العزام تحرير صحفي اعلام رقمي',
     outcomes: [
@@ -167,6 +206,7 @@ const GRID: GCard[] = [
     imgPos:   'center 42%',
     instructor: { name: 'أ. رنا محمد العزام', role: 'إعلامية ومختصة تحرير لغوي', photo: instructorRana },
     price:    '$150',
+    priceUSD: 150,
     duration: '12 ساعة / 6 جلسات',
     searchData: 'تمكين اللغة العربية التحرير اللغوي نحو صرف تدقيق رنا العزام',
     outcomes: [
@@ -176,28 +216,62 @@ const GRID: GCard[] = [
     ],
     route: '/courses/arabic-language',
   },
-  {
-    slug:     'public-speaking',
-    title:    'فن الخطابة والإلقاء الجماهيري المؤثر',
-    badge:    'حضوري ومباشر تفاعلي (Online LIVE)',
-    cover:    coverSohaib,
-    imgPos:   'center',
-    instructor: { name: 'د. صهيب الخوالدة', role: 'خبير خطابة وتواصل قيادي', photo: instructorSohaib },
-    price:    'من 180 د.أ',
-    duration: '16 ساعة / 8 جلسات',
-    searchData: 'فن الخطابة الالقاء الجماهيري صهيب الخوالدة public speaking قيادة',
-    outcomes: [
-      'فيديو خطاب احترافي كامل مصوَّر أمام جمهور حقيقي.',
-      'تقرير فردي لهويتك الخطابية وخريطة تطوير.',
-      'شهادة رسمية معتمدة من تطبيق وجيز وأكاديمية كاسيت.',
-    ],
-    route: '/courses/public-speaking',
-  },
 ];
+
+/* English overlay for the curated cards, keyed by slug (photos, prices and routes are shared). */
+type GCardEn = Pick<GCard, 'title' | 'badge' | 'price' | 'duration' | 'outcomes'> & { instructor: { name: string; role: string } };
+const GRID_EN: Record<string, GCardEn> = {
+  'voiceover-advanced': {
+    title:    'Voice-over · Advanced Track',
+    badge:    'In person & Live online',
+    instructor: { name: 'Omar Al-Darabkeh', role: 'Voice-over artist & performance coach' },
+    price:    '250 JOD · $350',
+    duration: '16 hrs / 8 sessions',
+    outcomes: [
+      'Tone colouring, character voices and dubbing.',
+      'Confident documentary narration and commercial reads.',
+      'A professionally produced, engineered demo reel for clients and agencies.',
+    ],
+  },
+  presenter: {
+    title:    'Intensive Course: Professional Presenter & Digital Media Skills',
+    badge:    'In person in Amman',
+    instructor: { name: 'Rana Mohammad Al-Azzam', role: 'Broadcaster, performance coach & language editor' },
+    price:    '250 JOD',
+    duration: '16 hrs / 8 sessions',
+    outcomes: [
+      'Produce a complete news report to international newsroom standards.',
+      'A professional on-camera presentation, assessed by your trainer.',
+      'An official certificate accredited by Kaseet Academy and Wajeez.',
+    ],
+  },
+  'arabic-language': {
+    title:    'Arabic Language Mastery & Language Editing',
+    badge:    'Live online',
+    instructor: { name: 'Rana Mohammad Al-Azzam', role: 'Broadcaster & language editor' },
+    price:    '$150',
+    duration: '12 hrs / 6 sessions',
+    outcomes: [
+      'Clean Arabic writing, free of grammar and spelling mistakes.',
+      'A digital reference kit of grammar and spelling rules.',
+      'An official certificate accredited by Wajeez and Kaseet Academy.',
+    ],
+  },
+};
+
+/** Curated card in the visitor's language. */
+function localCard(card: GCard, isEn: boolean): GCard {
+  const en = isEn ? GRID_EN[card.slug] : undefined;
+  if (!en) return card;
+  return { ...card, ...en, instructor: { ...card.instructor, ...en.instructor } };
+}
 
 /* ── Grid card sub-component ────────────────────────────── */
 function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
   const [hov, setHov] = useState(false);
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const shA = isLight ? 0.5 : 1;   // softer shadows on the light theme
 
   return (
     <article
@@ -208,13 +282,13 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
         flexDirection: 'column',
         position:      'relative',
         background:    CARD_BG,
-        border:        '1px solid rgba(255,255,255,0.10)',
+        border:        '1px solid rgb(var(--k-w) / 0.10)',
         borderRadius:  18,
         overflow:      'hidden',
         willChange:    'transform',
         boxShadow:     hov
-          ? '0 20px 48px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,193,7,0.50)'
-          : '0 12px 30px rgba(0,0,0,0.35)',
+          ? `0 20px 48px rgb(var(--k-shadow) / ${0.45 * shA}), 0 0 0 1.5px rgba(255,193,7,0.50)`
+          : `0 12px 30px rgb(var(--k-shadow) / ${0.35 * shA})`,
         transform:  hov ? 'translateY(-5px)' : 'translateY(0)',
         transition: 'transform 0.28s ease, box-shadow 0.28s ease',
       }}
@@ -222,7 +296,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
       {/* ── Image area ── */}
       <div style={{
         position: 'relative', aspectRatio: '4/3',
-        overflow: 'hidden', background: '#26303f', flexShrink: 0,
+        overflow: 'hidden', background: PH_BG, flexShrink: 0,
       }}>
         {card.cover ? (
           <HomeImage
@@ -247,7 +321,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
         }} />
         {/* badge */}
         <span style={{
-          position: 'absolute', top: 11, right: 11,
+          position: 'absolute', top: 11, insetInlineStart: 11,
           fontFamily: F, fontWeight: 700, fontSize: 10.5,
           color: '#fff', background: 'rgba(20,26,38,0.70)',
           border: '1px solid rgba(255,193,7,0.40)',
@@ -261,7 +335,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
       {/* ── Card body ── */}
       <div style={{
         padding: '14px 15px 15px', display: 'flex', flexDirection: 'column',
-        gap: 11, flex: 1, textAlign: 'right', direction: 'rtl',
+        gap: 11, flex: 1, textAlign: 'start',
       }}>
         <h4 style={{
           fontFamily: F, fontWeight: 800, fontSize: 15,
@@ -291,7 +365,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
                 {card.instructor.name}
               </b>
               {card.instructor.role && (
-                <span style={{ fontFamily: F, fontSize: 10, color: 'rgba(252,251,251,0.55)' }}>
+                <span style={{ fontFamily: F, fontSize: 10, color: 'rgb(var(--k-fg) / 0.55)' }}>
                   {card.instructor.role}
                 </span>
               )}
@@ -303,15 +377,18 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
         <div style={{
           marginTop: 'auto', display: 'flex', alignItems: 'center',
           justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 11,
+          borderTop: '1px solid rgb(var(--k-w) / 0.08)', paddingTop: 11,
         }}>
-          <span style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD, display: 'inline-flex', flexDirection: 'column', gap: 2 }}>
-            {card.price}
-            <LocalPrice jod={card.priceJOD ?? null} usd={card.priceJOD != null ? null : (card.priceUSD ?? null)} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
-          </span>
+          <SwitchingPrice
+            jod={card.priceJOD ?? null}
+            usd={card.priceUSD ?? null}
+            original={card.price}
+            mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD_T }}
+            subStyle={{ color: 'rgb(var(--k-fg) / 0.7)' }}
+          />
           <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
-            fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,0.60)',
+            fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / 0.60)',
           }}>
             {card.duration}
             <Clock size={14} style={{ flexShrink: 0 }} />
@@ -333,11 +410,11 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            تفاصيل الدورة والمواعيد <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            {tr('تفاصيل الدورة والمواعيد', 'Course details & dates')} <Fwd size={13} />
           </Link>
         ) : (
           <a
-            href={waLink(card.title)}
+            href={waLink(card.title, isEn)}
             target="_blank" rel="noopener noreferrer"
             className="grid-card-cta"
             style={{
@@ -350,7 +427,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               minHeight: 44,
             }}
           >
-            تفاصيل الدورة والمواعيد <ArrowLeft size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            {tr('تفاصيل الدورة والمواعيد', 'Course details & dates')} <Fwd size={13} />
           </a>
         )}
       </div>
@@ -358,12 +435,12 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
       {/* ── Hover overlay ── */}
       <div style={{
         position: 'absolute', inset: 0, zIndex: 2,
-        background: 'linear-gradient(180deg, rgba(22,30,46,0.97) 0%, rgba(14,20,34,0.99) 100%)',
+        background: 'var(--cs-overlay)',
         opacity:    hov ? 1 : 0,
         visibility: hov ? 'visible' : 'hidden',
         transition: 'opacity 0.28s',
         display: 'flex', flexDirection: 'column', justifyContent: 'center',
-        gap: 15, padding: 20, textAlign: 'right', direction: 'rtl',
+        gap: 15, padding: 20, textAlign: 'start',
       }}>
         <ul style={{
           listStyle: 'none', padding: 0, margin: 0,
@@ -373,7 +450,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
             <li key={i} style={{
               display: 'flex', gap: 9,
               fontFamily: F, fontWeight: 500, fontSize: 12.5,
-              color: 'rgba(252,251,251,0.92)', lineHeight: 1.6,
+              color: 'rgb(var(--k-fg) / 0.92)', lineHeight: 1.6,
             }}>
               <CheckCircle2 size={14} color={GOLD} style={{ flexShrink: 0 }} />
               {o}
@@ -392,11 +469,11 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            {tr('تفاصيل الدورة والمواعيد', 'Course details & dates')} <Fwd size={14} />
           </Link>
         ) : (
           <a
-            href={waLink(card.title)}
+            href={waLink(card.title, isEn)}
             target="_blank" rel="noopener noreferrer"
             style={{
               display: 'block', width: '100%', textAlign: 'center',
@@ -407,7 +484,7 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
               boxShadow: '0 8px 20px rgba(255,193,7,0.30)',
             }}
           >
-            تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+            {tr('تفاصيل الدورة والمواعيد', 'Course details & dates')} <Fwd size={14} />
           </a>
         )}
       </div>
@@ -418,6 +495,10 @@ function GridCard({ card, hidden }: { card: GCard; hidden: boolean }) {
 /* ── Main section export ─────────────────────────────────── */
 export default function CoursesSection() {
   const [featHov, setFeatHov] = useState(false);
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const shA = isLight ? 0.5 : 1;
+  const FEAT = isEn ? { ...FEATURED, ...FEATURED_EN } : FEATURED;
   const liveCourses = useLiveCourses();
   const liveBySlug = new Map(liveCourses.map(c => [c.slug, c]));
 
@@ -432,25 +513,26 @@ export default function CoursesSection() {
 
   const featuredIsCurated = liveFeatured?.slug === FEATURED.slug;
   const featured = liveFeatured ? {
-    ...FEATURED,
+    ...FEAT,
     slug:  liveFeatured.slug,
-    title: liveFeatured.nameAr,
-    level: liveFeatured.level === 'advanced' ? 'المستوى المتقدّم' : 'مبتدئ إلى متوسط',
-    desc:  liveFeatured.shortDescription ?? (featuredIsCurated ? FEATURED.desc : ''),
-    type:  modeBadge(liveFeatured, true) || (featuredIsCurated ? FEATURED.type : ''),
+    // API titles/descriptions are Arabic; for the curated course English uses our own copy.
+    title: isEn && featuredIsCurated ? FEAT.title : liveFeatured.nameAr,
+    level: liveFeatured.level === 'advanced' ? tr('المستوى المتقدّم', 'Advanced level') : tr('مبتدئ إلى متوسط', 'Beginner to intermediate'),
+    desc:  isEn && featuredIsCurated ? FEAT.desc : liveFeatured.shortDescription ?? (featuredIsCurated ? FEAT.desc : ''),
+    type:  modeBadge(liveFeatured, true, isEn) || (featuredIsCurated ? FEAT.type : ''),
     cover: featuredIsCurated && (!liveFeatured.imageUrl || liveFeatured.imageUrl === '/course-covers/voiceover.jpg')
       ? FEATURED.cover
       : liveFeatured.imageUrl ?? '',
     imgPos: featuredIsCurated ? FEATURED.imgPos : 'center',
-    trainers: featuredIsCurated ? FEATURED.trainers : [],
-    trainerLine: featuredIsCurated ? FEATURED.trainerLine : '',
+    trainers: featuredIsCurated ? FEAT.trainers : [],
+    trainerLine: featuredIsCurated ? FEAT.trainerLine : '',
     onsiteEnabled:  liveFeatured.onsiteEnabled,
     liveEnabled:    liveFeatured.liveEnabled,
     onsitePrice:    liveFeatured.onsitePriceJOD,
     livePrice:      liveFeatured.livePriceUSD,
-    onsiteDuration: durationLine({ ...liveFeatured, onsiteEnabled: true, liveEnabled: false }) || (featuredIsCurated ? FEATURED.onsiteDuration : ''),
-    liveDuration:   durationLine({ ...liveFeatured, onsiteEnabled: false, liveEnabled: true }) || (featuredIsCurated ? FEATURED.liveDuration : ''),
-  } : { ...FEATURED, onsiteEnabled: true, liveEnabled: true, onsitePrice: 216, livePrice: 150 };
+    onsiteDuration: durationLine({ ...liveFeatured, onsiteEnabled: true, liveEnabled: false }, isEn) || (featuredIsCurated ? FEAT.onsiteDuration : ''),
+    liveDuration:   durationLine({ ...liveFeatured, onsiteEnabled: false, liveEnabled: true }, isEn) || (featuredIsCurated ? FEAT.liveDuration : ''),
+  } : { ...FEAT, onsiteEnabled: true, liveEnabled: true, onsitePrice: 216, livePrice: 150 };
 
   // Grid: all active, non-excluded courses (the hero's course included, same
   // as the original static design), ordered by admin-set display order.
@@ -460,7 +542,8 @@ export default function CoursesSection() {
     ? eligible.filter(c => c.slug !== 'voiceover').slice().sort((a, b) => a.displayOrder - b.displayOrder).map(c => c.slug)
     : GRID.filter(c => !EXCLUDED_FROM_GRID.has(c.slug)).map(c => c.slug);
   const grid: GCard[] = gridSlugs.map(slug => {
-    const base = GRID.find(c => c.slug === slug);
+    const raw = GRID.find(c => c.slug === slug);
+    const base = raw ? localCard(raw, isEn) : undefined;
     const live = liveBySlug.get(slug);
     if (!live) return base ?? null;
     return {
@@ -468,15 +551,16 @@ export default function CoursesSection() {
         slug, imgPos: 'center', instructor: { name: '', role: '', photo: '' },
         searchData: live.nameAr, outcomes: [],
       }),
-      title:    live.nameAr,
+      // API titles stay as they are, except curated cards in English.
+      title:    isEn && base ? base.title : live.nameAr,
       // Curated cards can supply a specific campaign image. Keep that artwork
       // ahead of a generic image left on the course record.
       cover:    base?.cover ?? live.imageUrl ?? '',
-      badge:    modeBadge(live, false) || base?.badge || '',
-      price:    priceLine(live) || base?.price || '',
+      badge:    modeBadge(live, false, isEn) || base?.badge || '',
+      price:    priceLine(live, isEn) || base?.price || '',
       priceJOD: live.onsiteEnabled ? live.onsitePriceJOD : null,
       priceUSD: live.liveEnabled ? live.livePriceUSD : null,
-      duration: durationLine(live) || base?.duration || '',
+      duration: durationLine(live, isEn) || base?.duration || '',
       route:    `/courses/${live.slug}`,
     };
   }).filter((c): c is GCard => c !== null);
@@ -515,21 +599,21 @@ export default function CoursesSection() {
       }}>
 
         {/* ── Header ── */}
-        <header style={{ textAlign: 'right', marginBottom: 30, direction: 'rtl' }}>
+        <header style={{ textAlign: 'start', marginBottom: 30 }}>
           <h2 style={{
             fontFamily: F, fontWeight: 900,
             fontSize: 'clamp(28px,4.6vw,50px)',
             color: OFF, lineHeight: 1.25, margin: 0,
           }}>
-            دوراتنا <span style={{ color: GOLD }}>المتميّزة</span>
+            {tr(<>دوراتنا <span style={{ color: GOLD_T }}>المتميّزة</span></>, <>Our <span style={{ color: GOLD_T }}>featured</span> courses</>)}
           </h2>
           <p style={{
             fontFamily: F, fontWeight: 500,
             fontSize: 'clamp(14px,1.8vw,18px)',
-            color: 'rgba(252,251,251,0.72)',
+            color: 'rgb(var(--k-fg) / 0.72)',
             marginTop: 14, maxWidth: 660, marginInlineStart: 0, lineHeight: 1.8,
           }}>
-            في عمّان أو أونلاين مباشرة، بمجموعات صغيرة تضمن لك وقتاً حقيقياً أمام الميكروفون.
+            {tr('في عمّان أو أونلاين مباشرة، بمجموعات صغيرة تضمن لك وقتاً حقيقياً أمام الميكروفون.', 'In Amman or live online, in small groups that give you real time at the microphone.')}
           </p>
 
         </header>
@@ -541,13 +625,12 @@ export default function CoursesSection() {
           style={{
             display:  'grid',
             gridTemplateColumns: '1.05fr 1fr',
-            direction: 'rtl',
             background: CARD_BG,
-            border: '1px solid rgba(255,255,255,0.10)',
+            border: '1px solid rgb(var(--k-w) / 0.10)',
             borderRadius: 22, overflow: 'hidden',
             boxShadow: featHov
-              ? '0 28px 66px rgba(0,0,0,0.50)'
-              : '0 20px 50px rgba(0,0,0,0.40)',
+              ? `0 28px 66px rgb(var(--k-shadow) / ${0.5 * shA})`
+              : `0 20px 50px rgb(var(--k-shadow) / ${0.4 * shA})`,
             transform: featHov ? 'translateY(-4px)' : 'translateY(0)',
             transition: 'transform 0.35s, box-shadow 0.35s',
             marginBottom: 24,
@@ -557,12 +640,12 @@ export default function CoursesSection() {
           {/* ── text column (right in RTL) ── */}
           <div style={{
             padding: 'clamp(22px,3vw,38px)',
-            display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'right',
+            display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'start',
           }}>
             {/* type pill */}
             <span style={{
               alignSelf: 'flex-start',
-              fontFamily: F, fontWeight: 700, fontSize: 12.5, color: GOLD,
+              fontFamily: F, fontWeight: 700, fontSize: 12.5, color: GOLD_T,
               background: 'rgba(255,193,7,0.10)',
               border: '1px solid rgba(255,193,7,0.35)',
               borderRadius: 999, padding: '7px 15px',
@@ -571,7 +654,7 @@ export default function CoursesSection() {
             </span>
 
             {/* level */}
-            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: 'rgba(252,251,251,0.60)' }}>
+            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: 'rgb(var(--k-fg) / 0.60)' }}>
               {featured.level}
             </span>
 
@@ -588,7 +671,7 @@ export default function CoursesSection() {
             <p style={{
               fontFamily: F, fontWeight: 500,
               fontSize: 'clamp(13.5px,1.5vw,16px)',
-              color: 'rgba(252,251,251,0.74)', lineHeight: 1.9, margin: 0,
+              color: 'rgb(var(--k-fg) / 0.74)', lineHeight: 1.9, margin: 0,
             }}>
               {featured.desc}
             </p>
@@ -607,8 +690,8 @@ export default function CoursesSection() {
                       style={{
                         width: 46, height: 46, borderRadius: '50%',
                         objectFit: 'cover', objectPosition: 'center top',
-                        border: '2px solid #313d54',
-                        boxShadow: '0 3px 10px rgba(0,0,0,0.45)',
+                        border: `2px solid ${CARD_BG}`,
+                        boxShadow: `0 3px 10px rgb(var(--k-shadow) / ${0.45 * shA})`,
                         marginInlineStart: i > 0 ? -14 : 0,
                         flexShrink: 0,
                       }}
@@ -617,9 +700,9 @@ export default function CoursesSection() {
                 </div>
                 <div>
                   <b style={{ display: 'block', fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF }}>
-                    بإشراف نخبة من أفضل المدربين
+                    {tr('بإشراف نخبة من أفضل المدربين', 'Led by a hand-picked team of top trainers')}
                   </b>
-                  <span style={{ fontFamily: F, fontSize: 12.5, color: 'rgba(252,251,251,0.60)' }}>
+                  <span style={{ fontFamily: F, fontSize: 12.5, color: 'rgb(var(--k-fg) / 0.60)' }}>
                     {featured.trainerLine}
                   </span>
                 </div>
@@ -629,7 +712,7 @@ export default function CoursesSection() {
             {/* footer: mode rows + CTA */}
             <div style={{
               marginTop: 'auto', paddingTop: 16,
-              borderTop: '1px solid rgba(255,255,255,0.10)',
+              borderTop: '1px solid rgb(var(--k-w) / 0.10)',
               display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
               gap: 14, flexWrap: 'wrap',
             }}>
@@ -641,20 +724,22 @@ export default function CoursesSection() {
                     <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 5,
                       fontFamily: F, fontWeight: 700, fontSize: 12.5,
-                      color: 'rgba(252,251,251,0.70)',
+                      color: 'rgb(var(--k-fg) / 0.70)',
                     }}>
                       <MapPin size={14} color={GOLD} />
-                      حضوري
+                      {tr('حضوري', 'In person')}
                     </span>
                     {featured.onsiteDuration && (
-                      <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,0.50)' }}>
+                      <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / 0.50)' }}>
                         {featured.onsiteDuration}
                       </span>
                     )}
-                    <b style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}>
-                      {featured.onsitePrice} <small style={{ fontSize: 11, fontFamily: F }}>د.أ</small>
-                    </b>
-                    <LocalPrice jod={featured.onsitePrice} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
+                    <SwitchingPrice
+                      jod={featured.onsitePrice}
+                      original={<>{featured.onsitePrice} <small style={{ fontSize: 11, fontFamily: F }}>{tr('د.أ', 'JOD')}</small></>}
+                      mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD_T }}
+                      subStyle={{ color: 'rgb(var(--k-fg) / 0.7)' }}
+                    />
                   </div>
                 )}
                 {/* مباشر تفاعلي */}
@@ -663,20 +748,22 @@ export default function CoursesSection() {
                     <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 5,
                       fontFamily: F, fontWeight: 700, fontSize: 12.5,
-                      color: 'rgba(252,251,251,0.70)',
+                      color: 'rgb(var(--k-fg) / 0.70)',
                     }}>
                       <Wifi size={14} color={GOLD} />
-                      مباشر تفاعلي (Online LIVE)
+                      {tr('مباشر تفاعلي (Online LIVE)', 'Live online')}
                     </span>
                     {featured.liveDuration && (
-                      <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,0.50)' }}>
+                      <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / 0.50)' }}>
                         {featured.liveDuration}
                       </span>
                     )}
-                    <b style={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}>
-                      {featured.livePrice} <small style={{ fontSize: 11, fontFamily: F }}>$</small>
-                    </b>
-                    <LocalPrice usd={featured.livePrice} style={{ color: 'rgba(252,251,251,0.7)', opacity: 1 }} />
+                    <SwitchingPrice
+                      usd={featured.livePrice}
+                      original={<>{featured.livePrice} <small style={{ fontSize: 11, fontFamily: F }}>$</small></>}
+                      mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD_T }}
+                      subStyle={{ color: 'rgb(var(--k-fg) / 0.7)' }}
+                    />
                   </div>
                 )}
               </div>
@@ -696,7 +783,7 @@ export default function CoursesSection() {
                 onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'translateY(-2px)')}
                 onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.transform = 'none')}
               >
-                تفاصيل الدورة والمواعيد <ArrowLeft size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineStart: 4 }} />
+                {tr('تفاصيل الدورة والمواعيد', 'Course details & dates')} <Fwd size={14} />
               </Link>
             </div>
           </div>
@@ -717,24 +804,24 @@ export default function CoursesSection() {
                 }}
               />
             ) : (
-              <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: '#26303f' }} aria-hidden="true">
+              <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: PH_BG }} aria-hidden="true">
                 <BookOpen size={64} color={GOLD} opacity={0.28} />
               </div>
             )}
             {/* gradient fade toward text (rightward in RTL) */}
             <div style={{
               position: 'absolute', inset: 0, pointerEvents: 'none',
-              background: 'linear-gradient(to right, rgba(49,61,84,0.05) 0%, rgba(49,61,84,0.88) 94%)',
+              background: `linear-gradient(to ${isEn ? 'left' : 'right'}, rgb(var(--cs-fade) / 0.05) 0%, rgb(var(--cs-fade) / 0.88) 94%)`,
             }} />
             {/* "الأكثر طلباً" badge */}
             <span style={{
-              position: 'absolute', top: 16, left: 16, zIndex: 1,
+              position: 'absolute', top: 16, insetInlineEnd: 16, zIndex: 1,
               fontFamily: F, fontWeight: 800, fontSize: 12,
               color: NAVY, background: GOLD,
               padding: '7px 14px', borderRadius: 999,
               boxShadow: '0 6px 16px rgba(255,193,7,0.40)',
             }}>
-              <Star size={11} fill={NAVY} color={NAVY} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineEnd: 4 }} /> الأكثر طلباً
+              <Star size={11} fill={NAVY} color={NAVY} style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineEnd: 4 }} /> {tr('الأكثر طلباً', 'Most popular')}
             </span>
           </div>
         </article>
@@ -757,32 +844,40 @@ export default function CoursesSection() {
         {/* ── Not sure which course? → free advice on WhatsApp (there is no all-courses page) ── */}
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>
           <a
-            href={`https://wa.me/962771052222?text=${encodeURIComponent('مرحباً، أحتاج مساعدة في اختيار الدورة المناسبة لي')}`}
+            href={`https://wa.me/962771052222?text=${encodeURIComponent(tr('مرحباً، أحتاج مساعدة في اختيار الدورة المناسبة لي', 'Hello, I need help choosing the right course for me'))}`}
             target="_blank" rel="noopener noreferrer"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
               fontFamily: F, fontWeight: 600, fontSize: 15.5,
               height: 50, padding: '0 32px', borderRadius: 14,
-              color: 'rgba(252,251,251,0.62)',
+              color: 'rgb(var(--k-fg) / 0.62)',
               background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.16)',
+              border: '1px solid rgb(var(--k-w) / 0.16)',
               textDecoration: 'none',
               transition: 'color .22s, border-color .22s, background .22s',
             }}
             onMouseEnter={e => Object.assign((e.currentTarget as HTMLAnchorElement).style, {
-              color: GOLD, borderColor: 'rgba(255,193,7,0.40)', background: 'rgba(255,255,255,0.04)',
+              color: GOLD_T, borderColor: 'rgba(255,193,7,0.40)', background: 'rgb(var(--k-w) / 0.04)',
             })}
             onMouseLeave={e => Object.assign((e.currentTarget as HTMLAnchorElement).style, {
-              color: 'rgba(252,251,251,0.62)', borderColor: 'rgba(255,255,255,0.16)', background: 'transparent',
+              color: 'rgb(var(--k-fg) / 0.62)', borderColor: 'rgb(var(--k-w) / 0.16)', background: 'transparent',
             })}
           >
-            محتار أي دورة تناسبك؟ استشر ياقوت مجاناً
+            {tr('محتار أي دورة تناسبك؟ استشر ياقوت مجاناً', 'Not sure which course suits you? Ask Yaqoot for free')}
           </a>
         </div>
       </div>
 
       {/* scoped responsive + placeholder colour */}
       <style>{`
+        .sec--courses {
+          --cs-card: #313d54; --cs-ph: #26303f; --cs-fade: 49 61 84;
+          --cs-overlay: linear-gradient(180deg, rgba(22,30,46,0.97) 0%, rgba(14,20,34,0.99) 100%);
+        }
+        html[data-theme='light'] .sec--courses {
+          --cs-card: #FFFFFF; --cs-ph: #EFE9DC; --cs-fade: 255 255 255;
+          --cs-overlay: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(246,242,233,0.99) 100%);
+        }
         .course-hero-card:hover { cursor: default; }
         /* On desktop, the persistent CTA is hidden in favour of the hover overlay */
         @media (hover: hover) and (pointer: fine) {
@@ -801,7 +896,7 @@ export default function CoursesSection() {
           /* Ensure hover overlay doesn't show on touch-only devices */
           .grid-card-cta { display: block !important; }
         }
-        input[placeholder]::placeholder { color: rgba(255,255,255,0.45); }
+        input[placeholder]::placeholder { color: rgb(var(--k-w) / 0.45); }
       `}</style>
     </section>
   );

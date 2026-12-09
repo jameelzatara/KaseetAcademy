@@ -16,8 +16,8 @@
   min-height: 100vh;
   background: var(--co-bg);
   color: var(--co-ink);
-  font-family: 'Tajawal', 'Cairo', Arial, sans-serif;
-  direction: rtl;
+  font-family: var(--font-ar);
+  /* direction follows <html dir> (rtl in Arabic, ltr in English) */
   padding: 84px 16px 56px;
 }
 .co *, .co *::before, .co *::after { box-sizing: border-box; }
@@ -67,11 +67,11 @@
 
 /* Plan options */
 .co-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.co-plan { position: relative; display: block; width: 100%; padding: 18px 14px 14px; border: 1.5px solid var(--co-line2); border-radius: 16px; background: #fff; text-align: right; font-family: inherit; color: var(--co-ink); cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.co-plan { position: relative; display: block; width: 100%; padding: 18px 14px 14px; border: 1.5px solid var(--co-line2); border-radius: 16px; background: #fff; text-align: start; font-family: inherit; color: var(--co-ink); cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
 .co-plan:hover { border-color: rgba(20, 26, 38, .32); }
 .co-plan[aria-checked="true"] { border-color: var(--co-ink); background: #FFFDF5; box-shadow: 0 0 0 1px var(--co-ink); }
 .co-plan:focus-visible { outline: none; box-shadow: var(--co-ring); }
-.co-plan-badge { position: absolute; top: -10px; right: 12px; padding: 2px 10px; border-radius: 999px; background: var(--co-gold); color: var(--co-ink); font-size: 11px; font-weight: 800; }
+.co-plan-badge { position: absolute; top: -10px; inset-inline-start: 12px; padding: 2px 10px; border-radius: 999px; background: var(--co-gold); color: var(--co-ink); font-size: 11px; font-weight: 800; }
 .co-plan-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
 .co-radio { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--co-line2); flex-shrink: 0; }
 .co-plan[aria-checked="true"] .co-radio { border-color: var(--co-ink); background: var(--co-ink); }
@@ -83,6 +83,7 @@
 .co-link:hover { color: var(--co-ink); text-decoration-color: currentColor; }
 .co-discount { display: flex; gap: 8px; }
 .co-discount .co-input { height: 48px; text-transform: uppercase; letter-spacing: .06em; direction: ltr; text-align: right; }
+html[dir='ltr'] .co-discount .co-input { text-align: left; }
 .co-btn-sec { flex-shrink: 0; height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--co-ink); color: #fff; font-family: inherit; font-weight: 800; font-size: 14px; line-height: 1; cursor: pointer; }
 .co-btn-sec:disabled { background: rgba(20, 26, 38, .14); color: var(--co-ink3); cursor: not-allowed; }
 .co-applied { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(21, 128, 61, .07); border: 1px solid rgba(21, 128, 61, .22); font-size: 14px; }
@@ -114,6 +115,7 @@
 @media (min-width: 600px) { .co-sum { padding: 26px; } }
 .co-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 193, 7, .14); color: var(--co-gold); font-size: 12px; font-weight: 800; }
 .co-sum h2 { margin: 12px 0 0; font-size: 20px; font-weight: 900; line-height: 1.35; }
+/* The summary card is navy in both themes, so its text stays literal white (not --k-w, which turns navy in light mode). */
 .co-meta { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; color: rgba(255, 255, 255, .78); }
 .co-meta li { display: flex; align-items: center; gap: 10px; }
 .co-meta svg { color: rgba(255, 255, 255, .5); flex-shrink: 0; }
@@ -125,7 +127,7 @@
 .co-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .co-total span { font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, .85); }
 .co-total b { font-size: 30px; font-weight: 900; color: #fff; letter-spacing: -.01em; }
-.co-total small { display: block; text-align: left; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, .55); font-weight: 500; }
+.co-total small { display: block; text-align: end; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, .55); font-weight: 500; }
 .co-perks { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 13px; color: rgba(255, 255, 255, .72); }
 .co-perks li { display: flex; gap: 8px; align-items: flex-start; }
 .co-perks svg { color: var(--co-gold); flex-shrink: 0; margin-top: 2px; }

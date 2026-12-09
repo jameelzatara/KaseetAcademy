@@ -3,6 +3,7 @@
  * يُستخدم في كل صفحات الموقع (دورات · ماستركلاسات · مدونة · تقديم · قانونية)
  */
 import { Home } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
 
 export interface Crumb { label: string; href?: string; }
 
@@ -17,17 +18,18 @@ export default function PageBreadcrumb({
   crumbs: Crumb[];
   theme?: 'dark' | 'light';
 }) {
-  const F    = "'Tajawal', sans-serif";
-  const text = theme === 'dark' ? 'rgba(255,255,255,0.55)' : 'rgba(26,37,51,0.48)';
-  const sep  = theme === 'dark' ? 'rgba(255,255,255,0.20)' : 'rgba(26,37,51,0.20)';
-  const last = theme === 'dark' ? '#FFC107' : '#56617A';
+  const { tr } = useLang();
+  const F    = 'var(--font-ar)';
+  const text = theme === 'dark' ? 'rgb(var(--k-w) / 0.55)' : 'rgba(26,37,51,0.48)';
+  const sep  = theme === 'dark' ? 'rgb(var(--k-w) / 0.20)' : 'rgba(26,37,51,0.20)';
+  const last = theme === 'dark' ? 'var(--k-gold-text)' : '#56617A';
 
   return (
     <nav
-      aria-label="مسار التنقل"
+      aria-label={tr('مسار التنقل', 'Breadcrumb')}
       style={{
         display: 'flex', alignItems: 'center', gap: 0,
-        flexWrap: 'nowrap', overflow: 'hidden', direction: 'rtl',
+        flexWrap: 'nowrap', overflow: 'hidden',
       }}
     >
       {crumbs.map((crumb, i) => {

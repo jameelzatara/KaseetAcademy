@@ -2,18 +2,19 @@
  * ⑪ EventsPage — صفحة الفعاليات
  * حالة فارغة افتراضية — تُملأ تلقائيًا عند إضافة أحداث
  */
-import { useEffect } from 'react';
 import { Link } from 'wouter';
 import Navbar from '../components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 const GOLD   = '#FFC107';
 const CREAM  = '#F5F4F0';
 const INK    = '#18202F';
 const INK2   = '#56617A';
-const F      = "'Tajawal', sans-serif";
+const F      = 'var(--font-ar)';
 const FP     = "'Poppins', sans-serif";
 
 // ── بيانات الفعاليات — تُضاف هنا يدوياً ─────────────────
@@ -27,6 +28,11 @@ export interface KaseetEvent {
   description: string;
   registerUrl?: string;
   isFree:      boolean;
+  // English copy (optional — falls back to the Arabic fields)
+  title_en?:       string;
+  description_en?: string;
+  date_en?:        string;   // e.g. '10 September 2026'
+  time_en?:        string;   // e.g. '8:00 PM (Amman time)'
 }
 
 export const EVENTS: KaseetEvent[] = [
@@ -45,9 +51,11 @@ export const EVENTS: KaseetEvent[] = [
 ];
 
 export default function EventsPage() {
+  const { tr } = useLang();
+  const { isLight } = useTheme();
   usePageMeta({
-    title:       'الفعاليات | كاسيت أكاديمي',
-    description: 'فعاليات وندوات مباشرة من أكاديمية كاسيت في مجال الصوت والإعلام.',
+    title:       tr('الفعاليات | كاسيت أكاديمي', 'Events | Kaseet Academy'),
+    description: tr('فعاليات وندوات مباشرة من أكاديمية كاسيت في مجال الصوت والإعلام.', 'Live events and seminars on voice and media from Kaseet Academy.'),
   });
 
 
@@ -61,26 +69,26 @@ export default function EventsPage() {
 
         {/* ── Hero ── */}
         <section style={{
-          background: '#0D0B14',
+          background: isLight ? 'var(--k-deep)' : '#0D0B14',
           padding: 'clamp(48px,8vw,96px) clamp(16px,4vw,48px)',
           textAlign: 'center',
         }}>
-          <div style={{ maxWidth: 860, margin: '0 auto 20px', direction: 'rtl' }}>
-            <PageBreadcrumb crumbs={[{ label: 'الرئيسية', href: '/' }, { label: 'الفعاليات' }]} theme="dark" />
+          <div style={{ maxWidth: 860, margin: '0 auto 20px' }}>
+            <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('الفعاليات', 'Events') }]} theme="dark" />
           </div>
           <p style={{
             fontFamily: FP, fontSize: 12, fontWeight: 600, letterSpacing: '0.12em',
-            color: GOLD, textTransform: 'uppercase', marginBottom: 12,
-          }}>Events</p>
+            color: 'var(--k-gold-text)', textTransform: 'uppercase', marginBottom: 12,
+          }}>{tr('Events', 'Kaseet Academy')}</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
-            color: '#fff', margin: 0,
-          }}>الفعاليات والندوات</h1>
+            color: 'var(--k-strong)', margin: 0,
+          }}>{tr('الفعاليات والندوات', 'Events & seminars')}</h1>
           <p style={{
-            fontFamily: F, fontSize: 'clamp(15px,1.8vw,18px)', color: 'rgba(255,255,255,0.65)',
+            fontFamily: F, fontSize: 'clamp(15px,1.8vw,18px)', color: 'rgb(var(--k-w) / 0.65)',
             marginTop: 12, maxWidth: 600, marginInline: 'auto',
           }}>
-            ندوات مباشرة، ورش عمل، وأحداث استثنائية من كاسيت أكاديمي
+            {tr('ندوات مباشرة، ورش عمل، وأحداث استثنائية من كاسيت أكاديمي', 'Live seminars, workshops and special events from Kaseet Academy')}
           </p>
         </section>
 
@@ -99,13 +107,13 @@ export default function EventsPage() {
                 fontFamily: F, fontSize: 'clamp(20px,3vw,26px)', fontWeight: 800,
                 color: INK, margin: '0 0 12px',
               }}>
-                لا توجد أحداث قادمة
+                {tr('لا توجد أحداث قادمة', 'No upcoming events')}
               </h2>
               <p style={{
                 fontFamily: F, fontSize: 16, color: INK2, maxWidth: 460,
                 marginInline: 'auto', lineHeight: 1.8,
               }}>
-                نعمل على تجهيز فعاليات مميّزة — تابعنا على إنستغرام أو واتساب لتكون أوّل من يعلم.
+                {tr('نعمل على تجهيز فعاليات مميّزة — تابعنا على إنستغرام أو واتساب لتكون أوّل من يعلم.', 'We’re preparing something special. Follow us on Instagram or WhatsApp to be the first to know.')}
               </p>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 28, flexWrap: 'wrap' }}>
                 <a
@@ -118,7 +126,7 @@ export default function EventsPage() {
                     textDecoration: 'none', display: 'inline-block',
                   }}
                 >
-                  تابعنا على إنستغرام
+                  {tr('تابعنا على إنستغرام', 'Follow us on Instagram')}
                 </a>
                 <Link
                   href="/courses/voiceover"
@@ -129,7 +137,7 @@ export default function EventsPage() {
                     textDecoration: 'none', display: 'inline-block',
                   }}
                 >
-                  استكشف الدورات
+                  {tr('استكشف الدورات', 'Explore courses')}
                 </Link>
               </div>
             </div>
@@ -138,7 +146,7 @@ export default function EventsPage() {
               {upcoming.length > 0 && (
                 <>
                   <h2 style={{ fontFamily: F, fontSize: 22, fontWeight: 800, color: INK, marginBottom: 24 }}>
-                    الأحداث القادمة
+                    {tr('الأحداث القادمة', 'Upcoming events')}
                   </h2>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {upcoming.map((ev) => <EventCard key={ev.slug} event={ev} />)}
@@ -149,7 +157,7 @@ export default function EventsPage() {
               {past.length > 0 && (
                 <div style={{ marginTop: 48 }}>
                   <h2 style={{ fontFamily: F, fontSize: 18, fontWeight: 700, color: INK2, marginBottom: 20 }}>
-                    أحداث سابقة
+                    {tr('أحداث سابقة', 'Past events')}
                   </h2>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12, opacity: 0.65 }}>
                     {past.map((ev) => <EventCard key={ev.slug} event={ev} isPast />)}
@@ -166,6 +174,11 @@ export default function EventsPage() {
 }
 
 function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) {
+  const { tr, isEn } = useLang();
+  const date  = (isEn && event.date_en) || event.date_ar;
+  const time  = (isEn && event.time_en) || event.time_ar;
+  const title = (isEn && event.title_en) || event.title;
+  const desc  = (isEn && event.description_en) || event.description;
   return (
     <div style={{
       background: '#fff', borderRadius: 16,
@@ -185,12 +198,12 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
             fontFamily: F, fontWeight: 800, fontSize: 16,
             color: isPast ? '#9ca3af' : '#8A6200', margin: 0,
           }}>
-            {event.date_ar.split(' ')[0]}
+            {date.split(' ')[0]}
           </p>
           <p style={{
             fontFamily: F, fontSize: 12, color: isPast ? '#9ca3af' : INK2, margin: 0,
           }}>
-            {event.date_ar.split(' ').slice(1).join(' ')}
+            {date.split(' ').slice(1).join(' ')}
           </p>
         </div>
 
@@ -203,17 +216,17 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
               fontFamily: F, fontSize: 12, fontWeight: 700,
               padding: '2px 10px', borderRadius: 999,
             }}>
-              {event.isFree ? 'مجاناً' : 'مدفوع'}
+              {event.isFree ? tr('مجاناً', 'Free') : tr('مدفوع', 'Paid')}
             </span>
           </div>
           <h3 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, margin: '0 0 6px' }}>
-            {event.title}
+            {title}
           </h3>
           <p style={{ fontFamily: F, fontSize: 14, color: INK2, margin: '0 0 6px', lineHeight: 1.7 }}>
-            {event.description}
+            {desc}
           </p>
           <p style={{ fontFamily: F, fontSize: 13, color: INK2, margin: 0 }}>
-            🕐 {event.time_ar} &nbsp;·&nbsp; 📍 {event.location}
+            🕐 {time} &nbsp;·&nbsp; 📍 {event.location}
           </p>
         </div>
 
@@ -230,7 +243,7 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
               alignSelf: 'center',
             }}
           >
-            سجّل الآن
+            {tr('سجّل الآن', 'Enrol now')}
           </a>
         )}
       </div>

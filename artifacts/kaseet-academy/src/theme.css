@@ -1,0 +1,84 @@
+/*
+ * Kaseet theme tokens. Dark = the original site, value for value (switching
+ * these in dark changes nothing on screen). Light = warm white + navy ink.
+ *
+ * Use in inline styles:
+ *   color: 'rgb(var(--k-fg) / 0.7)'          off-white text on dark  → navy text on light
+ *   border: '1px solid rgb(var(--k-w) / 0.08)' white hairline on dark  → navy hairline on light
+ *   background: 'var(--k-bg)'                 page background
+ *   color: 'var(--k-gold-text)'               gold text (darker gold on light for contrast)
+ *   background: 'var(--k-surface)'            card background
+ */
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --k-w: 255 255 255;          /* was rgba(255,255,255,a) */
+  --k-fg: 252 251 251;         /* was rgba(252,251,251,a) */
+  --k-bg: #1A2533;             /* body */
+  --k-page: #2C374B;           /* section canvas */
+  --k-surface: #1F2838;        /* cards on the canvas */
+  --k-surface-2: #18202F;      /* deeper panels */
+  --k-strong: #FFFFFF;         /* headings / strongest text */
+  --k-lt: #C8D3E2;             /* light grey body text */
+  --k-mut: #8A97AE;            /* muted text */
+  --k-gold: #FFC107;           /* brand gold (fills, icons) */
+  --k-gold-text: #FFC107;      /* gold used as text */
+  --k-on-gold: #0F172A;        /* text on gold buttons */
+  --k-shadow: 0 0 0;           /* shadow colour */
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --k-w: 27 43 75;
+  --k-fg: 24 32 47;
+  --k-bg: #F6F2E9;
+  --k-page: #FBF8F1;
+  --k-surface: #FFFFFF;
+  --k-surface-2: #F1ECE1;
+  --k-strong: #18202F;
+  --k-lt: #3B4860;
+  --k-mut: #5A6478;
+  --k-gold: #FFC107;
+  --k-gold-text: #8A6200;
+  --k-on-gold: #0F172A;
+  --k-shadow: 27 43 75;
+
+  /* shadcn / tailwind tokens used by a few components */
+  --background: 40 47% 96%;
+  --foreground: 219 32% 14%;
+  --input: 40 30% 90%;
+
+  /* Global canvas */
+  --page-top: #FBF8F1;
+  --page-mid: #FBF8F1;
+  --page-bottom: #FBF8F1;
+}
+
+html[data-theme='light'] body { background: var(--k-bg); }
+
+/* Smooth switch, but never animate on first paint */
+html[data-theme-ready] body,
+html[data-theme-ready] header,
+html[data-theme-ready] section,
+html[data-theme-ready] footer {
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* Left-to-right (English): Latin text reads better in Poppins/Inter than Tajawal */
+html[lang='en'] {
+  --font-ar: 'Poppins', 'Tajawal', sans-serif;
+  --app-font-sans: 'Poppins', 'Tajawal', sans-serif;
+}
+
+/* Navbar + popovers */
+:root, html[data-theme='dark'] { --k-nav: 26 37 51; --k-pop: #1E2D42; }
+html[data-theme='light']        { --k-nav: 251 248 241; --k-pop: #FFFFFF; }
+
+/* Deeper section backgrounds (dark sections, footer, masar canvas) */
+:root, html[data-theme='dark'] { --k-deep: #0F1620; --k-deep-2: #111925; --k-line: 255 193 7; }
+html[data-theme='light']        { --k-deep: #EFE9DC; --k-deep-2: #F3EEE3; --k-line: 138 98 0; }
+
+/* The Kaseet logo is white + gold (made for dark). Outline it on light backgrounds. */
+html[data-theme='light'] img[src*='kaseet-logo'] {
+  filter: drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 1px 2px rgba(24,32,47,.25));
+}

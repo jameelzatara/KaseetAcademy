@@ -5,7 +5,8 @@ export type PlayerState = {
   playing: boolean;
   time: number;
   duration: number | null;
-  error: string | null;
+  /** Playback failed — the UI shows a translated message. */
+  error: boolean;
   loading: boolean;
 };
 
@@ -14,7 +15,7 @@ export function useAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const keyRef = useRef<string | null>(null);
   const playAttempt = useRef(0);
-  const [st, setSt] = useState<PlayerState>({ key: null, playing: false, time: 0, duration: null, error: null, loading: false });
+  const [st, setSt] = useState<PlayerState>({ key: null, playing: false, time: 0, duration: null, error: false, loading: false });
 
   useEffect(() => {
     const a = new Audio();
@@ -25,12 +26,12 @@ export function useAudioPlayer() {
       loadedmetadata: () => setSt((s) => ({ ...s, duration: dur() })),
       durationchange: () => setSt((s) => ({ ...s, duration: dur() })),
       timeupdate: () => setSt((s) => ({ ...s, time: a.currentTime })),
-      play: () => setSt((s) => ({ ...s, playing: true, error: null })),
+      play: () => setSt((s) => ({ ...s, playing: true, error: false })),
       playing: () => setSt((s) => ({ ...s, playing: true, loading: false })),
       waiting: () => setSt((s) => ({ ...s, loading: true })),
       pause: () => setSt((s) => ({ ...s, playing: false })),
       ended: () => { a.currentTime = 0; setSt((s) => ({ ...s, playing: false, time: 0 })); },
-      error: () => setSt((s) => (s.key ? { ...s, playing: false, loading: false, error: "تعذّر تشغيل التسجيل." } : s)),
+      error: () => setSt((s) => (s.key ? { ...s, playing: false, loading: false, error: true } : s)),
     };
     Object.entries(on).forEach(([k, f]) => a.addEventListener(k, f));
     return () => {
@@ -47,14 +48,14 @@ export function useAudioPlayer() {
     const attempt = ++playAttempt.current;
     const failed = (error: DOMException) => {
       if (attempt !== playAttempt.current || error.name === "AbortError") return;
-      setSt(x => ({ ...x, playing: false, loading: false, error: "تعذّر تشغيل التسجيل." }));
+      setSt(x => ({ ...x, playing: false, loading: false, error: true }));
     };
     if (keyRef.current === key) {
       if (a.paused) a.play().catch(failed);
       else a.pause();
     } else {
       keyRef.current = key;
-      setSt({ key, playing: false, time: 0, duration: knownDuration && knownDuration > 0 ? knownDuration : null, error: null, loading: true });
+      setSt({ key, playing: false, time: 0, duration: knownDuration && knownDuration > 0 ? knownDuration : null, error: false, loading: true });
       a.src = src;
       a.play().catch(failed);
     }
@@ -63,7 +64,7 @@ export function useAudioPlayer() {
   const playPause = useCallback(() => {
     const a = audioRef.current;
     if (!a || !a.src) return;
-    if (a.paused) a.play().catch(() => setSt(x => ({ ...x, playing: false, loading: false, error: "تعذّر تشغيل التسجيل." }))); else a.pause();
+    if (a.paused) a.play().catch(() => setSt(x => ({ ...x, playing: false, loading: false, error: true }))); else a.pause();
   }, []);
 
   const seek = useCallback((ratio: number) => {

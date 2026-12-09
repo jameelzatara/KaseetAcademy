@@ -1,33 +1,51 @@
 /* Static content carried over from the original standalone page (public/voice-test.html). */
 /* eslint-disable */
+import type { Bi } from '@/i18n/LanguageContext';
+
 export type Category = 'ads' | 'doc' | 'dub' | 'corp';
 
-/** Field-specific practice script (HTML: <br>, <b>, <i>) and what it reveals. */
-export const SCRIPTS: Record<Category, { t: string; w: string }> = {
+/**
+ * Field-specific practice script (HTML: <br>, <b>, <i>) and what it reveals.
+ * `t` is the Arabic reading passage in BOTH languages (the academy trains Arabic voices) —
+ * always render it with dir="rtl" lang="ar". `w` (what it measures) is bilingual.
+ */
+export const SCRIPTS: Record<Category, { t: string; w: Bi }> = {
   "ads": {
     "t": "جديد! قهوةُ الصباح بنكهةٍ لم تجرّبها من قبل.<br>حبّةٌ مختارةٌ بعناية، وتحميصٌ على مهل، ورائحةٌ تُوقظ البيت كلَّه.<br>اطلبها اليوم، واحصل على الثانية مجاناً.<br><b>قهوة الصباح… يومُك يبدأ من هنا.</b>",
-    "w": "يقيس الطاقة، وتغيّر الإيقاع، و«الابتسامة في الصوت»، وضربة الختام."
+    "w": { ar: "يقيس الطاقة، وتغيّر الإيقاع، و«الابتسامة في الصوت»، وضربة الختام.", en: "Tests energy, shifts in pace, the “smile in your voice”, and how you land the final line." }
   },
   "doc": {
     "t": "على امتداد أربعةِ آلافِ عام، ظلَّ هذا الوادي طريقاً للقوافل بين الشمال والجنوب.<br>مرَّت فيه الجيوش، وعبرته التجارة، ونُقشت على صخوره أسماءُ من لم يبقَ منهم غيرُ الحرف.<br>وحين جاء الصيفُ الأخير، جفَّ النهر… ولم يعد أحد.",
-    "w": "يقيس الوقار، والنفس الطويل، وتجنّب الرتابة في الجمل الممتدّة."
+    "w": { ar: "يقيس الوقار، والنفس الطويل، وتجنّب الرتابة في الجمل الممتدّة.", en: "Tests gravitas, long breath, and keeping long sentences from going flat." }
   },
   "dub": {
     "t": "— انتظر! لا تفتح ذلك الباب.<br>— ولماذا؟ ما الذي تخفيه عنّي كلَّ هذا الوقت؟<br><i>(بهدوء)</i> لأنّني وعدتُ أباك… أن تبقى بعيداً عن الحقيقة.<br><i>(غاضباً)</i> الحقيقة؟ أنا من دفعتُ ثمنها، ولم أعرفها بعد!",
-    "w": "يقيس المدى الصوتي، والتحوّل العاطفي، وتمييز الشخصيات في نصّ واحد."
+    "w": { ar: "يقيس المدى الصوتي، والتحوّل العاطفي، وتمييز الشخصيات في نصّ واحد.", en: "Tests vocal range, emotional shifts, and telling characters apart within one script." }
   },
   "corp": {
     "t": "مرحباً بك في خدمة عملاء شركة الأفق.<br>للعربية، اضغط واحد. للإنجليزية، اضغط اثنين.<br>للاستفسار عن فاتورتك، اضغط ثلاثة. وللتحدّث إلى موظّف، اضغط تسعة.<br>ساعات العمل من الأحد إلى الخميس، من التاسعة صباحاً حتى السابعة مساءً.",
-    "w": "يقيس الوضوح، ونطق الأرقام، والدفء الحيادي، والاتّساق بين الجمل."
+    "w": { ar: "يقيس الوضوح، ونطق الأرقام، والدفء الحيادي، والاتّساق بين الجمل.", en: "Tests clarity, reading numbers, neutral warmth, and consistency from line to line." }
   }
 };
 
 /** Short, honest reading of the chosen field shown after submitting (HTML). */
-export const READS: Record<Category, string> = {
-  "ads": "الإعلانات أسرع المجالات دخلاً وأكثرها موسمية: المشاريع قصيرة والأجر على الثانية مرتفع، لكن الطلب يتبع حملات المعلنين. ويطلب مهارتين قبل غيرهما: <b>ضبط الطاقة دون مبالغة</b>، و<b>إحكام التوقيت على الثانية</b>.",
-  "doc": "الوثائقي من أكثر المجالات ثباتاً في السوق العربي: مشاريعه أطول، وأسعار الساعة فيه أعلى، والطلب لا يخضع للموسمية. ويطلب مهارتين قبل غيرهما: <b>إدارة النفس في الجمل الطويلة</b>، و<b>نبرة الوقار التي لا تنزلق إلى الرتابة</b>.",
-  "dub": "الدبلجة أوسع أبواب السوق العربي وأكثرها استمرارية، لأنّ المحتوى المدبلج يتجدّد بلا توقّف. ويطلب قدرتين نادرتين: <b>الخروج من صوتك إلى صوت غيرك</b>، و<b>المزامنة مع حركة الشفاه</b>.",
-  "corp": "التسجيلات المؤسسية أثبت مصدر دخل في المجال: العميل شركة لا حملة، والعمل يتكرّر كلّ شهر. ويطلب دقّة أكثر ممّا يطلب موهبة: <b>وضوح تامّ في نطق الأرقام والخيارات</b>، و<b>دفء حيادي يُمثّل هوية المؤسسة</b>."
+export const READS: Record<Category, Bi> = {
+  "ads": {
+    ar: "الإعلانات أسرع المجالات دخلاً وأكثرها موسمية: المشاريع قصيرة والأجر على الثانية مرتفع، لكن الطلب يتبع حملات المعلنين. ويطلب مهارتين قبل غيرهما: <b>ضبط الطاقة دون مبالغة</b>، و<b>إحكام التوقيت على الثانية</b>.",
+    en: "Advertising pays fastest and is the most seasonal field: projects are short and the per-second rate is high, but demand follows advertisers' campaigns. It calls for two skills above all: <b>controlled energy without overdoing it</b>, and <b>timing that's tight to the second</b>."
+  },
+  "doc": {
+    ar: "الوثائقي من أكثر المجالات ثباتاً في السوق العربي: مشاريعه أطول، وأسعار الساعة فيه أعلى، والطلب لا يخضع للموسمية. ويطلب مهارتين قبل غيرهما: <b>إدارة النفس في الجمل الطويلة</b>، و<b>نبرة الوقار التي لا تنزلق إلى الرتابة</b>.",
+    en: "Documentary is one of the steadiest fields in the Arab market: projects run longer, hourly rates are higher, and demand isn't seasonal. It calls for two skills above all: <b>managing your breath through long sentences</b>, and <b>a tone of gravitas that never slides into monotony</b>."
+  },
+  "dub": {
+    ar: "الدبلجة أوسع أبواب السوق العربي وأكثرها استمرارية، لأنّ المحتوى المدبلج يتجدّد بلا توقّف. ويطلب قدرتين نادرتين: <b>الخروج من صوتك إلى صوت غيرك</b>، و<b>المزامنة مع حركة الشفاه</b>.",
+    en: "Dubbing is the widest and most consistent door into the Arab market, because dubbed content never stops coming. It calls for two rare abilities: <b>stepping out of your own voice into someone else's</b>, and <b>syncing to lip movement</b>."
+  },
+  "corp": {
+    ar: "التسجيلات المؤسسية أثبت مصدر دخل في المجال: العميل شركة لا حملة، والعمل يتكرّر كلّ شهر. ويطلب دقّة أكثر ممّا يطلب موهبة: <b>وضوح تامّ في نطق الأرقام والخيارات</b>، و<b>دفء حيادي يُمثّل هوية المؤسسة</b>.",
+    en: "Corporate recordings are the most dependable income in the field: the client is a company, not a campaign, and the work comes back every month. It asks for precision more than talent: <b>crystal-clear numbers and menu options</b>, and <b>a neutral warmth that represents the brand</b>."
+  }
 };
 
 /** Decorative section backgrounds (inline SVG, aria-hidden). Order: what, studio, panel, faq. */

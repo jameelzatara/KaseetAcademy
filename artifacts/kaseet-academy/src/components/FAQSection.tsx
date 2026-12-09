@@ -1,6 +1,8 @@
 // ── Kaseet FAQ Section — 8 questions + FAQPage schema ────────
 import { useState } from 'react';
 import SectionHeader, { Gold } from './SectionHeader';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 interface FAQItem { q: string; a: string; defaultOpen?: boolean; }
 
@@ -40,9 +42,47 @@ const FAQS: FAQItem[] = [
   },
 ];
 
+const FAQS_EN: FAQItem[] = [
+  {
+    q: 'My voice is just ordinary. Can I still train?',
+    a: 'Absolutely. What you call an "ordinary voice" is usually potential that hasn’t been polished yet. Every professional voice you hear in media and advertising went through structured training. In the first session we measure your capacity to grow, not your current level, and most trainees are surprised by what they discover in themselves within weeks.',
+    defaultOpen: true,
+  },
+  {
+    q: 'What’s the difference between in-person and live online?',
+    a: 'In-person courses take place at Kaseet Studio in Amman, with hands-on training on professional recording equipment, at a real microphone. Live online courses are streamed interactively on a fixed weekly schedule, so you can join from anywhere in the world with live interaction with your trainer and a small study group. Both formats lead to an official certificate.',
+  },
+  {
+    q: 'I’m a complete beginner. Where do I start?',
+    a: 'The best place to start is the "Voice-over & Voice Performance Fundamentals" course. If you’re unsure, talk to our education advisor (Yaqoot) for free guidance.',
+  },
+  {
+    q: 'How long is a course, and when does it run?',
+    a: 'Core courses run for 12–16 hours, and Masterclasses for 40–44 hours. Exact details are on each programme’s page.',
+  },
+  {
+    q: 'How do I enrol, and how do I pay?',
+    a: 'Through the course page or on WhatsApp. Several payment methods are available (bank transfer, online payment, Visa, Mastercard).',
+  },
+  {
+    q: 'Is the certificate accredited, and by whom?',
+    a: 'Yes. Every graduate receives an official certificate of completion signed by Kaseet Academy and accredited by Wajeez, our academic partner. You can share it on LinkedIn, and it shows you have completed a professional programme to industry standards.',
+  },
+  {
+    q: 'What if I miss a session?',
+    a: 'Live online: sessions are recorded and available on the platform.\nIn person: the Kaseet team will explain the make-up options available.',
+  },
+  {
+    q: 'Can I study from outside Jordan?',
+    a: 'Yes. Our live online programmes are open to everyone, wherever you are.',
+  },
+];
+
 function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOpen?: boolean }) {
   const [open, setOpen]   = useState(defaultOpen);
   const [hov,  setHov]    = useState(false);
+  const { isLight } = useTheme();
+  const { isEn } = useLang();
 
   return (
     <div style={{
@@ -50,13 +90,13 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
       background: open
         ? 'rgba(255,193,7,0.04)'
         : hov
-          ? 'rgba(255,255,255,0.05)'
-          : 'rgba(255,255,255,0.03)',
+          ? 'rgb(var(--k-w) / 0.05)'
+          : 'rgb(var(--k-w) / 0.03)',
       backdropFilter:       'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
-      border:    open ? '1px solid rgba(255,193,7,0.22)' : '1px solid rgba(255,255,255,0.06)',
+      border:    open ? '1px solid rgba(255,193,7,0.22)' : '1px solid rgb(var(--k-w) / 0.06)',
       overflow:  'hidden',
-      boxShadow: '0 10px 30px rgba(0,0,0,0.22)',
+      boxShadow: isLight ? '0 10px 30px rgb(var(--k-shadow) / 0.07)' : '0 10px 30px rgba(0,0,0,0.22)',
       transition: 'background 220ms, border 220ms, box-shadow 220ms',
     }}>
       {/* Trigger row */}
@@ -74,7 +114,6 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
           background:     'none',
           border:         'none',
           cursor:         'pointer',
-          direction:      'rtl',
           gap:            14,
         }}
       >
@@ -83,10 +122,10 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
           flexShrink: 0,
           width: 28, height: 28,
           borderRadius: '50%',
-          background: open ? 'rgba(255,193,7,0.15)' : 'rgba(255,255,255,0.07)',
-          border: `1px solid ${open ? 'rgba(255,193,7,0.40)' : 'rgba(255,255,255,0.10)'}`,
+          background: open ? 'rgba(255,193,7,0.15)' : 'rgb(var(--k-w) / 0.07)',
+          border: `1px solid ${open ? 'rgba(255,193,7,0.40)' : 'rgb(var(--k-w) / 0.10)'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: open ? '#FFC107' : 'rgba(252,251,251,0.52)',
+          color: open ? 'var(--k-gold-text)' : 'rgb(var(--k-fg) / 0.52)',
           fontSize: 18, fontWeight: 500, lineHeight: 1,
           transition: 'all 220ms ease',
           transform: open ? 'rotate(45deg)' : 'rotate(0)',
@@ -94,12 +133,12 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
 
         {/* Question text */}
         <span style={{
-          fontFamily: 'Tajawal, sans-serif', fontWeight: 700,
+          fontFamily: 'var(--font-ar)', fontWeight: 700,
           fontSize: 'clamp(14px,1.4vw,16px)',
-          color: open ? '#FFC107' : 'rgba(252,251,251,0.88)',
+          color: open ? 'var(--k-gold-text)' : 'rgb(var(--k-fg) / 0.88)',
           lineHeight: 1.4,
           flex: 1,
-          textAlign: 'right',
+          textAlign: 'start',
           transition: 'color 220ms',
         }}>
           {item.q}
@@ -112,18 +151,19 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
         overflow:   'hidden',
         transition: 'max-height 240ms cubic-bezier(0.4,0,0.2,1)',
       }}>
-        <div style={{ padding: '0 24px 24px', direction: 'rtl' }}>
+        <div style={{ padding: '0 24px 24px' }}>
           <div style={{
             height: 1,
-            background: 'linear-gradient(to left, rgba(255,193,7,0.22), transparent)',
+            // fades away from the reading start
+            background: `linear-gradient(to ${isEn ? 'right' : 'left'}, rgba(255,193,7,0.22), transparent)`,
             marginBottom: 18,
           }} />
           <p style={{
-            fontFamily: 'Tajawal, sans-serif', fontWeight: 400,
+            fontFamily: 'var(--font-ar)', fontWeight: 400,
             fontSize: 16,
-            color: 'rgba(226,232,240,0.72)',
+            color: isLight ? 'rgb(var(--k-fg) / 0.74)' : 'rgba(226,232,240,0.72)',
             lineHeight: 1.9, margin: 0,
-            textAlign: 'right',
+            textAlign: 'start',
           }}>
             {item.a}
           </p>
@@ -134,23 +174,27 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
 }
 
 /* ── FAQPage JSON-LD schema ── */
-const FAQ_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQS.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
+function faqLd(items: FAQItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(f => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+}
 
 export default function FAQSection() {
+  const { tr, isEn } = useLang();
+  const faqs = isEn ? FAQS_EN : FAQS;
   return (
     <section id="faq" className="sec sec--faq section-block relative overflow-hidden">
       {/* FAQPage structured data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(faqs)) }}
       />
 
       {/* Subtle top glow */}
@@ -163,15 +207,15 @@ export default function FAQSection() {
       <div className="relative z-10 mx-auto px-4" style={{ maxWidth: 820 }}>
 
         <SectionHeader
-          badge="الأسئلة الشائعة"
-          heading={<>قبل أن <Gold>تسجّل</Gold></>}
-          description="إجابات مختصرة على أكثر ما يسألنا عنه الطلاب."
+          badge={tr('الأسئلة الشائعة', 'FAQ')}
+          heading={tr(<>قبل أن <Gold>تسجّل</Gold></>, <>Before you <Gold>enrol</Gold></>)}
+          description={tr('إجابات مختصرة على أكثر ما يسألنا عنه الطلاب.', 'Short answers to the questions students ask us most.')}
           style={{ marginBottom: 48 }}
         />
 
         {/* Accordion */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {FAQS.map((item, i) => (
+          {faqs.map((item, i) => (
             <AccordionItem key={i} item={item} defaultOpen={!!item.defaultOpen} />
           ))}
         </div>

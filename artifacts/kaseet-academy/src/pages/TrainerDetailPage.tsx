@@ -8,6 +8,8 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getTrainer } from '../data/trainers';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 // صور المدرّبين
 import yasar from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
@@ -23,15 +25,15 @@ const PHOTOS: Record<string, string> = {
 const GOLD  = '#FFC107';
 const INK   = '#18202F';
 const INK2  = '#56617A';
-const F     = "'Tajawal', sans-serif";
+const F     = 'var(--font-ar)';
 const FP    = "'Poppins', sans-serif";
 
-const COURSE_LABELS: Record<string, string> = {
-  'voiceover':         'أساسيات التعليق والأداء الصوتي',
-  'voiceover-live':    'أساسيات التعليق — أونلاين LIVE',
-  'presenter':         'المذيع المحترف',
-  'arabic-language':   'اللغة العربية للمذيعين',
-  'public-speaking':   'فن الخطابة والتأثير',
+const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
+  'voiceover':         { ar: 'أساسيات التعليق والأداء الصوتي', en: 'Voice-over & Voice Performance Fundamentals' },
+  'voiceover-live':    { ar: 'أساسيات التعليق — أونلاين LIVE',  en: 'Voice-over Fundamentals — Online LIVE' },
+  'presenter':         { ar: 'المذيع المحترف',                 en: 'The Professional Presenter' },
+  'arabic-language':   { ar: 'اللغة العربية للمذيعين',         en: 'Arabic Language for Presenters' },
+  'public-speaking':   { ar: 'فن الخطابة والتأثير',            en: 'Public Speaking & Influence' },
 };
 
 const COURSE_PATHS: Record<string, string> = {
@@ -45,10 +47,14 @@ const COURSE_PATHS: Record<string, string> = {
 export default function TrainerDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const trainer = getTrainer(slug ?? '');
+  const { tr, isEn, lang, dir } = useLang();
+  const { isLight } = useTheme();
 
   usePageMeta({
-    title:       trainer ? `${trainer.name} — مدرّب كاسيت أكاديمي` : 'مدرّب غير موجود',
-    description: trainer?.bio ?? '',
+    title: trainer
+      ? { ar: `${trainer.name} — مدرّب كاسيت أكاديمي`, en: `${trainer.nameEn} — Kaseet Academy trainer` }
+      : { ar: 'مدرّب غير موجود', en: 'Trainer not found' },
+    description: trainer ? { ar: trainer.bio, en: trainer.bioEn } : '',
   });
 
 
@@ -63,29 +69,29 @@ export default function TrainerDetailPage() {
     script.text = JSON.stringify({
       '@context': 'https://schema.org',
       '@type':    'Person',
-      name:       trainer.name,
-      alternateName: trainer.nameEn,
-      jobTitle:   trainer.title,
-      description: trainer.bio,
+      name:       isEn ? trainer.nameEn : trainer.name,
+      alternateName: isEn ? trainer.name : trainer.nameEn,
+      jobTitle:   isEn ? trainer.titleEn : trainer.title,
+      description: isEn ? trainer.bioEn : trainer.bio,
       worksFor: {
         '@type': 'EducationalOrganization',
-        name:    'كاسيت أكاديمي',
+        name:    isEn ? 'Kaseet Academy' : 'كاسيت أكاديمي',
         url:     'https://kaseet.com',
       },
-      knowsAbout: trainer.specialties,
+      knowsAbout: isEn ? trainer.specialtiesEn : trainer.specialties,
     });
     document.head.appendChild(script);
     return () => { document.getElementById('trainer-jsonld')?.remove(); };
-  }, [trainer]);
+  }, [trainer, isEn]);
 
   if (!trainer) {
     return (
       <>
         <Navbar />
         <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 120, textAlign: 'center' }}>
-          <p style={{ fontFamily: F, fontSize: 22, color: INK }}>لم يُعثر على المدرّب.</p>
+          <p style={{ fontFamily: F, fontSize: 22, color: INK }}>{tr('لم يُعثر على المدرّب.', 'Trainer not found.')}</p>
           <Link href="/trainers" style={{ color: GOLD, fontFamily: F, fontWeight: 700 }}>
-            ← عودة إلى فريق المدرّبين
+            ← {tr('عودة إلى فريق المدرّبين', 'Back to our trainers')}
           </Link>
         </div>
         <SiteFooter />
@@ -94,6 +100,7 @@ export default function TrainerDetailPage() {
   }
 
   const photo = PHOTOS[trainer.slug];
+  const name  = isEn ? trainer.nameEn : trainer.name;
 
   return (
     <>
@@ -102,11 +109,11 @@ export default function TrainerDetailPage() {
 
         {/* Hero */}
         <section style={{
-          background: '#0D0B14',
+          background: isLight ? 'var(--k-deep)' : '#0D0B14',
           padding: 'clamp(48px,7vw,80px) clamp(16px,4vw,48px)',
         }}>
-          <div style={{ maxWidth: 860, margin: '0 auto 20px', direction: 'rtl' }}>
-            <PageBreadcrumb crumbs={[{ label: 'الرئيسية', href: '/' }, { label: 'المدرّبون', href: '/trainers' }, { label: trainer.name }]} theme="dark" />
+          <div style={{ maxWidth: 860, margin: '0 auto 20px' }} dir={dir}>
+            <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('المدرّبون', 'Trainers'), href: '/trainers' }, { label: name }]} theme={isLight ? 'light' : 'dark'} />
           </div>
           <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', gap: 36, flexWrap: 'wrap', alignItems: 'center' }}>
             {/* Avatar */}
@@ -118,7 +125,7 @@ export default function TrainerDetailPage() {
               {photo ? (
                 <img
                   src={photo}
-                  alt={`صورة المدرّب/ة ${trainer.name}`}
+                  alt={tr(`صورة المدرّب/ة ${trainer.name}`, `Photo of ${trainer.nameEn}`)}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%' }}
                 />
               ) : (
@@ -128,7 +135,7 @@ export default function TrainerDetailPage() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <span style={{ fontFamily: F, fontWeight: 900, fontSize: 56, color: '#fff' }}>
-                    {trainer.name.split(' ').map(w => w.charAt(0)).join('').substring(0, 2)}
+                    {(isEn ? name.replace(/^Dr.s*/, '') : name).split(' ').map(w => w.charAt(0)).join('').substring(0, 2)}
                   </span>
                 </div>
               )}
@@ -136,14 +143,14 @@ export default function TrainerDetailPage() {
 
             {/* Info */}
             <div style={{ flex: 1 }}>
-              <p style={{ fontFamily: FP, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', color: GOLD, textTransform: 'uppercase', margin: '0 0 8px' }}>
+              <p style={{ fontFamily: FP, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', color: 'var(--k-gold-text)', textTransform: 'uppercase', margin: '0 0 8px' }}>
                 Kaseet Trainer
               </p>
-              <h1 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(26px,4vw,42px)', color: '#fff', margin: '0 0 6px' }}>
-                {trainer.name}
+              <h1 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(26px,4vw,42px)', color: 'var(--k-strong)', margin: '0 0 6px' }}>
+                {name}
               </h1>
-              <p style={{ fontFamily: F, fontSize: 'clamp(14px,1.6vw,17px)', color: 'rgba(255,255,255,0.65)', margin: 0 }}>
-                {trainer.title}
+              <p style={{ fontFamily: F, fontSize: 'clamp(14px,1.6vw,17px)', color: 'rgb(var(--k-w) / 0.65)', margin: 0 }}>
+                {isEn ? trainer.titleEn : trainer.title}
               </p>
             </div>
           </div>
@@ -155,20 +162,20 @@ export default function TrainerDetailPage() {
           {/* Bio */}
           <section style={{ background: '#fff', borderRadius: 20, padding: '28px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 20, color: INK, marginBottom: 16 }}>
-              نبذة عن {trainer.name}
+              {tr(<>نبذة عن {name}</>, <>About {name}</>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: INK2, lineHeight: 2, margin: 0, whiteSpace: 'pre-line' }}>
-              {trainer.fullBio}
+              {isEn ? trainer.fullBioEn : trainer.fullBio}
             </p>
           </section>
 
           {/* Specialties */}
           <section style={{ background: '#fff', borderRadius: 20, padding: '24px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
-              مجالات التخصّص
+              {tr('مجالات التخصّص', 'Areas of expertise')}
             </h2>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {trainer.specialties.map((s) => (
+              {(isEn ? trainer.specialtiesEn : trainer.specialties).map((s) => (
                 <span key={s} style={{
                   background: `${GOLD}18`, border: `1px solid ${GOLD}44`,
                   color: '#8A6200', fontFamily: F, fontSize: 14, fontWeight: 700,
@@ -183,7 +190,7 @@ export default function TrainerDetailPage() {
           {/* Courses */}
           <section style={{ background: '#fff', borderRadius: 20, padding: '24px 32px', marginBottom: 40, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
-              الدورات التي يُدرّسها
+              {tr('الدورات التي يُدرّسها', 'Courses taught')}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {trainer.courses.filter(c => c !== 'public-speaking' && c !== 'masar-khataba').map((c) => (
@@ -199,9 +206,9 @@ export default function TrainerDetailPage() {
                     onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = '#f8f7f4')}
                   >
                     <span style={{ fontFamily: F, fontWeight: 700, fontSize: 16, color: INK }}>
-                      {COURSE_LABELS[c] ?? c}
+                      {COURSE_LABELS[c]?.[lang] ?? c}
                     </span>
-                    <span style={{ color: GOLD, fontSize: 18 }}>←</span>
+                    <span style={{ color: GOLD, fontSize: 18 }}>{isEn ? '→' : '←'}</span>
                   </div>
                 </Link>
               ))}
@@ -214,7 +221,7 @@ export default function TrainerDetailPage() {
               fontFamily: F, fontWeight: 700, fontSize: 15, color: INK2,
               textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6,
             }}>
-              ← عودة إلى جميع المدرّبين
+              ← {tr('عودة إلى جميع المدرّبين', 'Back to all trainers')}
             </Link>
           </div>
         </div>

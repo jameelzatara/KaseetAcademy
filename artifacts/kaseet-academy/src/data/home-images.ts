@@ -4,7 +4,6 @@ import image2 from "@assets/optimized/auto/course_01_instructor_1785428932171.we
 import image3 from "@assets/optimized/course-omar-cover-1200.webp";
 import image4 from "@assets/trainer-omar_1785692015818.jpg";
 import image5 from "@assets/optimized/auto/cover-public-speaking-tedx_1785692401460.webp";
-import image6 from "@assets/optimized/auto/instructor-sohaib_1785692401461.webp";
 import image7 from "@assets/optimized/arabic-language-cover-900.webp";
 import image8 from "@assets/optimized/trainer-rana-900.webp";
 import image9 from "@assets/optimized/presenter-cover-900.webp";
@@ -23,7 +22,6 @@ export const homeImages: Record<string, {src:string;srcSet:string;width:number;h
 [image3]: {"width":1200,"height":572,"src":"/api/graduation-projects/media/5a11cdd9-c30b-428f-b867-406341e604a2","srcSet":"/api/graduation-projects/media/96bc94d8-4b75-4a2a-b235-99269b2f5f03 600w, /api/graduation-projects/media/5a11cdd9-c30b-428f-b867-406341e604a2 1200w"},
 [image4]: {"width":433,"height":577,"src":"/api/graduation-projects/media/708e0120-064a-448b-ad10-4f55e67045f7","srcSet":"/api/graduation-projects/media/708e0120-064a-448b-ad10-4f55e67045f7 433w"},
 [image5]: {"width":2155,"height":1625,"src":"/api/graduation-projects/media/8a1eb6bc-1620-476b-b244-198150e9179e","srcSet":"/api/graduation-projects/media/cef28e0e-4c1b-428c-b38c-4b0521b08ffe 600w, /api/graduation-projects/media/8a1eb6bc-1620-476b-b244-198150e9179e 1200w"},
-[image6]: {"width":1024,"height":1280,"src":"/api/graduation-projects/media/f1dd4977-bd7e-46e8-b339-ecfcd4093b47","srcSet":"/api/graduation-projects/media/0592babe-9280-4191-967c-fb658dc4a067 600w, /api/graduation-projects/media/f1dd4977-bd7e-46e8-b339-ecfcd4093b47 1024w"},
 [image7]: {"width":720,"height":900,"src":"/api/graduation-projects/media/6041c062-6252-42db-b2f7-17b0649d84cc","srcSet":"/api/graduation-projects/media/5dbf9d21-836a-4bb2-822d-b5bb95be65b0 600w, /api/graduation-projects/media/6041c062-6252-42db-b2f7-17b0649d84cc 720w"},
 [image8]: {"width":600,"height":900,"src":"/api/graduation-projects/media/7f84b55e-9c4d-4492-9d63-e3341ca41fd6","srcSet":"/api/graduation-projects/media/7f84b55e-9c4d-4492-9d63-e3341ca41fd6 600w"},
 [image9]: {"width":900,"height":799,"src":"/api/graduation-projects/media/ded4e736-7585-4f8a-b651-9869f32925b5","srcSet":"/api/graduation-projects/media/23eaf72f-3abc-4c5a-bb7c-94032bf4f39c 600w, /api/graduation-projects/media/ded4e736-7585-4f8a-b651-9869f32925b5 900w"},

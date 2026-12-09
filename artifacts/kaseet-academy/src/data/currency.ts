@@ -88,6 +88,37 @@ export const CURRENCY_NAMES: Record<CurrencyCode, string> = {
   GBP: 'الجنيه الإسترليني',
 };
 
+/** English currency names (CURRENCY_NAMES above stays Arabic). */
+export const CURRENCY_NAMES_EN: Record<CurrencyCode, string> = {
+  JOD: 'Jordanian Dinar',
+  USD: 'US Dollar',
+  SAR: 'Saudi Riyal',
+  AED: 'UAE Dirham',
+  KWD: 'Kuwaiti Dinar',
+  QAR: 'Qatari Riyal',
+  BHD: 'Bahraini Dinar',
+  OMR: 'Omani Rial',
+  EGP: 'Egyptian Pound',
+  IQD: 'Iraqi Dinar',
+  LBP: 'Lebanese Pound',
+  SYP: 'Syrian Pound',
+  MAD: 'Moroccan Dirham',
+  TND: 'Tunisian Dinar',
+  DZD: 'Algerian Dinar',
+  LYD: 'Libyan Dinar',
+  YER: 'Yemeni Rial',
+  SDG: 'Sudanese Pound',
+  EUR: 'Euro',
+  GBP: 'British Pound',
+};
+
+/** Latin symbols for English pages: $ € £ keep their sign, the rest show their ISO code. */
+export const CURRENCY_SYMBOLS_EN: Record<CurrencyCode, string> = Object.fromEntries(
+  (Object.keys(CURRENCY_SYMBOLS) as CurrencyCode[]).map(c => [
+    c, c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c,
+  ]),
+) as Record<CurrencyCode, string>;
+
 // Rounding table — round UP to nearest of these values
 const ROUND: Partial<Record<CurrencyCode, number>> = {
   JOD: 5,
@@ -141,9 +172,9 @@ export function convertPrice(
   return Math.round(raw * 10) / 10;
 }
 
-/** Format a price in the given currency. */
-export function formatPrice(price: number, code: CurrencyCode): string {
-  const sym = CURRENCY_SYMBOLS[code];
+/** Format a price in the given currency. Pass lang 'en' to show ISO codes (e.g. "50 JOD") instead of Arabic symbols. */
+export function formatPrice(price: number, code: CurrencyCode, lang: 'ar' | 'en' = 'ar'): string {
+  const sym = lang === 'en' ? CURRENCY_SYMBOLS_EN[code] : CURRENCY_SYMBOLS[code];
   // Format number: integers as-is, large numbers with comma separators
   const n = price >= 1000
     ? price.toLocaleString('en-US', { maximumFractionDigits: 0 })

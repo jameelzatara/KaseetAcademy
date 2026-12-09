@@ -3,6 +3,8 @@ import { HomeMediaContext } from './HomeImage';
 import { ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
 import SectionHeader, { Gold } from './SectionHeader';
 import reelCovers from '../data/reel-covers.json';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 interface ReelsSectionProps {
   badge?: string;
@@ -31,7 +33,7 @@ function getOffset(i: number, current: number, total: number): number {
   return off;
 }
 
-function cardStyle(offset: number): CSSProperties {
+function cardStyle(offset: number, light = false): CSSProperties {
   const tx  = offset * (CARD_W + GAP);
   const abs = Math.abs(offset);
 
@@ -44,7 +46,7 @@ function cardStyle(offset: number): CSSProperties {
       '0 0 0 1px rgba(255,193,7,0.20)',
       '0 0 28px 4px rgba(255,193,7,0.24)',
       '0 0 64px 8px rgba(255,193,7,0.10)',
-      '0 24px 56px rgba(0,0,0,0.65)',
+      light ? '0 24px 56px rgb(var(--k-shadow) / 0.22)' : '0 24px 56px rgba(0,0,0,0.65)',
     ].join(', '),
     filter:        'none',
     pointerEvents: 'auto',
@@ -55,8 +57,8 @@ function cardStyle(offset: number): CSSProperties {
     transform:     `translateX(${tx}px) scale(0.90)`,
     opacity:       0.50,
     zIndex:        2,
-    border:        '1px solid rgba(255,255,255,0.07)',
-    boxShadow:     '0 8px 28px rgba(0,0,0,0.40)',
+    border:        '1px solid rgb(var(--k-w) / 0.07)',
+    boxShadow:     light ? '0 8px 28px rgb(var(--k-shadow) / 0.14)' : '0 8px 28px rgba(0,0,0,0.40)',
     filter:        'blur(0.5px)',
     pointerEvents: 'auto',
     borderRadius:  22,
@@ -89,24 +91,29 @@ const arrowBase: CSSProperties = {
   borderRadius:         '50%',
   display:              'grid',
   placeItems:           'center',
-  background:           'rgba(255,255,255,0.06)',
-  border:               '1px solid rgba(255,255,255,0.14)',
+  background:           'rgb(var(--k-w) / 0.06)',
+  border:               '1px solid rgb(var(--k-w) / 0.14)',
   backdropFilter:       'blur(12px)',
   WebkitBackdropFilter: 'blur(12px)',
-  boxShadow:            '0 6px 24px rgba(0,0,0,0.30)',
-  color:                '#FFC107',
+  boxShadow:            '0 6px 24px rgb(var(--k-shadow) / 0.30)',
+  color:                'var(--k-gold-text)',
   cursor:               'pointer',
   transition:           'background 200ms, color 200ms, box-shadow 200ms',
   flexShrink:           0,
 };
 
 export default function ReelsSection({
-  badge = 'من الاستوديو مباشرةً',
-  heading = <><Gold>أصوات</Gold> صنعناها معاً</>,
-  description = 'من ورشنا ومن أعمال متدرّبينا، اسمع الفرق قبل أن تسجّل.',
+  badge: badgeProp,
+  heading: headingProp,
+  description: descriptionProp,
   urls,
   lightEmbed = false,
 }: ReelsSectionProps = {}) {
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const badge = badgeProp ?? tr('من الاستوديو مباشرةً', 'Straight from the studio');
+  const heading = headingProp ?? tr<ReactNode>(<><Gold>أصوات</Gold> صنعناها معاً</>, <><Gold>Voices</Gold> we made together</>);
+  const description = descriptionProp ?? tr('من ورشنا ومن أعمال متدرّبينا، اسمع الفرق قبل أن تسجّل.', 'From our workshops and our trainees’ work: hear the difference before you enrol.');
   const activeUrls = urls && urls.length > 0 ? urls : REEL_URLS;
   const n = activeUrls.length;
   const homeMemory = useContext(HomeMediaContext);
@@ -254,10 +261,10 @@ export default function ReelsSection({
         {/* Right arrow (RTL: previous) */}
         <button
           onClick={() => go(-1)}
-          aria-label="السابق"
-          style={{ ...arrowBase, right: 16 }}
+          aria-label={tr('السابق', 'Previous')}
+          style={{ ...arrowBase, insetInlineStart: 16 }}
           onMouseEnter={e => Object.assign(e.currentTarget.style, { background: '#FFC107', color: '#18202c', boxShadow: '0 0 20px rgba(255,193,7,0.45)' })}
-          onMouseLeave={e => Object.assign(e.currentTarget.style, { background: 'rgba(255,255,255,0.06)', color: '#FFC107', boxShadow: '0 6px 24px rgba(0,0,0,0.30)' })}
+          onMouseLeave={e => Object.assign(e.currentTarget.style, { background: 'rgb(var(--k-w) / 0.06)', color: 'var(--k-gold-text)', boxShadow: '0 6px 24px rgb(var(--k-shadow) / 0.30)' })}
         >
           <ChevronLeft size={20} strokeWidth={2.2} />
         </button>
@@ -265,10 +272,10 @@ export default function ReelsSection({
         {/* Left arrow (RTL: next) */}
         <button
           onClick={() => go(1)}
-          aria-label="التالي"
-          style={{ ...arrowBase, left: 16 }}
+          aria-label={tr('التالي', 'Next')}
+          style={{ ...arrowBase, insetInlineEnd: 16 }}
           onMouseEnter={e => Object.assign(e.currentTarget.style, { background: '#FFC107', color: '#18202c', boxShadow: '0 0 20px rgba(255,193,7,0.45)' })}
-          onMouseLeave={e => Object.assign(e.currentTarget.style, { background: 'rgba(255,255,255,0.06)', color: '#FFC107', boxShadow: '0 6px 24px rgba(0,0,0,0.30)' })}
+          onMouseLeave={e => Object.assign(e.currentTarget.style, { background: 'rgb(var(--k-w) / 0.06)', color: 'var(--k-gold-text)', boxShadow: '0 6px 24px rgb(var(--k-shadow) / 0.30)' })}
         >
           <ChevronRight size={20} strokeWidth={2.2} />
         </button>
@@ -294,13 +301,15 @@ export default function ReelsSection({
           }}>
           {activeUrls.map((url, i) => {
             const off      = getOffset(i, cur, n);
-            const cstyle   = cardStyle(off);
+            const cstyle   = cardStyle(off, isLight);
             const isCenter = off === 0;
             const code = url.replace(/\/+$/, '').split('/').pop() ?? '';
             const cover = (reelCovers as Record<string, { src: string; bytes: number }>)[code];
             const cardBg = lightEmbed
               ? (isCenter ? '#ffffff' : 'rgba(255,255,255,0.80)')
-              : (isCenter ? 'rgba(18,26,42,0.88)' : '#0C1220');
+              : isLight
+                ? '#FFFFFF'
+                : (isCenter ? 'rgba(18,26,42,0.88)' : '#0C1220');
 
             return (
               <div
@@ -323,7 +332,7 @@ export default function ReelsSection({
               >
                 <div className="reel-embed-wrap" style={{
                   flex: 1, minHeight: 490,
-                  background: lightEmbed ? '#F7F5EF' : '#101A27',
+                  background: lightEmbed || isLight ? '#F7F5EF' : '#101A27',
                   overflow: 'hidden',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   position: 'relative',
@@ -331,7 +340,7 @@ export default function ReelsSection({
                   {!preloadIndices.has(i) && cover && (
                     <button
                       type="button"
-                      aria-label={`تشغيل مقطع إنستغرام ${i + 1}`}
+                      aria-label={tr(`تشغيل مقطع إنستغرام ${i + 1}`, `Play Instagram reel ${i + 1}`)}
                       tabIndex={Math.abs(off) <= 1 ? 0 : -1}
                       onClick={event => {
                         event.stopPropagation();
@@ -345,7 +354,7 @@ export default function ReelsSection({
                         src={nearby && pageVisible && Math.abs(off) <= 1 ? cover.src : undefined}
                         // Center cover is the visible card: fetch it first.
                         fetchPriority={isCenter ? 'high' : 'low'}
-                        alt={`غلاف مقطع إنستغرام ${i + 1}`}
+                        alt={tr(`غلاف مقطع إنستغرام ${i + 1}`, `Instagram reel ${i + 1} cover`)}
                         loading="lazy"
                         decoding="async"
                         width={480}
@@ -355,7 +364,7 @@ export default function ReelsSection({
                       <span aria-hidden="true" style={{
                         position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
                         width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center',
-                        background: 'rgba(0,0,0,.32)', border: '1px solid rgba(255,255,255,.55)', color: '#fff',
+                        background: 'rgba(0,0,0,.32)', border: '1px solid rgb(var(--k-w) / .55)', color: '#fff',
                       }}>
                         <Play size={21} fill="currentColor" strokeWidth={1.5} />
                       </span>
@@ -365,7 +374,7 @@ export default function ReelsSection({
                     <iframe
                       className="reel-embed-frame"
                       src={instagramEmbedUrl(url)}
-                      title={`مقطع إنستغرام ${i + 1}`}
+                      title={tr(`مقطع إنستغرام ${i + 1}`, `Instagram reel ${i + 1}`)}
                       loading={isCenter ? 'eager' : 'lazy'}
                       scrolling="no"
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
@@ -390,19 +399,19 @@ export default function ReelsSection({
                 {/* Footer */}
                 <div style={{
                   padding: '12px 16px 14px',
-                  background: 'rgba(10,16,28,0.98)',
-                  borderTop: '1px solid rgba(255,255,255,0.07)',
+                  background: isLight ? 'var(--k-surface)' : 'rgba(10,16,28,0.98)',
+                  borderTop: '1px solid rgb(var(--k-w) / 0.07)',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  flexShrink: 0, direction: 'rtl',
+                  flexShrink: 0,
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <div style={{
                       width: 24, height: 24, borderRadius: '50%',
                       background: '#FFC107', color: '#18202c',
                       display: 'grid', placeItems: 'center',
-                      fontFamily: 'Tajawal, sans-serif', fontWeight: 900, fontSize: 12, flexShrink: 0,
-                    }}>ك</div>
-                    <span dir="ltr" style={{ fontFamily: 'Poppins, Tajawal, sans-serif', fontWeight: 600, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
+                      fontFamily: 'var(--font-ar)', fontWeight: 900, fontSize: 12, flexShrink: 0,
+                    }}>{isEn ? 'K' : 'ك'}</div>
+                    <span dir="ltr" style={{ fontFamily: 'Poppins, Tajawal, sans-serif', fontWeight: 600, fontSize: 12.5, color: 'rgb(var(--k-w) / 0.85)' }}>
                       @kaseetmedia
                     </span>
                   </div>
@@ -424,12 +433,12 @@ export default function ReelsSection({
             <button
               key={i}
               onClick={() => setCur(i)}
-              aria-label={`الرييل ${i + 1}`}
+              aria-label={tr(`الرييل ${i + 1}`, `Reel ${i + 1}`)}
               style={{
                 width:        i === cur ? 28 : 12,
                 height:       12,
                 borderRadius: 999,
-                background:   i === cur ? '#FFC107' : 'rgba(255,255,255,0.20)',
+                background:   i === cur ? '#FFC107' : 'rgb(var(--k-w) / 0.20)',
                 border:       'none', padding: 0, cursor: 'pointer',
                 transition:   'all 350ms cubic-bezier(0.4,0,0.2,1)',
                 boxShadow:    i === cur ? '0 0 10px rgba(255,193,7,0.55)' : 'none',

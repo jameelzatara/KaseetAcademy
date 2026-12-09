@@ -1,12 +1,14 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import KaseetLoader from './KaseetLoader';
+import { useLang } from '@/i18n/LanguageContext';
 
-const FONT = "'Tajawal', sans-serif";
+const FONT = 'var(--font-ar)';
 
 /** Shown while a route-split page is downloaded on slower connections. */
 export function RouteLoadingState() {
   const [isVisible, setIsVisible] = useState(false);
+  const { tr } = useLang();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsVisible(true), 180);
@@ -17,9 +19,8 @@ export function RouteLoadingState() {
 
   return (
     <div
-      dir="rtl"
       role="status"
-      aria-label="جار التحميل"
+      aria-label={tr('جار التحميل', 'Loading')}
       style={{
         minHeight: 'calc(100vh - 76px)',
         display: 'grid',
@@ -60,6 +61,14 @@ export function reloadForNewVersion(): boolean {
   return true;
 }
 
+/** Class components can't use hooks, so the error copy lives in a tiny function component. */
+function RouteErrorText({ k }: { k: 'title' | 'body' | 'retry' }) {
+  const { tr } = useLang();
+  if (k === 'title') return <>{tr('تعذّر فتح الصفحة', "Couldn't open this page")}</>;
+  if (k === 'body') return <>{tr('تأكّد من اتصال الإنترنت ثم أعد المحاولة.', 'Check your internet connection and try again.')}</>;
+  return <>{tr('إعادة المحاولة', 'Try again')}</>;
+}
+
 type Props = { children: ReactNode; resetKey?: string };
 type State = { hasError: boolean; reloading?: boolean };
 
@@ -93,7 +102,6 @@ export class RouteLoadErrorBoundary extends Component<Props, State> {
 
     return (
       <main
-        dir="rtl"
         role="alert"
         style={{
           minHeight: 'calc(100vh - 76px)',
@@ -107,9 +115,9 @@ export class RouteLoadErrorBoundary extends Component<Props, State> {
             width: 'min(100%, 390px)',
             padding: '28px 24px',
             borderRadius: 20,
-            background: 'rgba(44,55,75,.92)',
+            background: 'color-mix(in srgb, var(--k-page) 92%, transparent)',
             border: '1px solid rgba(255,193,7,.25)',
-            boxShadow: '0 20px 48px rgba(0,0,0,.25)',
+            boxShadow: '0 20px 48px rgb(var(--k-shadow) / .25)',
             textAlign: 'center',
           }}
         >
@@ -122,18 +130,18 @@ export class RouteLoadErrorBoundary extends Component<Props, State> {
               display: 'grid',
               placeItems: 'center',
               borderRadius: '50%',
-              color: '#FFC107',
+              color: 'var(--k-gold-text)',
               background: 'rgba(255,193,7,.12)',
               border: '1px solid rgba(255,193,7,.28)',
             }}
           >
             <TriangleAlert size={23} strokeWidth={2.2} />
           </span>
-          <h1 style={{ margin: 0, color: '#FCFBFB', fontFamily: FONT, fontSize: 18, fontWeight: 900 }}>
-            تعذّر فتح الصفحة
+          <h1 style={{ margin: 0, color: 'rgb(var(--k-fg))', fontFamily: FONT, fontSize: 18, fontWeight: 900 }}>
+            <RouteErrorText k="title" />
           </h1>
-          <p style={{ margin: '8px 0 20px', color: 'rgba(252,251,251,.7)', fontFamily: FONT, fontSize: 13.5, lineHeight: 1.75 }}>
-            تأكّد من اتصال الإنترنت ثم أعد المحاولة.
+          <p style={{ margin: '8px 0 20px', color: 'rgb(var(--k-fg) / .7)', fontFamily: FONT, fontSize: 13.5, lineHeight: 1.75 }}>
+            <RouteErrorText k="body" />
           </p>
           <button
             type="button"
@@ -153,7 +161,7 @@ export class RouteLoadErrorBoundary extends Component<Props, State> {
               cursor: 'pointer',
             }}
           >
-            إعادة المحاولة <RefreshCw size={16} strokeWidth={2.3} />
+            <RouteErrorText k="retry" /> <RefreshCw size={16} strokeWidth={2.3} />
           </button>
         </div>
       </main>

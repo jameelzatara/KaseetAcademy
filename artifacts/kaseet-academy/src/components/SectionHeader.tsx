@@ -25,7 +25,6 @@ export default function SectionHeader({ badge, heading, description, className, 
         textAlign:  'center',
         maxWidth:   760,
         margin:     '0 auto',
-        direction:  'rtl',
         ...style,
       }}
     >
@@ -39,10 +38,10 @@ export default function SectionHeader({ badge, heading, description, className, 
         borderRadius: 999,
         background:  'rgba(255,193,7,0.09)',
         border:      '1px solid rgba(255,193,7,0.25)',
-        fontFamily:  'Tajawal, sans-serif',
+        fontFamily:  'var(--font-ar)',
         fontWeight:  700,
         fontSize:    12.5,
-        color:       '#FFC107',
+        color:       'var(--k-gold-text)',
         backdropFilter: 'blur(8px)',
         WebkitBackdropFilter: 'blur(8px)',
       }}>
@@ -57,10 +56,10 @@ export default function SectionHeader({ badge, heading, description, className, 
 
       {/* H2 — 48px / 900 / 1.15lh */}
       <h2 style={{
-        fontFamily:    'Tajawal, sans-serif',
+        fontFamily:    'var(--font-ar)',
         fontWeight:    900,
         fontSize:      'clamp(28px, 4vw, 48px)',
-        color:         'rgba(252,251,251,0.96)',
+        color:         'rgb(var(--k-fg) / 0.96)',
         lineHeight:    1.15,
         margin:        0,
         letterSpacing: '0.012em',    /* subtle Arabic tracking */
@@ -71,10 +70,10 @@ export default function SectionHeader({ badge, heading, description, className, 
       {/* Description — 18px / .72 / 1.9lh */}
       {description && (
         <p style={{
-          fontFamily: 'Tajawal, sans-serif',
+          fontFamily: 'var(--font-ar)',
           fontWeight: 400,
           fontSize:   18,
-          color:      'rgba(252,251,251,0.72)',
+          color:      'rgb(var(--k-fg) / 0.72)',
           lineHeight: 1.9,
           margin:     '18px 0 0',
           textAlign:  'center',
@@ -90,7 +89,7 @@ export default function SectionHeader({ badge, heading, description, className, 
 export function Gold({ children }: { children: ReactNode }) {
   return (
     <span style={{
-      color:      '#FFC107',
+      color:      'var(--k-gold-text)',
       textShadow: '0 0 18px rgba(255,193,7,0.18)',  /* very subtle glow */
     }}>
       {children}

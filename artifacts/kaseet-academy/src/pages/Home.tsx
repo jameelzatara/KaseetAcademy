@@ -3,6 +3,7 @@ import HeroSection        from '@/components/HeroSection';
 import ReelsSection       from '@/components/ReelsSection';
 import CoursesSection     from '@/components/CoursesSection';
 import { usePageMeta }    from '@/hooks/usePageMeta';
+import { useLang }        from '@/i18n/LanguageContext';
 import { HomeMediaContext } from '@/components/HomeImage';
 import './home-memory.css';
 
@@ -41,9 +42,13 @@ function DeferredHomeSecondaryContent() {
 }
 
 export default function Home() {
+  const { tr } = useLang();
   usePageMeta({
-    title: 'كاسيت أكاديمي',
-    description: 'ماستركلاسات احترافية في الأداء الصوتي والإعلام وفن الخطابة في عمّان. طوّر صوتك ومهاراتك الإعلامية مع مدرّبي كاسيت أكاديمي.',
+    title: tr('كاسيت أكاديمي', 'Kaseet Academy'),
+    description: tr(
+      'ماستركلاسات احترافية في الأداء الصوتي والإعلام وفن الخطابة في عمّان. طوّر صوتك ومهاراتك الإعلامية مع مدرّبي كاسيت أكاديمي.',
+      'Professional masterclasses in voice performance, media and public speaking in Amman. Grow your voice and media skills with Kaseet Academy trainers.',
+    ),
   });
 
   return (
@@ -68,7 +73,7 @@ export default function Home() {
 
       {/* ── Page content — z-index above global layers ── */}
       <HomeMediaContext.Provider value={true}>
-      <main className="w-full home-memory" dir="rtl" style={{ position: 'relative', zIndex: 1 }}>
+      <main className="w-full home-memory" style={{ position: 'relative', zIndex: 1 }}>
         <HeroSection />
         <div id="reels"><ReelsSection lightEmbed /></div>
         <div id="courses"><CoursesSection /></div>

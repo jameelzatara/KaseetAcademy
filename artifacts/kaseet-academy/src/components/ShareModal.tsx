@@ -1,6 +1,7 @@
 // ── ShareModal — مشاركة الدورة أو الماستركلاس ───────────────
 import { useState, useEffect } from 'react';
 import { X, Copy, Check } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
 
 interface Props {
   open: boolean;
@@ -9,8 +10,8 @@ interface Props {
   description?: string;
 }
 
-const GOLD = '#FFC107';
-const F = 'Tajawal, sans-serif';
+const GOLD = 'var(--k-gold-text)';   // used as text colour only
+const F = 'var(--font-ar)';
 
 function WhatsAppIcon() {
   return (
@@ -56,6 +57,7 @@ function InstagramIcon() {
 export default function ShareModal({ open, onClose, title, description }: Props) {
   const [copied, setCopied] = useState(false);
   const [toast,  setToast]  = useState('');
+  const { tr } = useLang();
 
   // Lock body scroll when open
   useEffect(() => {
@@ -73,7 +75,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setToast(showLabel ?? 'تم نسخ الرابط ✓');
+      setToast(showLabel ?? tr('تم نسخ الرابط ✓', 'Link copied ✓'));
       setTimeout(() => { setCopied(false); setToast(''); }, 2500);
     } catch {}
   };
@@ -84,32 +86,32 @@ export default function ShareModal({ open, onClose, title, description }: Props)
 
   const OPTIONS = [
     {
-      label: 'واتساب',
+      label: tr('واتساب', 'WhatsApp'),
       icon: <WhatsAppIcon />,
       bg: 'rgba(37,211,102,0.12)',
       border: 'rgba(37,211,102,0.30)',
       onClick: () => window.open(waUrl, '_blank'),
     },
     {
-      label: 'فيسبوك',
+      label: tr('فيسبوك', 'Facebook'),
       icon: <FacebookIcon />,
       bg: 'rgba(24,119,242,0.12)',
       border: 'rgba(24,119,242,0.30)',
       onClick: () => window.open(fbUrl, '_blank'),
     },
     {
-      label: 'لينكد إن',
+      label: tr('لينكد إن', 'LinkedIn'),
       icon: <LinkedInIcon />,
       bg: 'rgba(10,102,194,0.12)',
       border: 'rgba(10,102,194,0.30)',
       onClick: () => window.open(liUrl, '_blank'),
     },
     {
-      label: 'انستغرام',
+      label: tr('انستغرام', 'Instagram'),
       icon: <InstagramIcon />,
       bg: 'rgba(220,39,67,0.10)',
       border: 'rgba(220,39,67,0.28)',
-      onClick: () => handleCopy('تم نسخ الرابط لمشاركته عبر انستغرام 📋'),
+      onClick: () => handleCopy(tr('تم نسخ الرابط لمشاركته عبر انستغرام 📋', 'Link copied, ready to share on Instagram 📋')),
     },
   ];
 
@@ -120,7 +122,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
         onClick={onClose}
         style={{
           position: 'fixed', inset: 0, zIndex: 99990,
-          background: 'rgba(0,0,0,0.70)',
+          background: 'rgb(var(--k-shadow) / 0.70)',
           backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
         }}
       />
@@ -137,23 +139,23 @@ export default function ShareModal({ open, onClose, title, description }: Props)
           width: 'min(440px, 92vw)',
           maxHeight: '85vh',
           overflowY: 'auto',
-          background: '#1A2533',
+          background: 'var(--k-bg)',
           border: '1px solid rgba(255,193,7,0.22)',
           borderRadius: 24,
           padding: '28px 24px',
-          boxShadow: '0 24px 80px rgba(0,0,0,0.60)',
-          direction: 'rtl',
+          boxShadow: '0 24px 80px rgb(var(--k-shadow) / 0.60)',
           position: 'relative',
         }}>
           {/* Close */}
           <button
             onClick={onClose}
+            aria-label={tr('إغلاق', 'Close')}
             style={{
-              position: 'absolute', top: 16, left: 16,
+              position: 'absolute', top: 16, insetInlineEnd: 16,
               width: 32, height: 32, borderRadius: 10,
-              background: 'rgba(255,255,255,0.07)', border: 'none',
+              background: 'rgb(var(--k-w) / 0.07)', border: 'none',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'rgba(255,255,255,0.60)',
+              color: 'rgb(var(--k-w) / 0.60)',
             }}
           >
             <X size={16} />
@@ -168,11 +170,11 @@ export default function ShareModal({ open, onClose, title, description }: Props)
               borderRadius: 999, padding: '4px 12px',
               color: GOLD, fontSize: 12.5, fontWeight: 700, marginBottom: 10,
             }}>
-              🔗 مشاركة البرنامج
+              🔗 {tr('مشاركة البرنامج', 'Share this programme')}
             </div>
             <h3 style={{
               margin: 0, fontFamily: F, fontWeight: 800,
-              fontSize: 18, color: 'rgba(252,251,251,0.95)',
+              fontSize: 18, color: 'rgb(var(--k-fg) / 0.95)',
               lineHeight: 1.4,
             }}>
               {title}
@@ -180,7 +182,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
             {description && (
               <p style={{
                 margin: '6px 0 0', fontFamily: F, fontSize: 13.5,
-                color: 'rgba(252,251,251,0.52)', lineHeight: 1.7,
+                color: 'rgb(var(--k-fg) / 0.52)', lineHeight: 1.7,
               }}>
                 {description}
               </p>
@@ -203,9 +205,9 @@ export default function ShareModal({ open, onClose, title, description }: Props)
                   border: `1px solid ${opt.border}`,
                   borderRadius: 14, cursor: 'pointer',
                   fontFamily: F, fontWeight: 700, fontSize: 14,
-                  color: 'rgba(252,251,251,0.90)',
+                  color: 'rgb(var(--k-fg) / 0.90)',
                   transition: 'transform .15s, opacity .15s',
-                  textAlign: 'right',
+                  textAlign: 'start',
                 }}
                 onMouseEnter={e => Object.assign(e.currentTarget.style, { transform: 'translateY(-2px)', opacity: '0.88' })}
                 onMouseLeave={e => Object.assign(e.currentTarget.style, { transform: 'none', opacity: '1' })}
@@ -219,13 +221,13 @@ export default function ShareModal({ open, onClose, title, description }: Props)
           {/* Copy link row */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.10)',
+            background: 'rgb(var(--k-w) / 0.05)',
+            border: '1px solid rgb(var(--k-w) / 0.10)',
             borderRadius: 12, padding: '10px 14px',
           }}>
             <span style={{
               flex: 1, fontFamily: 'Poppins, sans-serif', fontSize: 12,
-              color: 'rgba(252,251,251,0.45)',
+              color: 'rgb(var(--k-fg) / 0.45)',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               direction: 'ltr', textAlign: 'left',
             }}>
@@ -244,7 +246,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
               }}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? 'تم النسخ' : 'نسخ الرابط'}
+              {copied ? tr('تم النسخ', 'Copied') : tr('نسخ الرابط', 'Copy link')}
             </button>
           </div>
 

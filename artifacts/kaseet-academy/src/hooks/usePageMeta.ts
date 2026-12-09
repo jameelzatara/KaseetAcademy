@@ -3,18 +3,25 @@
  * Since this is a client-side SPA, social bots see the static index.html
  * tags (homepage values). This hook updates the live DOM so that Google's
  * JS-rendering crawler and browser tab titles stay accurate.
+ *
+ * title / description accept a plain string (Arabic-only callers keep working)
+ * or a bilingual { ar, en } object — or a string already chosen with tr(...).
  */
 import { useEffect } from 'react';
+import { useLang, pick, type Bi } from '@/i18n/LanguageContext';
+
+type MetaText = string | Bi<string>;
 
 interface PageMeta {
-  title: string;
-  description?: string;
+  title: MetaText;
+  description?: MetaText;
   ogImage?: string; // absolute URL — defaults to https://kaseet.com/og-image.jpg
   ogType?: 'website' | 'article';
   noIndex?: boolean; // true for error/utility pages that shouldn't be indexed
 }
 
-const SITE_NAME      = 'كاسيت أكاديمي';
+const SITE_NAME_AR   = 'كاسيت أكاديمي';
+const SITE_NAME_EN   = 'Kaseet Academy';
 const OG_BASE        = 'https://kaseet.com';
 const OG_IMG_DEFAULT = `${OG_BASE}/og-image.jpg`;
 
@@ -49,9 +56,16 @@ function setRobots(noIndex: boolean) {
   el.setAttribute('content', noIndex ? 'noindex, follow' : 'index, follow');
 }
 
-export function usePageMeta({ title, description, ogImage, ogType = 'website', noIndex }: PageMeta) {
+export function usePageMeta({ title: titleIn, description: descIn, ogImage, ogType = 'website', noIndex }: PageMeta) {
+  const { lang, isEn } = useLang();
+  const title       = pick<string>(titleIn, lang);
+  const description = descIn === undefined ? undefined : pick<string>(descIn, lang);
+
   useEffect(() => {
-    const fullTitle = title === SITE_NAME ? `${SITE_NAME} | Kaseet Academy` : `${title} | ${SITE_NAME}`;
+    const siteName  = isEn ? SITE_NAME_EN : SITE_NAME_AR;
+    const fullTitle = isEn
+      ? (title === SITE_NAME_EN || title.endsWith(`| ${SITE_NAME_EN}`) ? title : `${title} | ${SITE_NAME_EN}`)
+      : (title === SITE_NAME_AR ? `${SITE_NAME_AR} | Kaseet Academy` : title.endsWith(`| ${SITE_NAME_AR}`) ? title : `${title} | ${SITE_NAME_AR}`);
     const img       = ogImage ? new URL(ogImage, OG_BASE).href : OG_IMG_DEFAULT;
     const pagePath  = window.location.pathname.replace(/\/{2,}/g, '/');
 
@@ -71,8 +85,8 @@ export function usePageMeta({ title, description, ogImage, ogType = 'website', n
     setMeta('meta[property="og:title"]',       'property', 'og:title', fullTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description ?? '');
     setMeta('meta[property="og:type"]',        'property', 'og:type', ogType);
-    setMeta('meta[property="og:site_name"]',   'property', 'og:site_name', SITE_NAME);
-    setMeta('meta[property="og:locale"]',      'property', 'og:locale', 'ar_JO');
+    setMeta('meta[property="og:site_name"]',   'property', 'og:site_name', siteName);
+    setMeta('meta[property="og:locale"]',      'property', 'og:locale', isEn ? 'en_US' : 'ar_JO');
     setMeta('meta[property="og:url"]',         'property', 'og:url', url);
     setMeta('meta[property="og:image"]',       'property', 'og:image', img);
 
@@ -81,5 +95,5 @@ export function usePageMeta({ title, description, ogImage, ogType = 'website', n
     setMeta('meta[name="twitter:title"]',       'name', 'twitter:title', fullTitle);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description ?? '');
     setMeta('meta[name="twitter:image"]',       'name', 'twitter:image', img);
-  }, [title, description, ogImage, ogType, noIndex]);
+  }, [title, description, ogImage, ogType, noIndex, isEn]);
 }

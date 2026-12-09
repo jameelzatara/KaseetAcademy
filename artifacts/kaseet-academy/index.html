@@ -36,6 +36,10 @@
     <link rel="preload" as="image" href="%BASE_URL%kaseet-loader.webp" type="image/webp" fetchpriority="high" />
 
     <!-- Fonts -->
+    <script>
+      /* Apply saved language + theme before first paint (no RTL/colour flash) */
+      (function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lang'),l=(q==='en'||q==='ar')?q:localStorage.getItem('kaseet-lang');if(l==='en'){d.lang='en';d.dir='ltr';}var t=localStorage.getItem('kaseet-theme');d.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">

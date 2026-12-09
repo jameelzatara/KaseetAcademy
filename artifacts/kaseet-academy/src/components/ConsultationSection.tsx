@@ -2,16 +2,26 @@
 import consultantImg from '@assets/optimized/auto/consultant_1785431795181.webp';
 import HomeImage from './HomeImage';
 import { MessageCircle } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
-const GOLD = '#FFC107';
+const GOLD = 'var(--k-gold-text)';   // gold as text
 
 const BENEFITS = [
   'تقييم شامل لمستواك الصوتي والإعلامي',
   'ترشيح البرنامج والأستاذ الأنسب لأهدافك',
   'خطة عمل واضحة بدون أي التزام مالي',
 ];
+const BENEFITS_EN = [
+  'A full assessment of your voice and media skills',
+  'The programme and trainer best suited to your goals',
+  'A clear action plan, with no financial commitment',
+];
 
 export default function ConsultationSection() {
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const waText = tr('مرحبا، أود حجز استشارة تعليمية مجانية', "Hello, I'd like to book a free consultation");
   return (
     <section id="consultant" className="sec sec--advisor section-block relative overflow-hidden">
       {/* ── Scan lines geometry (right edge) ── */}
@@ -38,11 +48,11 @@ export default function ConsultationSection() {
 
         {/* ── Compact unified card ── */}
         <div className="advisor-card" style={{
-          background:          'rgba(49,61,84,0.55)',
-          border:              '1px solid rgba(255,255,255,0.10)',
+          background:          isLight ? 'rgba(255,255,255,0.78)' : 'rgba(49,61,84,0.55)',
+          border:              '1px solid rgb(var(--k-w) / 0.10)',
           borderRadius:        24,
           padding:             'clamp(24px,3vw,40px) clamp(24px,4vw,48px)',
-          boxShadow:           '0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)',
+          boxShadow:           '0 20px 60px rgb(var(--k-shadow) / 0.35), inset 0 1px 0 rgb(var(--k-w) / 0.06)',
           backdropFilter:      'blur(8px)',
           WebkitBackdropFilter:'blur(8px)',
         }}>
@@ -53,11 +63,10 @@ export default function ConsultationSection() {
             gridTemplateColumns: '1fr 320px',
             gap:                 'clamp(28px,4vw,60px)',
             alignItems:          'center',
-            direction:           'rtl',
           }}>
 
             {/* ── RIGHT COLUMN: all text content ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, textAlign: 'right' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, textAlign: 'start' }}>
 
               {/* Badge */}
               <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
@@ -68,7 +77,7 @@ export default function ConsultationSection() {
                   border: '1px solid rgba(255,193,7,0.30)',
                   color: GOLD, fontSize: 13, fontWeight: 700,
                 }}>
-                  ✦ استشارة مجانية
+                  ✦ {tr('استشارة مجانية', 'Free consultation')}
                 </span>
               </div>
 
@@ -78,18 +87,19 @@ export default function ConsultationSection() {
                 fontSize: 'clamp(22px,3.2vw,36px)',
                 fontWeight: 900,
                 lineHeight: 1.3,
-                color: 'rgba(252,251,251,0.97)',
+                color: 'rgb(var(--k-fg) / 0.97)',
               }}>
-                محتار في اختيار البرنامج الأنسب{' '}
-                <span style={{ color: GOLD }}>لأهدافك؟</span>
+                {tr(
+                  <>محتار في اختيار البرنامج الأنسب{' '}<span style={{ color: GOLD }}>لأهدافك؟</span></>,
+                  <>Not sure which programme best fits{' '}<span style={{ color: GOLD }}>your goals?</span></>,
+                )}
               </h2>
 
               {/* Benefits */}
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {BENEFITS.map((b, i) => (
+                {(isEn ? BENEFITS_EN : BENEFITS).map((b, i) => (
                   <li key={i} style={{
                     display: 'flex', alignItems: 'center', gap: 12,
-                    direction: 'rtl',
                   }}>
                     <span style={{
                       width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
@@ -99,7 +109,7 @@ export default function ConsultationSection() {
                     }}>✓</span>
                     <span style={{
                       fontSize: 15, fontWeight: 500,
-                      color: 'rgba(252,251,251,0.80)', lineHeight: 1.6,
+                      color: 'rgb(var(--k-fg) / 0.80)', lineHeight: 1.6,
                     }}>{b}</span>
                   </li>
                 ))}
@@ -108,7 +118,7 @@ export default function ConsultationSection() {
               {/* CTAs */}
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                 <a
-                  href="https://wa.me/962771052222?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9"
+                  href={`https://wa.me/962771052222?text=${encodeURIComponent(waText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -120,7 +130,6 @@ export default function ConsultationSection() {
                     boxShadow: '0 4px 20px rgba(6,95,70,0.40)',
                     border: '1px solid rgba(74,222,128,0.25)',
                     transition: 'transform 250ms, box-shadow 250ms, background 250ms',
-                    direction: 'rtl',
                   }}
                   onMouseEnter={e => Object.assign((e.currentTarget as HTMLAnchorElement).style, {
                     transform: 'translateY(-2px)', background: '#047857',
@@ -131,38 +140,38 @@ export default function ConsultationSection() {
                     boxShadow: '0 4px 20px rgba(6,95,70,0.40)',
                   })}
                 >
-                  تحدّث مع ياقوت عبر واتساب
+                  {tr('تحدّث مع ياقوت عبر واتساب', 'Chat with Yaqoot on WhatsApp')}
                   <MessageCircle size={18} style={{ flexShrink: 0 }} />
                 </a>
 
                 <button style={{
                   fontWeight: 600, fontSize: 15,
-                  color: 'rgba(252,251,251,0.55)',
+                  color: 'rgb(var(--k-fg) / 0.55)',
                   background: 'transparent',
-                  border: '1px solid rgba(255,255,255,0.18)',
+                  border: '1px solid rgb(var(--k-w) / 0.18)',
                   borderRadius: 12, height: 46, padding: '0 20px',
                   cursor: 'pointer',
                   transition: 'color 250ms, border-color 250ms, background 250ms',
                 }}
-                  onMouseEnter={e => Object.assign(e.currentTarget.style, { color: GOLD, borderColor: 'rgba(255,193,7,0.4)', background: 'rgba(255,255,255,0.04)' })}
-                  onMouseLeave={e => Object.assign(e.currentTarget.style, { color: 'rgba(252,251,251,0.55)', borderColor: 'rgba(255,255,255,0.18)', background: 'transparent' })}
+                  onMouseEnter={e => Object.assign(e.currentTarget.style, { color: GOLD, borderColor: 'rgba(255,193,7,0.4)', background: 'rgb(var(--k-w) / 0.04)' })}
+                  onMouseLeave={e => Object.assign(e.currentTarget.style, { color: 'rgb(var(--k-fg) / 0.55)', borderColor: 'rgb(var(--k-w) / 0.18)', background: 'transparent' })}
                 >
-                  استكشف كل البرامج
+                  {tr('استكشف كل البرامج', 'Explore all programmes')}
                 </button>
               </div>
             </div>
 
             {/* ── LEFT COLUMN: ياقوت card ── */}
             <div style={{
-              background: 'rgba(255,255,255,0.035)',
+              background: 'rgb(var(--k-w) / 0.035)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
               borderRadius: 20,
-              border: '1px solid rgba(255,255,255,0.06)',
+              border: '1px solid rgb(var(--k-w) / 0.06)',
               padding: '2rem',
               display: 'flex', flexDirection: 'column',
               alignItems: 'center', gap: 16,
-              boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
+              boxShadow: '0 10px 30px rgb(var(--k-shadow) / 0.25)',
             }}>
 
               {/* Avatar with glow ring */}
@@ -174,14 +183,14 @@ export default function ConsultationSection() {
                 }} />
                 <HomeImage
                   src={consultantImg}
-                  alt="ياقوت الخشاشنة — المستشارة التعليمية"
+                  alt={tr('ياقوت الخشاشنة — المستشارة التعليمية', 'Yaqoot Al-Khashashneh, education advisor')}
                   width={140}
                   height={140}
                   style={{
                     width: 140, height: 140, borderRadius: '50%',
                     objectFit: 'cover', objectPosition: 'center top',
                     border: '3px solid rgba(255,193,7,0.50)',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.30)',
+                    boxShadow: '0 8px 24px rgb(var(--k-shadow) / 0.30)',
                     display: 'block',
                   }}
                 />
@@ -189,11 +198,11 @@ export default function ConsultationSection() {
 
               {/* Name + title */}
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 800, fontSize: 19, color: 'rgba(252,251,251,0.95)' }}>
-                  ياقوت الخشاشنة
+                <div style={{ fontWeight: 800, fontSize: 19, color: 'rgb(var(--k-fg) / 0.95)' }}>
+                  {tr('ياقوت الخشاشنة', 'Yaqoot Al-Khashashneh')}
                 </div>
-                <div style={{ fontSize: 12.5, color: 'rgba(252,251,251,0.52)', marginTop: 4 }}>
-                  المستشارة التعليمية — كاسيت أكاديمي
+                <div style={{ fontSize: 12.5, color: 'rgb(var(--k-fg) / 0.52)', marginTop: 4 }}>
+                  {tr('المستشارة التعليمية — كاسيت أكاديمي', 'Education advisor, Kaseet Academy')}
                 </div>
               </div>
 
@@ -202,19 +211,19 @@ export default function ConsultationSection() {
                 <div style={{
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                   padding: '6px 16px', borderRadius: 999,
-                  background: 'rgba(15,23,42,0.55)',
+                  background: isLight ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.55)',
                   border: '1px solid rgba(74,222,128,0.35)',
                 }}>
                   <span style={{
                     width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
                     background: '#4ade80', boxShadow: '0 0 8px rgba(74,222,128,0.9)',
                   }} />
-                  <span style={{ fontWeight: 600, fontSize: 12, color: 'rgba(252,251,251,0.90)' }}>
-                    متاحة للإجابة عن استفساراتك
+                  <span style={{ fontWeight: 600, fontSize: 12, color: 'rgb(var(--k-fg) / 0.90)' }}>
+                    {tr('متاحة للإجابة عن استفساراتك', 'Available to answer your questions')}
                   </span>
                 </div>
-                <div style={{ fontSize: 11, color: 'rgba(252,251,251,0.38)', textAlign: 'center', lineHeight: 1.6 }}>
-                  السبت – الخميس · 10:00 صباحاً – 8:00 مساءً
+                <div style={{ fontSize: 11, color: 'rgb(var(--k-fg) / 0.38)', textAlign: 'center', lineHeight: 1.6 }}>
+                  {tr('السبت – الخميس · 10:00 صباحاً – 8:00 مساءً', 'Saturday – Thursday · 10:00 AM – 8:00 PM')}
                 </div>
               </div>
             </div>

@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { Info, ChevronRight, Lock, Check, ChevronDown, Tag, CheckCircle2, X, ShieldCheck, Loader2, Video, MapPin, CalendarDays, Clock, UserRound } from 'lucide-react';
+import { Info, ChevronRight, ChevronLeft, Lock, Check, ChevronDown, Tag, CheckCircle2, X, ShieldCheck, Loader2, Video, MapPin, CalendarDays, Clock, UserRound } from 'lucide-react';
 import KaseetLoader from '@/components/KaseetLoader';
 import LocalPrice from '@/components/LocalPrice';
 import './CheckoutPage.css';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
 import { MASTERCLASS_PAGES, voiceMasterclassAmounts } from '@/lib/masterclassCheckout';
+import { useLang } from '@/i18n/LanguageContext';
 
 // ─── Types ────────────────────────────────────────────────
 type Mode = 'onsite' | 'live';
@@ -75,6 +76,19 @@ const COURSE_NAMES: Record<string, string> = {
   'masar-khataba':     'ماستركلاس الخطابة',
 };
 
+/** English course names, keyed by the same slugs (display only). */
+const COURSE_NAMES_EN: Record<string, string> = {
+  voiceover:           'Voice-over & Voice Performance Fundamentals',
+  'voiceover-basics':  'Voice-over & Voice Performance Fundamentals',
+  'voiceover-advanced': 'Voice-over · Advanced Track',
+  presenter:           'Intensive Course: The Professional Presenter',
+  'public-speaking':   'The Art of Impactful Public Speaking',
+  'arabic-language':   'Arabic Language Mastery & Editing for Media',
+  'masar-soti':        'Voice-over & Voice Performance Masterclass',
+  'masar-elami':       'Integrated Media Masterclass',
+  'masar-khataba':     'Public Speaking Masterclass',
+};
+
 const DEPOSIT_JOD = 50;
 const DEPOSIT_USD_LIVE = 70; // masterclass online deposit — must match checkout.ts DEPOSIT_USD_LIVE
 const FX_USD = 1.41;
@@ -87,7 +101,8 @@ function splitInstallments(total: number): [number, number, number] {
 }
 
 // ─── Phone: country dial-code list ───────────────────────
-// Arab countries first, then international
+// Arab countries first, then international.
+// `label` is never shown (the picker shows flag + code); it is sent to the server as the customer's country, so it stays Arabic.
 const DIAL_COUNTRIES = [
   { code: '962', flag: '🇯🇴', label: 'الأردن',          min: 9,  max: 9  },
   { code: '966', flag: '🇸🇦', label: 'السعودية',        min: 9,  max: 9  },
@@ -129,12 +144,12 @@ function buildPhone(dialCode: string, local: string): string {
   return `${dialCode}${digits}`;
 }
 
-function validatePhone(dialCode: string, local: string): string | null {
+function validatePhone(dialCode: string, local: string, isEn = false): string | null {
   const digits = local.replace(/\D/g, '').replace(/^0+/, '');
   const entry = DIAL_COUNTRIES.find(c => c && c.code === dialCode) as DialCountry | undefined;
-  if (!entry) return 'اختر رمز الدولة';
-  if (digits.length < entry.min) return `رقم الهاتف قصير، المطلوب ${entry.min} أرقام على الأقل`;
-  if (digits.length > entry.max) return `رقم الهاتف طويل، الحدّ الأقصى ${entry.max} أرقام`;
+  if (!entry) return isEn ? 'Choose a country code' : 'اختر رمز الدولة';
+  if (digits.length < entry.min) return isEn ? `Phone number is too short: at least ${entry.min} digits needed` : `رقم الهاتف قصير، المطلوب ${entry.min} أرقام على الأقل`;
+  if (digits.length > entry.max) return isEn ? `Phone number is too long: ${entry.max} digits maximum` : `رقم الهاتف طويل، الحدّ الأقصى ${entry.max} أرقام`;
   return null;
 }
 
@@ -158,6 +173,7 @@ export default function CheckoutPage() {
   const backHref = MASTERCLASS_PAGES[courseSlug] ?? `/courses/${encodeURIComponent(courseSlug || 'voiceover')}`;
 
   const [, navigate] = useLocation();
+  const { tr, isEn } = useLang();
   const [plan, setPlan] = useState<Plan>(
     planParam === 'full' || planParam === 'deposit' ? planParam : (modeParam === 'live' && !isMasterclass ? 'full' : 'deposit'),
   );
@@ -187,7 +203,7 @@ export default function CheckoutPage() {
   const cohort = cohorts.find(
     (c) => c.id === cohortIdParam && c.course === cohortCourseSlug && c.mode === modeParam && (!trackParam || c.track === trackParam),
   );
-  const courseName = COURSE_NAMES[courseSlug] ?? courseSlug;
+  const courseName = (isEn ? COURSE_NAMES_EN[courseSlug] : COURSE_NAMES[courseSlug]) ?? courseSlug;
   const cohortBookable = Boolean(
     cohort && cohort.status === 'open' && cohort.remaining > 0 && cohort.isOpen !== false,
   );
@@ -207,22 +223,22 @@ export default function CheckoutPage() {
     : true; // unknown until loaded — let the loading gate handle it
 
   if (pricingLoading || cohortsLoading) return (
-    <main className="co"><div className="co-state" role="status" aria-label="جارٍ التحميل"><KaseetLoader width={110} /></div></main>
+    <main className="co"><div className="co-state" role="status" aria-label={tr('جارٍ التحميل', 'Loading')}><KaseetLoader width={110} /></div></main>
   );
 
   if (cohortsError || !cohort || !cohortBookable || !apiPricing || !modeAvailable || (courseSlug === 'voiceover-advanced' && !trackParam)) return (
     <main className="co">
       <div className="co-state" role="alert">
         <div>
-          <h1>تعذّر فتح الحجز</h1>
+          <h1>{tr('تعذّر فتح الحجز', 'We couldn’t open the booking')}</h1>
           <p>
             {cohortsError || !apiPricing
-              ? 'تعذّر تحميل بيانات الحجز. يرجى إعادة المحاولة.'
-              : 'الشعبة المختارة غير متاحة للحجز حالياً. يرجى العودة إلى الدورة واختيار شعبة متاحة.'}
+              ? tr('تعذّر تحميل بيانات الحجز. يرجى إعادة المحاولة.', 'We couldn’t load the booking details. Please try again.')
+              : tr('الشعبة المختارة غير متاحة للحجز حالياً. يرجى العودة إلى الدورة واختيار شعبة متاحة.', 'This cohort isn’t open for booking right now. Please go back to the course and pick an available cohort.')}
           </p>
           <div className="co-state-actions">
-            <button type="button" className="co-pay" onClick={() => window.location.reload()}>إعادة المحاولة</button>
-            <button type="button" className="co-btn-ghost" onClick={() => navigate(backHref)}>العودة إلى الدورة</button>
+            <button type="button" className="co-pay" onClick={() => window.location.reload()}>{tr('إعادة المحاولة', 'Try again')}</button>
+            <button type="button" className="co-btn-ghost" onClick={() => navigate(backHref)}>{tr('العودة إلى الدورة', 'Back to the course')}</button>
           </div>
         </div>
       </div>
@@ -266,7 +282,7 @@ export default function CheckoutPage() {
       });
       const data = await resp.json();
       if (!resp.ok) {
-        setDiscountErr(data.error ?? 'الكود غير صالح');
+        setDiscountErr(data.error ?? tr('الكود غير صالح', 'This code isn’t valid'));
         setDiscountCode(''); setDiscountLabel('');
         setDiscountedTotalUSD(null); setDiscountedTotalJOD(null);
       } else {
@@ -277,7 +293,7 @@ export default function CheckoutPage() {
         setDiscountErr('');
       }
     } catch {
-      setDiscountErr('تعذّر التحقق من الكود، حاول مجدداً');
+      setDiscountErr(tr('تعذّر التحقق من الكود، حاول مجدداً', 'We couldn’t check this code. Please try again.'));
     }
     setDiscountChecking(false);
   }
@@ -290,16 +306,18 @@ export default function CheckoutPage() {
   // ── Submit ────────────────────────────────────────────────
   // One screen, two questions (name + WhatsApp number). Stripe's hosted page
   // collects the email and card, or Apple Pay / Google Pay do it in one tap.
+  const NAME_ERR = tr('اكتب اسمك', 'Please enter your name');
+
   async function handlePay() {
     // The cohort can disappear if the page state refreshes while the form is open.
     if (!cohort) {
-      setError('تعذر العثور على الشعبة المختارة. يرجى العودة واختيار شعبة أخرى.');
+      setError(tr('تعذر العثور على الشعبة المختارة. يرجى العودة واختيار شعبة أخرى.', 'We couldn’t find the selected cohort. Please go back and choose another one.'));
       return;
     }
     const selectedCohort = cohort;
     const name = fullName.trim().replace(/\s+/g, ' ');
-    if (name.length < 2) { setError('اكتب اسمك'); nameRef.current?.focus(); return; }
-    const phoneErr = validatePhone(dialCode, localPhone);
+    if (name.length < 2) { setError(NAME_ERR); nameRef.current?.focus(); return; }
+    const phoneErr = validatePhone(dialCode, localPhone, isEn);
     if (phoneErr) { setError(phoneErr); return; }
     const [firstName, ...rest] = name.split(' ');
     const dial = DIAL_COUNTRIES.find(c => c && c.code === dialCode) as DialCountry | undefined;
@@ -336,9 +354,9 @@ export default function CheckoutPage() {
       const data = await resp.json();
       if (!resp.ok) {
         if (data.error === 'CAP_REACHED') {
-          setError('للأسف نفدت مقاعد هذه الدفعة. جرّب دفعة أخرى.');
+          setError(tr('للأسف نفدت مقاعد هذه الدفعة. جرّب دفعة أخرى.', 'Sorry, this cohort is now full. Please try another cohort.'));
         } else {
-          setError(data.error ?? 'حدث خطأ، حاول مجدداً');
+          setError(data.error ?? tr('حدث خطأ، حاول مجدداً', 'Something went wrong. Please try again.'));
         }
         setLoading(false);
         return;
@@ -346,50 +364,56 @@ export default function CheckoutPage() {
       // Redirect to Stripe
       window.location.href = data.url;
     } catch {
-      setError('تعذّر الاتصال بالخادم، تحقّق من الإنترنت وأعد المحاولة');
+      setError(tr('تعذّر الاتصال بالخادم، تحقّق من الإنترنت وأعد المحاولة', 'We couldn’t reach the server. Check your internet connection and try again.'));
       setLoading(false);
     }
   }
 
   const isDeposit = showPlans && plan === 'deposit';
-  const dueTodayLabel = usd ? `$${nowUSD}` : `${nowJOD} د.أ`;
+  const JD = tr('د.أ', 'JOD');
+  const dueTodayLabel = usd ? `$${nowUSD}` : `${nowJOD} ${JD}`;
   const payAmount = <bdi dir="ltr">${nowUSD}</bdi>;
   const totalBefore = usd ? totalUSD : totalJOD;
   const totalAfter = vm ? (plan === 'full' ? vm.full : vmList) : usd ? effectiveTotalUSD : effectiveTotalJOD;
   const saved = (discountCode || vm) && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
   const fullPaySaved = vm && plan === 'full' ? vm.saving : 0;
-  const money = (n: number) => (usd ? `$${n}` : `${n} د.أ`);
+  // Display-only date: English formats the ISO date; start_ar (Arabic) is still what's sent to the server.
+  const startLabel = isEn && cohort.start
+    ? new Date(`${cohort.start}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    : cohort.start_ar;
+  const money = (n: number) => (usd ? `$${n}` : `${n} ${JD}`);
   // What's left after today's payment, split in two instalments.
   const laterTotal = isDeposit ? (usd ? totalAfter - nowUSD : inst2 + inst3) : 0;
   const plans = vm
-    ? { dep: { title: 'قسّط على 3 دفعات', price: `$${vm.deposit}`, sub: `اليوم، والباقي $${vm.remaining} على دفعتين` },
-        full: { title: 'ادفع كاملاً', price: `$${vm.full}`, sub: `بدلاً من $${totalUSD}` } }
+    ? { dep: { title: tr('قسّط على 3 دفعات', 'Split into 3 payments'), price: `$${vm.deposit}`, sub: tr(`اليوم، والباقي $${vm.remaining} على دفعتين`, `today, then $${vm.remaining} in two instalments`) },
+        full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `$${vm.full}`, sub: tr(`بدلاً من $${totalUSD}`, `instead of $${totalUSD}`) } }
     : liveDeposit
-      ? { dep: { title: 'احجز بعربون', price: `$${DEPOSIT_USD_LIVE}`, sub: `والباقي $${effectiveTotalUSD - DEPOSIT_USD_LIVE} على دفعتين` },
-          full: { title: 'ادفع كاملاً', price: `$${effectiveTotalUSD}`, sub: 'دفعة واحدة' } }
-      : { dep: { title: 'احجز بعربون', price: `${dep} د.أ`, sub: `والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً` },
-          full: { title: 'ادفع كاملاً', price: `${effectiveTotalJOD} د.أ`, sub: saved ? `بدلاً من ${totalJOD} د.أ` : 'دفعة واحدة' } };
-  const phoneInvalid = Boolean(error) && /رقم|الهاتف|رمز/.test(error);
-  const nameInvalid = error === 'اكتب اسمك';
+      ? { dep: { title: tr('احجز بعربون', 'Book with a deposit'), price: `$${DEPOSIT_USD_LIVE}`, sub: tr(`والباقي $${effectiveTotalUSD - DEPOSIT_USD_LIVE} على دفعتين`, `then $${effectiveTotalUSD - DEPOSIT_USD_LIVE} in two instalments`) },
+          full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `$${effectiveTotalUSD}`, sub: tr('دفعة واحدة', 'One payment') } }
+      : { dep: { title: tr('احجز بعربون', 'Book with a deposit'), price: `${dep} ${JD}`, sub: tr(`والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً`, `then ${effectiveTotalJOD - dep} JOD later`) },
+          full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `${effectiveTotalJOD} ${JD}`, sub: saved ? tr(`بدلاً من ${totalJOD} د.أ`, `instead of ${totalJOD} JOD`) : tr('دفعة واحدة', 'One payment') } };
+  // Highlight the phone field for phone/country-code errors (Arabic or English wording).
+  const phoneInvalid = Boolean(error) && /رقم|الهاتف|رمز|phone number|country code/i.test(error);
+  const nameInvalid = error === NAME_ERR;
 
   return (
     <main className="co">
       <div className="co-wrap">
         <div className="co-top">
           <button type="button" className="co-back" onClick={() => navigate(backHref)}>
-            <ChevronRight size={18} /> العودة للدورة
+            {isEn ? <ChevronLeft size={18} /> : <ChevronRight size={18} />} {tr('العودة للدورة', 'Back to course')}
           </button>
-          <span className="co-secure"><ShieldCheck size={15} /> دفع آمن ومشفّر</span>
+          <span className="co-secure"><ShieldCheck size={15} /> {tr('دفع آمن ومشفّر', 'Secure, encrypted payment')}</span>
         </div>
 
-        <ol className="co-steps" aria-label="خطوات الحجز">
-          <li data-state="done"><span><Check size={12} strokeWidth={3.5} /></span> اخترت الدفعة</li>
-          <li data-state="current"><span>2</span> بياناتك</li>
-          <li><span>3</span> الدفع الآمن</li>
+        <ol className="co-steps" aria-label={tr('خطوات الحجز', 'Booking steps')}>
+          <li data-state="done"><span><Check size={12} strokeWidth={3.5} /></span> {tr('اخترت الدفعة', 'Cohort chosen')}</li>
+          <li data-state="current"><span>2</span> {tr('بياناتك', 'Your details')}</li>
+          <li><span>3</span> {tr('الدفع الآمن', 'Secure payment')}</li>
         </ol>
         <header className="co-head">
-          <h1>إتمام الحجز</h1>
-          <p>دقيقة واحدة: اسمك ورقم واتساب، ثم تدفع بالبطاقة أو Apple Pay أو Google Pay.</p>
+          <h1>{tr('إتمام الحجز', 'Complete your booking')}</h1>
+          <p>{tr('دقيقة واحدة: اسمك ورقم واتساب، ثم تدفع بالبطاقة أو Apple Pay أو Google Pay.', 'One minute: your name and WhatsApp number, then pay by card, Apple Pay or Google Pay.')}</p>
         </header>
 
         <div className="co-grid">
@@ -401,29 +425,29 @@ export default function CheckoutPage() {
           >
             {showPlans && (
               <section className="co-section" aria-labelledby="co-plan-h">
-                <h2 id="co-plan-h"><span className="co-num">1</span> طريقة الدفع</h2>
+                <h2 id="co-plan-h"><span className="co-num">1</span> {tr('طريقة الدفع', 'How you’ll pay')}</h2>
                 <div className="co-plans" role="radiogroup" aria-labelledby="co-plan-h">
                   <PlanChoice
                     selected={plan === 'deposit'} onSelect={() => setPlan('deposit')}
-                    title={plans.dep.title} price={plans.dep.price} sub={plans.dep.sub} badge="الأكثر اختياراً"
+                    title={plans.dep.title} price={plans.dep.price} sub={plans.dep.sub} badge={tr('الأكثر اختياراً', 'Most popular')}
                   />
                   <PlanChoice
                     selected={plan === 'full'} onSelect={() => setPlan('full')}
-                    title={plans.full.title} price={plans.full.price} sub={plans.full.sub} badge={vm ? `وفّر $${vm.saving}` : undefined}
+                    title={plans.full.title} price={plans.full.price} sub={plans.full.sub} badge={vm ? tr(`وفّر $${vm.saving}`, `Save $${vm.saving}`) : undefined}
                   />
                 </div>
               </section>
             )}
 
             <section className="co-section" aria-labelledby="co-you-h">
-              <h2 id="co-you-h">{showPlans && <span className="co-num">2</span>} بياناتك</h2>
+              <h2 id="co-you-h">{showPlans && <span className="co-num">2</span>} {tr('بياناتك', 'Your details')}</h2>
               <div className="co-field">
-                <label className="co-label" htmlFor="co-name">الاسم الكامل</label>
+                <label className="co-label" htmlFor="co-name">{tr('الاسم الكامل', 'Full name')}</label>
                 <input
                   id="co-name" ref={nameRef} className="co-input" value={fullName}
                   autoComplete="name" enterKeyHint="next" aria-invalid={nameInvalid}
                   onChange={e => { setFullName(e.target.value); setError(''); }}
-                  placeholder="مثال: محمد الأحمد"
+                  placeholder={tr('مثال: محمد الأحمد', 'e.g. Sara Ahmad')}
                 />
               </div>
               <PhoneField
@@ -441,30 +465,30 @@ export default function CheckoutPage() {
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                     <CheckCircle2 size={18} color="#15803D" />
                     <div>
-                      <b>تم تطبيق الكود {discountCode}</b>
+                      <b>{tr('تم تطبيق الكود', 'Code applied:')} {discountCode}</b>
                       {discountLabel && <small>{discountLabel}</small>}
                     </div>
                   </div>
-                  <button type="button" className="co-icon-btn" onClick={removeDiscount} aria-label="إزالة كود الخصم"><X size={16} /></button>
+                  <button type="button" className="co-icon-btn" onClick={removeDiscount} aria-label={tr('إزالة كود الخصم', 'Remove discount code')}><X size={16} /></button>
                 </div>
               ) : showDiscount ? (
                 <div>
                   <div className="co-discount">
                     <input
                       ref={discountInputRef} className="co-input" value={discountInput} autoFocus
-                      aria-label="كود الخصم" placeholder="كود الخصم" aria-invalid={Boolean(discountErr)}
+                      aria-label={tr('كود الخصم', 'Discount code')} placeholder={tr('كود الخصم', 'Discount code')} aria-invalid={Boolean(discountErr)}
                       onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountErr(''); }}
                       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyDiscount(); } }}
                     />
                     <button type="button" className="co-btn-sec" onClick={applyDiscount} disabled={discountChecking || !discountInput.trim()}>
-                      {discountChecking ? <Loader2 size={16} className="co-spin" /> : 'تطبيق'}
+                      {discountChecking ? <Loader2 size={16} className="co-spin" /> : tr('تطبيق', 'Apply')}
                     </button>
                   </div>
                   {discountErr && <p className="co-err">{discountErr}</p>}
                 </div>
               ) : (
                 <button type="button" className="co-link" onClick={() => setShowDiscount(true)}>
-                  <Tag size={14} /> عندك كود خصم؟
+                  <Tag size={14} /> {tr('عندك كود خصم؟', 'Have a discount code?')}
                 </button>
               )}
             </div>
@@ -476,48 +500,51 @@ export default function CheckoutPage() {
             <div className="co-pay-area">
               <button type="submit" className="co-pay" disabled={loading}>
                 {loading
-                  ? <><Loader2 size={20} className="co-spin" /> جارٍ فتح صفحة الدفع…</>
-                  : <><Lock size={18} strokeWidth={2.6} /> {isDeposit ? <>احجز مقعدك وادفع {payAmount}</> : <>ادفع {payAmount} بأمان</>}</>}
+                  ? <><Loader2 size={20} className="co-spin" /> {tr('جارٍ فتح صفحة الدفع…', 'Opening the payment page…')}</>
+                  : <><Lock size={18} strokeWidth={2.6} /> {isDeposit
+                      ? tr(<>احجز مقعدك وادفع {payAmount}</>, <>Book your seat and pay {payAmount}</>)
+                      : tr(<>ادفع {payAmount} بأمان</>, <>Pay {payAmount} securely</>)}</>}
               </button>
-              <div className="co-methods" aria-label="طرق الدفع المتاحة">
+              <div className="co-methods" aria-label={tr('طرق الدفع المتاحة', 'Accepted payment methods')}>
                 <span className="co-method">Apple Pay</span>
                 <span className="co-method">Google Pay</span>
                 <span className="co-method">Visa · Mastercard</span>
               </div>
               <p className="co-fine">
-                تنتقل لصفحة الدفع الآمنة من <strong>Stripe</strong>، وفيها تكتب بريدك لاستلام الإيصال.
-                {showFxNotice && <><br />يُحصَّل المبلغ بالدولار ({payAmount}) وقد يضيف بنكك 2–3% عمولة تحويل.</>}
+                {tr(<>تنتقل لصفحة الدفع الآمنة من <strong>Stripe</strong>، وفيها تكتب بريدك لاستلام الإيصال.</>,
+                    <>You’ll move to <strong>Stripe</strong>’s secure payment page, where you enter your email for the receipt.</>)}
+                {showFxNotice && <><br />{tr(<>يُحصَّل المبلغ بالدولار ({payAmount}) وقد يضيف بنكك 2–3% عمولة تحويل.</>, <>You’re charged in US dollars ({payAmount}); your bank may add a 2–3% conversion fee.</>)}</>}
               </p>
             </div>
           </form>
 
           {/* ── Order summary ───────────────────────────── */}
-          <aside className="co-summary" aria-label="ملخّص الطلب">
+          <aside className="co-summary" aria-label={tr('ملخّص الطلب', 'Order summary')}>
             <div className="co-sum">
-              <span className="co-chip">{isLive ? <Video size={13} /> : <MapPin size={13} />} {isLive ? 'أونلاين — مباشر تفاعلي' : 'حضوري في استوديو كاسيت'}</span>
+              <span className="co-chip">{isLive ? <Video size={13} /> : <MapPin size={13} />} {isLive ? tr('أونلاين — مباشر تفاعلي', 'Live online · interactive') : tr('حضوري في استوديو كاسيت', 'In-person at Kaseet Studio')}</span>
               <h2>{courseName}</h2>
               <ul className="co-meta">
-                <li><CalendarDays size={16} /> تبدأ {cohort.start_ar} · {cohort.days}</li>
+                <li><CalendarDays size={16} /> {tr('تبدأ', 'Starts')} {startLabel} · {cohort.days}</li>
                 {cohort.time_ar && <li><Clock size={16} /> {cohort.time_ar}</li>}
                 <li><UserRound size={16} /> {cohort.trainer}</li>
                 {cohort.platform && <li>{isLive ? <Video size={16} /> : <MapPin size={16} />} {cohort.platform}</li>}
               </ul>
               {cohort.remaining <= 5 && (
-                <span className="co-seats">{cohort.remaining === 1 ? 'بقي مقعد واحد' : `بقي ${cohort.remaining} مقاعد`}</span>
+                <span className="co-seats">{cohort.remaining === 1 ? tr('بقي مقعد واحد', 'Only 1 seat left') : tr(`بقي ${cohort.remaining} مقاعد`, `Only ${cohort.remaining} seats left`)}</span>
               )}
 
               <div className="co-lines" data-plain={!saved && !isDeposit ? "" : undefined}>
-                <div className="co-line"><span>{isMasterclass ? 'سعر الماستركلاس' : 'سعر الدورة'}</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
+                <div className="co-line"><span>{isMasterclass ? tr('سعر الماستركلاس', 'Masterclass price') : tr('سعر الدورة', 'Course price')}</span>{saved ? <s>{money(totalBefore)}</s> : <span>{money(totalBefore)}</span>}</div>
                 {vm ? (
                   <>
-                    {codeSavedUSD > 0 && <div className="co-line co-line--save"><span>خصم {discountCode}</span><span>−{money(codeSavedUSD)}</span></div>}
-                    {fullPaySaved > 0 && <div className="co-line co-line--save"><span>خصم الدفع الكامل</span><span>−{money(fullPaySaved)}</span></div>}
+                    {codeSavedUSD > 0 && <div className="co-line co-line--save"><span>{tr('خصم', 'Discount')} {discountCode}</span><span>−{money(codeSavedUSD)}</span></div>}
+                    {fullPaySaved > 0 && <div className="co-line co-line--save"><span>{tr('خصم الدفع الكامل', 'Pay-in-full discount')}</span><span>−{money(fullPaySaved)}</span></div>}
                   </>
-                ) : saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `خصم ${discountCode}` : 'خصم الدفع الكامل'}</span><span>−{money(saved)}</span></div>}
-                {isDeposit && <div className="co-line"><span>يُدفع لاحقاً على دفعتين</span><span>{money(laterTotal)}</span></div>}
+                ) : saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `${tr('خصم', 'Discount')} ${discountCode}` : tr('خصم الدفع الكامل', 'Pay-in-full discount')}</span><span>−{money(saved)}</span></div>}
+                {isDeposit && <div className="co-line"><span>{tr('يُدفع لاحقاً على دفعتين', 'Paid later in two instalments')}</span><span>{money(laterTotal)}</span></div>}
               </div>
               <div className="co-total">
-                <span>{isDeposit ? (vm ? 'الدفعة الأولى اليوم' : 'عربون الحجز اليوم') : 'المستحق اليوم'}</span>
+                <span>{isDeposit ? (vm ? tr('الدفعة الأولى اليوم', 'First payment today') : tr('عربون الحجز اليوم', 'Deposit due today')) : tr('المستحق اليوم', 'Due today')}</span>
                 <div>
                   <b>{dueTodayLabel}</b>
                   {!usd && <small>≈ {payAmount}</small>}
@@ -526,11 +553,10 @@ export default function CheckoutPage() {
               </div>
 
               <ul className="co-perks">
-                <li><CheckCircle2 size={15} /> مقعدك يُحجز فور إتمام الدفع</li>
-                <li><CheckCircle2 size={15} /> إيصال الدفع يصلك على بريدك الإلكتروني</li>
-                {isDeposit && <li><CheckCircle2 size={15} /> باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة، بلا فوائد</li>}
-                <li><CheckCircle2 size={15} /> جرّب الجلسة الأولى: إن لم تناسبك، نعيد لك المبلغ كاملاً خلال 24 ساعة من انتهائها</li>
-                <li><CheckCircle2 size={15} /> نرسل لك تأكيد الحجز وتفاصيل الدفعة على واتساب</li>
+                <li><CheckCircle2 size={15} /> {tr('مقعدك يُحجز فور إتمام الدفع', 'Your seat is reserved as soon as you pay')}</li>
+                <li><CheckCircle2 size={15} /> {tr('إيصال الدفع يصلك على بريدك الإلكتروني', 'Your payment receipt arrives by email')}</li>
+                {isDeposit && <li><CheckCircle2 size={15} /> {tr('باقي المبلغ يُرتَّب مع مستشارتك أثناء الدورة، بلا فوائد', 'The balance is arranged with your advisor during the course, interest-free')}</li>}
+                <li><CheckCircle2 size={15} /> {tr('نرسل لك تأكيد الحجز وتفاصيل الدفعة على واتساب', 'We send your booking confirmation and cohort details on WhatsApp')}</li>
               </ul>
             </div>
           </aside>
@@ -566,14 +592,15 @@ function PhoneField({ dialCode, localPhone, invalid, onDialChange, onLocalChange
   onDialChange: (code: string) => void;
   onLocalChange: (local: string) => void;
 }) {
+  const { tr } = useLang();
   const selected = DIAL_COUNTRIES.find(c => c && c.code === dialCode) as DialCountry | undefined;
   const example = selected?.code === '962' ? '791234567' : selected?.min === 8 ? '50123456' : '501234567';
   return (
     <div className="co-field">
-      <label className="co-label" htmlFor="co-phone">رقم واتساب</label>
+      <label className="co-label" htmlFor="co-phone">{tr('رقم واتساب', 'WhatsApp number')}</label>
       <div className="co-phone" data-invalid={invalid ? 'true' : undefined}>
         <div className="co-phone-dial">
-          <select value={dialCode} onChange={e => onDialChange(e.target.value)} aria-label="رمز الدولة">
+          <select value={dialCode} onChange={e => onDialChange(e.target.value)} aria-label={tr('رمز الدولة', 'Country code')}>
             {DIAL_COUNTRIES.map((c, i) =>
               c === null
                 ? <option key={`sep-${i}`} disabled>──────────</option>
@@ -589,7 +616,7 @@ function PhoneField({ dialCode, localPhone, invalid, onDialChange, onLocalChange
           placeholder={example}
         />
       </div>
-      <p className="co-hint">بدون الصفر الأوّل. نتواصل معك على هذا الرقم بخصوص الدورة.</p>
+      <p className="co-hint">{tr('بدون الصفر الأوّل. نتواصل معك على هذا الرقم بخصوص الدورة.', 'Without the leading zero. We’ll contact you on this number about the course.')}</p>
     </div>
   );
 }

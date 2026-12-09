@@ -5,6 +5,7 @@ import App from './App';
 import { reloadForNewVersion } from './components/RouteLoadState';
 
 import './index.css';
+import './theme.css';
 
 performance.mark('kaseet:js-ready');
 // Vite fires this when a page's files from an older deploy are gone: load the new version.
@@ -14,6 +15,7 @@ window.addEventListener('vite:preloadError', (event) => {
 function Boot() {
   useEffect(() => {
     document.documentElement.setAttribute('data-app-mounted', '');
+    requestAnimationFrame(() => document.documentElement.setAttribute('data-theme-ready', ''));
     performance.mark('kaseet:mounted');
     if (performance.getEntriesByName('kaseet:html').length)
       performance.measure('kaseet:html-to-mount', 'kaseet:html', 'kaseet:mounted');

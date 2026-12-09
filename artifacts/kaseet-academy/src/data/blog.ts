@@ -12,6 +12,23 @@ const RAW_FILES = import.meta.glob('/content/blog/*.md', {
   eager: true,
 }) as Record<string, string>;
 
+/* English versions live in /content/blog/en/<same-file>.md (same slug) */
+const RAW_FILES_EN = import.meta.glob('/content/blog/en/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/** Text fields of a post in one language. */
+export interface BlogPostText {
+  title:       string;
+  description: string;
+  category:    string;   // display label
+  tags:        string[];
+  author:      string;
+  body:        string;   // HTML
+}
+
 export interface BlogPost {
   slug:           string;
   title:          string;
@@ -24,6 +41,31 @@ export interface BlogPost {
   featured?:      boolean;
   cover?:         string;
   body:           string;   // HTML جاهز للعرض
+  /** English overlay (undefined if no translation file exists). */
+  en?:            BlogPostText;
+}
+
+/** Arabic category key → English label (category stays the Arabic key for filters/CSS). */
+export const BLOG_CATEGORY_EN: Record<string, string> = {
+  'الكلّ':    'All',
+  'البداية':  'Getting started',
+  'المهارة':  'Skill',
+  'التقنية':  'Tech',
+  'السوق':    'Market',
+  'قصص':      'Stories',
+};
+
+/** The post text in the requested language (falls back to Arabic). */
+export function localizePost(post: BlogPost, isEn: boolean): BlogPostText {
+  if (isEn && post.en) return post.en;
+  return {
+    title:       post.title,
+    description: post.description,
+    category:    isEn ? (BLOG_CATEGORY_EN[post.category] ?? post.category) : post.category,
+    tags:        post.tags,
+    author:      isEn && post.author === 'كاسيت أكاديمي' ? 'Kaseet Academy' : post.author,
+    body:        post.body,
+  };
 }
 
 /* ── محلّل frontmatter بسيط ────────────────────────────── */
@@ -79,8 +121,27 @@ function parseFile(raw: string): BlogPost {
   };
 }
 
+const EN_BY_SLUG = new Map<string, BlogPost>(
+  Object.values(RAW_FILES_EN).map(parseFile).map(p => [p.slug, p] as const),
+);
+
 export const BLOG_POSTS: BlogPost[] = Object.values(RAW_FILES)
   .map(parseFile)
+  .map((post): BlogPost => {
+    const en = EN_BY_SLUG.get(post.slug);
+    if (!en) return post;
+    return {
+      ...post,
+      en: {
+        title:       en.title,
+        description: en.description,
+        category:    BLOG_CATEGORY_EN[post.category] ?? en.category,
+        tags:        en.tags,
+        author:      en.author,
+        body:        en.body,
+      },
+    };
+  })
   .sort((a, b) => {
     if (a.featured && !b.featured) return -1;
     if (!a.featured && b.featured) return 1;

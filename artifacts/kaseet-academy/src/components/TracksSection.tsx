@@ -1,8 +1,10 @@
 // ── Academic Tracks Section — Masterclass terminology ────────
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
 import SectionHeader, { Gold } from './SectionHeader';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 import HomeImage from './HomeImage';
 import mediaTrackImg     from '@assets/optimized/auto/media-track_1785431174381.webp';
@@ -69,24 +71,51 @@ const TRACKS: Track[] = [
   },
 ];
 
-function TrackCard({ track }: { track: Track }) {
+/* English copy, keyed by id (images and routes are shared) */
+const TRACKS_EN: Record<number, Pick<Track, 'title' | 'desc' | 'hours' | 'inPersonOld' | 'inPersonNew' | 'inPersonSessions'>> = {
+  1: {
+    title: 'Voice-over & Voice Performance Masterclass',
+    desc:  'A complete journey to develop your vocal tone and breathing, and to train your voice performance for commercials, documentaries and podcasts.',
+    hours: '44 hours · 12 stages · 13 deliverables',
+    inPersonOld: '260 JOD', inPersonNew: '218 JOD', inPersonSessions: '16 hours · 8 sessions',
+  },
+  2: {
+    title: 'Media Masterclass',
+    desc:  'A comprehensive programme in TV and radio presenting, show preparation and a confident, professional presence on camera.',
+    hours: '40 hours · 10 stages · 8 projects',
+    inPersonOld: '260 JOD', inPersonNew: '218 JOD', inPersonSessions: '16 hours · 8 sessions',
+  },
+  3: {
+    title: 'Public Speaking & Leadership Communication Masterclass',
+    desc:  'A hands-on programme to build charisma and vocal leadership, master body language, move your audience and overcome stage fright.',
+    hours: '42 hours · 12 stages · 13 deliverables',
+    inPersonOld: '260 JOD', inPersonNew: '218 JOD', inPersonSessions: '16 hours · 8 sessions',
+  },
+};
+
+function TrackCard({ track: trackAr }: { track: Track }) {
   const [hov, setHov] = useState(false);
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const track: Track = isEn ? { ...trackAr, ...TRACKS_EN[trackAr.id] } : trackAr;
+  const Fwd = isEn ? ArrowRight : ArrowLeft;
 
   const cardStyle: React.CSSProperties = {
     borderRadius:         22,
     overflow:             'hidden',
-    background:           hov ? 'rgba(255,255,255,0.055)' : 'rgba(255,255,255,0.035)',
+    background:           hov ? 'rgb(var(--k-w) / 0.055)' : 'rgb(var(--k-w) / 0.035)',
     backdropFilter:       'blur(16px)',
     WebkitBackdropFilter: 'blur(16px)',
     // Keep the border transparent in both states. Changing border color on
     // hover caused a bright flickering outline while the pointer crossed cards.
     border:     '1px solid transparent',
-    boxShadow:  hov ? '0 20px 45px rgba(0,0,0,0.40)' : '0 10px 30px rgba(0,0,0,0.25)',
+    boxShadow:  isLight
+      ? (hov ? '0 20px 45px rgb(var(--k-shadow) / 0.16)' : '0 10px 30px rgb(var(--k-shadow) / 0.08)')
+      : (hov ? '0 20px 45px rgba(0,0,0,0.40)' : '0 10px 30px rgba(0,0,0,0.25)'),
     transform:  hov ? 'translateY(-6px)' : 'translateY(0)',
     transition: 'transform 0.28s ease, background 0.28s ease, box-shadow 0.28s ease',
     display:    'flex',
     flexDirection: 'column',
-    direction:  'rtl',
     height:     '100%',
     textDecoration: 'none',
     color: 'inherit',
@@ -110,7 +139,9 @@ function TrackCard({ track }: { track: Track }) {
         />
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0, height: 60,
-          background: 'linear-gradient(to bottom, transparent, rgba(18,28,46,0.88))',
+          background: isLight
+            ? 'linear-gradient(to bottom, transparent, rgba(27,43,75,0.35))'
+            : 'linear-gradient(to bottom, transparent, rgba(18,28,46,0.88))',
           pointerEvents: 'none',
         }} />
         {hov && (
@@ -126,13 +157,13 @@ function TrackCard({ track }: { track: Track }) {
       <div style={{
         padding: 'clamp(18px,2.2vw,26px)',
         display: 'flex', flexDirection: 'column', gap: 12,
-        textAlign: 'right', flex: 1,
+        textAlign: 'start', flex: 1,
       }}>
         {/* Title */}
         <h3 style={{
-          fontFamily: 'Tajawal, sans-serif', fontWeight: 600,
+          fontFamily: 'var(--font-ar)', fontWeight: 600,
           fontSize: 20,
-          color: hov ? '#FFFFFF' : 'rgba(252,251,251,0.96)',
+          color: hov ? 'var(--k-strong)' : 'rgb(var(--k-fg) / 0.96)',
           lineHeight: 1.3, margin: 0,
           letterSpacing: '0.01em',
           transition: 'color 0.25s',
@@ -150,8 +181,7 @@ function TrackCard({ track }: { track: Track }) {
         }}>
           <span style={{
             fontFamily: 'Poppins, sans-serif', fontSize: 11, fontWeight: 600,
-            color: 'rgba(255,193,7,0.85)', letterSpacing: '0.02em',
-            direction: 'rtl',
+            color: 'var(--k-gold-text)', opacity: 0.85, letterSpacing: '0.02em',
           }}>
             {track.hours}
           </span>
@@ -168,11 +198,11 @@ function TrackCard({ track }: { track: Track }) {
 
         {/* Description */}
         <p style={{
-          fontFamily: 'Tajawal, sans-serif', fontWeight: 400,
+          fontFamily: 'var(--font-ar)', fontWeight: 400,
           fontSize: 15,
-          color: 'rgba(252,251,251,0.58)',
+          color: 'rgb(var(--k-fg) / 0.58)',
           lineHeight: 1.9, margin: 0,
-          flexGrow: 1, textAlign: 'right',
+          flexGrow: 1, textAlign: 'start',
           display: '-webkit-box' as const,
           WebkitLineClamp: 4,
           WebkitBoxOrient: 'vertical' as const,
@@ -188,16 +218,20 @@ function TrackCard({ track }: { track: Track }) {
           borderTop: '1px solid rgba(255,193,7,0.12)', marginTop: 'auto',
         }}>
           <span style={{
-            fontFamily: 'Tajawal, sans-serif', fontWeight: 600, fontSize: 14,
-            color: hov ? '#FFC107' : 'rgba(252,251,251,0.42)',
+            fontFamily: 'var(--font-ar)', fontWeight: 600, fontSize: 14,
+            color: hov ? 'var(--k-gold-text)' : 'rgb(var(--k-fg) / 0.42)',
             transition: 'color 0.25s', cursor: 'pointer',
           }}>
-            اكتشف الماستركلاس
+            {tr('اكتشف الماستركلاس', 'Explore the Masterclass')}
           </span>
-          <ArrowLeft
+          <Fwd
             size={14}
-            color={hov ? '#FFC107' : 'rgba(252,251,251,0.30)'}
-            style={{ transition: 'color 0.25s, transform 0.25s', transform: hov ? 'translateX(-3px)' : 'translateX(0)' }}
+            color="currentColor"
+            style={{
+              color: hov ? 'var(--k-gold-text)' : 'rgb(var(--k-fg) / 0.30)',
+              transition: 'color 0.25s, transform 0.25s',
+              transform: hov ? `translateX(${isEn ? 3 : -3}px)` : 'translateX(0)',
+            }}
           />
         </div>
       </div>
@@ -229,6 +263,7 @@ function TrackCard({ track }: { track: Track }) {
 }
 
 export default function TracksSection() {
+  const { tr } = useLang();
   return (
     <section id="masterclasses" className="sec sec--tracks section-block relative overflow-hidden">
       {/* ── Windscreen foam geometry (left) ── */}
@@ -262,9 +297,9 @@ export default function TracksSection() {
 
         {/* Section header */}
         <SectionHeader
-          badge="ماستركلاسات كاسيت"
-          heading={<>حين تريد أن <Gold>تتجاوز الأساسيات</Gold></>}
-          description="مسارات من 40 ساعة وأكثر، تنتهي بمشاريع حقيقية في ملفك."
+          badge={tr('ماستركلاسات كاسيت', 'Kaseet Masterclasses')}
+          heading={tr(<>حين تريد أن <Gold>تتجاوز الأساسيات</Gold></>, <>When you want to <Gold>go beyond the basics</Gold></>)}
+          description={tr('مسارات من 40 ساعة وأكثر، تنتهي بمشاريع حقيقية في ملفك.', 'Tracks of 40+ hours that end with real projects in your portfolio.')}
           style={{ marginBottom: 48 }}
         />
 

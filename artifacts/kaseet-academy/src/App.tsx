@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Switch, Router as WouterRouter, Redirect, useLocation } from 'wouter';
+import { LanguageProvider } from '@/i18n/LanguageContext';
+import { ThemeProvider } from '@/theme/ThemeContext';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import ScrollToTop from '@/components/ScrollToTop';
 import Navbar from '@/components/Navbar';
@@ -9,7 +11,7 @@ import Home from '@/pages/Home';
 
 // Everything else is route-split: each page ships as its own chunk instead
 // of bloating the initial bundle every visitor downloads on the homepage.
-const AuthRoute                = lazy(() => import('@/components/AuthRoute'));
+const StudentPage              = lazy(() => import('@/pages/StudentPage'));
 const CourseVoiceoverPage      = lazy(() => import('@/pages/CourseVoiceoverPage'));
 
 const CourseVoiceoverLivePage  = lazy(() => import('@/pages/CourseVoiceoverLivePage'));
@@ -46,9 +48,10 @@ function Router() {
       <RouteLoadErrorBoundary resetKey={location}>
       <Suspense fallback={<RouteLoadingState />}>
       <Switch>
-        {/* Clerk needs these exact optional wildcard routes for OAuth callbacks. */}
-        <Route path="/sign-in/*?" component={() => <AuthRoute mode="sign-in" basePath={basePath} />} />
-        <Route path="/sign-up/*?" component={() => <AuthRoute mode="sign-up" basePath={basePath} />} />
+        {/* Student page: email-code sign-in + my courses. Old sign-in links land here too. */}
+        <Route path="/student" component={StudentPage} />
+        <Route path="/sign-in/*?" component={() => <Redirect to="/student" />} />
+        <Route path="/sign-up/*?" component={() => <Redirect to="/student" />} />
         <Route path="/" component={Home} />
 
         {/* Course detail pages */}
@@ -124,10 +127,14 @@ function ChromeAwareNavbar() {
 function App() {
   return (
     <WouterRouter base={basePath}>
+      <LanguageProvider>
+      <ThemeProvider>
       <CurrencyProvider>
         <ChromeAwareNavbar />
         <Router />
       </CurrencyProvider>
+      </ThemeProvider>
+      </LanguageProvider>
     </WouterRouter>
   );
 }

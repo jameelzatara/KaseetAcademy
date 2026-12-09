@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { homeImages } from '@/data/home-images';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 import StatsBar from './StatsBar';
 import Waveform from './Waveform';
 import heroBgDesktop from '@assets/optimized/hero-bg-1600.webp';
@@ -12,11 +14,22 @@ const rotatingWords = [
   'صوتٍ جمهوره',
   'جملةٍ لحظتها',
 ];
+// English twin: "Every …" + rotating phrase
+const rotatingWordsEn = [
+  'voice has a story',
+  'tone leaves a mark',
+  'word has a message',
+  'voice has an audience',
+  'line has its moment',
+];
 
 const heroImage = homeImages[heroBgDesktop];
 
 export default function HeroSection() {
   const [activeWordIndex, setActiveWordIndex] = useState(0);
+  const { tr, isEn } = useLang();
+  const { isLight } = useTheme();
+  const words = isEn ? rotatingWordsEn : rotatingWords;
 
   useEffect(() => {
     // Keep the mobile hero static; desktop rotates only while visible.
@@ -67,10 +80,10 @@ export default function HeroSection() {
           }}
         />
       </div>
-      {/* Dark overlay — uniform slate-navy, full height, no blur */}
+      {/* Overlay — slate-navy in dark mode; a warm-white wash in light mode so navy text reads */}
       <div
         className="absolute inset-0 z-0"
-        style={{ background: 'rgba(18,26,50,0.62)' }}
+        style={{ background: isLight ? 'rgba(251,248,241,0.86)' : 'rgba(18,26,50,0.62)' }}
       />
 
       {/* ── Cassette reel geometry (top-right, decorative) ── */}
@@ -104,16 +117,16 @@ export default function HeroSection() {
             content, so it should paint the moment the app renders. */}
         <h1
           className="text-[clamp(30px,6vw,62px)] font-black leading-[1.2]"
-          style={{ textShadow: '0 2px 18px rgba(0,0,0,.55)' }}
+          style={{ textShadow: isLight ? 'none' : '0 2px 18px rgba(0,0,0,.55)' }}
         >
-          <span className="text-[rgba(252,251,251,0.92)] block">
-            اخفض صوت العالم<span style={{ color: '#FFC107' }}>...</span>
+          <span className="text-[rgb(var(--k-fg)/0.92)] block">
+            {tr('اخفض صوت العالم', 'Turn the world down')}<span style={{ color: 'var(--k-gold-text)' }}>...</span>
           </span>
           <span
             className="block mt-1"
-            style={{ color: '#FFC107', textShadow: '0 0 24px rgba(255,193,7,.28)' }}
+            style={{ color: 'var(--k-gold-text)', textShadow: isLight ? 'none' : '0 0 24px rgba(255,193,7,.28)' }}
           >
-            وارفع صوت الكاسيت
+            {tr('وارفع صوت الكاسيت', 'and turn the Kaseet up')}
           </span>
         </h1>
 
@@ -125,40 +138,40 @@ export default function HeroSection() {
           <span
             className="font-normal"
             style={{
-              fontFamily: 'Tajawal, sans-serif',
+              fontFamily: 'var(--font-ar)',
               fontSize: 'clamp(16px,1.6vw,20px)',
-              color: 'rgba(252,251,251,0.85)',
+              color: 'rgb(var(--k-fg) / 0.85)',
               letterSpacing: '0.01em',
             }}
           >
-            لكل
+            {tr('لكل', 'Every')}
           </span>
           <div
             className="relative overflow-hidden text-center"
-            style={{ height: 'clamp(44px,6vw,68px)', width: 'clamp(200px,30vw,340px)' }}
+            style={{ height: 'clamp(44px,6vw,68px)', width: isEn ? 'min(92vw, clamp(300px,46vw,560px))' : 'clamp(200px,30vw,340px)' }}
           >
             <span
               key={activeWordIndex}
               className="ka-hero-word absolute inset-0 flex items-center justify-center font-black"
               style={{
-                fontFamily: 'Tajawal, sans-serif',
-                fontSize: 'clamp(28px,4.5vw,52px)',
-                color: '#FFC107',
-                textShadow: '0 4px 30px rgba(255,193,7,0.35)',
+                fontFamily: 'var(--font-ar)',
+                fontSize: isEn ? 'clamp(22px,3.4vw,40px)' : 'clamp(28px,4.5vw,52px)',
+                color: 'var(--k-gold-text)',
+                textShadow: isLight ? 'none' : '0 4px 30px rgba(255,193,7,0.35)',
                 whiteSpace: 'nowrap',
               }}
             >
-              {rotatingWords[activeWordIndex]}
+              {words[activeWordIndex % words.length]}
             </span>
           </div>
         </div>
 
         {/* Subtext */}
         <p
-          className="ka-hero-enter ka-hero-enter--subtext text-[rgba(252,251,251,0.80)] font-medium text-lg md:text-xl max-w-[640px] leading-relaxed"
+          className="ka-hero-enter ka-hero-enter--subtext text-[rgb(var(--k-fg)/0.80)] font-medium text-lg md:text-xl max-w-[640px] leading-relaxed"
           style={{ marginTop: 'clamp(16px,3vh,28px)' }}
         >
-          نُدرّبك على التعليق الصوتي والتقديم والبودكاست، حتى يصير صوتك مهنتك.
+          {tr('نُدرّبك على التعليق الصوتي والتقديم والبودكاست، حتى يصير صوتك مهنتك.', 'We train you in voice-over, presenting and podcasting, until your voice becomes your career.')}
         </p>
 
         {/* ── Primary CTA ── */}
@@ -170,7 +183,7 @@ export default function HeroSection() {
             onClick={scrollToCourses}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
-              fontFamily: 'Tajawal, sans-serif', fontWeight: 800,
+              fontFamily: 'var(--font-ar)', fontWeight: 800,
               fontSize: 'clamp(14px,1.4vw,16px)',
               background: '#FFC107',
               border: '1px solid #FFC107',
@@ -188,7 +201,9 @@ export default function HeroSection() {
               boxShadow: '0 6px 24px rgba(255,193,7,0.40)', transform: 'none',
             })}
           >
-            اختر دورتك <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />
+            {tr('اختر دورتك', 'Choose your course')} {isEn
+              ? <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
+              : <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />}
           </button>
         </div>
 
@@ -215,8 +230,8 @@ export default function HeroSection() {
               );
             })}
           </div>
-          <span className="text-[10px] tracking-[3px] text-[rgba(252,251,251,0.42)] uppercase font-semibold block">
-            استكشف
+          <span className="text-[10px] tracking-[3px] text-[rgb(var(--k-fg)/0.42)] uppercase font-semibold block">
+            {tr('استكشف', 'Explore')}
           </span>
         </button>
       </div>

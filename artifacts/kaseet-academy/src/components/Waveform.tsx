@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTheme } from '@/theme/ThemeContext';
 
 // Seeded random number generator to avoid layout shifts on re-renders
 function mulberry32(a: number) {
@@ -11,6 +12,7 @@ function mulberry32(a: number) {
 }
 
 export default function Waveform() {
+  const { isLight } = useTheme();
   const barsCount = 50;
 
   const { backLayer, frontLayer } = useMemo(() => {
@@ -58,7 +60,9 @@ export default function Waveform() {
 
       {/* Heavy dark gradient at very bottom — blends into next section */}
       <div className="absolute bottom-0 left-0 right-0 h-[64px] pointer-events-none"
-        style={{ background: 'linear-gradient(to top, rgba(8,12,24,0.92) 0%, rgba(8,12,24,0.55) 50%, transparent 100%)' }}
+        style={{ background: isLight
+          ? 'linear-gradient(to top, rgba(246,242,233,0.92) 0%, rgba(246,242,233,0.55) 50%, transparent 100%)'
+          : 'linear-gradient(to top, rgba(8,12,24,0.92) 0%, rgba(8,12,24,0.55) 50%, transparent 100%)' }}
       />
     </div>
   );

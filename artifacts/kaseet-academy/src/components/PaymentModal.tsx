@@ -11,105 +11,113 @@ import {
 } from 'lucide-react';
 import {
   type CurrencyCode,
-  CURRENCY_LIST, CURRENCY_NAMES, CURRENCY_SYMBOLS, CURRENCY_RATES,
+  CURRENCY_LIST, CURRENCY_NAMES, CURRENCY_NAMES_EN, CURRENCY_SYMBOLS, CURRENCY_SYMBOLS_EN, CURRENCY_RATES,
   convertPrice, formatPrice,
 } from '../data/currency';
 import { useExchangeRates } from '../hooks/useExchangeRates';
 import { useCurrency } from '../context/CurrencyContext';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 /* ── design tokens ─────────────────────────────────── */
-const GLD   = '#FFC107';
-const BG    = '#0D1117';
-const CARD  = '#131B27';
-const CARD2 = '#1A2535';
-const CBR   = 'rgba(255,255,255,0.08)';
+// Modal-local CSS vars (--pm-*) are defined in the <style> block at the bottom:
+// dark values are the original literals, light values are set under html[data-theme='light'].
+const GLD   = '#FFC107';           // fills, borders, lucide icon props
+const GLDT  = 'var(--pm-gold-t)';  // gold used as text
+const BG    = 'var(--pm-bg)';
+const CARD  = 'var(--pm-card)';
+const CARD2 = 'var(--pm-card2)';
+const CBR   = 'rgb(var(--k-w) / 0.08)';
 const GL    = 'rgba(255,193,7,0.28)';
 const GS    = 'rgba(255,193,7,0.08)';
-const CYN   = '#67e8f9';
+const CYN   = 'var(--pm-cyn)';
 const CL    = 'rgba(103,232,249,0.22)';
 const CS    = 'rgba(103,232,249,0.07)';
-const F     = "'Tajawal', sans-serif";
-const FP    = "'Plus Jakarta Sans', 'Tajawal', sans-serif";
-const MUT   = '#8A97AE';
-const OFF   = '#f8fafc';
-const LT    = '#CBD5E1';
-const ERR   = '#f87171';
-const GRN   = '#4ade80';
+const F     = 'var(--font-ar)';
+const FP    = "'Plus Jakarta Sans', var(--font-ar)";
+const MUT   = 'var(--k-mut)';
+const OFF   = 'var(--pm-off)';
+const LT    = 'var(--pm-lt)';
+const ERR   = 'var(--pm-err)';
+const GRN   = 'var(--pm-grn)';
+/** Lucide `color` props can't take CSS vars — paint via currentColor instead. */
+const ic = (c: string, style?: CSSProperties) => ({ color: 'currentColor', style: { color: c, ...style } });
 const DEPOSIT_JOD = 50;
 const DEPOSIT_USD = 70; // first live-mode instalment — must match checkout.ts DEPOSIT_USD_LIVE
 
 /* ── country/dial-code list ─────────────────────────── */
-interface Country { code: string; dial: string; name: string; }
+/** `name` (Arabic) is the value sent to the server; `en` is display only. */
+interface Country { code: string; dial: string; name: string; en: string; }
 const COUNTRIES: Country[] = [
-  { code:'JO', dial:'+962', name:'الأردن' },
-  { code:'PS', dial:'+970', name:'فلسطين' },
-  { code:'SA', dial:'+966', name:'السعودية' },
-  { code:'AE', dial:'+971', name:'الإمارات' },
-  { code:'KW', dial:'+965', name:'الكويت' },
-  { code:'QA', dial:'+974', name:'قطر' },
-  { code:'BH', dial:'+973', name:'البحرين' },
-  { code:'OM', dial:'+968', name:'عُمان' },
-  { code:'EG', dial:'+20',  name:'مصر' },
-  { code:'SY', dial:'+963', name:'سوريا' },
-  { code:'LB', dial:'+961', name:'لبنان' },
-  { code:'IQ', dial:'+964', name:'العراق' },
-  { code:'YE', dial:'+967', name:'اليمن' },
-  { code:'LY', dial:'+218', name:'ليبيا' },
-  { code:'TN', dial:'+216', name:'تونس' },
-  { code:'DZ', dial:'+213', name:'الجزائر' },
-  { code:'MA', dial:'+212', name:'المغرب' },
-  { code:'SD', dial:'+249', name:'السودان' },
-  { code:'SO', dial:'+252', name:'الصومال' },
-  { code:'MR', dial:'+222', name:'موريتانيا' },
-  { code:'DJ', dial:'+253', name:'جيبوتي' },
-  { code:'TR', dial:'+90',  name:'تركيا' },
-  { code:'DE', dial:'+49',  name:'ألمانيا' },
-  { code:'GB', dial:'+44',  name:'المملكة المتحدة' },
-  { code:'US', dial:'+1',   name:'الولايات المتحدة' },
-  { code:'CA', dial:'+1',   name:'كندا' },
-  { code:'AU', dial:'+61',  name:'أستراليا' },
-  { code:'FR', dial:'+33',  name:'فرنسا' },
-  { code:'SE', dial:'+46',  name:'السويد' },
-  { code:'NL', dial:'+31',  name:'هولندا' },
-  { code:'BE', dial:'+32',  name:'بلجيكا' },
-  { code:'IT', dial:'+39',  name:'إيطاليا' },
-  { code:'ES', dial:'+34',  name:'إسبانيا' },
-  { code:'PT', dial:'+351', name:'البرتغال' },
-  { code:'GR', dial:'+30',  name:'اليونان' },
-  { code:'PL', dial:'+48',  name:'بولندا' },
-  { code:'AT', dial:'+43',  name:'النمسا' },
-  { code:'CH', dial:'+41',  name:'سويسرا' },
-  { code:'DK', dial:'+45',  name:'الدنمارك' },
-  { code:'NO', dial:'+47',  name:'النرويج' },
-  { code:'FI', dial:'+358', name:'فنلندا' },
-  { code:'RU', dial:'+7',   name:'روسيا' },
-  { code:'UA', dial:'+380', name:'أوكرانيا' },
-  { code:'PK', dial:'+92',  name:'باكستان' },
-  { code:'IN', dial:'+91',  name:'الهند' },
-  { code:'BD', dial:'+880', name:'بنغلاديش' },
-  { code:'MY', dial:'+60',  name:'ماليزيا' },
-  { code:'ID', dial:'+62',  name:'إندونيسيا' },
-  { code:'PH', dial:'+63',  name:'الفلبين' },
-  { code:'SG', dial:'+65',  name:'سنغافورة' },
-  { code:'TH', dial:'+66',  name:'تايلاند' },
-  { code:'VN', dial:'+84',  name:'فيتنام' },
-  { code:'CN', dial:'+86',  name:'الصين' },
-  { code:'JP', dial:'+81',  name:'اليابان' },
-  { code:'KR', dial:'+82',  name:'كوريا الجنوبية' },
-  { code:'NG', dial:'+234', name:'نيجيريا' },
-  { code:'GH', dial:'+233', name:'غانا' },
-  { code:'KE', dial:'+254', name:'كينيا' },
-  { code:'ZA', dial:'+27',  name:'جنوب أفريقيا' },
-  { code:'ET', dial:'+251', name:'إثيوبيا' },
-  { code:'BR', dial:'+55',  name:'البرازيل' },
-  { code:'MX', dial:'+52',  name:'المكسيك' },
-  { code:'AR', dial:'+54',  name:'الأرجنتين' },
-  { code:'CO', dial:'+57',  name:'كولومبيا' },
-  { code:'NZ', dial:'+64',  name:'نيوزيلندا' },
-  { code:'IR', dial:'+98',  name:'إيران' },
-  { code:'AF', dial:'+93',  name:'أفغانستان' },
-  { code:'NP', dial:'+977', name:'نيبال' },
-  { code:'LK', dial:'+94',  name:'سريلانكا' },
+  { code:'JO', dial:'+962', name:'الأردن', en:'Jordan' },
+  { code:'PS', dial:'+970', name:'فلسطين', en:'Palestine' },
+  { code:'SA', dial:'+966', name:'السعودية', en:'Saudi Arabia' },
+  { code:'AE', dial:'+971', name:'الإمارات', en:'UAE' },
+  { code:'KW', dial:'+965', name:'الكويت', en:'Kuwait' },
+  { code:'QA', dial:'+974', name:'قطر', en:'Qatar' },
+  { code:'BH', dial:'+973', name:'البحرين', en:'Bahrain' },
+  { code:'OM', dial:'+968', name:'عُمان', en:'Oman' },
+  { code:'EG', dial:'+20',  name:'مصر', en:'Egypt' },
+  { code:'SY', dial:'+963', name:'سوريا', en:'Syria' },
+  { code:'LB', dial:'+961', name:'لبنان', en:'Lebanon' },
+  { code:'IQ', dial:'+964', name:'العراق', en:'Iraq' },
+  { code:'YE', dial:'+967', name:'اليمن', en:'Yemen' },
+  { code:'LY', dial:'+218', name:'ليبيا', en:'Libya' },
+  { code:'TN', dial:'+216', name:'تونس', en:'Tunisia' },
+  { code:'DZ', dial:'+213', name:'الجزائر', en:'Algeria' },
+  { code:'MA', dial:'+212', name:'المغرب', en:'Morocco' },
+  { code:'SD', dial:'+249', name:'السودان', en:'Sudan' },
+  { code:'SO', dial:'+252', name:'الصومال', en:'Somalia' },
+  { code:'MR', dial:'+222', name:'موريتانيا', en:'Mauritania' },
+  { code:'DJ', dial:'+253', name:'جيبوتي', en:'Djibouti' },
+  { code:'TR', dial:'+90',  name:'تركيا', en:'Turkey' },
+  { code:'DE', dial:'+49',  name:'ألمانيا', en:'Germany' },
+  { code:'GB', dial:'+44',  name:'المملكة المتحدة', en:'United Kingdom' },
+  { code:'US', dial:'+1',   name:'الولايات المتحدة', en:'United States' },
+  { code:'CA', dial:'+1',   name:'كندا', en:'Canada' },
+  { code:'AU', dial:'+61',  name:'أستراليا', en:'Australia' },
+  { code:'FR', dial:'+33',  name:'فرنسا', en:'France' },
+  { code:'SE', dial:'+46',  name:'السويد', en:'Sweden' },
+  { code:'NL', dial:'+31',  name:'هولندا', en:'Netherlands' },
+  { code:'BE', dial:'+32',  name:'بلجيكا', en:'Belgium' },
+  { code:'IT', dial:'+39',  name:'إيطاليا', en:'Italy' },
+  { code:'ES', dial:'+34',  name:'إسبانيا', en:'Spain' },
+  { code:'PT', dial:'+351', name:'البرتغال', en:'Portugal' },
+  { code:'GR', dial:'+30',  name:'اليونان', en:'Greece' },
+  { code:'PL', dial:'+48',  name:'بولندا', en:'Poland' },
+  { code:'AT', dial:'+43',  name:'النمسا', en:'Austria' },
+  { code:'CH', dial:'+41',  name:'سويسرا', en:'Switzerland' },
+  { code:'DK', dial:'+45',  name:'الدنمارك', en:'Denmark' },
+  { code:'NO', dial:'+47',  name:'النرويج', en:'Norway' },
+  { code:'FI', dial:'+358', name:'فنلندا', en:'Finland' },
+  { code:'RU', dial:'+7',   name:'روسيا', en:'Russia' },
+  { code:'UA', dial:'+380', name:'أوكرانيا', en:'Ukraine' },
+  { code:'PK', dial:'+92',  name:'باكستان', en:'Pakistan' },
+  { code:'IN', dial:'+91',  name:'الهند', en:'India' },
+  { code:'BD', dial:'+880', name:'بنغلاديش', en:'Bangladesh' },
+  { code:'MY', dial:'+60',  name:'ماليزيا', en:'Malaysia' },
+  { code:'ID', dial:'+62',  name:'إندونيسيا', en:'Indonesia' },
+  { code:'PH', dial:'+63',  name:'الفلبين', en:'Philippines' },
+  { code:'SG', dial:'+65',  name:'سنغافورة', en:'Singapore' },
+  { code:'TH', dial:'+66',  name:'تايلاند', en:'Thailand' },
+  { code:'VN', dial:'+84',  name:'فيتنام', en:'Vietnam' },
+  { code:'CN', dial:'+86',  name:'الصين', en:'China' },
+  { code:'JP', dial:'+81',  name:'اليابان', en:'Japan' },
+  { code:'KR', dial:'+82',  name:'كوريا الجنوبية', en:'South Korea' },
+  { code:'NG', dial:'+234', name:'نيجيريا', en:'Nigeria' },
+  { code:'GH', dial:'+233', name:'غانا', en:'Ghana' },
+  { code:'KE', dial:'+254', name:'كينيا', en:'Kenya' },
+  { code:'ZA', dial:'+27',  name:'جنوب أفريقيا', en:'South Africa' },
+  { code:'ET', dial:'+251', name:'إثيوبيا', en:'Ethiopia' },
+  { code:'BR', dial:'+55',  name:'البرازيل', en:'Brazil' },
+  { code:'MX', dial:'+52',  name:'المكسيك', en:'Mexico' },
+  { code:'AR', dial:'+54',  name:'الأرجنتين', en:'Argentina' },
+  { code:'CO', dial:'+57',  name:'كولومبيا', en:'Colombia' },
+  { code:'NZ', dial:'+64',  name:'نيوزيلندا', en:'New Zealand' },
+  { code:'IR', dial:'+98',  name:'إيران', en:'Iran' },
+  { code:'AF', dial:'+93',  name:'أفغانستان', en:'Afghanistan' },
+  { code:'NP', dial:'+977', name:'نيبال', en:'Nepal' },
+  { code:'LK', dial:'+94',  name:'سريلانكا', en:'Sri Lanka' },
 ];
 
 /* ── Shared date/time parser ────────────────────────── */
@@ -314,11 +322,12 @@ const selectBase: CSSProperties = {
 
 /* ── Progress stepper ──────────────────────────────── */
 function Stepper({ step }: { step: Step }) {
+  const { tr } = useLang();
   const current = step === 'form' ? 1 : step === 'payment' ? 2 : 3;
-  // RTL: render steps 1→2→3 in DOM order; with direction:rtl flex, step 1 appears on the RIGHT
-  const steps = ['بياناتك', 'الدفع', 'تم الحجز'];
+  // Steps 1→2→3 in DOM order; direction is inherited (step 1 on the right in Arabic, on the left in English)
+  const steps = [tr('بياناتك', 'Your details'), tr('الدفع', 'Payment'), tr('تم الحجز', 'Booked')];
   return (
-    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', direction: 'rtl', marginBottom: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
       {steps.map((label, i) => {
         const idx   = i + 1;
         const done  = idx < current;
@@ -329,7 +338,7 @@ function Stepper({ step }: { step: Step }) {
               <div style={{
                 width: 30, height: 30, borderRadius: '50%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: done ? GRN : active ? GLD : 'rgba(255,255,255,.08)',
+                background: done ? GRN : active ? GLD : 'rgb(var(--k-w) / .08)',
                 border: `2px solid ${done ? GRN : active ? GLD : CBR}`,
                 transition: 'all .3s',
               }}>
@@ -338,7 +347,7 @@ function Stepper({ step }: { step: Step }) {
                   : <span style={{ fontFamily: FP, fontSize: 11, fontWeight: 800, color: active ? '#0F1A2E' : MUT }}>{idx}</span>
                 }
               </div>
-              <span style={{ fontFamily: F, fontSize: 11, color: active ? GLD : done ? GRN : MUT, fontWeight: active ? 700 : 400 }}>{label}</span>
+              <span style={{ fontFamily: F, fontSize: 11, color: active ? GLDT : done ? GRN : MUT, fontWeight: active ? 700 : 400 }}>{label}</span>
             </div>
             {i < steps.length - 1 && (
               <div style={{ width: 44, height: 2, background: i + 1 < current ? GRN : CBR, margin: '0 6px', marginBottom: 18, transition: 'background .3s' }} />
@@ -356,6 +365,8 @@ function CurrencyPicker({
 }: { value: CurrencyCode; onChange: (c: CurrencyCode) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { isEn } = useLang();
+  const SYM = isEn ? CURRENCY_SYMBOLS_EN : CURRENCY_SYMBOLS;
 
   useEffect(() => {
     if (!open) return;
@@ -373,22 +384,22 @@ function CurrencyPicker({
         onClick={() => setOpen(o => !o)}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          background: 'rgba(255,255,255,0.06)', border: `1px solid ${CBR}`,
-          borderRadius: 8, padding: '4px 10px 4px 6px',
+          background: 'rgb(var(--k-w) / 0.06)', border: `1px solid ${CBR}`,
+          borderRadius: 8, paddingBlock: 4, paddingInlineStart: 10, paddingInlineEnd: 6,
           fontFamily: F, fontSize: 12, fontWeight: 700, color: LT,
           cursor: 'pointer', outline: 'none',
         }}
       >
-        {CURRENCY_SYMBOLS[value]} {value}
-        <ChevronDown size={11} color={MUT} />
+        {SYM[value] === value ? value : `${SYM[value]} ${value}`}
+        <ChevronDown size={11} {...ic(MUT)} />
       </button>
 
       {open && (
         <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200,
-          background: '#131B27', border: `1px solid ${CBR}`,
+          position: 'absolute', top: 'calc(100% + 6px)', insetInlineEnd: 0, zIndex: 200,
+          background: CARD, border: `1px solid ${CBR}`,
           borderRadius: 12, overflow: 'hidden',
-          boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+          boxShadow: '0 16px 40px rgb(var(--k-shadow) / 0.6)',
           minWidth: 200, maxHeight: 320, overflowY: 'auto',
         }}>
           {CURRENCY_LIST.map(c => (
@@ -399,15 +410,15 @@ function CurrencyPicker({
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 width: '100%', background: c === value ? 'rgba(255,193,7,0.08)' : 'transparent',
-                border: 'none', borderBottom: `1px solid rgba(255,255,255,0.05)`,
+                border: 'none', borderBottom: `1px solid rgb(var(--k-w) / 0.05)`,
                 padding: '10px 14px', cursor: 'pointer',
-                fontFamily: F, fontSize: 13, color: c === value ? GLD : LT,
+                fontFamily: F, fontSize: 13, color: c === value ? GLDT : LT,
                 fontWeight: c === value ? 700 : 400,
-                textAlign: 'right',
+                textAlign: 'start',
               }}
             >
-              <span style={{ color: MUT, fontWeight: 600, direction: 'ltr' }}>{c} {CURRENCY_SYMBOLS[c]}</span>
-              {CURRENCY_NAMES[c]}
+              <span style={{ color: MUT, fontWeight: 600, direction: 'ltr' }}>{SYM[c] === c ? c : `${c} ${SYM[c]}`}</span>
+              {isEn ? CURRENCY_NAMES_EN[c] : CURRENCY_NAMES[c]}
             </button>
           ))}
         </div>
@@ -428,8 +439,9 @@ function OrderSummary({
   liveRates?: Partial<Record<CurrencyCode, number>>;
   voiceMasterclassUSD?: boolean;
 }) {
+  const { tr, lang } = useLang();
   const isOnsite = mode === 'onsite';
-  const accent   = isOnsite ? GLD : CYN;
+  const accentT  = isOnsite ? GLDT : CYN;
 
   // For LIVE, the authoritative price is priceUSD (what Stripe charges).
   // Derive a JOD base from priceUSD so all currency conversions stay consistent.
@@ -438,12 +450,12 @@ function OrderSummary({
 
   // For LIVE+USD show the exact Stripe charge amount, not a rounded conversion.
   const dispFull = (!isOnsite && displayCurrency === 'USD')
-    ? formatPrice(priceUSD, 'USD')
-    : formatPrice(convertPrice(baseJOD, displayCurrency, liveRates), displayCurrency);
+    ? formatPrice(priceUSD, 'USD', lang)
+    : formatPrice(convertPrice(baseJOD, displayCurrency, liveRates), displayCurrency, lang);
 
-  const dispDeposit     = formatPrice(convertPrice(DEPOSIT_JOD, displayCurrency, liveRates), displayCurrency);
-  const dispRemain      = formatPrice(convertPrice(priceJOD - DEPOSIT_JOD, displayCurrency, liveRates), displayCurrency);
-  const dispDepositLive = formatPrice(DEPOSIT_USD, 'USD');
+  const dispDeposit     = formatPrice(convertPrice(DEPOSIT_JOD, displayCurrency, liveRates), displayCurrency, lang);
+  const dispRemain      = formatPrice(convertPrice(priceJOD - DEPOSIT_JOD, displayCurrency, liveRates), displayCurrency, lang);
+  const dispDepositLive = formatPrice(DEPOSIT_USD, 'USD', lang);
   const dispRemainLive  = `$${priceUSD - DEPOSIT_USD}`;
 
   // Is the display currency different from what Stripe will actually charge?
@@ -465,33 +477,33 @@ function OrderSummary({
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: F, fontWeight: 800, fontSize: 14, color: OFF, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{courseTitle}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
-            {isOnsite ? <MapPin size={11} color={accent} strokeWidth={2.5} /> : <Wifi size={11} color={accent} strokeWidth={2.5} />}
-            <span style={{ fontFamily: F, fontSize: 12, color: accent, fontWeight: 700 }}>
-              {isOnsite ? 'حضوري · استوديو كاسيت' : 'مباشر تفاعلي · Online LIVE'}
+            {isOnsite ? <MapPin size={11} {...ic(accentT)} strokeWidth={2.5} /> : <Wifi size={11} {...ic(accentT)} strokeWidth={2.5} />}
+            <span style={{ fontFamily: F, fontSize: 12, color: accentT, fontWeight: 700 }}>
+              {isOnsite ? tr('حضوري · استوديو كاسيت', 'In-person · Kaseet Studio') : tr('مباشر تفاعلي · Online LIVE', 'Live online · interactive')}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3 }}>
-            <CalendarDays size={11} color={MUT} strokeWidth={2} />
-            <span style={{ fontFamily: F, fontSize: 11.5, color: MUT }}>يبدأ {cohortStartAr} · {cohortDays}</span>
+            <CalendarDays size={11} {...ic(MUT)} strokeWidth={2} />
+            <span style={{ fontFamily: F, fontSize: 11.5, color: MUT }}>{tr('يبدأ', 'Starts')} {cohortStartAr} · {cohortDays}</span>
           </div>
         </div>
-        <div style={{ flexShrink: 0, textAlign: 'left' }}>
+        <div style={{ flexShrink: 0, textAlign: 'end' }}>
           {/* currency picker */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
             <CurrencyPicker value={displayCurrency} onChange={onCurrencyChange} />
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
             {isApprox && <span style={{ fontFamily: F, fontSize: 10, color: MUT, fontWeight: 600 }}>≈</span>}
-            <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: accent, lineHeight: 1 }}>{charge}</div>
+            <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: accentT, lineHeight: 1 }}>{charge}</div>
           </div>
           {plan === 'deposit' && (
             <div style={{ fontFamily: F, fontSize: 11, color: MUT, marginTop: 3 }}>
-              + {voiceMasterclassUSD ? `$${vm.remaining}` : isOnsite ? dispRemain : dispRemainLive} لاحقاً على دفعتين
+              + {voiceMasterclassUSD ? `$${vm.remaining}` : isOnsite ? dispRemain : dispRemainLive} {tr('لاحقاً على دفعتين', 'later, in two instalments')}
             </div>
           )}
           {isApprox && (
-            <div style={{ fontFamily: F, fontSize: 10, color: MUT, marginTop: 2, textAlign: 'right' }}>
-              الشحن الفعلي: {voiceMasterclassUSD ? charge : isOnsite ? `${priceJOD} JOD` : `$${priceUSD}`}
+            <div style={{ fontFamily: F, fontSize: 10, color: MUT, marginTop: 2, textAlign: 'start' }}>
+              {tr('الشحن الفعلي:', 'Actual charge:')} {voiceMasterclassUSD ? charge : isOnsite ? `${priceJOD} JOD` : `$${priceUSD}`}
             </div>
           )}
         </div>
@@ -500,23 +512,25 @@ function OrderSummary({
   );
 }
 
-/* ── Simple text field — icon absolute on the RIGHT ── */
+/* ── Simple text field — icon absolute at the reading start (right in Arabic, left in English) ── */
 function Field({
-  icon, placeholder, value, onChange, type = 'text', inputDir = 'rtl', required,
+  icon, placeholder, value, onChange, type = 'text', inputDir, required,
 }: {
   icon: React.ReactNode; placeholder: string; value: string;
   onChange: (v: string) => void; type?: string; inputDir?: string; required?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const { dir } = useLang();
+  const rtl = dir === 'rtl';
   return (
     <div style={{
       position: 'relative',
       background: CARD2, border: `1.5px solid ${focused ? GLD : CBR}`,
       borderRadius: 12, transition: 'border-color .2s',
     }}>
-      {/* icon pinned to the right */}
+      {/* icon pinned to the reading start */}
       <span style={{
-        position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)',
+        position: 'absolute', insetInlineStart: 14, top: '50%', transform: 'translateY(-50%)',
         color: focused ? GLD : MUT, display: 'flex', pointerEvents: 'none',
         transition: 'color .2s',
       }}>
@@ -527,14 +541,15 @@ function Field({
         placeholder={placeholder + (required ? ' *' : '')}
         value={value}
         onChange={e => onChange(e.target.value)}
-        dir={inputDir}
+        dir={inputDir ?? dir}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={{
           width: '100%', background: 'transparent', border: 'none', outline: 'none',
           fontFamily: F, fontSize: 14, color: OFF,
-          padding: '12px 42px 12px 14px',   /* right padding leaves room for icon */
-          textAlign: 'right', boxSizing: 'border-box',
+          /* physical sides: the input may be dir="ltr" (email) while the icon follows the page */
+          padding: rtl ? '12px 42px 12px 14px' : '12px 14px 12px 42px',
+          textAlign: rtl ? 'right' : 'left', boxSizing: 'border-box',
         } as CSSProperties}
       />
     </div>
@@ -549,6 +564,7 @@ function PhoneField({
   onDialChange: (v: string) => void; onNumberChange: (v: string) => void;
 }) {
   const [focused, setFocused] = useState(false);
+  const { tr, isEn } = useLang();
   return (
     /* LTR container: code on LEFT, number+icon on RIGHT */
     <div style={{
@@ -570,8 +586,8 @@ function PhoneField({
           } as CSSProperties}
         >
           {COUNTRIES.map(c => (
-            <option key={c.code} value={c.dial} style={{ background: '#1A2535', color: OFF, direction: 'ltr' }}>
-              {c.dial}   {c.name}
+            <option key={c.code} value={c.dial} style={{ background: CARD2, color: OFF, direction: 'ltr' }}>
+              {c.dial}   {isEn ? c.en : c.name}
             </option>
           ))}
         </select>
@@ -581,7 +597,7 @@ function PhoneField({
       <div style={{ position: 'relative', flex: 1 }}>
         <input
           type="tel"
-          placeholder="رقم الجوال *"
+          placeholder={tr('رقم الجوال *', 'Mobile number *')}
           value={phoneNumber}
           onChange={e => onNumberChange(e.target.value)}
           dir="ltr"
@@ -596,8 +612,7 @@ function PhoneField({
         />
         <Phone
           size={14}
-          color={focused ? GLD : MUT}
-          style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' }}
+          {...ic(focused ? GLD : MUT, { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
         />
       </div>
     </div>
@@ -607,6 +622,7 @@ function PhoneField({
 /* ── Country select — icon absolute RIGHT ──────────── */
 function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [focused, setFocused] = useState(false);
+  const { isEn } = useLang();
   return (
     <div style={{
       position: 'relative',
@@ -615,8 +631,7 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
     }}>
       <MapPin
         size={15}
-        color={focused ? GLD : MUT}
-        style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' }}
+        {...ic(focused ? GLD : MUT, { position: 'absolute', insetInlineStart: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
       />
       <select
         value={value}
@@ -626,14 +641,14 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
         style={{
           width: '100%', appearance: 'none' as const, background: 'transparent',
           border: 'none', outline: 'none', fontFamily: F, fontSize: 14,
-          color: OFF, cursor: 'pointer', direction: 'rtl',
-          padding: '12px 42px 12px 14px',  /* right padding for icon */
-          textAlign: 'right', boxSizing: 'border-box',
+          color: OFF, cursor: 'pointer',
+          paddingBlock: 12, paddingInlineStart: 42, paddingInlineEnd: 14,  /* start padding for icon */
+          textAlign: 'start', boxSizing: 'border-box',
         } as CSSProperties}
       >
         {COUNTRIES.map(c => (
-          <option key={c.code} value={c.name} style={{ background: '#1A2535', color: OFF }}>
-            {c.name}
+          <option key={c.code} value={c.name} style={{ background: CARD2, color: OFF }}>
+            {isEn ? c.en : c.name}
           </option>
         ))}
       </select>
@@ -655,11 +670,12 @@ function StripePaymentForm({
   const [paying, setPaying] = useState(false);
   const [payErr, setPayErr] = useState<string | null>(null);
   const [ready, setReady]   = useState(false);
+  const { tr } = useLang();
 
   const vmAmounts = voiceMasterclassAmounts(priceUSD);
   const chargeLabel = voiceMasterclassUSD ? (plan === 'deposit' ? `$${vmAmounts.deposit}` : `$${vmAmounts.full}`) : mode === 'live'
     ? (plan === 'deposit' ? `$${DEPOSIT_USD}` : `$${priceUSD}`)
-    : plan === 'deposit' ? `${DEPOSIT_JOD} ديناراً` : `${priceJOD} ديناراً`;
+    : plan === 'deposit' ? tr(`${DEPOSIT_JOD} ديناراً`, `${DEPOSIT_JOD} JOD`) : tr(`${priceJOD} ديناراً`, `${priceJOD} JOD`);
 
   const handlePay = async () => {
     if (!stripe || !elements) return;
@@ -670,7 +686,7 @@ function StripePaymentForm({
       redirect: 'if_required',
     });
     if (error) {
-      const msg = error.message ?? 'حدث خطأ غير متوقع — حاول مجدداً.';
+      const msg = error.message ?? tr('حدث خطأ غير متوقع — حاول مجدداً.', 'Something unexpected went wrong. Please try again.');
       setPayErr(msg); setPaying(false); onError(msg);
     } else {
       onSuccess();
@@ -683,8 +699,8 @@ function StripePaymentForm({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: GS, border: `1px solid ${GL}`, borderRadius: 12, padding: '12px 14px' }}>
         <Lock size={15} color={GLD} style={{ flexShrink: 0 }} />
         <div>
-          <div style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: OFF }}>دفع آمن عبر Stripe</div>
-          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}>بياناتك مشفَّرة ولا تمرّ بخوادمنا إطلاقاً</div>
+          <div style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: OFF }}>{tr('دفع آمن عبر Stripe', 'Secure payment via Stripe')}</div>
+          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}>{tr('بياناتك مشفَّرة ولا تمرّ بخوادمنا إطلاقاً', 'Your details are encrypted and never touch our servers')}</div>
         </div>
       </div>
 
@@ -695,7 +711,7 @@ function StripePaymentForm({
 
       {payErr && (
         <div style={{ display: 'flex', gap: 9, background: 'rgba(248,113,113,.08)', border: '1px solid rgba(248,113,113,.25)', borderRadius: 10, padding: '10px 14px' }}>
-          <AlertCircle size={16} color={ERR} style={{ flexShrink: 0, marginTop: 1 }} />
+          <AlertCircle size={16} {...ic(ERR, { flexShrink: 0, marginTop: 1 })} />
           <span style={{ fontFamily: F, fontSize: 13.5, color: ERR }}>{payErr}</span>
         </div>
       )}
@@ -706,7 +722,7 @@ function StripePaymentForm({
         disabled={paying || !ready}
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          width: '100%', background: (paying || !ready) ? '#5a4a10' : GLD, color: '#0F1A2E',
+          width: '100%', background: (paying || !ready) ? 'var(--pm-gold-off)' : GLD, color: '#0F1A2E',
           fontFamily: FP, fontWeight: 800, fontSize: 16, padding: '15px 24px',
           borderRadius: 14, border: 'none', cursor: (paying || !ready) ? 'not-allowed' : 'pointer',
           boxShadow: (paying || !ready) ? 'none' : '0 8px 24px rgba(255,193,7,.28)',
@@ -714,7 +730,7 @@ function StripePaymentForm({
         }}
       >
         <Lock size={15} />
-        {paying ? 'جاري المعالجة...' : `ادفع ${chargeLabel} وثبّت مقعدك`}
+        {paying ? tr('جاري المعالجة...', 'Processing...') : tr(`ادفع ${chargeLabel} وثبّت مقعدك`, `Pay ${chargeLabel} and lock in your seat`)}
       </button>
 
       {/* back button */}
@@ -729,12 +745,15 @@ function StripePaymentForm({
           transition: 'all .2s',
         }}
       >
-        ← العودة وتعديل البيانات
+        {tr('← العودة وتعديل البيانات', '← Back to edit your details')}
       </button>
 
       {/* assurances */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {['ضمان الجلسة الأولى — استرداد كامل خلال 24 ساعة', 'يصلك تأكيد التسجيل فور الدفع على بريدك', 'مقعدك محجوز لك وحدك'].map(line => (
+        {[
+          tr('يصلك تأكيد التسجيل فور الدفع على بريدك', 'Your enrolment confirmation lands in your inbox right after payment'),
+          tr('مقعدك محجوز لك وحدك', 'Your seat is reserved just for you'),
+        ].map(line => (
           <div key={line} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: F, fontSize: 12.5, color: LT }}>
             <CheckCircle2 size={13} color={GLD} style={{ flexShrink: 0 }} /> {line}
           </div>
@@ -756,6 +775,8 @@ export default function PaymentModal({
   initialPlan = 'deposit',
   cohorts,
 }: PaymentModalProps) {
+  const { tr, isEn, dir } = useLang();
+  const { isLight } = useTheme();
   const voiceMasterclassUSD = courseSlug === 'masar-soti';
   const vm = voiceMasterclassAmounts(priceUSD);
   const [step, setStep]         = useState<Step>('form');
@@ -774,6 +795,13 @@ export default function PaymentModal({
   const cohortStartISOOnsite = cohorts ? cohorts.onsite?.startISO : cohortStartISOOnsiteProp;
   const cohortStartISOLive = cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp;
   const modeOpen = (m: 'onsite' | 'live') => !cohorts || Boolean(cohorts[m]);
+  // Display-only start date: English reads the ISO date when we have one; the Arabic text is still what's sent to the server.
+  const startLabel = (ar: string, iso?: string) => {
+    if (!isEn || !iso) return ar;
+    const d = new Date(`${iso}T12:00:00`);
+    return isNaN(d.getTime()) ? ar : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  const cohortStartLabel = startLabel(cohortStartAr, form.mode === 'live' ? cohortStartISOLive : cohortStartISOOnsite);
   const [loading, setLoading]   = useState(false);
   const [formErr, setFormErr]   = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -870,7 +898,7 @@ export default function PaymentModal({
       });
       const data = await res.json() as { ok?: boolean; totalUSD?: number; totalJOD?: number; label?: string; error?: string };
       if (!res.ok || !data.ok) {
-        setDiscountErr(data.error ?? 'الكود غير صالح');
+        setDiscountErr(data.error ?? tr('الكود غير صالح', 'This code isn’t valid'));
         setDiscountCode(''); setDiscountLabel('');
         setDiscountedTotalUSD(null); setDiscountedTotalJOD(null);
       } else {
@@ -881,7 +909,7 @@ export default function PaymentModal({
         setDiscountErr('');
       }
     } catch {
-      setDiscountErr('تعذّر التحقق من الكود');
+      setDiscountErr(tr('تعذّر التحقق من الكود', 'We couldn’t check this code'));
     }
     setDiscountChecking(false);
   };
@@ -893,13 +921,13 @@ export default function PaymentModal({
 
   const handleFormSubmit = async () => {
     const fullPhone = (form.dialCode + form.phoneNumber.trim()).replace(/\s+/g, '');
-    if (!form.firstName.trim()) { setFormErr('اكتب اسمك'); return; }
+    if (!form.firstName.trim()) { setFormErr(tr('اكتب اسمك', 'Please enter your name')); return; }
     const [firstName, ...restName] = form.firstName.trim().split(/\s+/);
-    if (!form.phoneNumber.trim()) { setFormErr('رقم الجوال إلزامي'); return; }
-    if (!form.email.trim()) { setFormErr('البريد الإلكتروني إلزامي'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { setFormErr('البريد الإلكتروني غير صحيح'); return; }
+    if (!form.phoneNumber.trim()) { setFormErr(tr('رقم الجوال إلزامي', 'Mobile number is required')); return; }
+    if (!form.email.trim()) { setFormErr(tr('البريد الإلكتروني إلزامي', 'Email is required')); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { setFormErr(tr('البريد الإلكتروني غير صحيح', 'That email address doesn’t look right')); return; }
     const cohortId = form.mode === 'onsite' ? cohortIdOnsite : cohortIdLive;
-    if (!cohortId) { setFormErr('لا توجد دفعة مفتوحة لهذا النمط حالياً. اختر النمط الآخر أو راسلنا على واتساب.'); return; }
+    if (!cohortId) { setFormErr(tr('لا توجد دفعة مفتوحة لهذا النمط حالياً. اختر النمط الآخر أو راسلنا على واتساب.', 'There’s no open cohort for this format right now. Choose the other format or message us on WhatsApp.')); return; }
     setFormErr(null); setLoading(true);
     try {
       const res = await fetch('/api/checkout/payment-intent', {
@@ -918,7 +946,7 @@ export default function PaymentModal({
         }),
       });
       const data = await res.json() as { clientSecret?: string; paymentIntentId?: string; orderId?: string; error?: string; message?: string };
-      if (!res.ok || !data.clientSecret) { setFormErr((data.error === 'CAP_REACHED' ? data.message : data.error) ?? 'حدث خطأ — حاول مجدداً'); setLoading(false); return; }
+      if (!res.ok || !data.clientSecret) { setFormErr((data.error === 'CAP_REACHED' ? data.message : data.error) ?? tr('حدث خطأ — حاول مجدداً', 'Something went wrong. Please try again.')); setLoading(false); return; }
       setClientSecret(data.clientSecret);
       setPiId(data.paymentIntentId ?? null);
       setOrderId(data.orderId ?? null);
@@ -930,7 +958,7 @@ export default function PaymentModal({
       else { setPaidAmount(effectivePriceJOD); setPaidCurrency('JOD'); setRemaining(0); }
       setStep('payment');
     } catch {
-      setFormErr('تعذّر الاتصال بالخادم — تحقق من اتصالك وحاول مجدداً');
+      setFormErr(tr('تعذّر الاتصال بالخادم — تحقق من اتصالك وحاول مجدداً', 'We couldn’t reach the server. Check your connection and try again.'));
     }
     setLoading(false);
   };
@@ -938,10 +966,16 @@ export default function PaymentModal({
   const handlePaySuccess = useCallback(() => { if (piId) pollOrder(piId); }, [piId, pollOrder]);
   const handleBack = useCallback(() => { setStep('form'); setClientSecret(null); }, []);
 
-  const stripeAppearance = {
-    theme: 'night' as const,
-    variables: { colorPrimary: GLD, colorBackground: '#1A2535', colorText: '#FFFFFF', colorDanger: '#C2453C', fontFamily: 'Tajawal, sans-serif', borderRadius: '12px', spacingUnit: '4px' },
-  };
+  // Stripe renders in an iframe: it needs literal colours, so pick them per theme (dark = original values).
+  const stripeAppearance = isLight
+    ? {
+        theme: 'stripe' as const,
+        variables: { colorPrimary: '#B88A00', colorBackground: '#FFFFFF', colorText: '#18202F', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
+      }
+    : {
+        theme: 'night' as const,
+        variables: { colorPrimary: GLD, colorBackground: '#1A2535', colorText: '#FFFFFF', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
+      };
 
   if (!isOpen) return null;
 
@@ -953,7 +987,7 @@ export default function PaymentModal({
       <div
         className="ka-modal-overlay"
         onClick={onClose}
-        dir="rtl"
+        dir={dir}
         style={{
           position: 'fixed', inset: 0, zIndex: 1000,
           background: 'rgba(0,0,0,0.80)', backdropFilter: 'blur(6px)',
@@ -969,7 +1003,7 @@ export default function PaymentModal({
             background: BG, border: `1px solid ${CBR}`, borderRadius: 20,
             width: '100%', maxWidth: 520, maxHeight: '85vh',
             display: 'flex', flexDirection: 'column',
-            boxShadow: '0 40px 100px rgba(0,0,0,0.75)',
+            boxShadow: '0 40px 100px rgb(var(--k-shadow) / 0.75)',
             overflow: 'hidden',
           }}
         >
@@ -983,11 +1017,11 @@ export default function PaymentModal({
                 <Lock size={15} color={GLD} />
               </div>
               <div>
-                <div style={{ fontFamily: FP, fontSize: 14.5, fontWeight: 800, color: OFF }}>حجز مقعد في الماستركلاس</div>
-                <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 1 }}>دفع آمن عبر Stripe</div>
+                <div style={{ fontFamily: FP, fontSize: 14.5, fontWeight: 800, color: OFF }}>{tr('حجز مقعد في الماستركلاس', 'Book your Masterclass seat')}</div>
+                <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 1 }}>{tr('دفع آمن عبر Stripe', 'Secure payment via Stripe')}</div>
               </div>
             </div>
-            <button onClick={onClose} style={{ background: 'rgba(255,255,255,.06)', border: `1px solid ${CBR}`, cursor: 'pointer', color: MUT, padding: 7, borderRadius: 9, display: 'flex', flexShrink: 0, transition: 'background .2s' }} aria-label="إغلاق">
+            <button onClick={onClose} style={{ background: 'rgb(var(--k-w) / .06)', border: `1px solid ${CBR}`, cursor: 'pointer', color: MUT, padding: 7, borderRadius: 9, display: 'flex', flexShrink: 0, transition: 'background .2s' }} aria-label={tr('إغلاق', 'Close')}>
               <X size={18} />
             </button>
           </div>
@@ -1003,7 +1037,7 @@ export default function PaymentModal({
 
                 {/* ① أسلوب التعلّم */}
                 <div>
-                  <SectionLabel>① أسلوب التعلّم</SectionLabel>
+                  <SectionLabel>{tr('① أسلوب التعلّم', '① How you’ll learn')}</SectionLabel>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {/* حضوري */}
                     <ModeCard
@@ -1014,11 +1048,11 @@ export default function PaymentModal({
                       onClick={() => { if (modeOpen('onsite')) setForm(f => ({ ...f, mode: 'onsite' })); }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-                        <MapPin size={13} color={form.mode === 'onsite' ? GLD : MUT} strokeWidth={2.2} />
-                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'onsite' ? OFF : LT }}>حضوري</span>
+                        <MapPin size={13} {...ic(form.mode === 'onsite' ? GLD : MUT)} strokeWidth={2.2} />
+                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'onsite' ? OFF : LT }}>{tr('حضوري', 'In-person')}</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>استوديو كاسيت · عمّان · {modeOpen('onsite') ? (cohorts?.onsite?.startAr ?? cohortStartArProp) : 'الموعد القادم يُعلن قريباً'}</div>
-                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLD : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? priceUSD : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('استوديو كاسيت · عمّان', 'Kaseet Studio · Amman')} · {modeOpen('onsite') ? startLabel(cohorts?.onsite?.startAr ?? cohortStartArProp, cohorts ? cohorts.onsite?.startISO : cohortStartISOOnsiteProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
+                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLDT : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? priceUSD : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
                     </ModeCard>
 
                     {/* مباشر تفاعلي */}
@@ -1030,10 +1064,10 @@ export default function PaymentModal({
                       onClick={() => { if (modeOpen('live')) setForm(f => ({ ...f, mode: 'live', plan: 'deposit' })); }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-                        <Wifi size={13} color={form.mode === 'live' ? CYN : MUT} strokeWidth={2.2} />
-                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>أونلاين مباشر</span>
+                        <Wifi size={13} {...ic(form.mode === 'live' ? CYN : MUT)} strokeWidth={2.2} />
+                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>{tr('أونلاين مباشر', 'Live online')}</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>عن بُعد من أي مكان · {modeOpen('live') ? (cohorts?.live?.startAr ?? cohortStartArProp) : 'الموعد القادم يُعلن قريباً'}</div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('عن بُعد من أي مكان', 'Join from anywhere')} · {modeOpen('live') ? startLabel(cohorts?.live?.startAr ?? cohortStartArProp, cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
                       <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'live' ? CYN : LT, lineHeight: 1 }}>${priceUSD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>USD</span></div>
                     </ModeCard>
                   </div>
@@ -1041,31 +1075,35 @@ export default function PaymentModal({
 
                 {/* ② خطّة الدفع — تظهر للحضوري والمباشر */}
                 <div>
-                  <SectionLabel>② خطّة الدفع</SectionLabel>
+                  <SectionLabel>{tr('② خطّة الدفع', '② Payment plan')}</SectionLabel>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <PlanCard selected={form.plan === 'deposit'} onClick={() => setForm(f => ({ ...f, plan: 'deposit' }))}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'deposit' ? OFF : LT }}>تقسيط مريح</span>
-                        <span style={{ fontFamily: F, fontSize: 10.5, fontWeight: 700, background: GLD, color: '#0F1A2E', padding: '2px 8px', borderRadius: 999 }}>موصى به</span>
+                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'deposit' ? OFF : LT }}>{tr('تقسيط مريح', 'Easy instalments')}</span>
+                        <span style={{ fontFamily: F, fontSize: 10.5, fontWeight: 700, background: GLD, color: '#0F1A2E', padding: '2px 8px', borderRadius: 999 }}>{tr('موصى به', 'Recommended')}</span>
                       </div>
                       <div style={{ fontFamily: F, fontSize: 13, color: LT, lineHeight: 1.7 }}>
-                        {voiceMasterclassUSD ? <>ادفع <strong style={{ color: GLD }}>250$</strong> الآن · والباقي 500$ على دفعتين</> : isOnsite
-                          ? <>ادفع <strong style={{ color: GLD }}>{DEPOSIT_JOD} ديناراً</strong> الآن · والباقي {priceJOD - DEPOSIT_JOD} على دفعتين</>
-                          : <>ادفع <strong style={{ color: GLD }}>${DEPOSIT_USD}</strong> الآن · والباقي ${priceUSD - DEPOSIT_USD} على دفعتين</>}
+                        {isEn
+                          ? (voiceMasterclassUSD ? <>Pay <strong style={{ color: GLDT }}>$250</strong> now · the remaining $500 in two instalments</> : isOnsite
+                            ? <>Pay <strong style={{ color: GLDT }}>{DEPOSIT_JOD} JOD</strong> now · the remaining {priceJOD - DEPOSIT_JOD} JOD in two instalments</>
+                            : <>Pay <strong style={{ color: GLDT }}>${DEPOSIT_USD}</strong> now · the remaining ${priceUSD - DEPOSIT_USD} in two instalments</>)
+                          : (voiceMasterclassUSD ? <>ادفع <strong style={{ color: GLDT }}>250$</strong> الآن · والباقي 500$ على دفعتين</> : isOnsite
+                            ? <>ادفع <strong style={{ color: GLDT }}>{DEPOSIT_JOD} ديناراً</strong> الآن · والباقي {priceJOD - DEPOSIT_JOD} على دفعتين</>
+                            : <>ادفع <strong style={{ color: GLDT }}>${DEPOSIT_USD}</strong> الآن · والباقي ${priceUSD - DEPOSIT_USD} على دفعتين</>)}
                       </div>
                       <div style={{ display: 'flex', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
-                        {['بلا فوائد', 'بلا رسوم إضافية'].map(t => (
+                        {[tr('بلا فوائد', 'No interest'), tr('بلا رسوم إضافية', 'No extra fees')].map(t => (
                           <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 11.5, color: MUT }}>
-                            <CheckCircle2 size={11} color={GRN} /> {t}
+                            <CheckCircle2 size={11} {...ic(GRN)} /> {t}
                           </div>
                         ))}
                       </div>
                     </PlanCard>
 
                     <PlanCard selected={form.plan === 'full'} onClick={() => setForm(f => ({ ...f, plan: 'full' }))}>
-                      <div style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'full' ? OFF : LT }}>دفعة واحدة</div>
+                      <div style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'full' ? OFF : LT }}>{tr('دفعة واحدة', 'One payment')}</div>
                       <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginTop: 2 }}>
-                        {voiceMasterclassUSD ? 'ادفع كاملاً 700$ ووفّر 50$' : isOnsite ? `${priceJOD} دينار كاملة` : `$${priceUSD} دولار كاملاً`}
+                        {voiceMasterclassUSD ? tr('ادفع كاملاً 700$ ووفّر 50$', 'Pay $700 in full and save $50') : isOnsite ? tr(`${priceJOD} دينار كاملة`, `${priceJOD} JOD in full`) : tr(`$${priceUSD} دولار كاملاً`, `$${priceUSD} in full`)}
                       </div>
                     </PlanCard>
                   </div>
@@ -1073,9 +1111,9 @@ export default function PaymentModal({
 
                 {/* بياناتك */}
                 <div>
-                  <SectionLabel>③ بياناتك</SectionLabel>
+                  <SectionLabel>{tr('③ بياناتك', '③ Your details')}</SectionLabel>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <Field icon={<User size={15} />} placeholder="الاسم الكامل" value={form.firstName} onChange={v => setForm(f => ({ ...f, firstName: v }))} required />
+                    <Field icon={<User size={15} />} placeholder={tr('الاسم الكامل', 'Full name')} value={form.firstName} onChange={v => setForm(f => ({ ...f, firstName: v }))} required />
                     <PhoneField
                       dialCode={form.dialCode}
                       phoneNumber={form.phoneNumber}
@@ -1085,26 +1123,26 @@ export default function PaymentModal({
                       }}
                       onNumberChange={v => setForm(f => ({ ...f, phoneNumber: v }))}
                     />
-                    <Field icon={<Mail size={15} />} placeholder="البريد الإلكتروني" value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} type="email" inputDir="ltr" required />
+                    <Field icon={<Mail size={15} />} placeholder={tr('البريد الإلكتروني', 'Email')} value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} type="email" inputDir="ltr" required />
                   </div>
                 </div>
 
                 {/* ملخص + خطأ + زر */}
-                <OrderSummary voiceMasterclassUSD={voiceMasterclassUSD} courseTitle={courseTitle} mode={form.mode} cohortStartAr={cohortStartAr} cohortDays={cohortDays} priceJOD={effectivePriceJOD} priceUSD={effectivePriceUSD} plan={form.plan} displayCurrency={displayCurrency} onCurrencyChange={setDisplayCurrency} liveRates={liveRates} />
+                <OrderSummary voiceMasterclassUSD={voiceMasterclassUSD} courseTitle={courseTitle} mode={form.mode} cohortStartAr={cohortStartLabel} cohortDays={cohortDays} priceJOD={effectivePriceJOD} priceUSD={effectivePriceUSD} plan={form.plan} displayCurrency={displayCurrency} onCurrencyChange={setDisplayCurrency} liveRates={liveRates} />
 
                 {/* ④ كود الخصم */}
                 <div hidden={voiceMasterclassUSD}>
-                  <div style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: MUT, marginBottom: 8 }}>④ كود الخصم (اختياري)</div>
+                  <div style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: MUT, marginBottom: 8 }}>{tr('④ كود الخصم (اختياري)', '④ Discount code (optional)')}</div>
                   {discountCode ? (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.28)', borderRadius: 12, padding: '11px 14px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <CheckCircle2 size={15} color={GRN} style={{ flexShrink: 0 }} />
+                        <CheckCircle2 size={15} {...ic(GRN, { flexShrink: 0 })} />
                         <div>
                           <span style={{ fontFamily: F, fontSize: 13.5, fontWeight: 800, color: OFF }}>{discountCode}</span>
                           {discountLabel && <span style={{ display: 'block', fontFamily: F, fontSize: 12, color: GRN }}>{discountLabel}</span>}
                         </div>
                       </div>
-                      <button onClick={removeDiscount} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUT, padding: 4, display: 'flex' }}>
+                      <button onClick={removeDiscount} aria-label={tr('إزالة كود الخصم', 'Remove discount code')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUT, padding: 4, display: 'flex' }}>
                         <X size={15} />
                       </button>
                     </div>
@@ -1116,7 +1154,7 @@ export default function PaymentModal({
                             value={discountInput}
                             onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountErr(''); }}
                             onKeyDown={e => e.key === 'Enter' && applyDiscountCode()}
-                            placeholder="أدخل كود الخصم"
+                            placeholder={tr('أدخل كود الخصم', 'Enter discount code')}
                             dir="ltr"
                             style={{ width: '100%', background: CARD2, border: `1.5px solid ${discountErr ? 'rgba(248,113,113,.5)' : CBR}`, borderRadius: 12, outline: 'none', fontFamily: F, fontSize: 14, color: OFF, padding: '11px 14px', boxSizing: 'border-box', letterSpacing: 1 }}
                           />
@@ -1124,14 +1162,14 @@ export default function PaymentModal({
                         <button
                           onClick={applyDiscountCode}
                           disabled={discountChecking || !discountInput.trim()}
-                          style={{ padding: '11px 18px', background: discountChecking || !discountInput.trim() ? 'rgba(255,255,255,0.06)' : GLD, color: discountChecking || !discountInput.trim() ? MUT : '#0F1A2E', border: 'none', borderRadius: 12, fontFamily: F, fontWeight: 700, fontSize: 14, cursor: discountChecking || !discountInput.trim() ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', flexShrink: 0, transition: 'all .2s' }}
+                          style={{ padding: '11px 18px', background: discountChecking || !discountInput.trim() ? 'rgb(var(--k-w) / 0.06)' : GLD, color: discountChecking || !discountInput.trim() ? MUT : '#0F1A2E', border: 'none', borderRadius: 12, fontFamily: F, fontWeight: 700, fontSize: 14, cursor: discountChecking || !discountInput.trim() ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', flexShrink: 0, transition: 'all .2s' }}
                         >
-                          {discountChecking ? '…' : 'تطبيق'}
+                          {discountChecking ? '…' : tr('تطبيق', 'Apply')}
                         </button>
                       </div>
                       {discountErr && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: F, fontSize: 12.5, color: ERR, marginTop: 6 }}>
-                          <AlertCircle size={13} color={ERR} style={{ flexShrink: 0 }} />{discountErr}
+                          <AlertCircle size={13} {...ic(ERR, { flexShrink: 0 })} />{discountErr}
                         </div>
                       )}
                     </div>
@@ -1140,7 +1178,7 @@ export default function PaymentModal({
 
                 {formErr && (
                   <div style={{ display: 'flex', gap: 10, background: 'rgba(248,113,113,.08)', border: '1px solid rgba(248,113,113,.28)', borderRadius: 12, padding: '12px 14px' }}>
-                    <AlertCircle size={18} color={ERR} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <AlertCircle size={18} {...ic(ERR, { flexShrink: 0, marginTop: 1 })} />
                     <span style={{ fontFamily: F, fontSize: 13.5, color: ERR, lineHeight: 1.5 }}>{formErr}</span>
                   </div>
                 )}
@@ -1151,18 +1189,18 @@ export default function PaymentModal({
                     disabled={loading}
                     style={{
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9,
-                      width: '100%', background: loading ? '#5a4a10' : GLD, color: '#0F1A2E',
+                      width: '100%', background: loading ? 'var(--pm-gold-off)' : GLD, color: '#0F1A2E',
                       fontFamily: FP, fontWeight: 800, fontSize: 16, padding: '15px 24px',
                       borderRadius: 14, border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
                       boxShadow: loading ? 'none' : '0 8px 26px rgba(255,193,7,.30)', transition: 'all .2s',
                     }}
                   >
                     <Lock size={15} />
-                    {loading ? 'جاري التحضير...' : 'متابعة للدفع'}
+                    {loading ? tr('جاري التحضير...', 'Getting things ready...') : tr('متابعة للدفع', 'Continue to payment')}
                   </button>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
                     <span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Lock size={10} color={MUT} /> مشفّر 100% عبر Stripe
+                      <Lock size={10} {...ic(MUT)} /> {tr('مشفّر 100% عبر Stripe', '100% encrypted via Stripe')}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <svg width="30" height="10" viewBox="0 0 48 16"><rect width="48" height="16" rx="3" fill="#1A1F71"/><text x="50%" y="12" textAnchor="middle" fontFamily="Arial" fontWeight="bold" fontSize="11" fill="#fff">VISA</text></svg>
@@ -1176,7 +1214,7 @@ export default function PaymentModal({
 
             {/* ── STEP 2: STRIPE ── */}
             {step === 'payment' && clientSecret && (
-              <Elements stripe={getStripePromise()} options={{ clientSecret, locale: 'ar', appearance: stripeAppearance }}>
+              <Elements stripe={getStripePromise()} options={{ clientSecret, locale: isEn ? 'en' : 'ar', appearance: stripeAppearance }}>
                 <StripePaymentForm voiceMasterclassUSD={voiceMasterclassUSD} priceJOD={priceJOD} priceUSD={priceUSD} plan={form.plan} mode={form.mode} onSuccess={handlePaySuccess} onError={() => setStep('error')} onBack={handleBack} />
               </Elements>
             )}
@@ -1185,8 +1223,8 @@ export default function PaymentModal({
             {(step === 'polling' || (step === 'payment' && !clientSecret)) && (
               <div style={{ textAlign: 'center', padding: '48px 0' }}>
                 <div style={{ width: 46, height: 46, borderRadius: '50%', border: `3px solid ${CBR}`, borderTopColor: GLD, margin: '0 auto 18px', animation: 'spin 1s linear infinite' }} />
-                <div style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: OFF }}>جاري تأكيد الدفع…</div>
-                <div style={{ fontFamily: F, fontSize: 13, color: MUT, marginTop: 6 }}>قد يستغرق لحظة — لا تغلق هذه النافذة</div>
+                <div style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: OFF }}>{tr('جاري تأكيد الدفع…', 'Confirming your payment…')}</div>
+                <div style={{ fontFamily: F, fontSize: 13, color: MUT, marginTop: 6 }}>{tr('قد يستغرق لحظة — لا تغلق هذه النافذة', 'This may take a moment. Please keep this window open.')}</div>
               </div>
             )}
 
@@ -1194,31 +1232,31 @@ export default function PaymentModal({
             {step === 'success' && (
               <div style={{ textAlign: 'center', padding: '12px 0' }}>
                 <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(74,222,128,.10)', border: `2px solid rgba(74,222,128,.35)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-                  <CheckCircle2 size={30} color={GRN} strokeWidth={2} />
+                  <CheckCircle2 size={30} {...ic(GRN)} strokeWidth={2} />
                 </div>
-                <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: OFF, marginBottom: 4 }}>تمّ تثبيت مقعدك! 🎉</div>
-                <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 22 }}>مرحباً بك في ماستركلاس كاسيت</div>
-                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>رقم الطلب: <span style={{ color: GLD, fontWeight: 700 }}>{orderId}</span></div>}
-                <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px', textAlign: 'right', marginBottom: 18 }}>
+                <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: OFF, marginBottom: 4 }}>{tr('تمّ تثبيت مقعدك! 🎉', 'Your seat is locked in! 🎉')}</div>
+                <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 22 }}>{tr('مرحباً بك في ماستركلاس كاسيت', 'Welcome to the Kaseet Masterclass')}</div>
+                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: GLDT, fontWeight: 700 }}>{orderId}</span></div>}
+                <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px', textAlign: 'start', marginBottom: 18 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                     {[
-                      { icon: <CalendarDays size={14} color={GLD} />, text: `يبدأ ${cohortStartAr} · ${cohortDays} · ${cohortTimeAr}` },
-                      { icon: <User size={14} color={GLD} />, text: `المدرّب: ${cohortTrainer}` },
-                      ...(paidAmount > 0 ? [{ icon: <CheckCircle2 size={14} color={GRN} />, text: `المدفوع: ${paidAmount} ${paidCurrency}${remaining > 0 ? ` · المتبقّي: ${remaining} JOD` : ''}` }] : []),
+                      { icon: <CalendarDays size={14} color={GLD} />, text: tr(`يبدأ ${cohortStartAr} · ${cohortDays} · ${cohortTimeAr}`, `Starts ${cohortStartLabel} · ${cohortDays} · ${cohortTimeAr}`) },
+                      { icon: <User size={14} color={GLD} />, text: tr(`المدرّب: ${cohortTrainer}`, `Trainer: ${cohortTrainer}`) },
+                      ...(paidAmount > 0 ? [{ icon: <CheckCircle2 size={14} {...ic(GRN)} />, text: tr(`المدفوع: ${paidAmount} ${paidCurrency}${remaining > 0 ? ` · المتبقّي: ${remaining} JOD` : ''}`, `Paid: ${paidAmount} ${paidCurrency}${remaining > 0 ? ` · Remaining: ${remaining} JOD` : ''}`) }] : []),
                     ].map(({ icon, text }) => (
                       <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 9, fontFamily: F, fontSize: 13.5, color: LT }}>{icon} {text}</div>
                     ))}
                   </div>
                 </div>
                 <div style={{ fontFamily: F, fontSize: 13, color: MUT, lineHeight: 1.8, marginBottom: 22 }}>
-                  📧 أرسلنا إيصال الدفع وتفاصيل التسجيل إلى بريدك.<br />
-                  لم يصلك؟ تفقّد مجلد الرسائل غير المرغوب فيها.
+                  {tr(<>📧 أرسلنا إيصال الدفع وتفاصيل التسجيل إلى بريدك.<br />لم يصلك؟ تفقّد مجلد الرسائل غير المرغوب فيها.</>,
+                      <>📧 We’ve emailed your payment receipt and enrolment details.<br />Can’t find it? Check your spam folder.</>)}
                 </div>
                 {/* Calendar buttons */}
                 {(() => {
-                  const calTitle    = `كاسيت أكاديمي — ${courseTitle}`;
-                  const calDetails  = `دورة ${courseTitle} · ${cohortDays} · ${cohortTimeAr}\nالمدرّب: ${cohortTrainer}\nكاسيت أكاديمي — kaseet.com`;
-                  const calLocation = form.mode === 'onsite' ? 'استوديو كاسيت، شارع باريس، عمّان' : 'Google Meet (الرابط يُرسَل عبر البريد)';
+                  const calTitle    = tr(`كاسيت أكاديمي — ${courseTitle}`, `Kaseet Academy — ${courseTitle}`);
+                  const calDetails  = tr(`دورة ${courseTitle} · ${cohortDays} · ${cohortTimeAr}\nالمدرّب: ${cohortTrainer}\nكاسيت أكاديمي — kaseet.com`, `Course: ${courseTitle} · ${cohortDays} · ${cohortTimeAr}\nTrainer: ${cohortTrainer}\nKaseet Academy — kaseet.com`);
+                  const calLocation = form.mode === 'onsite' ? tr('استوديو كاسيت، شارع باريس، عمّان', 'Kaseet Studio, Paris Street, Amman') : tr('Google Meet (الرابط يُرسَل عبر البريد)', 'Google Meet (link sent by email)');
                   const calISO      = form.mode === 'live' ? cohortStartISOLive : cohortStartISOOnsite;
                   const calArgs     = { title: calTitle, cohortStartAr, cohortTimeAr, cohortDays, details: calDetails, location: calLocation, cohortStartISO: calISO };
 
@@ -1252,7 +1290,7 @@ export default function PaymentModal({
                       <a
                         href={buildIcsDataUri(calArgs)}
                         download="kaseet-masterclass.ics"
-                        style={{ ...btnBase, color: '#f8fafc', background: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.18)' }}
+                        style={{ ...btnBase, color: OFF, background: 'rgb(var(--k-w) / 0.06)', borderColor: 'rgb(var(--k-w) / 0.18)' }}
                       >
                         {/* Apple icon */}
                         <svg width="13" height="14" viewBox="0 0 814 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -1281,7 +1319,7 @@ export default function PaymentModal({
                   );
                 })()}
 
-                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLD, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>إغلاق</button>
+                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
               </div>
             )}
 
@@ -1291,19 +1329,19 @@ export default function PaymentModal({
                 <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(255,193,7,.10)', border: `2px solid ${GL}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
                   <ShieldCheck size={30} color={GLD} />
                 </div>
-                <div style={{ fontFamily: FP, fontSize: 19, fontWeight: 800, color: OFF, marginBottom: 8 }}>الدفع قيد المعالجة</div>
+                <div style={{ fontFamily: FP, fontSize: 19, fontWeight: 800, color: OFF, marginBottom: 8 }}>{tr('الدفع قيد المعالجة', 'Payment processing')}</div>
                 <div style={{ fontFamily: F, fontSize: 13.5, color: LT, lineHeight: 1.85, maxWidth: 340, marginInline: 'auto', marginBottom: 20 }}>
-                  تلقّينا طلبك — سنُرسل إليك إيصال التسجيل فور تأكيد الدفع. عادةً لا يتجاوز ذلك دقيقة واحدة.
+                  {tr('تلقّينا طلبك — سنُرسل إليك إيصال التسجيل فور تأكيد الدفع. عادةً لا يتجاوز ذلك دقيقة واحدة.', 'We’ve received your order and will send your enrolment receipt as soon as the payment is confirmed. This usually takes under a minute.')}
                 </div>
-                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>رقم الطلب: <span style={{ color: GLD, fontWeight: 700 }}>{orderId}</span></div>}
-                <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 12, padding: '14px 18px', textAlign: 'right', marginBottom: 24 }}>
-                  <div style={{ fontFamily: F, fontSize: 13, color: MUT }}>لم يصلك إيصال خلال 5 دقائق؟ تواصل معنا:</div>
-                  <a href="https://wa.me/962771052222?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%84%D9%85%20%D9%8A%D8%B5%D9%84%D9%86%D9%8A%20%D8%A5%D9%8A%D8%B5%D8%A7%D9%84%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9" target="_blank" rel="noopener noreferrer"
+                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: GLDT, fontWeight: 700 }}>{orderId}</span></div>}
+                <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 12, padding: '14px 18px', textAlign: 'start', marginBottom: 24 }}>
+                  <div style={{ fontFamily: F, fontSize: 13, color: MUT }}>{tr('لم يصلك إيصال خلال 5 دقائق؟ تواصل معنا:', 'No receipt within 5 minutes? Get in touch:')}</div>
+                  <a href={tr('https://wa.me/962771052222?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%84%D9%85%20%D9%8A%D8%B5%D9%84%D9%86%D9%8A%20%D8%A5%D9%8A%D8%B5%D8%A7%D9%84%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9', `https://wa.me/962771052222?text=${encodeURIComponent('Hi, I paid but haven’t received a receipt yet')}`)} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, fontFamily: F, fontSize: 13.5, fontWeight: 700, color: '#25D366', textDecoration: 'none' }}>
-                    واتساب كاسيت (+962 77 105 2222)
+                    {tr('واتساب كاسيت', 'Kaseet on WhatsApp')} (<bdi dir="ltr">+962 77 105 2222</bdi>)
                   </a>
                 </div>
-                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLD, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>إغلاق</button>
+                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
               </div>
             )}
 
@@ -1311,11 +1349,11 @@ export default function PaymentModal({
             {step === 'error' && (
               <div style={{ textAlign: 'center', padding: '32px 0' }}>
                 <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(248,113,113,.10)', border: '2px solid rgba(248,113,113,.30)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-                  <AlertCircle size={30} color={ERR} />
+                  <AlertCircle size={30} {...ic(ERR)} />
                 </div>
-                <div style={{ fontFamily: FP, fontSize: 18, fontWeight: 800, color: ERR, marginBottom: 10 }}>تعذّر إتمام الدفع</div>
-                <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 24, lineHeight: 1.8 }}>يرجى المحاولة مرة أخرى أو التواصل مع المستشارة عبر واتساب.</div>
-                <button onClick={() => setStep('form')} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLD, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '11px 32px', cursor: 'pointer' }}>حاول مجدداً</button>
+                <div style={{ fontFamily: FP, fontSize: 18, fontWeight: 800, color: ERR, marginBottom: 10 }}>{tr('تعذّر إتمام الدفع', 'We couldn’t complete the payment')}</div>
+                <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 24, lineHeight: 1.8 }}>{tr('يرجى المحاولة مرة أخرى أو التواصل مع المستشارة عبر واتساب.', 'Please try again, or reach your advisor on WhatsApp.')}</div>
+                <button onClick={() => setStep('form')} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '11px 32px', cursor: 'pointer' }}>{tr('حاول مجدداً', 'Try again')}</button>
               </div>
             )}
 
@@ -1326,9 +1364,21 @@ export default function PaymentModal({
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* modal-local theme vars — dark values are the original literals */
+        .ka-modal-overlay {
+          --pm-bg: #0D1117; --pm-card: #131B27; --pm-card2: #1A2535;
+          --pm-off: #f8fafc; --pm-lt: #CBD5E1; --pm-gold-t: #FFC107; --pm-gold-off: #5a4a10;
+          --pm-cyn: #67e8f9; --pm-err: #f87171; --pm-grn: #4ade80;
+        }
+        html[data-theme='light'] .ka-modal-overlay {
+          --pm-bg: #FFFFFF; --pm-card: #F7F3EA; --pm-card2: #FBF8F1;
+          --pm-off: #18202F; --pm-lt: #3B4860; --pm-gold-t: #8A6200; --pm-gold-off: #E9DBB0;
+          --pm-cyn: #0E7490; --pm-err: #DC2626; --pm-grn: #15803D;
+        }
+
         /* placeholder colour for all inputs */
-        input::placeholder { color: #8A97AE !important; }
-        select option { background: #1A2535 !important; color: #f8fafc !important; }
+        .ka-modal-overlay input::placeholder { color: var(--k-mut) !important; }
+        .ka-modal-overlay select option { background: var(--pm-card2) !important; color: var(--pm-off) !important; }
 
         /* thin, styled scrollbar for the modal body */
         .ka-modal-body::-webkit-scrollbar { width: 4px; }
@@ -1367,7 +1417,7 @@ function ModeCard({
         background: selected ? accentBg : CARD,
         border: `2px solid ${selected ? accent : CBR}`,
         borderRadius: 14, padding: '14px 16px', cursor: 'pointer',
-        transition: 'all .2s', textAlign: 'right',
+        transition: 'all .2s', textAlign: 'start',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
@@ -1379,9 +1429,9 @@ function ModeCard({
         }}>
           {selected && <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#0F1A2E' }} />}
         </div>
-        <div style={{ textAlign: 'right', minWidth: 0 }}>{rest}</div>
+        <div style={{ textAlign: 'start', minWidth: 0 }}>{rest}</div>
       </div>
-      {priceEl && <div style={{ flexShrink: 0, textAlign: 'left' }}>{priceEl}</div>}
+      {priceEl && <div style={{ flexShrink: 0, textAlign: 'end' }}>{priceEl}</div>}
     </button>
   );
 }
@@ -1395,7 +1445,7 @@ function PlanCard({ selected, onClick, children }: { selected: boolean; onClick:
         width: '100%', background: selected ? GS : CARD,
         border: `2px solid ${selected ? GLD : CBR}`,
         borderRadius: 14, padding: '14px 16px', cursor: 'pointer',
-        transition: 'all .2s', textAlign: 'right',
+        transition: 'all .2s', textAlign: 'start',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
@@ -1416,7 +1466,7 @@ function PlanCard({ selected, onClick, children }: { selected: boolean; onClick:
 /* ── Section label ──────────────────────────────────── */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 13, fontWeight: 700, color: '#CBD5E1', marginBottom: 10 }}>
+    <div style={{ fontFamily: 'var(--font-ar)', fontSize: 13, fontWeight: 700, color: LT, marginBottom: 10 }}>
       {children}
     </div>
   );

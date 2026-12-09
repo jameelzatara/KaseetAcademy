@@ -7,12 +7,16 @@ export interface Trainer {
   name:        string;
   nameEn:      string;
   title:       string;
+  titleEn:     string;
   bio:         string;             // فقرة موجزة (80-100 كلمة)
   fullBio:     string;             // صفحة المدرّب الكاملة
+  bioEn:       string;
+  fullBioEn:   string;
   avatar?:     string;             // مسار الصورة (import)
   avatarColor: string;             // لون avatar الاحتياطي
   courses:     string[];           // مسارات slugs
   specialties: string[];
+  specialtiesEn: string[];
   social?: {
     instagram?: string;
     linkedin?:  string;
@@ -33,6 +37,12 @@ export const TRAINERS: Trainer[] = [
     avatarColor: "#4F3B78",
     courses:     ["voiceover", "voiceover-live"],
     specialties: ["الأداء التعليقي", "التعليق الإذاعي", "تطوير الصوت"],
+    titleEn:     "Voice performance trainer and broadcaster",
+    bioEn:       "A voice trainer specialising in voice-over and radio performance, with regional awards for her voice work. She teaches the Voice-over Fundamentals and Live online courses at Kaseet Academy.",
+    fullBioEn:   `Yasar Abdo is an accomplished voice trainer and broadcaster with wide experience in voice-over and radio performance. She has received notable regional awards in recognition of her professional voice work.
+
+At Kaseet Academy, Yasar teaches "Voice-over & Voice Performance Fundamentals" both in person and live online (Online LIVE). Her teaching blends method with warmth, so every student feels confident and starts their voice journey on solid ground.`,
+    specialtiesEn: ["Voice-over performance", "Radio voice-over", "Voice development"],
     social:      {},
   },
   {
@@ -45,6 +55,10 @@ export const TRAINERS: Trainer[] = [
     avatarColor: "#C2453C",
     courses:     ["presenter", "arabic-language"],
     specialties: ["تقديم برامج", "اللغة العربية الفصحى", "الحضور التلفزيوني"],
+    titleEn:     "Broadcaster, performance trainer and Arabic language editor",
+    bioEn:       "An accredited producer and presenter of TV, radio and podcast programmes who has worked at Roya TV, Saad TV and Hayat FM, and as an editor and proofreader at the Arabic Language Academy.",
+    fullBioEn:   `Broadcaster Rana Mohammad Al-Azzam is an accredited producer and presenter of television, radio and podcast programmes. She has worked with leading media organisations including Roya TV, Saad TV and Hayat FM. For years she was an editor and proofreader at the Arabic Language Academy and a presenter on its radio station. She has delivered specialist training for media students at the University of Petra and for major government institutions, and won an award for the best media production about Arab women.`,
+    specialtiesEn: ["Programme presenting", "Standard Arabic", "On-screen presence"],
     social:      {},
   },
   {
@@ -59,20 +73,12 @@ export const TRAINERS: Trainer[] = [
     avatarColor: "#1B4F72",
     courses:     ["voiceover-live"],
     specialties: ["تعليق الإعلانات", "الوثائقيات", "تعليق الأفلام"],
-    social:      {},
-  },
-  {
-    slug:        "dr-soheib-khawaldeh",
-    name:        "د. صهيب الخوالدة",
-    nameEn:      "Dr. Soheib Khawaldeh",
-    title:       "دكتوراه في علم الاتصال — مدرّب فن الخطابة",
-    bio:         "حاصل على دكتوراه في علم الاتصال، وعلى خبرة نظرية وتطبيقية واسعة في الخطابة وفن التأثير. يُدرّس دورة «فن الخطابة والتأثير» في كاسيت أكاديمي، ويتميّز بأسلوب أكاديمي ممتع.",
-    fullBio:     `يحمل د. صهيب الخوالدة دكتوراه في تخصّص علم الاتصال، وهو ما يمنحه نظرة علمية معمّقة في أصول الخطابة وأساليب التأثير في الجمهور. يجمع د. صهيب في تدريسه بين الصرامة الأكاديمية والتطبيق العملي المباشر.
+    titleEn:     "Professional voice-over artist and trainer",
+    bioEn:       "A professional voice-over artist with more than 12 years voicing commercials, documentaries and TV programmes. He teaches the live online Voice-over Fundamentals courses at Kaseet, driven by a real passion for training new generations of voice artists.",
+    fullBioEn:   `Omar Al-Darabkeh is a professional voice-over artist with more than 12 years of experience voicing commercials, documentaries and a wide range of programmes. Omar believes voice-over is a craft built through practice, patience and a methodical approach.
 
-يُقدّم دورة «فن الخطابة والتأثير» في كاسيت أكاديمي، وهي دورة تبني الثقة بالنفس وتُطوّر مهارات الإلقاء والحضور الجماهيري، سواء في خطابة المنابر أو اجتماعات العمل أو البودكاست.`,
-    avatarColor: "#1E6B1E",
-    courses:     ["public-speaking"],
-    specialties: ["الخطابة", "فن التأثير", "الاتصال الجماهيري"],
+At Kaseet Academy, Omar teaches the "Voice-over Fundamentals" courses live online (Online LIVE), making sure every student leaves with professional-grade material and a complete understanding of the voice-over market.`,
+    specialtiesEn: ["Commercial voice-over", "Documentaries", "Film voice-over"],
     social:      {},
   },
 ];

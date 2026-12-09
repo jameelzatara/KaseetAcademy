@@ -4,9 +4,11 @@ import type { Voice } from '@workspace/api-client-react';
 import { jsonFetch, mediaUrl } from '@/pages/voice-bank/shared';
 import './StudentProjectsSection.css';
 import previews from '@/data/home-audio-previews.json';
+import { useLang } from '@/i18n/LanguageContext';
 
 const PHONE = '962790234483';
 const WA_COURSE = `https://wa.me/${PHONE}?text=${encodeURIComponent('مرحباً، أرغب بالتسجيل في دورة التعليق الصوتي.')}`;
+const WA_COURSE_EN = `https://wa.me/${PHONE}?text=${encodeURIComponent("Hello, I'd like to enrol in the voice-over course.")}`;
 const MEDIA_EVENT = 'kaseet:media-play';
 const PALS = [['#FFC107', '#E0A42A', '#8FB0DC'], ['#FFD54F', '#C9962B', '#5E80B3'], ['#FFC107', '#B8862E', '#7C9CCB'], ['#FFE08A', '#E5A823', '#4F6E9E']];
 const ARTS = ['linear-gradient(160deg,#22303B 0%,#1A2630 70%)', 'linear-gradient(200deg,#1F2D37 0%,#18232C 75%)', 'linear-gradient(170deg,#23323C 0%,#1B2731 70%)', 'linear-gradient(140deg,#20303A 0%,#17222B 75%)'];
@@ -47,6 +49,8 @@ function useHomeVoices() {
 
 export default function StudentProjectsSection() {
   const { load, retry } = useHomeVoices();
+  // `tr` is already the track index below, so the translator is called `say` here.
+  const { tr: say, isEn, dir, lang } = useLang();
   const voices = load.state === 'ready' ? load.voices : [];
   const secRef = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -57,7 +61,7 @@ export default function StudentProjectsSection() {
   const [buffering, setBuffering] = useState(false);
   const [sec, setSec] = useState(0);
   const [loadedDur, setLoadedDur] = useState<Record<string, number>>({});
-  const [mediaError, setMediaError] = useState('');
+  const [mediaError, setMediaError] = useState<'' | 'play' | 'load'>('');
   const counted = useRef<Set<number>>(new Set());
   const hashScrolled = useRef(false);
 
@@ -128,7 +132,7 @@ export default function StudentProjectsSection() {
     });
     window.dispatchEvent(new CustomEvent(MEDIA_EVENT, { detail: a }));
     setMediaError(''); setBuffering(true);
-    a.play().catch((e: DOMException) => { if (e.name === 'AbortError') return; setBuffering(false); setPlaying(false); setMediaError('تعذّر تشغيل المقطع. حاول مرة أخرى.'); });
+    a.play().catch((e: DOMException) => { if (e.name === 'AbortError') return; setBuffering(false); setPlaying(false); setMediaError('play'); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -176,12 +180,14 @@ export default function StudentProjectsSection() {
     e.stopPropagation();
     const a = audioRef.current; if (!a || !dur) return;
     const r = e.currentTarget.getBoundingClientRect();
-    const frac = Math.min(1, Math.max(0, (r.right - e.clientX) / r.width));
+    // The bar fills from the reading start: right in Arabic, left in English.
+    const frac = Math.min(1, Math.max(0, (dir === 'rtl' ? r.right - e.clientX : e.clientX - r.left) / r.width));
     if (a.readyState >= 1) { a.currentTime = frac * (a.duration || dur); setSec(a.currentTime); }
   };
 
   const curName = curVoice?.name || '';
-  const waVoice = `https://wa.me/${PHONE}?text=${encodeURIComponent(`مرحباً، أرغب بطلب صوت ${curName} لمشروعي.`)}`;
+  const waVoice = `https://wa.me/${PHONE}?text=${encodeURIComponent(say(`مرحباً، أرغب بطلب صوت ${curName} لمشروعي.`, `Hello, I'd like to book ${curName}'s voice for my project.`))}`;
+  const arrow = isEn ? '→' : '←';
 
   const cards = useMemo(() => voices.map((v, i) => {
     const on = i === cur; const open = on || !row;
@@ -198,7 +204,7 @@ export default function StudentProjectsSection() {
   }), [voices, cur, row]);
 
   return (
-    <section ref={secRef} id="graduation-projects" className="ksg" dir="rtl" lang="ar" aria-labelledby="ksg-title" data-testid="section-student-projects">
+    <section ref={secRef} id="graduation-projects" className="ksg" dir={dir} lang={lang} aria-labelledby="ksg-title" data-testid="section-student-projects">
       <div aria-hidden="true" className="ksg-bg">
         <div className="ksg-glow-y" /><div className="ksg-glow-b" />
         <div className="ksg-c ksg-c1" /><div className="ksg-c ksg-c2" /><div className="ksg-c ksg-c3" />
@@ -208,12 +214,12 @@ export default function StudentProjectsSection() {
         onWaiting={() => setBuffering(true)} onEnded={onEnded}
         onTimeUpdate={(e) => setSec(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0 && durKey) setLoadedDur((m) => ({ ...m, [durKey]: d })); }}
-        onError={() => { if (!src) return; wantPlay.current = false; setPlaying(false); setBuffering(false); setMediaError('تعذّر تحميل الملف الصوتي لهذا المقطع.'); }} />
+        onError={() => { if (!src) return; wantPlay.current = false; setPlaying(false); setBuffering(false); setMediaError('load'); }} />
       <div className="ksg-wrap">
         <div className="ksg-head">
-          <span className="ksg-eyebrow"><span />من مقاعد الدورة… إلى الميكروفون</span>
-          <h2 id="ksg-title">هذه أصواتهم <span>بعد</span> كاسيت</h2>
-          <p>كانوا يتردّدون أمام الميكروفون. اسمعهم الآن.</p>
+          <span className="ksg-eyebrow"><span />{say('من مقاعد الدورة… إلى الميكروفون', 'From the classroom… to the microphone')}</span>
+          <h2 id="ksg-title">{say(<>هذه أصواتهم <span>بعد</span> كاسيت</>, <>This is how they sound <span>after</span> Kaseet</>)}</h2>
+          <p>{say('كانوا يتردّدون أمام الميكروفون. اسمعهم الآن.', 'They used to freeze in front of the microphone. Listen to them now.')}</p>
         </div>
 
         {load.state === 'loading' && (
@@ -222,14 +228,14 @@ export default function StudentProjectsSection() {
           </div>
         )}
         {load.state === 'error' && (
-          <div className="ksg-state" role="alert" data-testid="status-grads-error">تعذّر تحميل أصوات الخرّيجين. <button type="button" onClick={retry} data-testid="button-grads-retry">إعادة المحاولة</button></div>
+          <div className="ksg-state" role="alert" data-testid="status-grads-error">{say('تعذّر تحميل أصوات الخرّيجين.', "Couldn't load the graduates' voices.")} <button type="button" onClick={retry} data-testid="button-grads-retry">{say('إعادة المحاولة', 'Try again')}</button></div>
         )}
         {load.state === 'ready' && voices.length === 0 && (
-          <div className="ksg-state" data-testid="status-grads-empty">ستظهر أصوات الخرّيجين هنا قريباً. <a href="/voices">تصفّح بنك الأصوات</a></div>
+          <div className="ksg-state" data-testid="status-grads-empty">{say('ستظهر أصوات الخرّيجين هنا قريباً.', "Graduates' voices will appear here soon.")} <a href="/voices">{say('تصفّح بنك الأصوات', 'Browse the voice bank')}</a></div>
         )}
 
         {voices.length > 0 && !row && (
-          <div className="ksg-tabs" role="tablist" aria-label="الخرّيجون">
+          <div className="ksg-tabs" role="tablist" aria-label={say('الخرّيجون', 'Graduates')}>
             {voices.map((v, i) => (
               <button key={v.id} type="button" role="tab" aria-selected={i === cur} className={i === cur ? 'on' : ''}
                 onClick={() => pickTab(v.id)} data-testid={`tab-grad-${v.id}`}>{(v.name || '').trim().split(/\s+/)[0]}</button>
@@ -247,7 +253,7 @@ export default function StudentProjectsSection() {
               return (
                 <div key={v.id} className="ksg-card" data-testid={`card-grad-${v.id}`}
                   onClick={() => { if (!on) go(v.id, 0, true); }}
-                  style={{ flex: row ? (on ? '4 1 0' : '1 1 0') : '1 1 100%', borderColor: on ? 'rgba(255,193,7,.55)' : 'rgba(255,255,255,.08)', boxShadow: on ? '0 24px 50px rgba(0,0,0,.35)' : 'none' }}>
+                  style={{ flex: row ? (on ? '4 1 0' : '1 1 0') : '1 1 100%', borderColor: on ? 'rgba(255,193,7,.55)' : 'rgb(var(--k-w) / .08)', boxShadow: on ? '0 24px 50px rgba(0,0,0,.35)' : 'none' }}>
                   <div className="ksg-art" style={{ background: ARTS[i % 4] }}>
                     <div className="ksg-wave" style={{ top: open ? '28%' : '42%', width: size, height: size }}>
                       <div className="ksg-halo" style={{ background: `conic-gradient(from 0deg,${pal[0]},${pal[1]},${pal[2]},${pal[1]},${pal[0]})`, opacity: on ? 0.28 : 0.14 }} />
@@ -273,7 +279,7 @@ export default function StudentProjectsSection() {
 
                   {open && (
                     <>
-                      <div className="ksg-top"><span>مشروع تخرّج</span></div>
+                      <div className="ksg-top"><span>{say('مشروع تخرّج', 'Graduation project')}</span></div>
                       <div className="ksg-body">
                         <div className="ksg-course">{v.course}</div>
                         <div className="ksg-name" data-testid={`text-grad-name-${v.id}`}>{v.name}</div>
@@ -282,11 +288,11 @@ export default function StudentProjectsSection() {
                           {vt.map((s, k) => {
                             const act = k === ti;
                             return <button key={s.id} type="button" data-testid={`button-track-${v.id}-${k}`} onClick={() => go(v.id, k, true)}
-                              style={{ color: act ? '#1A2231' : '#FFFFFF', background: act ? '#FFC107' : 'rgba(24,35,44,.45)', borderColor: act ? '#FFC107' : 'rgba(255,255,255,.25)' }}>{s.category || s.title}</button>;
+                              style={{ color: act ? '#1A2231' : '#FFFFFF', background: act ? '#FFC107' : 'rgba(24,35,44,.45)', borderColor: act ? '#FFC107' : 'rgb(var(--k-w) / .25)' }}>{s.category || s.title}</button>;
                           })}
                         </div>
                         <div className="ksg-player">
-                          <button type="button" className="ksg-play" aria-label={isPlaying ? `إيقاف ${v.name}` : `تشغيل ${v.name}`} data-testid={`button-play-${v.id}`} onClick={(e) => { e.stopPropagation(); toggle(v.id); }}>
+                          <button type="button" className="ksg-play" aria-label={isPlaying ? say(`إيقاف ${v.name}`, `Pause ${v.name}`) : say(`تشغيل ${v.name}`, `Play ${v.name}`)} data-testid={`button-play-${v.id}`} onClick={(e) => { e.stopPropagation(); toggle(v.id); }}>
                             {isPlaying ? <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
                               : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>}
                           </button>
@@ -295,11 +301,13 @@ export default function StudentProjectsSection() {
                               <span className="ksg-track" data-testid={`text-track-${v.id}`}>{t0?.title}</span>
                               <span className="ksg-time" dir="ltr">{on && sec ? `${fmt(sec)} / ${fmt(d)}` : fmt(d)}</span>
                             </div>
-                            <div className="ksg-prog" role="slider" aria-label={`تقدّم ${t0?.title || ''}`} aria-valuemin={0} aria-valuemax={Math.round(d)} aria-valuenow={Math.round(on ? sec : 0)}
+                            <div className="ksg-prog" role="slider" aria-label={say(`تقدّم ${t0?.title || ''}`, `Progress: ${t0?.title || ''}`)} aria-valuemin={0} aria-valuemax={Math.round(d)} aria-valuenow={Math.round(on ? sec : 0)}
                               onClick={on ? seek : (e) => e.stopPropagation()} data-testid={`slider-progress-${v.id}`}>
                               <div style={{ width: `${(pp * 100).toFixed(1)}%`, background: `linear-gradient(270deg,${pal[0]},${pal[1]},${pal[2]})` } as CSSProperties} />
                             </div>
-                            {on && mediaError && <div className="ksg-err" role="alert" data-testid="status-media-error">{mediaError}</div>}
+                            {on && mediaError && <div className="ksg-err" role="alert" data-testid="status-media-error">{mediaError === 'play'
+                              ? say('تعذّر تشغيل المقطع. حاول مرة أخرى.', "Couldn't play this clip. Please try again.")
+                              : say('تعذّر تحميل الملف الصوتي لهذا المقطع.', "Couldn't load the audio for this clip.")}</div>}
                           </div>
                         </div>
                       </div>
@@ -313,14 +321,14 @@ export default function StudentProjectsSection() {
 
         <div className="ksg-ctas">
           <div className="ksg-cta">
-            <div><div className="ksg-cta-k">للطلاب</div><div className="ksg-cta-t">الصوت التالي هنا قد يكون صوتك.</div></div>
-            <a href={WA_COURSE} target="_blank" rel="noreferrer" className="ksg-btn" data-testid="link-grads-signup">ابدأ قصتك <span>←</span></a>
+            <div><div className="ksg-cta-k">{say('للطلاب', 'For students')}</div><div className="ksg-cta-t">{say('الصوت التالي هنا قد يكون صوتك.', 'The next voice here could be yours.')}</div></div>
+            <a href={isEn ? WA_COURSE_EN : WA_COURSE} target="_blank" rel="noreferrer" className="ksg-btn" data-testid="link-grads-signup">{say('ابدأ قصتك', 'Start your story')} <span>{arrow}</span></a>
           </div>
           <div className="ksg-cta">
-            <div><div className="ksg-cta-k">للعملاء</div><div className="ksg-cta-t">أعجبك صوت {curName}؟</div></div>
+            <div><div className="ksg-cta-k">{say('للعملاء', 'For clients')}</div><div className="ksg-cta-t">{say(<>أعجبك صوت {curName}؟</>, <>Like {curName}&rsquo;s voice?</>)}</div></div>
             <div className="ksg-cta-acts">
-              <a href={waVoice} target="_blank" rel="noreferrer" className="ksg-btn ksg-btn--o" data-testid="link-grads-hire">اطلب هذا الصوت <span>←</span></a>
-              <a href="/voices" className="ksg-all" data-testid="link-grads-all-voices">كل الأصوات</a>
+              <a href={waVoice} target="_blank" rel="noreferrer" className="ksg-btn ksg-btn--o" data-testid="link-grads-hire">{say('اطلب هذا الصوت', 'Book this voice')} <span>{arrow}</span></a>
+              <a href="/voices" className="ksg-all" data-testid="link-grads-all-voices">{say('كل الأصوات', 'All voices')}</a>
             </div>
           </div>
         </div>

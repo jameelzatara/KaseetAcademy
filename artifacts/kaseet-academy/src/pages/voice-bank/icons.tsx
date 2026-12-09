@@ -1,3 +1,5 @@
+import { useLang } from "@/i18n/LanguageContext";
+
 type P = { size?: number };
 export const IconPlay = ({ size = 13 }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z" /></svg>
@@ -43,6 +45,7 @@ export const IconImage = () => (
 );
 
 export function Cover({ src, name, className }: { src: string; name: string; className?: string }) {
+  const { isEn } = useLang();
   if (src) return <img src={src} alt="" className={className} loading="lazy" />;
-  return <span className={"vb-ph " + (className || "")} aria-hidden>{name.trim().charAt(0) || "؟"}</span>;
+  return <span className={"vb-ph " + (className || "")} aria-hidden>{name.trim().charAt(0) || (isEn ? "?" : "؟")}</span>;
 }

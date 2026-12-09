@@ -2,8 +2,11 @@
  * Instant, in-browser measurements of a recording (not the artistic evaluation —
  * a coach does that). Ported from the original standalone page.
  */
+import type { Bi } from '@/i18n/LanguageContext';
+
 export type Tone = 'good' | 'ok' | 'bad';
-export interface MetricCard { tone: Tone; label: string; value: string; note: string }
+/** Visitor-facing text is bilingual — choose a side with pick(x, lang). */
+export interface MetricCard { tone: Tone; label: Bi; value: Bi; note: Bi }
 export interface Analysis {
   cards: MetricCard[];
   /** Compact numbers saved with the submission. */
@@ -77,24 +80,33 @@ export async function analyzeRecording(blob: Blob): Promise<Analysis> {
 
     const cards: MetricCard[] = [];
     const dB = (n: number) => `${Math.round(n)} dB`;
-    cards.push(snr >= 30 ? { tone: 'good', label: 'نقاء التسجيل', value: dB(snr), note: 'ممتاز · غرفة هادئة' }
-      : snr >= 18 ? { tone: 'ok', label: 'نقاء التسجيل', value: dB(snr), note: 'مقبول للتقييم' }
-      : { tone: 'bad', label: 'نقاء التسجيل', value: dB(snr), note: 'ضجيج مرتفع · جرّب مكاناً أهدأ' });
-    cards.push(peak >= 0.985 ? { tone: 'bad', label: 'مستوى الصوت', value: dB(lvl), note: 'مرتفع · قطع في الذروات' }
-      : lvl >= -30 && lvl <= -12 ? { tone: 'good', label: 'مستوى الصوت', value: dB(lvl), note: 'مناسب' }
-      : lvl > -12 ? { tone: 'ok', label: 'مستوى الصوت', value: dB(lvl), note: 'مرتفع · ابتعد قليلاً' }
-      : { tone: 'bad', label: 'مستوى الصوت', value: dB(lvl), note: 'منخفض · اقترب من الميكروفون' });
+    const same = (v: string): Bi => ({ ar: v, en: v });
+    const L_CLEAN: Bi = { ar: 'نقاء التسجيل', en: 'Recording clarity' };
+    const L_LEVEL: Bi = { ar: 'مستوى الصوت', en: 'Volume level' };
+    const L_RANGE: Bi = { ar: 'نطاق التلوين', en: 'Pitch range' };
+    const L_BREATH: Bi = { ar: 'إدارة النفس', en: 'Breath control' };
+    const L_PAUSE: Bi = { ar: 'إيقاع الوقفات', en: 'Pause rhythm' };
+    cards.push(snr >= 30 ? { tone: 'good', label: L_CLEAN, value: same(dB(snr)), note: { ar: 'ممتاز · غرفة هادئة', en: 'Excellent · quiet room' } }
+      : snr >= 18 ? { tone: 'ok', label: L_CLEAN, value: same(dB(snr)), note: { ar: 'مقبول للتقييم', en: 'Good enough to evaluate' } }
+      : { tone: 'bad', label: L_CLEAN, value: same(dB(snr)), note: { ar: 'ضجيج مرتفع · جرّب مكاناً أهدأ', en: 'Noisy · try a quieter spot' } });
+    cards.push(peak >= 0.985 ? { tone: 'bad', label: L_LEVEL, value: same(dB(lvl)), note: { ar: 'مرتفع · قطع في الذروات', en: 'Too loud · peaks are clipping' } }
+      : lvl >= -30 && lvl <= -12 ? { tone: 'good', label: L_LEVEL, value: same(dB(lvl)), note: { ar: 'مناسب', en: 'Just right' } }
+      : lvl > -12 ? { tone: 'ok', label: L_LEVEL, value: same(dB(lvl)), note: { ar: 'مرتفع · ابتعد قليلاً', en: 'Loud · move back a little' } }
+      : { tone: 'bad', label: L_LEVEL, value: same(dB(lvl)), note: { ar: 'منخفض · اقترب من الميكروفون', en: 'Quiet · move closer to the mic' } });
     const range = `${Math.round(lo)}–${Math.round(hi)} Hz`;
-    cards.push(semis >= 9 ? { tone: 'good', label: 'نطاق التلوين', value: range, note: `واسع · ${semis.toFixed(1)} نصف نغمة` }
-      : semis >= 5 ? { tone: 'ok', label: 'نطاق التلوين', value: range, note: `متوسط · ${semis.toFixed(1)} نصف نغمة` }
-      : semis > 0 ? { tone: 'ok', label: 'نطاق التلوين', value: range, note: 'ضيّق · مساحة للتلوين' }
-      : { tone: 'ok', label: 'نطاق التلوين', value: '—', note: 'لم نتمكّن من القياس بدقّة' });
-    cards.push(longest >= 8 ? { tone: 'good', label: 'إدارة النفس', value: `${longest.toFixed(1)} ث`, note: 'أطول جملة متّصلة · نفس طويل' }
-      : longest >= 4 ? { tone: 'ok', label: 'إدارة النفس', value: `${longest.toFixed(1)} ث`, note: 'أطول جملة متّصلة · جيّد' }
-      : { tone: 'ok', label: 'إدارة النفس', value: `${longest.toFixed(1)} ث`, note: 'قصير · مساحة للتطوير' });
-    cards.push(ppm <= 8 ? { tone: 'ok', label: 'إيقاع الوقفات', value: `${Math.round(ppm)} / دقيقة`, note: 'متّصل · وقفات قليلة' }
-      : ppm <= 22 ? { tone: 'good', label: 'إيقاع الوقفات', value: `${Math.round(ppm)} / دقيقة`, note: 'متوازن' }
-      : { tone: 'ok', label: 'إيقاع الوقفات', value: `${Math.round(ppm)} / دقيقة`, note: 'متقطّع · وقفات كثيرة' });
+    const st = semis.toFixed(1);
+    cards.push(semis >= 9 ? { tone: 'good', label: L_RANGE, value: same(range), note: { ar: `واسع · ${st} نصف نغمة`, en: `Wide · ${st} semitones` } }
+      : semis >= 5 ? { tone: 'ok', label: L_RANGE, value: same(range), note: { ar: `متوسط · ${st} نصف نغمة`, en: `Moderate · ${st} semitones` } }
+      : semis > 0 ? { tone: 'ok', label: L_RANGE, value: same(range), note: { ar: 'ضيّق · مساحة للتلوين', en: 'Narrow · room for more colour' } }
+      : { tone: 'ok', label: L_RANGE, value: same('—'), note: { ar: 'لم نتمكّن من القياس بدقّة', en: "Couldn't measure this accurately" } });
+    const secs: Bi = { ar: `${longest.toFixed(1)} ث`, en: `${longest.toFixed(1)} s` };
+    cards.push(longest >= 8 ? { tone: 'good', label: L_BREATH, value: secs, note: { ar: 'أطول جملة متّصلة · نفس طويل', en: 'Longest unbroken phrase · long breath' } }
+      : longest >= 4 ? { tone: 'ok', label: L_BREATH, value: secs, note: { ar: 'أطول جملة متّصلة · جيّد', en: 'Longest unbroken phrase · good' } }
+      : { tone: 'ok', label: L_BREATH, value: secs, note: { ar: 'قصير · مساحة للتطوير', en: 'Short · room to grow' } });
+    const perMin: Bi = { ar: `${Math.round(ppm)} / دقيقة`, en: `${Math.round(ppm)} / min` };
+    cards.push(ppm <= 8 ? { tone: 'ok', label: L_PAUSE, value: perMin, note: { ar: 'متّصل · وقفات قليلة', en: 'Continuous · few pauses' } }
+      : ppm <= 22 ? { tone: 'good', label: L_PAUSE, value: perMin, note: { ar: 'متوازن', en: 'Balanced' } }
+      : { tone: 'ok', label: L_PAUSE, value: perMin, note: { ar: 'متقطّع · وقفات كثيرة', en: 'Choppy · lots of pauses' } });
 
     return {
       cards,

@@ -8,6 +8,7 @@ import { RouteLoadingState } from '@/components/RouteLoadState';
 import { CohortsSection, type ModeConfig } from '@/components/CoursePageLayout';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLang } from '@/i18n/LanguageContext';
 
 interface ApiCourseDetail {
   slug: string;
@@ -32,7 +33,7 @@ const INK = '#18202F';
 const INK2 = '#56617A';
 const GOLD_INK = '#8A6200';
 const CREAM_LINE = 'rgba(24,32,47,.10)';
-const F = "'Tajawal', sans-serif";
+const F = 'var(--font-ar)';
 const FP = "'Poppins', sans-serif";
 const GOLD = '#FFC107';
 const TEAL = '#1E7A85';
@@ -52,6 +53,7 @@ export default function GenericCoursePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [activeMode, setActiveMode] = useState<string>('');
+  const { tr } = useLang();
 
   useEffect(() => {
     if (!slug) return;
@@ -76,7 +78,7 @@ export default function GenericCoursePage() {
   }, [slug]);
 
   usePageMeta({
-    title: course?.nameAr ?? 'دورة أكاديمية كاسيت',
+    title: course?.nameAr ?? tr('دورة أكاديمية كاسيت', 'Kaseet Academy course'),
     description: course?.shortDescription ?? '',
   });
 
@@ -88,17 +90,17 @@ export default function GenericCoursePage() {
   if (course.onsiteEnabled) {
     modes.push({
       key: 'onsite',
-      label: 'حضوري',
+      label: tr('حضوري', 'In-person'),
       icon: 'map-pin',
-      platform: 'استوديو كاسيت',
+      platform: tr('استوديو كاسيت', 'Kaseet studio'),
       price: course.onsitePriceJOD?.toString() ?? '',
       currency: 'JOD',
       cohortFilter: 'onsite',
-      badgeSeats: course.onsiteCapacity ? `${course.onsiteCapacity} مقعد حضوري` : undefined,
-      badgeMeetings: course.onsiteSessions ? `${course.onsiteSessions} محاضرات` : undefined,
-      badgeHours: course.onsiteHours ? `${course.onsiteHours} ساعة` : undefined,
+      badgeSeats: course.onsiteCapacity ? tr(`${course.onsiteCapacity} مقعد حضوري`, `${course.onsiteCapacity} in-person seats`) : undefined,
+      badgeMeetings: course.onsiteSessions ? tr(`${course.onsiteSessions} محاضرات`, `${course.onsiteSessions} sessions`) : undefined,
+      badgeHours: course.onsiteHours ? tr(`${course.onsiteHours} ساعة`, `${course.onsiteHours} hours`) : undefined,
       waPhone: '962790234483',
-      waMessage: `السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (حضوري)`,
+      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (حضوري)`, `Hello, I’d like to enrol in the ${course.nameAr} course (in-person)`),
       accentStyle: 'gold',
     });
   }
@@ -106,17 +108,17 @@ export default function GenericCoursePage() {
   if (course.liveEnabled) {
     modes.push({
       key: 'live',
-      label: 'مباشر تفاعلي (Online LIVE)',
+      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: course.livePriceUSD?.toString() ?? '',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: course.liveCapacity ? `${course.liveCapacity} مقعد أونلاين` : undefined,
-      badgeMeetings: course.liveSessions ? `${course.liveSessions} محاضرات` : undefined,
-      badgeHours: course.liveHours ? `${course.liveHours} ساعة` : undefined,
+      badgeSeats: course.liveCapacity ? tr(`${course.liveCapacity} مقعد أونلاين`, `${course.liveCapacity} online seats`) : undefined,
+      badgeMeetings: course.liveSessions ? tr(`${course.liveSessions} محاضرات`, `${course.liveSessions} sessions`) : undefined,
+      badgeHours: course.liveHours ? tr(`${course.liveHours} ساعة`, `${course.liveHours} hours`) : undefined,
       waPhone: '962771052222',
-      waMessage: `السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (مباشر تفاعلي Online LIVE)`,
+      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (مباشر تفاعلي Online LIVE)`, `Hello, I’d like to enrol in the ${course.nameAr} course (live online)`),
       accentStyle: 'teal',
     });
   }
@@ -127,7 +129,7 @@ export default function GenericCoursePage() {
     activeModeConfig?.badgeSeats && { icon: <Users size={16} strokeWidth={1.8} />, label: activeModeConfig.badgeSeats },
     activeModeConfig?.badgeMeetings && { icon: <CalendarDays size={16} strokeWidth={1.8} />, label: activeModeConfig.badgeMeetings },
     activeModeConfig?.badgeHours && { icon: <Clock size={16} strokeWidth={1.8} />, label: activeModeConfig.badgeHours },
-    { icon: <Globe size={16} strokeWidth={1.8} />, label: 'عربي' },
+    { icon: <Globe size={16} strokeWidth={1.8} />, label: tr('عربي', 'Arabic') },
   ].filter(Boolean) as { icon: React.ReactNode; label: string }[];
 
   const scrollToCohorts = (key: string) => {
@@ -142,12 +144,12 @@ export default function GenericCoursePage() {
     <>
       <main>
         <section className="sec--hero" data-nav-theme="light" style={{ background: CREAM, paddingTop: 'clamp(72px,9vw,110px)', paddingBottom: 60 }}>
-          <div style={{ ...WRAP, direction: 'rtl' }}>
+          <div style={WRAP}>
             <div style={{ marginBottom: 24 }}>
               <PageBreadcrumb
                 crumbs={[
-                  { label: 'الرئيسية', href: '/' },
-                  { label: 'الدورات', href: '/#courses' },
+                  { label: tr('الرئيسية', 'Home'), href: '/' },
+                  { label: tr('الدورات', 'Courses'), href: '/#courses' },
                   { label: course.nameAr },
                 ]}
                 theme="light"
@@ -158,10 +160,10 @@ export default function GenericCoursePage() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: GOLD_INK, background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.28)', borderRadius: 999, padding: '3px 12px' }}>
-                    دورة تدريبية
+                    {tr('دورة تدريبية', 'Training course')}
                   </span>
                   <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: INK2, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '3px 12px' }}>
-                    {course.level === 'advanced' ? 'متقدّم' : 'مبتدئ لمتوسط'}
+                    {course.level === 'advanced' ? tr('متقدّم', 'Advanced') : tr('مبتدئ لمتوسط', 'Beginner to intermediate')}
                   </span>
                 </div>
 
@@ -201,13 +203,13 @@ export default function GenericCoursePage() {
                     return (
                       <button key={m.key} role="radio" aria-checked={active}
                         onClick={() => scrollToCohorts(m.key)}
-                        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, background: cardBg, border: `2px solid ${cardBorder}`, borderRadius: 14, padding: '14px 18px', cursor: 'pointer', transition: '.22s', direction: 'rtl', boxShadow: shadow }}
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, background: cardBg, border: `2px solid ${cardBorder}`, borderRadius: 14, padding: '14px 18px', cursor: 'pointer', transition: '.22s', boxShadow: shadow }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ width: 38, height: 38, borderRadius: 10, display: 'grid', placeContent: 'center', flexShrink: 0, background: iconBg, color: iconColor }}>
                             <ModeIcon size={18} strokeWidth={1.8} />
                           </div>
-                          <div style={{ textAlign: 'right' }}>
+                          <div style={{ textAlign: 'start' }}>
                             <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15, color: labelColor }}>{m.label}</div>
                             <div style={{ fontFamily: F, fontSize: 12, color: INK2, opacity: .7 }}>{m.platform}</div>
                           </div>

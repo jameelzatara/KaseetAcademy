@@ -9,13 +9,16 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   MapPin, Wifi, Video, Clock, Users, Award, CalendarDays, Globe, Download,
   CreditCard, Lock, PlayCircle, Mic, GraduationCap, Printer, ChevronDown,
-  MessageCircle, ArrowLeft, Share2, ShieldCheck, User,
+  MessageCircle, ArrowLeft, ArrowRight, Share2, ShieldCheck, User,
 } from 'lucide-react';
 import ShareModal from './ShareModal';
 import LocalPrice from './LocalPrice';
 import SiteFooter from './SiteFooter';
 import PageBreadcrumb from './PageBreadcrumb';
 import { Link } from 'wouter';
+import { useLang } from '@/i18n/LanguageContext';
+
+type Tr = ReturnType<typeof useLang>['tr'];
 
 /* ── Design tokens ──────────────────────────────────────────── */
 const CREAM      = '#F4EFE4';
@@ -23,16 +26,21 @@ const CREAM_CARD = '#FFFFFF';
 const INK        = '#18202F';
 const INK2       = '#56617A';
 const GOLD_INK   = '#8A6200';
-const CANVAS     = '#1A2533';
-const CARD       = '#22303F';
-const CARD_HI    = '#2B3B4E';
+/* Dark "action" panels (cohorts, advisors, graduation) — themed below */
+const CANVAS     = 'var(--k-bg)';
+const CARD       = 'var(--ka-card, #22303F)';
+const CARD_HI    = 'var(--ka-card-hi, #2B3B4E)';
+const PANEL      = 'var(--ka-panel, #1A2533)';           // dark card sitting on the cream canvas
+const SUNK       = 'var(--ka-sunk, rgba(0,0,0,.18))';
+const GOLD_T     = 'var(--k-gold-text)';                  // gold used as text on the dark panels
+const GOLD_T70   = 'color-mix(in srgb, var(--k-gold-text) 70%, transparent)';
 const GOLD       = '#FFC107';
 const GOLD_LINE  = 'rgba(255,193,7,.28)';
 const TEAL       = '#1E7A85';
-const F          = "'Tajawal', sans-serif";
+const F          = 'var(--font-ar)';
 const FP         = "'Poppins', sans-serif";
-const OFF        = 'rgba(252,251,251,0.92)';
-const MUTED      = 'rgba(252,251,251,0.58)';
+const OFF        = 'rgb(var(--k-fg) / 0.92)';
+const MUTED      = 'rgb(var(--k-fg) / 0.58)';
 const CREAM_LINE = 'rgba(24,32,47,.10)';
 const WAJIZ_GREEN = '#009688';
 const ONSITE_BG  = 'linear-gradient(135deg,rgba(255,193,7,.13) 0%,rgba(255,168,0,.07) 100%)';
@@ -43,12 +51,76 @@ const WRAP: React.CSSProperties = {
   paddingInline: 'clamp(16px,4vw,48px)',
 };
 
+/** Light/dark values for the dark "action" panels. Dark = the original colours. */
+const KA_THEME_CSS = `
+  :root, html[data-theme='dark'] {
+    --ka-card: #22303F; --ka-card-hi: #2B3B4E; --ka-panel: #1A2533; --ka-sunk: rgba(0,0,0,.18);
+    --ka-teal-text: #8FE5E4; --ka-gold-soft: #FFE29A;
+    --ka-grad-h: #F8F5ED; --ka-grad-p: #B8C2CF;
+    --ka-panel-line: transparent; --ka-panel-shadow: 0 16px 48px rgba(24,32,47,.22);
+  }
+  html[data-theme='light'] {
+    --ka-card: #FFFFFF; --ka-card-hi: #FFFFFF; --ka-panel: #FFFFFF; --ka-sunk: rgba(27,43,75,.05);
+    --ka-teal-text: #1E7A85; --ka-gold-soft: #8A6200;
+    --ka-grad-h: #18202F; --ka-grad-p: #3B4860;
+    --ka-panel-line: rgba(24,32,47,.10); --ka-panel-shadow: 0 12px 34px rgba(24,32,47,.08);
+  }
+`;
+
 /** "دفعة واحدة متاحة" / "دفعتان متاحتان" / "3 دفعات متاحة" / "11 دفعة متاحة". */
-function cohortCountLabel(n: number): string {
+function cohortCountLabel(n: number, isEn = false): string {
+  if (isEn) {
+    if (n === 0) return 'No open cohorts right now';
+    return n === 1 ? '1 cohort available' : `${n} cohorts available`;
+  }
   if (n === 0) return 'لا دفعات مفتوحة حالياً';
   if (n === 1) return 'دفعة واحدة متاحة';
   if (n === 2) return 'دفعتان متاحتان';
   return n <= 10 ? `${n} دفعات متاحة` : `${n} دفعة متاحة`;
+}
+
+/* ── English overlays for schedule data that arrives in Arabic from the API ── */
+const EN_NAMES: Record<string, string> = {
+  'رنا العزام': 'Rana Al-Azzam',
+  'رنا محمد العزام': 'Rana Al-Azzam',
+  'يسار عبده': 'Yasar Abdo',
+  'عمر الدرابكة': 'Omar Al-Darabkeh',
+};
+const EN_DAYS: [RegExp, string][] = [
+  [/السبت/, 'Sat'], [/الأحد|الاحد/, 'Sun'], [/الاثنين|الإثنين/, 'Mon'], [/الثلاثاء/, 'Tue'],
+  [/الأربعاء|الاربعاء/, 'Wed'], [/الخميس/, 'Thu'], [/الجمعة/, 'Fri'],
+];
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function enName(name: string): string {
+  return EN_NAMES[name.trim()] ?? name;
+}
+/** 'الاثنين والأربعاء' → 'Mon & Wed'; unknown text passes through. */
+function enDays(days: string): string {
+  const found = days.split(/[،,]|\s+و|\s+/).map(part => EN_DAYS.find(([re]) => re.test(part))?.[1]).filter(Boolean) as string[];
+  if (found.length === 0) return days;
+  return found.length === 2 ? found.join(' & ') : found.join(', ');
+}
+/** '18:00-20:00' → '6:00 PM – 8:00 PM' */
+function enTime(t24: string | null, fallback: string | null): string | null {
+  if (!t24) return fallback;
+  const fmt = (hm: string) => {
+    const [h, m = '00'] = hm.trim().split(':');
+    const hh = parseInt(h, 10);
+    if (Number.isNaN(hh)) return hm.trim();
+    return `${((hh + 11) % 12) + 1}:${m} ${hh >= 12 ? 'PM' : 'AM'}`;
+  };
+  const parts = t24.split('-');
+  return parts.length === 2 ? `${fmt(parts[0])} – ${fmt(parts[1])}` : t24;
+}
+function enPlatform(p: string): string {
+  return p.replace('استوديو كاسيت', 'Kaseet Studio').replace(/عمّان|عمان/, 'Amman');
+}
+/** '2026-08-05' → 'Aug 5' */
+function toEnglishDate(iso?: string): string {
+  const [, m, d] = (iso ?? '').split('-');
+  if (!m || !d) return '';
+  return `${EN_MONTHS[parseInt(m, 10) - 1] ?? ''} ${parseInt(d, 10)}`.trim();
 }
 
 function waLink(phone: string, msg: string) {
@@ -67,10 +139,10 @@ type Cohort = {
   track?: 'documentary' | 'dubbing' | 'ivr-ads';
 };
 
-const TRACK_LABELS: Record<string, string> = {
-  documentary: 'التعليق الوثائقي',
-  dubbing: 'الدوبلاج',
-  'ivr-ads': 'الرد الآلي والإعلانات',
+const TRACK_LABELS: Record<string, { ar: string; en: string }> = {
+  documentary: { ar: 'التعليق الوثائقي', en: 'Documentary narration' },
+  dubbing: { ar: 'الدوبلاج', en: 'Dubbing' },
+  'ivr-ads': { ar: 'الرد الآلي والإعلانات', en: 'IVR & commercials' },
 };
 
 /* ── Public types ───────────────────────────────────────────── */
@@ -186,7 +258,7 @@ type LiveCourseSettings = {
   liveCapacity: number | null;
 };
 
-function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings): ModeConfig | null {
+function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings, tr: Tr): ModeConfig | null {
   const isOnsite = mode.cohortFilter === 'onsite';
   const isLive = mode.cohortFilter === 'live';
   if (!isOnsite && !isLive) return mode;
@@ -200,9 +272,9 @@ function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings): Mo
   return {
     ...mode,
     price: price == null ? mode.price : String(price),
-    badgeSeats: capacity == null ? mode.badgeSeats : `${capacity} مقاعد ${isOnsite ? 'حضوري' : 'أونلاين'}`,
-    badgeMeetings: sessions == null ? mode.badgeMeetings : `${sessions} محاضرات`,
-    badgeHours: hours == null ? mode.badgeHours : `${hours} ساعة`,
+    badgeSeats: capacity == null ? mode.badgeSeats : tr(`${capacity} مقاعد ${isOnsite ? 'حضوري' : 'أونلاين'}`, `${capacity} ${isOnsite ? 'in-person' : 'online'} seats`),
+    badgeMeetings: sessions == null ? mode.badgeMeetings : tr(`${sessions} محاضرات`, `${sessions} sessions`),
+    badgeHours: hours == null ? mode.badgeHours : tr(`${hours} ساعة`, `${hours} hours`),
   };
 }
 
@@ -213,10 +285,10 @@ function FillBar({ fill, remaining }: { fill: number | null; remaining: number |
   const f = fill ?? 0; const r = remaining ?? 0;
   const hot = r <= 3 && r > 0; const full = r === 0;
   return (
-    <div className="ka-fill-bar" style={{ width: 120, height: 6, borderRadius: 999, background: 'rgba(255,255,255,.10)', overflow: 'hidden', flexShrink: 0 }}>
+    <div className="ka-fill-bar" style={{ width: 120, height: 6, borderRadius: 999, background: 'rgb(var(--k-w) / .10)', overflow: 'hidden', flexShrink: 0 }}>
       <div style={{
         height: '100%', width: `${f}%`, borderRadius: 999, transition: 'width .5s',
-        background: full ? 'rgba(255,255,255,.22)' : hot ? 'linear-gradient(90deg,#FFC107,#E8836F)' : GOLD,
+        background: full ? 'rgb(var(--k-w) / .22)' : hot ? 'linear-gradient(90deg,#FFC107,#E8836F)' : GOLD,
       }} />
     </div>
   );
@@ -226,12 +298,12 @@ function FillBar({ fill, remaining }: { fill: number | null; remaining: number |
    § CohortRow
    ══════════════════════════════════════════════════════════════ */
 /** One refund promise for every course (matches /refund-policy). */
-export const GUARANTEE_NOTE = 'استرداد كامل خلال 24 ساعة من الجلسة الأولى';
 
 function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, requiresEvaluation = false }: {
   c: Cohort; onRegister: (id: number) => void; accentStyle: 'gold' | 'teal';
   currencyNote?: string; guaranteeNote?: string; requiresEvaluation?: boolean;
 }) {
+  const { tr, isEn } = useLang();
   const isOpen = c.status === 'open'; const isRunning = c.status === 'running';
   const r = c.remaining ?? 0;
   const hot = r <= 3 && r > 0; const full = r === 0;
@@ -247,50 +319,55 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
     '01':'يناير','02':'فبراير','03':'مارس','04':'أبريل','05':'مايو','06':'يونيو',
     '07':'يوليو','08':'أغسطس','09':'سبتمبر','10':'أكتوبر','11':'نوفمبر','12':'ديسمبر',
   };
-  const monthAr = monthMap[c.start.split('-')[1]] ?? '';
+  const monthLabel = isEn
+    ? (EN_MONTHS[parseInt(c.start.split('-')[1], 10) - 1] ?? '')
+    : (monthMap[c.start.split('-')[1]] ?? '');
+  const startLabel = isEn ? toEnglishDate(c.start) : c.start_ar;
+  const endLabel   = isEn ? toEnglishDate(c.end) : c.end_ar;
+  const trackLabel = c.track ? TRACK_LABELS[c.track]?.[isEn ? 'en' : 'ar'] : undefined;
 
   return (
-    <div style={{ background: CARD_HI, borderRadius: 16, border: `1px solid ${isOpen ? GOLD_LINE : 'rgba(255,255,255,.07)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1, direction: 'rtl' }}>
+    <div style={{ background: CARD_HI, borderRadius: 16, border: `1px solid ${isOpen ? GOLD_LINE : 'rgb(var(--k-w) / .07)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1 }}>
       <div className="ka-cohort-inner" style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         {/* Date box */}
-        <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: isOpen ? 'rgba(255,193,7,.12)' : 'rgba(255,255,255,.06)', border: `1px solid ${isOpen ? GOLD_LINE : 'rgba(255,255,255,.10)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 20, color: isOpen ? GOLD : 'rgba(252,251,251,.55)', lineHeight: 1 }}>{dayNum}</span>
-          <span style={{ fontFamily: F, fontSize: 11, color: isOpen ? 'rgba(255,193,7,.70)' : 'rgba(252,251,251,.40)', lineHeight: 1, marginTop: 2 }}>{monthAr}</span>
+        <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: isOpen ? 'rgba(255,193,7,.12)' : 'rgb(var(--k-w) / .06)', border: `1px solid ${isOpen ? GOLD_LINE : 'rgb(var(--k-w) / .10)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 20, color: isOpen ? GOLD_T : 'rgb(var(--k-fg) / .55)', lineHeight: 1 }}>{dayNum}</span>
+          <span style={{ fontFamily: F, fontSize: 11, color: isOpen ? GOLD_T70 : 'rgb(var(--k-fg) / .40)', lineHeight: 1, marginTop: 2 }}>{monthLabel}</span>
         </div>
         {/* Info */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: OFF }}>الدفعة #{c.id}</span>
-            {isOpen && <span style={{ background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.35)', color: GOLD, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>تبدأ قريباً</span>}
-            {c.level === 'advanced' && <span style={{ background: 'rgba(30,122,133,.16)', border: '1px solid rgba(30,122,133,.38)', color: '#8FE5E4', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>متقدم</span>}
-            {c.track && <span style={{ background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.25)', color: '#FFE29A', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{TRACK_LABELS[c.track]}</span>}
-            {isRunning && <span style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', color: 'rgba(252,251,251,.55)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlayCircle size={11} strokeWidth={1.8} /> جارية الآن</span>}
-            {isOpen && !soldOut && <span style={{ background: 'rgba(255,193,7,.10)', color: GOLD, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,193,7,.22)' }}>متاح التسجيل</span>}
-            {soldOut && <span style={{ background: 'rgba(255,255,255,.06)', color: 'rgba(252,251,251,.45)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,255,255,.10)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Lock size={11} strokeWidth={1.8} /> نفذت المقاعد</span>}
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 11.5, color: 'rgba(252,251,251,.58)' }}>
-              {isOnline ? <Video size={12} strokeWidth={1.8} /> : <MapPin size={12} strokeWidth={1.8} />}{c.platform}
+            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: OFF }}>{tr('الدفعة', 'Cohort')} #{c.id}</span>
+            {isOpen && <span style={{ background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.35)', color: GOLD_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('تبدأ قريباً', 'Starting soon')}</span>}
+            {c.level === 'advanced' && <span style={{ background: 'rgba(30,122,133,.16)', border: '1px solid rgba(30,122,133,.38)', color: 'var(--ka-teal-text, #8FE5E4)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('متقدم', 'Advanced')}</span>}
+            {trackLabel && <span style={{ background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.25)', color: 'var(--ka-gold-soft, #FFE29A)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{trackLabel}</span>}
+            {isRunning && <span style={{ background: 'rgb(var(--k-w) / .08)', border: '1px solid rgb(var(--k-w) / .14)', color: 'rgb(var(--k-fg) / .55)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlayCircle size={11} strokeWidth={1.8} /> {tr('جارية الآن', 'In progress')}</span>}
+            {isOpen && !soldOut && <span style={{ background: 'rgba(255,193,7,.10)', color: GOLD_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,193,7,.22)' }}>{tr('متاح التسجيل', 'Enrolment open')}</span>}
+            {soldOut && <span style={{ background: 'rgb(var(--k-w) / .06)', color: 'rgb(var(--k-fg) / .45)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgb(var(--k-w) / .10)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Lock size={11} strokeWidth={1.8} /> {tr('نفذت المقاعد', 'Sold out')}</span>}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 11.5, color: 'rgb(var(--k-fg) / .58)' }}>
+              {isOnline ? <Video size={12} strokeWidth={1.8} /> : <MapPin size={12} strokeWidth={1.8} />}{isEn ? enPlatform(c.platform) : c.platform}
             </span>
           </div>
-          <div style={{ fontFamily: F, fontSize: 12.5, color: 'rgba(252,251,251,.52)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <span>من {c.start_ar} إلى {c.end_ar}</span>
-            <span style={{ color: 'rgba(252,251,251,.25)' }}>·</span>
-            <span>{c.days}</span>
-            <span style={{ color: 'rgba(252,251,251,.25)' }}>·</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={11} strokeWidth={1.8} />{c.time_ar}</span>
-            <span style={{ color: 'rgba(252,251,251,.25)' }}>·</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><User size={11} strokeWidth={1.8} />{c.trainer}</span>
+          <div style={{ fontFamily: F, fontSize: 12.5, color: 'rgb(var(--k-fg) / .52)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+            <span>{tr(`من ${startLabel} إلى ${endLabel}`, `${startLabel} – ${endLabel}`)}</span>
+            <span style={{ color: 'rgb(var(--k-fg) / .25)' }}>·</span>
+            <span>{isEn ? enDays(c.days) : c.days}</span>
+            <span style={{ color: 'rgb(var(--k-fg) / .25)' }}>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={11} strokeWidth={1.8} />{isEn ? enTime(c.time_24, c.time_ar) : c.time_ar}</span>
+            <span style={{ color: 'rgb(var(--k-fg) / .25)' }}>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><User size={11} strokeWidth={1.8} />{isEn ? enName(c.trainer) : c.trainer}</span>
           </div>
         </div>
         {/* Register */}
         {canRegister && (
           <div className="ka-cohort-register" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
             {(currencyNote || guaranteeNote) && (
-              <div style={{ textAlign: 'right', maxWidth: 210 }}>
+              <div style={{ textAlign: 'start', maxWidth: 210 }}>
                 {currencyNote && (
-                  <div style={{ fontFamily: F, fontSize: 10.5, color: MUTED, direction: 'rtl', lineHeight: 1.5 }}>{currencyNote}</div>
+                  <div style={{ fontFamily: F, fontSize: 10.5, color: MUTED, lineHeight: 1.5 }}>{currencyNote}</div>
                 )}
                 {guaranteeNote && (
-                  <div style={{ fontFamily: F, fontSize: 10.5, color: '#22c55e', direction: 'rtl', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: 3, justifyContent: 'flex-end', marginTop: currencyNote ? 2 : 0 }}>
+                  <div style={{ fontFamily: F, fontSize: 10.5, color: '#22c55e', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: 3, justifyContent: 'flex-end', marginTop: currencyNote ? 2 : 0 }}>
                     <ShieldCheck size={10} strokeWidth={2} />{guaranteeNote}
                   </div>
                 )}
@@ -302,7 +379,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
                 onMouseEnter={e => Object.assign(e.currentTarget.style, { transform: 'translateY(-1px)', boxShadow: btnShadow.replace('.35', '.45') })}
                 onMouseLeave={e => Object.assign(e.currentTarget.style, { transform: 'none', boxShadow: btnShadow })}
               >
-                {requiresEvaluation ? 'ابدأ تجربة الأداء' : 'سجّل الآن'} <ArrowLeft size={13} strokeWidth={2} />
+                {requiresEvaluation ? tr('ابدأ تجربة الأداء', 'Start your audition') : tr('سجّل الآن', 'Enrol now')} {isEn ? <ArrowRight size={13} strokeWidth={2} /> : <ArrowLeft size={13} strokeWidth={2} />}
               </button>
             </div>
           </div>
@@ -320,13 +397,14 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
   advisors: AdvisorConfig[];
   embedded?: boolean;
 }) {
+  const { tr } = useLang();
   return (
     <section style={{ background: embedded ? 'transparent' : CREAM, padding: embedded ? '0 0 28px' : '32px 0 12px' }}>
-      <div style={{ ...WRAP, direction: 'rtl', maxWidth: 980 }}>
+      <div style={{ ...WRAP, maxWidth: 980 }}>
         {embedded ? (
           <div style={{ marginBottom: 16 }}>
-            <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(20px,2.6vw,28px)', color: OFF, margin: '0 0 6px', textAlign: 'right' }}>{admission.title}</h2>
-            <p style={{ fontFamily: F, fontSize: 13.5, color: MUTED, lineHeight: 1.8, margin: 0, textAlign: 'right' }}>{admission.subtitle}</p>
+            <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(20px,2.6vw,28px)', color: OFF, margin: '0 0 6px', textAlign: 'start' }}>{admission.title}</h2>
+            <p style={{ fontFamily: F, fontSize: 13.5, color: MUTED, lineHeight: 1.8, margin: 0, textAlign: 'start' }}>{admission.subtitle}</p>
           </div>
         ) : (
           <>
@@ -334,24 +412,24 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
             <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '-18px 0 14px' }}>{admission.subtitle}</p>
           </>
         )}
-        <div style={{ background: embedded ? CARD_HI : CREAM_CARD, border: `1px solid ${embedded ? GOLD_LINE : CREAM_LINE}`, borderRadius: 16, padding: '16px 20px', boxShadow: embedded ? '0 10px 28px rgba(0,0,0,.16)' : '0 4px 16px rgba(24,32,47,.04)' }}>
-          <p style={{ fontFamily: F, fontSize: 13.5, color: embedded ? 'rgba(252,251,251,.78)' : INK2, lineHeight: 1.75, margin: '0 0 14px' }}>{admission.body}</p>
+        <div style={{ background: embedded ? CARD_HI : CREAM_CARD, border: `1px solid ${embedded ? GOLD_LINE : CREAM_LINE}`, borderRadius: 16, padding: '16px 20px', boxShadow: embedded ? '0 10px 28px rgb(var(--k-shadow) / .16)' : '0 4px 16px rgba(24,32,47,.04)' }}>
+          <p style={{ fontFamily: F, fontSize: 13.5, color: embedded ? 'rgb(var(--k-fg) / .78)' : INK2, lineHeight: 1.75, margin: '0 0 14px' }}>{admission.body}</p>
           <div className="ka-admission-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
             <div style={{ background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.24)', borderRadius: 11, padding: '11px 14px' }}>
               <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: '#15803d', margin: '0 0 4px' }}>✓ {admission.acceptedLabel}</h3>
-              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.acceptedText}</p>
+              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.acceptedText}</p>
             </div>
             <div style={{ background: 'rgba(138,98,0,.07)', border: '1px solid rgba(138,98,0,.20)', borderRadius: 11, padding: '11px 14px' }}>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: embedded ? GOLD : GOLD_INK, margin: '0 0 4px' }}>↺ {admission.practiceLabel}</h3>
-              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.practiceText}</p>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: embedded ? GOLD_T : GOLD_INK, margin: '0 0 4px' }}>↺ {admission.practiceLabel}</h3>
+              <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.practiceText}</p>
             </div>
           </div>
-          <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgba(252,251,251,.62)' : INK2, lineHeight: 1.65, margin: '12px 0' }}>{admission.note}</p>
+          <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .62)' : INK2, lineHeight: 1.65, margin: '12px 0' }}>{admission.note}</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {advisors.slice(0, 2).map((advisor, index) => (
               <a key={advisor.name} href={advisor.href} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? INK : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
-                احجز تجربة أداء · {index === 0 ? 'حضوري' : 'مباشر تفاعلي'}
+                {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('مباشر تفاعلي', 'Live online')}
               </a>
             ))}
           </div>
@@ -466,6 +544,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   onModeChange?: (key: string) => void;
   liveSeats?: LiveSeat[]; liveSeatsStatus?: LiveSeatsStatus;
 }) {
+  const { tr, isEn } = useLang();
   const internalLiveSeats = useLiveSeats(suppliedLiveSeats === undefined);
   const liveSeats = suppliedLiveSeats ?? internalLiveSeats.liveSeats;
   const liveSeatsStatus = suppliedLiveSeatsStatus ?? internalLiveSeats.status;
@@ -532,9 +611,13 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   const handleRegister = (cohortId: number) => {
     const cohort = allCohorts.find((item) => item.id === cohortId);
     if (courseSlug === 'voiceover-advanced') {
-      const track = cohort?.track ? ` · ${TRACK_LABELS[cohort.track]}` : '';
+      const trackName = cohort?.track ? TRACK_LABELS[cohort.track]?.[isEn ? 'en' : 'ar'] : undefined;
+      const track = trackName ? ` · ${trackName}` : '';
       window.open(
-        waLink(activeMode.waPhone, `السلام عليكم، أرغب في بدء تجربة الأداء لمسار التعليق الصوتي المتقدّم${track} (${activeMode.label}).`),
+        waLink(activeMode.waPhone, tr(
+          `السلام عليكم، أرغب في بدء تجربة الأداء لمسار التعليق الصوتي المتقدّم${track} (${activeMode.label}).`,
+          `Hello, I'd like to start the audition for the Advanced Voice-over Track${track} (${activeMode.label}).`,
+        )),
         '_blank',
       );
       return;
@@ -555,6 +638,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
   return (
     <section id="cohorts" style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: CANVAS, padding: '80px 0', borderTop: `2px solid ${GOLD}`, borderBottom: `2px solid ${GOLD}` }}>
+      <style>{KA_THEME_CSS}</style>
       {/* Dot grid */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
         <svg style={{ width:'100%', height:'100%', display:'block' }} preserveAspectRatio="none" viewBox="0 0 800 600">
@@ -572,24 +656,24 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
       <div style={{ ...WRAP, position: 'relative', zIndex: 3 }}>
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: 40, direction: 'rtl' }}>
-          <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(24px,3vw,34px)', color: OFF, margin: '0 0 8px' }}>المواعيد المتاحة للتسجيل</h2>
-          <p style={{ fontFamily: F, fontSize: 14, color: MUTED, margin: 0 }}>جميع المواعيد بتوقيت عمّان (GMT+3)</p>
+        <div style={{ textAlign: 'center', marginBottom: 40 }}>
+          <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(24px,3vw,34px)', color: OFF, margin: '0 0 8px' }}>{tr('المواعيد المتاحة للتسجيل', 'Upcoming cohorts open for enrolment')}</h2>
+          <p style={{ fontFamily: F, fontSize: 14, color: MUTED, margin: 0 }}>{tr('جميع المواعيد بتوقيت عمّان (GMT+3)', 'All times are Amman time (GMT+3)')}</p>
         </div>
 
         {/* Mode tabs — only if > 1 mode */}
         {modes.length > 1 && (
-          <div style={{ display: 'flex', gap: 12, marginBottom: 32, direction: 'rtl', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 12, marginBottom: 32, flexWrap: 'wrap' }}>
             {modes.map(m => {
               const active = tab === m.key;
               const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
               return (
-                <button key={m.key} onClick={() => handleTab(m.key)} style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderRadius: 16, cursor: 'pointer', background: active ? 'rgba(255,193,7,.10)' : 'rgba(255,255,255,.04)', border: `1.5px solid ${active ? GOLD : 'rgba(255,255,255,.10)'}`, boxShadow: active ? '0 0 0 1px rgba(255,193,7,.22)' : 'none', transition: '.2s', fontFamily: F, direction: 'rtl' }}>
+                <button key={m.key} onClick={() => handleTab(m.key)} style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderRadius: 16, cursor: 'pointer', background: active ? 'rgba(255,193,7,.10)' : 'rgb(var(--k-w) / .04)', border: `1.5px solid ${active ? GOLD : 'rgb(var(--k-w) / .10)'}`, boxShadow: active ? '0 0 0 1px rgba(255,193,7,.22)' : 'none', transition: '.2s', fontFamily: F }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? GOLD : 'rgba(255,255,255,.08)', color: active ? INK : 'rgba(252,251,251,.55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? GOLD : OFF }}>{m.label}</div>
-                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{cohortCountLabel(openCounts[m.key] ?? 0)}</div>
+                    <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? GOLD : 'rgb(var(--k-w) / .08)', color: active ? INK : 'rgb(var(--k-fg) / .55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
+                    <div style={{ textAlign: 'start' }}>
+                      <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? GOLD_T : OFF }}>{m.label}</div>
+                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{cohortCountLabel(openCounts[m.key] ?? 0, isEn)}</div>
                     </div>
                   </div>
                   {active && <div style={{ width: 8, height: 8, borderRadius: '50%', background: GOLD, flexShrink: 0 }} />}
@@ -601,47 +685,47 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
         {/* Open cohorts, loading state, or empty state */}
         {liveSeatsStatus === 'loading' ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
-            <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
-            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: 0 }}>جاري تحميل المواعيد…</p>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+            <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
+            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: 0 }}>{tr('جاري تحميل المواعيد…', 'Loading the schedule…')}</p>
           </div>
         ) : liveSeatsStatus === 'error' ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
-            <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
-            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>تعذر تحميل المواعيد حالياً</p>
-            <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: 0 }}>يرجى تحديث الصفحة بعد قليل</p>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+            <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
+            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>{tr('تعذر تحميل المواعيد حالياً', "We couldn't load the schedule right now")}</p>
+            <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: 0 }}>{tr('يرجى تحديث الصفحة بعد قليل', 'Please refresh the page in a moment')}</p>
           </div>
         ) : openCohorts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,.04)', borderRadius: 16, border: '1px solid rgba(255,255,255,.08)', direction: 'rtl', marginBottom: 28 }}>
-            <CalendarDays size={32} color={MUTED} strokeWidth={1.5} style={{ marginBottom: 12 }} />
-            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>الدفعات القادمة ستُعلَن قريباً</p>
-            <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: '0 0 20px' }}>سجّل اهتمامك الآن وسيتواصل معك الفريق فور فتح التسجيلات</p>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+            <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
+            <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>{tr('الدفعات القادمة ستُعلَن قريباً', 'New cohorts will be announced soon')}</p>
+            <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: '0 0 20px' }}>{tr('سجّل اهتمامك الآن وسيتواصل معك الفريق فور فتح التسجيلات', "Register your interest now and our team will contact you as soon as enrolment opens")}</p>
             <a href={waLink(activeMode.waPhone, activeMode.waMessage)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, color: INK, fontFamily: F, fontWeight: 800, fontSize: 14, padding: '10px 24px', borderRadius: 10, textDecoration: 'none' }}>
-              <MessageCircle size={15} strokeWidth={1.8} /> أبلغني فور الإطلاق
+              <MessageCircle size={15} strokeWidth={1.8} /> {tr('أبلغني فور الإطلاق', 'Notify me at launch')}
             </a>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
             {openCohorts.map(c => (
               <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle}
-                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote ?? GUARANTEE_NOTE} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
+                currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
             ))}
           </div>
         )}
 
         {/* Running cohorts — collapsible */}
         {runCohorts.length > 0 && (
-          <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,.08)', marginBottom: 28 }}>
-            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: CARD, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', direction: 'rtl', gap: 10 }}>
+          <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: CARD, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <PlayCircle size={16} color='rgba(252,251,251,.55)' strokeWidth={1.8} />
-                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgba(252,251,251,.75)' }}>{runCohorts.length} دفعة جارية حالياً</span>
-                <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(252,251,251,.6)', fontWeight: 400 }}>— بدأت ولا يمكن الانضمام إليها</span>
+                <PlayCircle size={16} color="currentColor" strokeWidth={1.8} style={{ color: 'rgb(var(--k-fg) / .55)' }} />
+                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(`${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
+                <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / .6)', fontWeight: 400 }}>{tr('— بدأت ولا يمكن الانضمام إليها', '— already started, closed to new students')}</span>
               </div>
-              <ChevronDown size={16} color={MUTED} strokeWidth={2} style={{ transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />
+              <ChevronDown size={16} color="currentColor" strokeWidth={2} style={{ color: MUTED, transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />
             </button>
             {showRun && (
-              <div style={{ background: 'rgba(0,0,0,.18)', padding: '12px 16px', borderTop: '1px solid rgba(255,255,255,.05)' }}>
+              <div style={{ background: SUNK, padding: '12px 16px', borderTop: '1px solid rgb(var(--k-w) / .05)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {runCohorts.map(c => <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle} />)}
                 </div>
@@ -654,12 +738,13 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
         {admission && advisors && <AdmissionSection admission={admission} advisors={advisors} embedded />}
 
         {/* Wajeez partner chip */}
-        <div style={{ marginTop: 0, padding: '14px 20px', borderRadius: 12, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', gap: 14, direction: 'rtl', flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 0, padding: '14px 20px', borderRadius: 12, background: 'rgb(var(--k-w) / .04)', border: '1px solid rgb(var(--k-w) / .08)', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <GraduationCap size={20} color={GOLD} strokeWidth={1.8} />
           <div>
-            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: OFF }}>شهادة معتمدة من تطبيق </span>
-            <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: GOLD, textDecoration: 'none' }}>وجيز</a>
-            <span style={{ fontFamily: F, fontSize: 12, color: MUTED, marginRight: 8 }}>— أكبر منصة صوتية في الشرق الأوسط</span>
+            <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: OFF }}>{tr('شهادة معتمدة من تطبيق ', 'Certificate accredited by the ')}</span>
+            <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: GOLD_T, textDecoration: 'none' }}>{tr('وجيز', 'Wajeez')}</a>
+            {isEn && <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: OFF }}> app</span>}
+            <span style={{ fontFamily: F, fontSize: 12, color: MUTED, marginInlineStart: 8 }}>{tr('— أكبر منصة صوتية في الشرق الأوسط', '— the largest audio platform in the Middle East')}</span>
           </div>
         </div>
       </div>
@@ -672,7 +757,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
    ══════════════════════════════════════════════════════════════ */
 function SecTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 32, direction: 'rtl' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 32 }}>
       <div style={{ width: 4, height: 30, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
       <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(22px,2.6vw,30px)', color: INK, margin: 0 }}>{children}</h2>
     </div>
@@ -685,49 +770,52 @@ function SecTitle({ children }: { children: React.ReactNode }) {
 function AboutSection({ programDescription, advisors, goals }: {
   programDescription: string; advisors: AdvisorConfig[]; goals: GoalConfig[];
 }) {
+  const { tr, isEn } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0' }}>
-      <div style={{ ...WRAP, direction: 'rtl' }}>
-        <SecTitle>نبذة عن البرنامج وأهدافه</SecTitle>
+      <div style={{ ...WRAP }}>
+        <SecTitle>{tr('نبذة عن البرنامج وأهدافه', 'About the programme and its goals')}</SecTitle>
         <div className="ka-about-grid" style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 24, marginBottom: 48, alignItems: 'stretch' }}>
           {/* Description */}
           <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '28px 32px', boxShadow: '0 4px 16px rgba(24,32,47,.05)', display: 'flex', alignItems: 'center' }}>
             <p style={{ fontFamily: F, fontSize: 16, color: INK2, lineHeight: 2.1, margin: 0 }}>{programDescription}</p>
           </div>
           {/* Advisors */}
-          <div style={{ background: CANVAS, borderRadius: 20, padding: '24px 22px', boxShadow: '0 16px 48px rgba(24,32,47,.22)', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ marginBottom: 16, direction: 'rtl' }}>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(15px,1.6vw,19px)', color: OFF, margin: '0 0 5px' }}>هل تحتاج مساعدة في التسجيل؟</h3>
-              <p style={{ fontFamily: F, fontSize: 12.5, color: MUTED, margin: 0 }}>تواصل مع مستشاراتنا الأكاديميات مباشرة — نحن هنا للمساعدة</p>
+          <div style={{ background: PANEL, border: '1px solid var(--ka-panel-line, transparent)', borderRadius: 20, padding: '24px 22px', boxShadow: 'var(--ka-panel-shadow, 0 16px 48px rgba(24,32,47,.22))', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ marginBottom: 16 }}>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(15px,1.6vw,19px)', color: OFF, margin: '0 0 5px' }}>{tr('هل تحتاج مساعدة في التسجيل؟', 'Need help enrolling?')}</h3>
+              <p style={{ fontFamily: F, fontSize: 12.5, color: MUTED, margin: 0 }}>{tr('تواصل مع مستشاراتنا الأكاديميات مباشرة — نحن هنا للمساعدة', 'Talk directly to our academic advisors — we’re here to help')}</p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
               {advisors.map(({ name, role, img, href }) => (
                 <a key={name} href={href} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,.05)', border: '1px solid rgba(255,255,255,.10)', borderRadius: 14, padding: '12px 16px', textDecoration: 'none', transition: 'background .18s, border-color .18s, transform .18s', direction: 'rtl', flex: 1 }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgb(var(--k-w) / .05)', border: '1px solid rgb(var(--k-w) / .10)', borderRadius: 14, padding: '12px 16px', textDecoration: 'none', transition: 'background .18s, border-color .18s, transform .18s', flex: 1 }}
                   onMouseEnter={e => Object.assign(e.currentTarget.style, { background:'rgba(255,193,7,.10)', borderColor:'rgba(255,193,7,.30)', transform:'translateY(-2px)' })}
-                  onMouseLeave={e => Object.assign(e.currentTarget.style, { background:'rgba(255,255,255,.05)', borderColor:'rgba(255,255,255,.10)', transform:'none' })}
+                  onMouseLeave={e => Object.assign(e.currentTarget.style, { background:'rgb(var(--k-w) / .05)', borderColor:'rgb(var(--k-w) / .10)', transform:'none' })}
                 >
                   <div style={{ position: 'relative', flexShrink: 0 }}>
                     <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${GOLD_LINE}` }} />
-                    <span style={{ position: 'absolute', bottom: 1, right: 1, width: 10, height: 10, borderRadius: '50%', background: '#22c55e', border: '2px solid #1A2533' }} />
+                    <span style={{ position: 'absolute', bottom: 1, right: 1, width: 10, height: 10, borderRadius: '50%', background: '#22c55e', border: `2px solid ${PANEL}` }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: F, fontWeight: 800, fontSize: 14, color: OFF }}>{name}</div>
                     <div style={{ fontFamily: F, fontSize: 11.5, color: MUTED, marginTop: 2 }}>{role}</div>
-                    <div style={{ fontFamily: F, fontSize: 11.5, color: 'rgba(255,193,7,.70)', marginTop: 3, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <MessageCircle size={11} strokeWidth={1.8} /> تواصل عبر واتساب
+                    <div style={{ fontFamily: F, fontSize: 11.5, color: GOLD_T70, marginTop: 3, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <MessageCircle size={11} strokeWidth={1.8} /> {tr('تواصل عبر واتساب', 'Chat on WhatsApp')}
                     </div>
                   </div>
-                  <ArrowLeft size={15} strokeWidth={2} color={MUTED} style={{ flexShrink: 0 }} />
+                  {isEn
+                    ? <ArrowRight size={15} strokeWidth={2} color="currentColor" style={{ flexShrink: 0, color: MUTED }} />
+                    : <ArrowLeft size={15} strokeWidth={2} color="currentColor" style={{ flexShrink: 0, color: MUTED }} />}
                 </a>
               ))}
             </div>
           </div>
         </div>
         {/* Goals */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, direction: 'rtl' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
           <div style={{ width: 4, height: 26, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
-          <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(18px,2.2vw,24px)', color: INK, margin: 0 }}>الأهداف المتحققة</h3>
+          <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(18px,2.2vw,24px)', color: INK, margin: 0 }}>{tr('الأهداف المتحققة', 'What you’ll achieve')}</h3>
         </div>
         <div className="ka-goals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
           {goals.map(({ icon, title, text }) => (
@@ -753,10 +841,11 @@ function OutcomesSection({ outcomes, graduationProject }: {
   outcomes: OutcomeConfig[];
   graduationProject?: CoursePageLayoutProps['graduationProject'];
 }) {
+  const { tr } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
-      <div style={{ ...WRAP, direction: 'rtl' }}>
-        <SecTitle>المخرجات التدريبية المتوقّعة</SecTitle>
+      <div style={{ ...WRAP }}>
+        <SecTitle>{tr('المخرجات التدريبية المتوقّعة', 'What you’ll walk away with')}</SecTitle>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginBottom: graduationProject ? 40 : 0 }}>
           {outcomes.map(({ n, icon, title, text }) => (
             <div key={title} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 18, padding: '26px 24px', boxShadow: '0 12px 34px rgba(24,32,47,.07)', transition: 'transform .25s, box-shadow .25s, border-color .25s' }}
@@ -779,18 +868,18 @@ function OutcomesSection({ outcomes, graduationProject }: {
 
         {graduationProject && (
           <div style={{ background: CREAM_CARD, border: `2px solid ${GOLD}`, borderRadius: 22, padding: 'clamp(24px,3vw,36px)', boxShadow: '0 0 0 6px rgba(255,193,7,.10), 0 22px 60px rgba(24,32,47,.12)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24, direction: 'rtl' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
               <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', flexShrink: 0 }}>
                 <GraduationCap size={22} strokeWidth={1.8} color={GOLD_INK} />
               </div>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(17px,2vw,21px)', color: INK, margin: 0 }}>مشروع التخرّج · الإنتاج الفعلي في الاستوديو</h3>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(17px,2vw,21px)', color: INK, margin: 0 }}>{tr('مشروع التخرّج · الإنتاج الفعلي في الاستوديو', 'Graduation project · real production in the studio')}</h3>
             </div>
             {graduationProject.intro && (
-              <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '0 0 24px', direction: 'rtl' }}
+              <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '0 0 24px' }}
                 dangerouslySetInnerHTML={{ __html: graduationProject.intro }} />
             )}
             {graduationProject.sessions && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12, marginBottom: 20, direction: 'rtl' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12, marginBottom: 20 }}>
                 {graduationProject.sessions.map(({ num, title, body }) => (
                   <div key={num} style={{ background: CREAM, borderRadius: 14, padding: 18, border: `1px solid ${CREAM_LINE}` }}>
                     <div style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', marginBottom: 10, fontFamily: FP, fontWeight: 700, fontSize: 13, color: GOLD_INK }}>{num}</div>
@@ -801,10 +890,10 @@ function OutcomesSection({ outcomes, graduationProject }: {
               </div>
             )}
             {graduationProject.finalOutput && (
-              <div style={{ background: 'rgba(255,193,7,.10)', borderRadius: 12, padding: '14px 18px', direction: 'rtl', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <div style={{ background: 'rgba(255,193,7,.10)', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <GraduationCap size={18} strokeWidth={1.8} color={GOLD_INK} style={{ flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  <div style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: GOLD_INK, marginBottom: 3 }}>المخرج النهائي</div>
+                  <div style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: GOLD_INK, marginBottom: 3 }}>{tr('المخرج النهائي', 'Final deliverable')}</div>
                   <p style={{ fontFamily: F, fontSize: 13, color: INK2, margin: 0, lineHeight: 1.7 }}>{graduationProject.finalOutput}</p>
                 </div>
               </div>
@@ -823,6 +912,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
   curriculumModes: CurriculumModeConfig[];
   brochureHref?: string; brochureLabel?: string;
 }) {
+  const { tr } = useLang();
   const [tab, setTab] = useState(curriculumModes[0].key);
   const current = curriculumModes.find(m => m.key === tab) ?? curriculumModes[0];
   const accentCol  = current.accentStyle === 'teal' ? TEAL : GOLD_INK;
@@ -831,16 +921,16 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
 
   return (
     <section className="ka-curriculum" style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
-      <div style={{ ...WRAP, direction: 'rtl' }}>
+      <div style={{ ...WRAP }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
-          <SecTitle>الخطة الدراسية</SecTitle>
+          <SecTitle>{tr('الخطة الدراسية', 'Curriculum')}</SecTitle>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {brochureHref && (
               <a href={brochureHref} download style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: `1px solid ${CREAM_LINE}`, borderRadius: 10, padding: '8px 16px', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 13, color: INK2, textDecoration: 'none', transition: 'background .15s' }}
                 onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = 'rgba(24,32,47,.05)')}
                 onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = 'transparent')}
               >
-                <Download size={15} strokeWidth={1.8} color={INK2} /> تحميل الكتيّب
+                <Download size={15} strokeWidth={1.8} color={INK2} /> {tr('تحميل الكتيّب', 'Download brochure')}
               </a>
             )}
             <button
@@ -857,7 +947,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
               onMouseEnter={e => (e.currentTarget.style.background = 'rgba(24,32,47,.05)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
-              <Printer size={15} strokeWidth={1.8} color={INK2} /> طباعة المنهج
+              <Printer size={15} strokeWidth={1.8} color={INK2} /> {tr('طباعة المنهج', 'Print curriculum')}
             </button>
           </div>
         </div>
@@ -881,7 +971,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
         {/* Lecture cards */}
         <div className="ka-curriculum-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, marginBottom: 16 }}>
           {current.lectures.map((lec, i) => (
-            <div key={`${tab}-${i}`} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 14, padding: '16px 18px', boxShadow: '0 3px 10px rgba(24,32,47,.05)', display: 'flex', gap: 14, alignItems: 'flex-start', direction: 'rtl' }}>
+            <div key={`${tab}-${i}`} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 14, padding: '16px 18px', boxShadow: '0 3px 10px rgba(24,32,47,.05)', display: 'flex', gap: 14, alignItems: 'flex-start' }}>
               <div style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, background: accentBg, border: `1px solid ${accentBord}`, display: 'grid', placeContent: 'center', fontFamily: FP, fontWeight: 800, fontSize: 13, color: accentCol }}>
                 {String(i + 1).padStart(2, '0')}
               </div>
@@ -894,14 +984,14 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
         </div>
 
         {/* Note strip */}
-        <div style={{ background: accentBg, border: `1px solid ${accentBord}`, borderRadius: 12, padding: '12px 16px', direction: 'rtl', display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: current.gradNote ? 10 : 0 }}>
+        <div style={{ background: accentBg, border: `1px solid ${accentBord}`, borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: current.gradNote ? 10 : 0 }}>
           <Mic size={15} strokeWidth={1.8} color={accentCol} style={{ flexShrink: 0, marginTop: 2 }} />
           <p style={{ fontFamily: F, fontSize: 13, color: accentCol, fontWeight: 600, margin: 0, lineHeight: 1.7 }}>{current.note}</p>
         </div>
 
         {/* Grad note */}
         {current.gradNote && (
-          <div style={{ background: 'rgba(30,122,133,.08)', border: '1px solid rgba(30,122,133,.28)', borderRadius: 12, padding: '12px 16px', direction: 'rtl', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ background: 'rgba(30,122,133,.08)', border: '1px solid rgba(30,122,133,.28)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             <GraduationCap size={15} strokeWidth={1.8} color={TEAL} style={{ flexShrink: 0, marginTop: 2 }} />
             <p style={{ fontFamily: F, fontSize: 13, color: TEAL, fontWeight: 700, margin: 0, lineHeight: 1.7 }}>{current.gradNote}</p>
           </div>
@@ -929,14 +1019,15 @@ function BadgeChip({ badge }: { badge: { label: string; type: BadgeType } }) {
 }
 
 function TrainersSection({ trainers }: { trainers: TrainerConfig[] }) {
+  const { tr } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}`, position: 'relative', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 220, zIndex: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(to right, rgba(24,32,47,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,32,47,.045) 1px, transparent 1px)', backgroundSize: '56px 56px', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent 62%)', maskImage: 'linear-gradient(to bottom, #000, transparent 62%)' }} />
-      <div style={{ ...WRAP, direction: 'rtl', position: 'relative', zIndex: 1 }}>
-        <SecTitle>خبراؤنا في التدريس</SecTitle>
+      <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
+        <SecTitle>{tr('خبراؤنا في التدريس', 'Meet your trainers')}</SecTitle>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {trainers.map(({ img, name, title, bio, badges }) => (
-            <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)', direction: 'rtl' }}>
+            <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)' }}>
               <div style={{ padding: '24px 28px', display: 'flex', alignItems: 'flex-start', gap: 22 }}>
                 <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid rgba(255,193,7,.38)', flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
@@ -968,7 +1059,8 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
   onModeChange: (key: string) => void;
   onShare: () => void;
 }) {
-  const { modes, title, categoryBadge, levelBadge, description, heroImage, heroImagePosition, showBackLink, heroTrainers, installmentStyle } = props;
+  const { modes, title, categoryBadge, levelBadge, description, heroImage, heroImagePosition, heroTrainers } = props;
+  const { tr, isEn } = useLang();
   const isSingle = modes.length === 1;
 
   const scrollToCohorts = (key: string) => {
@@ -986,7 +1078,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
     activeModeConfig.badgeSeats    && { icon: <Users size={16} strokeWidth={1.8} />,        label: activeModeConfig.badgeSeats },
     activeModeConfig.badgeMeetings && { icon: <CalendarDays size={16} strokeWidth={1.8} />, label: activeModeConfig.badgeMeetings },
     activeModeConfig.badgeHours    && { icon: <Clock size={16} strokeWidth={1.8} />,        label: activeModeConfig.badgeHours },
-    { icon: <Globe size={16} strokeWidth={1.8} />, label: 'عربي' },
+    { icon: <Globe size={16} strokeWidth={1.8} />, label: tr('عربي', 'Taught in Arabic') },
   ].filter(Boolean) as { icon: React.ReactNode; label: string }[];
 
   // Brochures: collect per mode
@@ -997,14 +1089,14 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
   return (
     <section className="sec--hero" data-nav-theme="light" style={{ background: CREAM, paddingTop: 'clamp(72px,9vw,110px)', paddingBottom: 60 }}>
-      <div style={{ ...WRAP, direction: 'rtl' }}>
+      <div style={{ ...WRAP }}>
 
         {/* Breadcrumb */}
         <div style={{ marginBottom: 24 }}>
           <PageBreadcrumb
             crumbs={[
-              { label: 'الرئيسية', href: '/' },
-              { label: 'الدورات', href: '/#courses' },
+              { label: tr('الرئيسية', 'Home'), href: '/' },
+              { label: tr('الدورات', 'Courses'), href: '/#courses' },
               { label: title },
             ]}
             theme="light"
@@ -1038,7 +1130,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 </span>
               ))}
               <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(0,150,136,.10)', border: '1px solid rgba(0,150,136,.32)', borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: WAJIZ_GREEN, textDecoration: 'none' }}>
-                <Award size={16} strokeWidth={1.8} />شهادة معتمدة من وجيز
+                <Award size={16} strokeWidth={1.8} />{tr('شهادة معتمدة من وجيز', 'Wajeez-accredited certificate')}
               </a>
             </div>
 
@@ -1057,23 +1149,23 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? GOLD_INK : TEAL);
                 const labelColor = active ? (isGold ? GOLD : TEAL) : INK;
                 const shadow = active ? (isGold ? '0 4px 18px rgba(255,193,7,.26)' : '0 4px 18px rgba(30,122,133,.16)') : 'none';
-                const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key]) : m.platform);
+                const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key], isEn) : m.platform);
 
                 return (
                   <button key={m.key} role="radio" aria-checked={active}
                     onClick={() => scrollToCohorts(m.key)}
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, background: cardBg, border: `2px solid ${cardBorder}`, borderRadius: 14, padding: '14px 18px', cursor: 'pointer', transition: '.22s', direction: 'rtl', boxShadow: shadow }}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, background: cardBg, border: `2px solid ${cardBorder}`, borderRadius: 14, padding: '14px 18px', cursor: 'pointer', transition: '.22s', boxShadow: shadow }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ width: 38, height: 38, borderRadius: 10, display: 'grid', placeContent: 'center', flexShrink: 0, background: iconBg, color: iconColor }}>
                         <ModeIcon size={18} strokeWidth={1.8} />
                       </div>
-                      <div style={{ textAlign: 'right' }}>
+                      <div style={{ textAlign: 'start' }}>
                         <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15, color: labelColor }}>{m.label}</div>
                         <div style={{ fontFamily: F, fontSize: 12, color: INK2, opacity: .7 }}>{subtitle}</div>
                       </div>
                     </div>
-                    <div style={{ direction: 'ltr', textAlign: 'left', flexShrink: 0 }}>
+                    <div style={{ direction: 'ltr', textAlign: isEn ? 'right' : 'left', flexShrink: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                         <span style={{ fontFamily: FP, fontWeight: 900, fontSize: 24, color: priceColor }}>{m.price}</span>
                         {m.currency && <span style={{ fontFamily: F, fontWeight: 600, fontSize: 12, color: INK2 }}>{m.currency}</span>}
@@ -1088,7 +1180,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
             {/* Brochure downloads */}
             {brochures.length > 0 && (
-              <div style={{ marginTop: 12, display: 'flex', gap: 10, direction: 'rtl', flexWrap: 'wrap' }}>
+              <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {brochures.map(({ href, style: s }, idx) => {
                   const isGold = (s ?? 'gold') === 'gold';
                   const accent = isGold ? GOLD_INK : TEAL;
@@ -1096,8 +1188,8 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                   const border = isGold ? 'rgba(255,193,7,.35)' : 'rgba(30,122,133,.35)';
                   // Always label as "كتيّب"; if dual-brochure page distinguish by style
                   const displayLabel = brochures.length === 1
-                    ? 'تحميل الكتيّب'
-                    : isGold ? 'كتيّب الحضوري' : 'كتيّب الأونلاين';
+                    ? tr('تحميل الكتيّب', 'Download brochure')
+                    : isGold ? tr('كتيّب الحضوري', 'In-person brochure') : tr('كتيّب الأونلاين', 'Online brochure');
                   return (
                     <a key={idx} href={href} download style={{ flex: 1, minWidth: 140, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: bg, border: `1.5px solid ${border}`, borderRadius: 12, padding: '10px 16px', fontFamily: F, fontWeight: 700, fontSize: 13, color: accent, textDecoration: 'none', transition: 'filter .18s, transform .18s' }}
                       onMouseEnter={e => Object.assign(e.currentTarget.style, { filter:'brightness(1.08)', transform:'translateY(-1px)' })}
@@ -1113,7 +1205,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
           {/* ─── Left: sticky card ─── */}
           <div className="ka-hero-sticky" style={{ position: 'sticky', top: 84 }}>
-            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)', direction: 'rtl' }}>
+            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)' }}>
               {/* Cover */}
               <div style={{ aspectRatio: '4/3', overflow: 'hidden' }}>
                 <img src={heroImage} alt={title} fetchPriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: heroImagePosition ?? 'center' }} />
@@ -1122,7 +1214,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
               {heroTrainers.length > 0 && (
                 <div style={{ borderBottom: `1px solid ${CREAM_LINE}` }}>
                   <div style={{ padding: '10px 18px 4px', fontFamily: F, fontSize: 11, fontWeight: 700, color: INK2, textTransform: 'uppercase', letterSpacing: '.07em' }}>
-                    {heroTrainers.length === 1 ? 'المدرّب' : 'المدرّبون'}
+                    {heroTrainers.length === 1 ? tr('المدرّب', 'Trainer') : tr('المدرّبون', 'Trainers')}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 18px 14px' }}>
                     {heroTrainers.map(({ img, name }) => (
@@ -1139,14 +1231,14 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 {/* Deposit booking exists only for in-person (JOD) courses; live is paid in full. */}
                 {activeModeConfig.cohortFilter === 'onsite' && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 12px', fontFamily: F, fontWeight: 700, fontSize: 12.5, flex: 1, justifyContent: 'center', whiteSpace: 'nowrap', ...installChip }}>
-                    <CreditCard size={14} strokeWidth={1.8} /> احجز بعربون 50 د.أ
+                    <CreditCard size={14} strokeWidth={1.8} /> {tr('احجز بعربون 50 د.أ', 'Book with a 50 JOD deposit')}
                   </span>
                 )}
                 <button onClick={onShare} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, border: 'none', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: GOLD_INK, transition: 'filter .15s', flex: 1, justifyContent: 'center', whiteSpace: 'nowrap' }}
                   onMouseEnter={e => (e.currentTarget.style.filter = 'brightness(1.08)')}
                   onMouseLeave={e => (e.currentTarget.style.filter = 'none')}
                 >
-                  <Share2 size={13} strokeWidth={1.8} /> مشاركة الدورة
+                  <Share2 size={13} strokeWidth={1.8} /> {tr('مشاركة الدورة', 'Share course')}
                 </button>
               </div>
             </div>
@@ -1162,9 +1254,10 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
    § Advanced tracks
    ══════════════════════════════════════════════════════════════ */
 function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['tracks']> }) {
+  const { tr } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
-      <div style={{ ...WRAP, direction: 'rtl' }}>
+      <div style={{ ...WRAP }}>
         <SecTitle>{tracks.title}</SecTitle>
         <p style={{ fontFamily: F, fontSize: 16, color: INK2, lineHeight: 2, margin: '-16px 0 8px' }}>{tracks.subtitle}</p>
         <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 2, margin: '0 0 28px', maxWidth: 820 }}>{tracks.intro}</p>
@@ -1176,14 +1269,14 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
                   <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 15, color: INK, margin: 0 }}>{track.title}</h3>
                   <span style={{ flexShrink: 0, borderRadius: 999, padding: '3px 9px', fontFamily: F, fontWeight: 800, fontSize: 10.5, color: available ? '#15803d' : INK2, background: available ? 'rgba(34,197,94,.10)' : 'rgba(24,32,47,.07)', border: `1px solid ${available ? 'rgba(34,197,94,.25)' : CREAM_LINE}` }}>
-                    {available ? 'متاح الآن' : 'قريباً'}
+                    {available ? tr('متاح الآن', 'Available now') : tr('قريباً', 'Coming soon')}
                   </span>
                 </div>
                 {track.description && <p style={{ fontFamily: F, fontSize: 12.5, color: INK2, lineHeight: 1.75, minHeight: 44, margin: '0 0 16px' }}>{track.description}</p>}
                 <div style={{ fontFamily: FP, fontSize: 12, fontWeight: 700, color: GOLD_INK }}>{track.hours}</div>
                 {available && (
                   <a href="#cohorts" style={{ display: 'inline-flex', marginTop: 14, fontFamily: F, fontWeight: 800, fontSize: 12.5, color: TEAL, textDecoration: 'none' }}>
-                    عرض الدفعات ←
+                    {tr('عرض الدفعات ←', 'View cohorts →')}
                   </a>
                 )}
               </div>
@@ -1199,16 +1292,17 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
    § Main layout
    ══════════════════════════════════════════════════════════════ */
 function GraduationBlock() {
+  const { tr } = useLang();
   const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
   const pills = [{ h: 40 }, { h: 100, img: 'p1' }, { h: 70, img: 'p3' }, { h: 50 }, { h: 88, img: 'p2' }];
   return (
     <section style={{ background: CANVAS, padding: '64px 0', borderTop: `2px solid ${GOLD}` }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', flexWrap: 'wrap', gap: 36, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: '1 1 320px', fontFamily: F }}>
-          <div style={{ color: GOLD, fontSize: 13, fontWeight: 700, marginBottom: 10 }}>ما بعد الدورة</div>
-          <h2 style={{ color: '#F8F5ED', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>اسمع أين وصل من سبقوك</h2>
-          <p style={{ color: '#B8C2CF', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.</p>
-          <Link href="/graduation-projects" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: CANVAS, fontWeight: 800, textDecoration: 'none', fontFamily: F }}>استمع إلى مشاريع التخرّج</Link>
+          <div style={{ color: GOLD_T, fontSize: 13, fontWeight: 700, marginBottom: 10 }}>{tr('ما بعد الدورة', 'After the course')}</div>
+          <h2 style={{ color: 'var(--ka-grad-h, #F8F5ED)', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>{tr('اسمع أين وصل من سبقوك', 'Hear where past students got to')}</h2>
+          <p style={{ color: 'var(--ka-grad-p, #B8C2CF)', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>{tr('تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.', 'Graduation projects straight out of the Kaseet studio, voiced by students from earlier cohorts.')}</p>
+          <Link href="/graduation-projects" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: '#1A2533', fontWeight: 800, textDecoration: 'none', fontFamily: F }}>{tr('استمع إلى مشاريع التخرّج', 'Listen to graduation projects')}</Link>
         </div>
         <div aria-hidden="true" style={{ flex: '0 1 340px', height: 200, display: 'flex', alignItems: 'center', gap: 10 }}>
           {pills.map((p, i) => (
@@ -1224,6 +1318,7 @@ function GraduationBlock() {
 
 export default function CoursePageLayout(props: CoursePageLayoutProps) {
   const { courseSlug, showAdvancedCohorts = false } = props;
+  const { tr, isEn, dir } = useLang();
   const [liveCourse, setLiveCourse] = useState<LiveCourseSettings | null>(null);
   const { liveSeats, status: liveSeatsStatus } = useLiveSeats();
 
@@ -1252,10 +1347,10 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
   const modes = useMemo(() => {
     if (!liveCourse) return props.modes;
     const updated = props.modes
-      .map((mode) => applyLiveModeSettings(mode, liveCourse))
+      .map((mode) => applyLiveModeSettings(mode, liveCourse, tr))
       .filter((mode): mode is ModeConfig => mode !== null);
     return updated.length > 0 ? updated : props.modes;
-  }, [liveCourse, props.modes]);
+  }, [liveCourse, props.modes, tr]);
 
   const curriculumModes = useMemo(() => {
     const enabledKeys = new Set(modes.map((mode) => mode.key));
@@ -1264,11 +1359,12 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
 
   const effectiveProps = useMemo<CoursePageLayoutProps>(() => ({
     ...props,
-    title: liveCourse?.nameAr ?? props.title,
-    description: liveCourse?.shortDescription || props.description,
+    // The admin-edited name/description are Arabic only; English keeps the curated copy.
+    title: isEn ? props.title : (liveCourse?.nameAr ?? props.title),
+    description: isEn ? props.description : (liveCourse?.shortDescription || props.description),
     modes,
     curriculumModes,
-  }), [props, liveCourse, modes, curriculumModes]);
+  }), [props, liveCourse, modes, curriculumModes, isEn]);
 
   const defaultModeKey = modes.some((mode) => mode.key === props.defaultModeKey)
     ? props.defaultModeKey as string
@@ -1299,10 +1395,10 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       endDate:       c.end,
       instructor: [{
         '@type': 'Person',
-        name:    c.trainer,
+        name:    isEn ? enName(c.trainer) : c.trainer,
       }],
       ...(c.mode === 'onsite'
-        ? { location: { '@type': 'Place', name: 'استوديو كاسيت', address: { '@type': 'PostalAddress', addressLocality: 'عمّان', addressCountry: 'JO' } } }
+        ? { location: { '@type': 'Place', name: tr('استوديو كاسيت', 'Kaseet Studio'), address: { '@type': 'PostalAddress', addressLocality: tr('عمّان', 'Amman'), addressCountry: 'JO' } } }
         : { courseWorkload: 'PT2H/week' }),
     }));
 
@@ -1314,7 +1410,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       url:          `https://kaseet.com/courses/${courseSlug}`,
       provider: {
         '@type': 'EducationalOrganization',
-        name:    'كاسيت أكاديمي',
+        name:    tr('كاسيت أكاديمي', 'Kaseet Academy'),
         url:     'https://kaseet.com',
       },
       inLanguage:   'ar',
@@ -1329,7 +1425,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     document.head.appendChild(script);
 
     return () => { document.getElementById('course-jsonld')?.remove(); };
-  }, [courseSlug, rosterCourseSlug, rosterLevel, effectiveProps.title, effectiveProps.description, showAdvancedCohorts, liveSeats]);
+  }, [courseSlug, rosterCourseSlug, rosterLevel, effectiveProps.title, effectiveProps.description, showAdvancedCohorts, liveSeats, tr]);
 
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -1348,7 +1444,8 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
   const singleBrochure = modes.length === 1 ? modes[0].brochure : undefined;
 
   return (
-    <div dir="rtl" className="ka-course-page" style={{ background: CREAM, minHeight: '100vh' }}>
+    <div dir={dir} className="ka-course-page" style={{ background: CREAM, minHeight: '100vh' }}>
+      <style>{KA_THEME_CSS}</style>
       <style>{`
         @media print {
           .nav, .site-footer { display: none !important; }
@@ -1365,7 +1462,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
             flex-shrink: 0 !important; width: 100% !important;
             flex-direction: row !important; justify-content: space-between !important;
             align-items: center !important; padding-top: 10px !important;
-            border-top: 1px solid rgba(255,255,255,.08) !important;
+            border-top: 1px solid rgb(var(--k-w) / .08) !important;
           }
           .ka-fill-bar { flex: 1 !important; width: auto !important; }
           .ka-about-grid  { grid-template-columns: 1fr !important; }

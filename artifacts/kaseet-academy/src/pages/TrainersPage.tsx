@@ -1,13 +1,14 @@
 /**
  * ⑫ TrainersPage — صفحة قائمة المدرّبين
  */
-import { useEffect } from 'react';
 import { Link } from 'wouter';
 import Navbar from '../components/Navbar';
 import SiteFooter from '../components/SiteFooter';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { TRAINERS } from '../data/trainers';
+import { useLang } from '@/i18n/LanguageContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 // صور المدرّبين (import مباشر)
 import yasar from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
@@ -25,21 +26,26 @@ const GOLD   = '#FFC107';
 const CREAM  = '#F5F4F0';
 const INK    = '#18202F';
 const INK2   = '#56617A';
-const F      = "'Tajawal', sans-serif";
+const F      = 'var(--font-ar)';
 const FP     = "'Poppins', sans-serif";
 
-const COURSE_LABELS: Record<string, string> = {
-  'voiceover':         'أساسيات التعليق',
-  'voiceover-live':    'أساسيات التعليق (أونلاين)',
-  'presenter':         'المذيع المحترف',
-  'arabic-language':   'اللغة العربية للمذيعين',
-  'public-speaking':   'فن الخطابة',
+const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
+  'voiceover':         { ar: 'أساسيات التعليق',            en: 'Voice-over Fundamentals' },
+  'voiceover-live':    { ar: 'أساسيات التعليق (أونلاين)',  en: 'Voice-over Fundamentals (live online)' },
+  'presenter':         { ar: 'المذيع المحترف',             en: 'The Professional Presenter' },
+  'arabic-language':   { ar: 'اللغة العربية للمذيعين',     en: 'Arabic Language for Presenters' },
+  'public-speaking':   { ar: 'فن الخطابة',                 en: 'Public Speaking' },
 };
 
 export default function TrainersPage() {
+  const { tr, isEn, lang, dir } = useLang();
+  const { isLight } = useTheme();
   usePageMeta({
-    title:       'فريق المدرّبين | كاسيت أكاديمي',
-    description: 'تعرّف على مدرّبي كاسيت أكاديمي — خبراء الأداء الصوتي والإعلام وفن الخطابة.',
+    title:       { ar: 'فريق المدرّبين | كاسيت أكاديمي', en: 'Our trainers | Kaseet Academy' },
+    description: {
+      ar: 'تعرّف على مدرّبي كاسيت أكاديمي — خبراء الأداء الصوتي والإعلام وفن الخطابة.',
+      en: 'Meet the Kaseet Academy trainers — experts in voice performance, media and public speaking.',
+    },
   });
 
 
@@ -50,26 +56,26 @@ export default function TrainersPage() {
 
         {/* Hero */}
         <section style={{
-          background: '#0D0B14',
+          background: isLight ? 'var(--k-deep)' : '#0D0B14',
           padding: 'clamp(48px,8vw,96px) clamp(16px,4vw,48px)',
           textAlign: 'center',
         }}>
-          <div style={{ maxWidth: 1100, margin: '0 auto 20px', direction: 'rtl' }}>
-            <PageBreadcrumb crumbs={[{ label: 'الرئيسية', href: '/' }, { label: 'المدرّبون' }]} theme="dark" />
+          <div style={{ maxWidth: 1100, margin: '0 auto 20px' }} dir={dir}>
+            <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('المدرّبون', 'Trainers') }]} theme={isLight ? 'light' : 'dark'} />
           </div>
           <p style={{
             fontFamily: FP, fontSize: 12, fontWeight: 600, letterSpacing: '0.12em',
-            color: GOLD, textTransform: 'uppercase', marginBottom: 12,
+            color: 'var(--k-gold-text)', textTransform: 'uppercase', marginBottom: 12,
           }}>Our Trainers</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
-            color: '#fff', margin: 0,
-          }}>فريق المدرّبين</h1>
+            color: 'var(--k-strong)', margin: 0,
+          }}>{tr('فريق المدرّبين', 'Meet our trainers')}</h1>
           <p style={{
-            fontFamily: F, fontSize: 'clamp(15px,1.8vw,18px)', color: 'rgba(255,255,255,0.65)',
+            fontFamily: F, fontSize: 'clamp(15px,1.8vw,18px)', color: 'rgb(var(--k-w) / 0.65)',
             marginTop: 12, maxWidth: 600, marginInline: 'auto',
           }}>
-            محترفون يجمعون بين الممارسة الميدانية والأسلوب التعليمي المتقن
+            {tr('محترفون يجمعون بين الممارسة الميدانية والأسلوب التعليمي المتقن', 'Working professionals who pair real industry practice with polished teaching')}
           </p>
         </section>
 
@@ -83,6 +89,9 @@ export default function TrainersPage() {
         }}>
           {TRAINERS.map((trainer) => {
             const photo = PHOTOS[trainer.slug];
+            const name  = isEn ? trainer.nameEn : trainer.name;
+            const bio   = isEn ? trainer.bioEn : trainer.bio;
+            const cut   = isEn ? 140 : 110;
             return (
               <Link key={trainer.slug} href={`/trainers/${trainer.slug}`} style={{ textDecoration: 'none' }}>
                 <div
@@ -105,7 +114,7 @@ export default function TrainersPage() {
                     {photo ? (
                       <img
                         src={photo}
-                        alt={`صورة المدرّب/ة ${trainer.name}`}
+                        alt={tr(`صورة المدرّب/ة ${trainer.name}`, `Photo of ${trainer.nameEn}`)}
                         style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%' }}
                       />
                     ) : (
@@ -118,7 +127,7 @@ export default function TrainersPage() {
                           fontFamily: F, fontWeight: 900, fontSize: 64,
                           color: '#fff',
                         }}>
-                          {trainer.name.split(' ').map(w => w.charAt(0)).join('').substring(0, 2)}
+                          {(isEn ? name.replace(/^Dr.s*/, '') : name).split(' ').map(w => w.charAt(0)).join('').substring(0, 2)}
                         </span>
                       </div>
                     )}
@@ -135,16 +144,16 @@ export default function TrainersPage() {
                     <h2 style={{
                       fontFamily: F, fontWeight: 800, fontSize: 20,
                       color: INK, margin: '0 0 4px',
-                    }}>{trainer.name}</h2>
+                    }}>{name}</h2>
                     <p style={{
-                      fontFamily: F, fontSize: 13, color: GOLD,
+                      fontFamily: F, fontSize: 13, color: '#8A6200',
                       fontWeight: 700, margin: '0 0 12px',
-                    }}>{trainer.title}</p>
+                    }}>{isEn ? trainer.titleEn : trainer.title}</p>
                     <p style={{
                       fontFamily: F, fontSize: 14, color: INK2,
                       lineHeight: 1.75, margin: '0 0 14px',
                     }}>
-                      {trainer.bio.substring(0, 110)}{trainer.bio.length > 110 ? '…' : ''}
+                      {bio.substring(0, cut)}{bio.length > cut ? '…' : ''}
                     </p>
 
                     {/* Course tags */}
@@ -155,7 +164,7 @@ export default function TrainersPage() {
                           color: '#8A6200', fontFamily: F, fontSize: 12, fontWeight: 700,
                           padding: '3px 10px', borderRadius: 999,
                         }}>
-                          {COURSE_LABELS[c] ?? c}
+                          {COURSE_LABELS[c]?.[lang] ?? c}
                         </span>
                       ))}
                     </div>

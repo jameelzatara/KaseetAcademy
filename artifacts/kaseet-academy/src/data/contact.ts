@@ -19,3 +19,17 @@ export const CONTACT = {
   closes:  '20:00',
   maps:    'https://maps.app.goo.gl/WmBQBMA6f3nbb6gn7',
 } as const;
+
+/** English copy of the text fields in CONTACT (numbers, emails and URLs are shared). */
+export const CONTACT_EN = {
+  ...CONTACT,
+  name:    'Berkeley Audio',
+  brand:   'Kaseet Academy',
+  address: '67 Abdul Rahim Al-Haj Mohammad St, Hijazi Al-Bayer Complex, Paris Street, Amman, Jordan',
+  hours:   '10:00 AM to 8:00 PM',
+} as const;
+
+/** Pick the contact block for the current language: contactFor(lang). */
+export function contactFor(lang: 'ar' | 'en') {
+  return lang === 'en' ? CONTACT_EN : CONTACT;
+}

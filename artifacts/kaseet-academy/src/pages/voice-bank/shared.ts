@@ -11,9 +11,26 @@ export const AGES = ["18–25", "20–30", "25–35", "30–40", "40–50", "50+
 export const DIALECTS = ["فصحى", "أردنية", "خليجية", "مصرية", "شامية"];
 export const UNCATEGORIZED = "غير مصنّف";
 
+/** English labels for the fixed values the staff pick in the editor (stored in Arabic). */
+const VALUE_EN: Record<string, string> = {
+  "وثائقي": "Documentary", "إخباري": "News", "إعلاني": "Advertising", "بودكاست": "Podcasting",
+  "كتب صوتية": "Audiobooks", "أطفال": "Children", "تعليمي": "Educational", "تقرير": "Reports",
+  "رد آلي": "IVR / phone systems", "دوبلاج": "Dubbing",
+  "فصحى": "Standard Arabic", "أردنية": "Jordanian", "خليجية": "Gulf", "مصرية": "Egyptian", "شامية": "Levantine",
+  "أنثى": "Female", "ذكر": "Male",
+  [UNCATEGORIZED]: "Uncategorised",
+};
+/** Show a stored (Arabic) category / dialect / gender value in the visitor's language. Free text passes through. */
+export const tv = (v: string | null | undefined, en: boolean) => {
+  const s = (v ?? "").trim();
+  return en ? VALUE_EN[s] ?? s : s;
+};
+
 export const wa = (text: string) => "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text);
-export const rec = (n: number) =>
-  n === 0 ? "لا تسجيلات" : n === 1 ? "تسجيل واحد" : n === 2 ? "تسجيلان" : n <= 10 ? n + " تسجيلات" : n + " تسجيلاً";
+export const rec = (n: number, en = false) =>
+  en
+    ? (n === 0 ? "No recordings" : n === 1 ? "1 recording" : n + " recordings")
+    : n === 0 ? "لا تسجيلات" : n === 1 ? "تسجيل واحد" : n === 2 ? "تسجيلان" : n <= 10 ? n + " تسجيلات" : n + " تسجيلاً";
 export const fmt = (s: number | null | undefined) => {
   if (s == null || !isFinite(s) || s < 0) return "--:--";
   const r = Math.floor(s);

@@ -283,6 +283,18 @@ CREATE TABLE IF NOT EXISTS admin_audit (
 );
 CREATE INDEX IF NOT EXISTS admin_audit_entity_idx ON admin_audit (entity, entity_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS voice_evaluations_phone_idx ON voice_evaluations (phone, submitted_at);
+-- Student sign-in: one-time 6-digit email codes (stored hashed).
+CREATE TABLE IF NOT EXISTS student_login_codes (
+  id          SERIAL PRIMARY KEY,
+  email       TEXT NOT NULL,
+  code_hash   TEXT NOT NULL,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  used_at     TIMESTAMPTZ,
+  ip          TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS student_login_codes_email_idx ON student_login_codes (email, created_at DESC);
 `;
 
 export async function ensureAdminSchema(): Promise<void> {

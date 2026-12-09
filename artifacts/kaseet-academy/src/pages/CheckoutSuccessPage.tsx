@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Clock, MessageCircle, CalendarPlus, Home } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
 
 interface Order {
   id: string;
@@ -24,14 +25,14 @@ const INK2      = '#4B5563';
 const GREEN     = '#16a34a';
 const GOLD      = '#E6A817';
 const CREAM_LINE= 'rgba(24,32,47,.1)';
-const F         = "'Tajawal', 'Cairo', Arial, sans-serif";
+const F         = 'var(--font-ar)';
 
 const API = '/api';
 
 // ─── Advisor config ───────────────────────────────────────
-const ADVISORS: Record<string, { name: string; phone: string }> = {
-  onsite: { name: 'آية',   phone: '962790234483' },
-  live:   { name: 'ياقوت', phone: '962771052222' },
+const ADVISORS: Record<string, { name: string; nameEn: string; phone: string }> = {
+  onsite: { name: 'آية',   nameEn: 'Aya',    phone: '962790234483' },
+  live:   { name: 'ياقوت', nameEn: 'Yaqout', phone: '962771052222' },
 };
 const DEFAULT_ADVISOR = ADVISORS.live;
 
@@ -42,6 +43,16 @@ const COURSE_NAMES: Record<string, string> = {
   presenter:          'الدورة المكثّفة: المذيع المحترف',
   'public-speaking':  'فن الخطابة والإلقاء الجماهيري المؤثّر',
   'arabic-language':  'تمكين اللغة العربية وفنون التحرير اللغوي',
+};
+
+/** English course names, keyed by the same slugs (display only). */
+const COURSE_NAMES_EN: Record<string, string> = {
+  voiceover:          'Voice-over & Voice Performance Fundamentals',
+  'voiceover-basics': 'Voice-over & Voice Performance Fundamentals',
+  'voiceover-advanced': 'Voice-over · Advanced Track',
+  presenter:          'Intensive Course: The Professional Presenter',
+  'public-speaking':  'The Art of Impactful Public Speaking',
+  'arabic-language':  'Arabic Language Mastery & Editing for Media',
 };
 
 // ─── Stages ───────────────────────────────────────────────
@@ -55,6 +66,7 @@ export default function CheckoutSuccessPage() {
   // Always read session_id from the real window.location.search.
   const params    = new URLSearchParams(window.location.search);
   const sessionId = params.get('session_id') ?? '';
+  const { tr, isEn } = useLang();
 
   const [stage, setStage] = useState<Stage>('loading');
   const [order, setOrder]  = useState<Order | null>(null);
@@ -129,8 +141,8 @@ export default function CheckoutSuccessPage() {
     };
   }, [sessionId]);
 
-  const courseName = order ? (COURSE_NAMES[order.courseSlug] ?? order.courseSlug) : '';
-  const modeLabel  = order?.mode === 'onsite' ? 'حضوري' : 'مباشر تفاعلي';
+  const courseName = order ? ((isEn ? COURSE_NAMES_EN[order.courseSlug] : COURSE_NAMES[order.courseSlug]) ?? order.courseSlug) : '';
+  const modeLabel  = order?.mode === 'onsite' ? tr('حضوري', 'In-person') : tr('مباشر تفاعلي', 'Live online');
   // Online orders and the voice masterclass are priced in dollars.
   const isLive     = order?.mode === 'live' || (order != null && order.totalJOD === 0 && order.totalUSD > 0);
   const paidUSD    = order ? Number(order.chargedUsd ?? 0) : 0;
@@ -140,17 +152,20 @@ export default function CheckoutSuccessPage() {
   const needsReview = order != null && ['overbooked', 'refunded', 'cancelled'].includes(order.status);
   const advisor    = order ? (ADVISORS[order.mode] ?? DEFAULT_ADVISOR) : DEFAULT_ADVISOR;
 
+  const advisorName = isEn ? advisor.nameEn : advisor.name;
+
   const waMsg = order
-    ? encodeURIComponent(
+    ? encodeURIComponent(tr(
         `مرحباً 👋 تمّ تسجيلي في ${courseName} — ${modeLabel} (الدفعة #${order.cohortId}، الطلب ${order.id})`,
-      )
-    : encodeURIComponent('مرحباً، أتحقّق من حالة تسجيلي في كاسيت أكاديمي.');
+        `Hi 👋 I've just enrolled in ${courseName} — ${modeLabel} (cohort #${order.cohortId}, order ${order.id})`,
+      ))
+    : encodeURIComponent(tr('مرحباً، أتحقّق من حالة تسجيلي في كاسيت أكاديمي.', "Hi, I'm checking on my enrolment status at Kaseet Academy."));
 
   // ── Reference number: last 8 chars of session_id ──────────
   const refNum = sessionId.slice(-8).toUpperCase();
 
   return (
-    <div style={{ minHeight: '100vh', background: CREAM, fontFamily: F, direction: 'rtl', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 100 }}>
+    <div style={{ minHeight: '100vh', background: CREAM, fontFamily: F, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 100 }}>
       <div style={{ maxWidth: 560, width: '100%', padding: '0 20px 60px' }}>
 
         {/* ① LOADING — polling in progress */}
@@ -167,10 +182,10 @@ export default function CheckoutSuccessPage() {
               }}
             />
             <h2 style={{ fontWeight: 800, fontSize: 22, color: INK, margin: '0 0 10px' }}>
-              جارٍ تأكيد دفعك…
+              {tr('جارٍ تأكيد دفعك…', 'Confirming your payment…')}
             </h2>
             <p style={{ color: INK2, fontSize: 14, margin: 0 }}>
-              لحظات ونؤكّد تسجيلك. لا تُغلق الصفحة.
+              {tr('لحظات ونؤكّد تسجيلك. لا تُغلق الصفحة.', 'Just a moment while we confirm your enrolment. Please don’t close this page.')}
             </p>
           </div>
         )}
@@ -180,15 +195,15 @@ export default function CheckoutSuccessPage() {
           <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '36px 28px', textAlign: 'center' }}>
             <Clock size={52} style={{ color: GOLD, marginBottom: 18 }} />
             <h2 style={{ fontWeight: 800, fontSize: 22, color: INK, margin: '0 0 14px' }}>
-              تمّ استلام دفعك ✅
+              {tr('تمّ استلام دفعك ✅', 'Payment received ✅')}
             </h2>
             <p style={{ color: INK2, fontSize: 14, margin: '0 0 8px', lineHeight: 1.7 }}>
-              عمليّة الدفع اكتملت بنجاح. تأكيد التسجيل يستغرق دقيقة أحياناً
-              وستصلك رسالة واتساب فور اكتماله.
+              {tr('عمليّة الدفع اكتملت بنجاح. تأكيد التسجيل يستغرق دقيقة أحياناً وستصلك رسالة واتساب فور اكتماله.',
+                  'Your payment went through. Confirming your enrolment can take a minute; you’ll get a WhatsApp message as soon as it’s done.')}
             </p>
             {refNum && (
               <p style={{ color: INK2, fontSize: 13, margin: '0 0 24px' }}>
-                رقم المرجع: <strong style={{ fontFamily: 'monospace', letterSpacing: 1 }}>{refNum}</strong>
+                {tr('رقم المرجع:', 'Reference:')} <strong style={{ fontFamily: 'monospace', letterSpacing: 1 }}>{refNum}</strong>
               </p>
             )}
             <a
@@ -201,7 +216,7 @@ export default function CheckoutSuccessPage() {
                 color: '#fff', fontWeight: 700, textDecoration: 'none', fontSize: 14,
               }}
             >
-              <MessageCircle size={17} /> تحدّث مع مستشارتك
+              <MessageCircle size={17} /> {tr('تحدّث مع مستشارتك', 'Chat with your advisor')}
             </a>
             <a
               href="/"
@@ -211,7 +226,7 @@ export default function CheckoutSuccessPage() {
                 color: INK, fontWeight: 700, textDecoration: 'none', fontSize: 14,
               }}
             >
-              <Home size={17} /> العودة للرئيسية
+              <Home size={17} /> {tr('العودة للرئيسية', 'Back to home')}
             </a>
           </div>
         )}
@@ -227,39 +242,39 @@ export default function CheckoutSuccessPage() {
                   : <CheckCircle size={44} style={{ color: GREEN, flexShrink: 0 }} />}
                 <div>
                   <h2 style={{ margin: 0, fontWeight: 900, fontSize: 22, color: INK }}>
-                    {needsReview ? 'وصلتنا دفعتك — سيتواصل معك فريقنا' : 'تمّ تثبيت مقعدك ✅'}
+                    {needsReview ? tr('وصلتنا دفعتك — سيتواصل معك فريقنا', 'We’ve received your payment — our team will be in touch') : tr('تمّ تثبيت مقعدك ✅', 'Your seat is confirmed ✅')}
                   </h2>
                   {needsReview && (
                     <div style={{ fontSize: 13.5, color: INK2, marginTop: 6, lineHeight: 1.7 }}>
                       {order.status === 'overbooked'
-                        ? 'امتلأت الدفعة في اللحظة نفسها التي أتممت فيها الدفع. سيتواصل معك فريقنا خلال يوم عمل لنقلك إلى أقرب دفعة أو إعادة المبلغ كاملاً.'
-                        : 'هذا الطلب قيد المراجعة لدى فريقنا. راسلنا على واتساب إن كان لديك أي سؤال.'}
+                        ? tr('امتلأت الدفعة في اللحظة نفسها التي أتممت فيها الدفع. سيتواصل معك فريقنا خلال يوم عمل لنقلك إلى أقرب دفعة أو إعادة المبلغ كاملاً.', 'The cohort filled up at the very moment you paid. Our team will contact you within one working day to move you to the next cohort or refund the full amount.')
+                        : tr('هذا الطلب قيد المراجعة لدى فريقنا. راسلنا على واتساب إن كان لديك أي سؤال.', 'Our team is reviewing this order. Message us on WhatsApp if you have any questions.')}
                     </div>
                   )}
                   <div style={{ fontSize: 13, color: INK2, marginTop: 4 }}>
-                    رقم الطلب: <b>{order.id}</b>
+                    {tr('رقم الطلب:', 'Order no.:')} <b>{order.id}</b>
                   </div>
                 </div>
               </div>
 
-              <InfoRow label="البرنامج"  value={`${courseName} — ${modeLabel}`} />
-              <InfoRow label="الدفعة"    value={`#${order.cohortId}`} />
-              <InfoRow label="الاسم"     value={`${order.customer.firstName} ${order.customer.lastName}`} />
+              <InfoRow label={tr('البرنامج', 'Programme')} value={`${courseName} — ${modeLabel}`} />
+              <InfoRow label={tr('الدفعة', 'Cohort')}    value={`#${order.cohortId}`} />
+              <InfoRow label={tr('الاسم', 'Name')}     value={`${order.customer.firstName} ${order.customer.lastName}`} />
 
               {isLive ? (
                 <>
-                  <InfoRow label="الإجمالي" value={`$${order.totalUSD}`} />
-                  {paidUSD > 0 && <InfoRow label="المدفوع" value={`$${paidUSD}`} />}
+                  <InfoRow label={tr('الإجمالي', 'Total')} value={`$${order.totalUSD}`} />
+                  {paidUSD > 0 && <InfoRow label={tr('المدفوع', 'Paid')} value={`$${paidUSD}`} />}
                   {paidUSD > 0 && remainingUSD > 0 && (
-                    <InfoRow label="المتبقّي" value={`$${remainingUSD}`} highlight />
+                    <InfoRow label={tr('المتبقّي', 'Remaining')} value={`$${remainingUSD}`} highlight />
                   )}
                 </>
               ) : (
                 <>
-                  <InfoRow label="الإجمالي"   value={`${order.totalJOD} ديناراً`} />
-                  <InfoRow label="المدفوع"    value={`${order.paidJOD} ديناراً`} />
+                  <InfoRow label={tr('الإجمالي', 'Total')}   value={tr(`${order.totalJOD} ديناراً`, `${order.totalJOD} JOD`)} />
+                  <InfoRow label={tr('المدفوع', 'Paid')}    value={tr(`${order.paidJOD} ديناراً`, `${order.paidJOD} JOD`)} />
                   {order.remainingJOD > 0 && (
-                    <InfoRow label="المتبقّي" value={`${order.remainingJOD} ديناراً`} highlight />
+                    <InfoRow label={tr('المتبقّي', 'Remaining')} value={tr(`${order.remainingJOD} ديناراً`, `${order.remainingJOD} JOD`)} highlight />
                   )}
                 </>
               )}
@@ -273,7 +288,7 @@ export default function CheckoutSuccessPage() {
                 borderRadius: 14, padding: '14px 18px', marginBottom: 16,
                 fontSize: 13.5, color: INK2,
               }}>
-                سيتواصل معك فريقنا قبل بدء الدورة لترتيب الأقساط الباقية.
+                {tr('سيتواصل معك فريقنا قبل بدء الدورة لترتيب الأقساط الباقية.', 'Our team will contact you before the course starts to arrange the remaining instalments.')}
               </div>
             )}
 
@@ -289,10 +304,10 @@ export default function CheckoutSuccessPage() {
                   color: '#fff', fontWeight: 700, textDecoration: 'none', fontSize: 14,
                 }}
               >
-                <MessageCircle size={17} /> تحدّث مع {advisor.name}
+                <MessageCircle size={17} /> {tr('تحدّث مع', 'Chat with')} {advisorName}
               </a>
               <a
-                href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(courseName)}&details=${encodeURIComponent(`كاسيت أكاديمي — الطلب ${order.id}`)}`}
+                href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(courseName)}&details=${encodeURIComponent(tr(`كاسيت أكاديمي — الطلب ${order.id}`, `Kaseet Academy — order ${order.id}`))}`}
                 target="_blank" rel="noopener noreferrer"
                 style={{
                   flex: 1, minWidth: 160,
@@ -302,7 +317,7 @@ export default function CheckoutSuccessPage() {
                   color: INK, fontWeight: 700, textDecoration: 'none', fontSize: 14,
                 }}
               >
-                <CalendarPlus size={17} /> أضِف للتقويم
+                <CalendarPlus size={17} /> {tr('أضِف للتقويم', 'Add to calendar')}
               </a>
               <a
                 href="/"
@@ -314,7 +329,7 @@ export default function CheckoutSuccessPage() {
                   color: INK, fontWeight: 700, textDecoration: 'none', fontSize: 14,
                 }}
               >
-                <Home size={17} /> العودة للرئيسية
+                <Home size={17} /> {tr('العودة للرئيسية', 'Back to home')}
               </a>
             </div>
           </div>
