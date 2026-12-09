@@ -1,441 +1,244 @@
-// ── Apply — Voice Talent Page ─────────────────────────────────
+/**
+ * /apply/voice-talent — voices apply to join Kaseet's talent roster and be put forward for paid work.
+ * Sends to POST /api/apply/voice-talent (emailed to the team).
+ */
 import { useState } from 'react';
+import { Mic2, Briefcase, Headphones, Sparkles, Link2 } from 'lucide-react';
 import SiteFooter from '@/components/SiteFooter';
-import Navbar from '@/components/Navbar';
-import { CheckCircle, ChevronDown, Home, ArrowLeft } from 'lucide-react';
-import { GOLD, OFF, F, INNER } from './shared/coursePageHelpers';
 import { useLang } from '@/i18n/LanguageContext';
-import { useTheme } from '@/theme/ThemeContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import {
+  Hero, Cards, Steps, Group, Field, Chips, Aside, SubmitBar, Done, postApplication, useForm, focusFirstError,
+  EMAIL_RE, URL_RE, type Opt,
+} from './apply/ApplyKit';
 
-const GT   = 'var(--k-gold-text)';   // gold used as text
-const MUT  = 'var(--k-mut)';
-const LT   = 'var(--k-lt)';
-const CARD = 'rgb(var(--k-w) / 0.04)';
-const CBR  = 'rgb(var(--k-w) / 0.08)';
-const GS   = 'rgba(255,193,7,0.09)';
-const GL   = 'rgba(255,193,7,0.26)';
-
-type FormData = {
-  fullName: string; city: string; phone: string; email: string; age: string;
-  experience: string; sampleLink: string;
-  tracks: string[]; goal: string; howFound: string; notes: string;
-};
-
-const INITIAL: FormData = {
-  fullName: '', city: '', phone: '', email: '', age: '',
-  experience: '', sampleLink: '',
-  tracks: [], goal: '', howFound: '', notes: '',
-};
-
-// `value` is what the server receives (keep Arabic); `en` is only the English label.
-type Opt = { value: string; en: string };
-const TRACK_OPTIONS: Opt[] = [
-  { value: 'التعليق الصوتي',               en: 'Voice-over' },
-  { value: 'الإعلام والتقديم التلفزيوني',   en: 'Media & TV presenting' },
-  { value: 'الخطابة والتواصل',              en: 'Public speaking & communication' },
-  { value: 'البودكاست والمحتوى الصوتي',     en: 'Podcasting & audio content' },
+const GENDER: Opt[] = [
+  { value: 'صوت رجالي', en: 'Male voice' },
+  { value: 'صوت نسائي', en: 'Female voice' },
 ];
-const EXP_OPTIONS: Opt[] = [
-  { value: 'مبتدئ — لا خبرة مسبقة',     en: 'Beginner — no previous experience' },
-  { value: 'متوسط — بعض التجارب',       en: 'Intermediate — some experience' },
-  { value: 'محترف — عمل احترافي سابق',  en: 'Professional — previous paid work' },
+const AGE: Opt[] = [
+  { value: 'أقل من 18', en: 'Under 18' },
+  { value: '18–24', en: '18–24' },
+  { value: '25–34', en: '25–34' },
+  { value: '35–44', en: '35–44' },
+  { value: '45+', en: '45+' },
 ];
-const HOW_OPTIONS: Opt[] = [
-  { value: 'إنستغرام',    en: 'Instagram' },
-  { value: 'واتساب',      en: 'WhatsApp' },
-  { value: 'توصية شخص',   en: 'Someone recommended you' },
-  { value: 'يوتيوب',      en: 'YouTube' },
-  { value: 'تيك توك',     en: 'TikTok' },
-  { value: 'بحث Google',  en: 'Google search' },
-  { value: 'أخرى',        en: 'Other' },
+const DIALECTS: Opt[] = [
+  { value: 'الفصحى', en: 'Modern Standard Arabic' },
+  { value: 'أردنية / فلسطينية', en: 'Jordanian / Palestinian' },
+  { value: 'سورية / لبنانية', en: 'Syrian / Lebanese' },
+  { value: 'خليجية', en: 'Gulf' },
+  { value: 'مصرية', en: 'Egyptian' },
+  { value: 'عراقية', en: 'Iraqi' },
+  { value: 'مغاربية', en: 'Maghrebi' },
+  { value: 'الإنجليزية', en: 'English' },
+  { value: 'الفرنسية', en: 'French' },
+];
+const WORK: Opt[] = [
+  { value: 'إعلانات', en: 'Commercials' },
+  { value: 'وثائقي', en: 'Documentary' },
+  { value: 'كتب صوتية', en: 'Audiobooks' },
+  { value: 'دبلجة ورسوم متحركة', en: 'Dubbing & animation' },
+  { value: 'محتوى تعليمي', en: 'E-learning' },
+  { value: 'رد آلي (IVR)', en: 'IVR / phone systems' },
+  { value: 'ألعاب فيديو', en: 'Video games' },
+  { value: 'بودكاست وتقديم', en: 'Podcast & hosting' },
+];
+const EXPERIENCE: Opt[] = [
+  { value: 'خرّيج كاسيت', en: 'Kaseet graduate' },
+  { value: 'هاوٍ وسجّلت أعمالاً بسيطة', en: 'Hobbyist with a few recordings' },
+  { value: 'محترف وعندي أعمال مدفوعة', en: 'Professional with paid work' },
+];
+const STUDIO: Opt[] = [
+  { value: 'استوديو منزلي احترافي', en: 'Professional home studio' },
+  { value: 'ميكروفون وإعداد بسيط', en: 'Microphone and a basic setup' },
+  { value: 'لا يوجد، أسجّل في استوديو', en: 'None, I record at a studio' },
+];
+const HOW: Opt[] = [
+  { value: 'إنستغرام', en: 'Instagram' }, { value: 'تيك توك', en: 'TikTok' }, { value: 'يوتيوب', en: 'YouTube' },
+  { value: 'بحث Google', en: 'Google search' }, { value: 'توصية شخص', en: 'A recommendation' }, { value: 'أخرى', en: 'Other' },
 ];
 
-const AR_DIGITS = ['١', '٢', '٣', '٤', '٥'];
-
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: 'rgb(var(--k-w) / 0.82)' }}>
-        {label}{required && <span style={{ color: GT, marginInlineStart: 3 }}>*</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-const inputStyle: React.CSSProperties = {
-  fontFamily: F, fontSize: 14.5, color: OFF,
-  background: 'rgb(var(--k-w) / 0.05)', border: `1px solid ${CBR}`,
-  borderRadius: 10, padding: '12px 16px', outline: 'none',
-  transition: 'border-color 0.2s',
+const INITIAL = {
+  fullName: '', phone: '', email: '', city: '',
+  gender: '', age: '', dialects: [] as string[],
+  experience: '', workTypes: [] as string[], studio: '', sampleLink: '',
+  howFound: '', notes: '',
 };
 
 export default function ApplyVoiceTalentPage() {
-  const { tr, isEn, dir } = useLang();
-  const { isLight } = useTheme();
-  const [form, setForm]           = useState<FormData>(INITIAL);
-  const [loading, setLoading]     = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
+  const { tr, isEn } = useLang();
   usePageMeta({
-    title:       { ar: 'انضم إلى مجتمع كاسيت الصوتي', en: 'Join the Kaseet voice community' },
+    title: { ar: 'انضم لبنك أصوات كاسيت', en: 'Join the Kaseet voice roster' },
     description: {
-      ar: 'أخبرنا عن موهبتك الصوتية وسنساعدك في اختيار المسار الأنسب — من التعليق الصوتي إلى الإعلام والبودكاست.',
-      en: 'Tell us about your voice and we will help you choose the right track — from voice-over to media and podcasting.',
+      ar: 'قدّم صوتك لينضم إلى بنك أصوات كاسيت، ونرشّحك لمشاريع تعليق صوتي مدفوعة: إعلانات، وثائقي، كتب صوتية، ودبلجة.',
+      en: "Apply to join Kaseet's voice roster and be put forward for paid voice-over work: commercials, documentary, audiobooks and dubbing.",
     },
   });
 
-  const canvasBg = isLight ? { background: 'var(--k-bg)' } : undefined;
-  const num = (i: number) => (isEn ? String(i + 1) : AR_DIGITS[i]);
-  const label = (o: Opt) => (isEn ? o.en : o.value);
+  const { v, set, errs, setErrs } = useForm(INITIAL);
+  const [consent, setConsent] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
-  const selectStyle: React.CSSProperties = {
-    ...inputStyle,
-    width: '100%',
-    appearance: 'none',
-    WebkitAppearance: 'none',
-    MozAppearance: 'none',
-    paddingInlineEnd: 40,
-    cursor: 'pointer',
-    background: isLight ? 'var(--k-surface)' : 'rgba(16,25,34,0.98)',
-    color: OFF,
-  };
-  const chevron = (
-    <ChevronDown size={16} color="currentColor"
-      style={{ position: 'absolute', insetInlineEnd: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'rgb(var(--k-w) / 0.40)' }} />
-  );
-
-  const set = (k: keyof FormData, v: string) =>
-    setForm(prev => ({ ...prev, [k]: v }));
-
-  const toggleTrack = (t: string) => {
-    setForm(prev => ({
-      ...prev,
-      tracks: prev.tracks.includes(t) ? prev.tracks.filter(x => x !== t) : [...prev.tracks, t],
-    }));
+  const validate = () => {
+    const e: Record<string, string> = {};
+    const req = tr('هذا الحقل مطلوب', 'This field is required');
+    if (v.fullName.trim().length < 2) e.fullName = req;
+    if (v.phone.replace(/\D/g, '').length < 7) e.phone = tr('اكتب رقم واتساب صحيحاً', 'Enter a valid WhatsApp number');
+    if (!EMAIL_RE.test(v.email.trim())) e.email = tr('اكتب بريداً إلكترونياً صحيحاً', 'Enter a valid email');
+    if (!v.city.trim()) e.city = req;
+    if (!v.gender) e.gender = tr('اختر نوع الصوت', 'Choose one');
+    if (!v.dialects.length) e.dialects = tr('اختر لغة أو لهجة واحدة على الأقل', 'Choose at least one');
+    if (!v.experience) e.experience = tr('اختر مستوى خبرتك', 'Choose your level');
+    if (!URL_RE.test(v.sampleLink.trim())) e.sampleLink = tr('أضف رابطاً لعيّنة صوتك', 'Add a link to your voice sample');
+    setErrs(e as any);
+    return Object.keys(e);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.fullName || !form.phone || !form.email || !form.experience) return;
-    setLoading(true);
-    setSubmitError(null);
-    try {
-      const response = await fetch('/api/apply/voice-talent', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (!response.ok) throw new Error('Application request failed');
-      setSubmitted(true);
-    } catch {
-      setSubmitError(tr(
-        'تعذّر إرسال طلبك حالياً. يرجى التأكد من الاتصال ثم المحاولة مرة أخرى.',
-        'We couldn’t send your application right now. Please check your connection and try again.',
-      ));
-    } finally {
-      setLoading(false);
-    }
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    setError(null);
+    const bad = validate();
+    if (bad.length) { focusFirstError(bad.map(k => `vt-${k}`)); return; }
+    setBusy(true);
+    const err = await postApplication('/api/apply/voice-talent', v, isEn);
+    setBusy(false);
+    if (err) { setError(err); return; }
+    setDone(true);
+    window.scrollTo({ top: document.getElementById('apply-form')!.offsetTop - 90, behavior: 'smooth' });
   };
 
-  const sectionHead = (i: number, title: string, mb = 22) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: mb }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 8, background: GS, border: `1px solid ${GL}`, fontFamily: F, fontWeight: 700, fontSize: 12, color: GT, flexShrink: 0 }}>{num(i)}</span>
-      <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: GT, margin: 0 }}>{title}</h2>
-    </div>
-  );
-
-  /* ── Success ── */
-  if (submitted) {
-    return (
-      <div dir={dir} className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', display: 'flex', flexDirection: 'column', ...canvasBg }}>
-        <Navbar />
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 24px 80px' }}>
-          <div style={{ textAlign: 'center', maxWidth: 520, position: 'relative', zIndex: 3 }}>
-            <CheckCircle size={52} color={GOLD} style={{ marginBottom: 20 }} />
-            <h1 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(26px,4vw,36px)', color: OFF, margin: '0 0 16px' }}>
-              {tr('شكراً! وصل طلبك بنجاح 🎙️', 'Thank you! Your application is in 🎙️')}
-            </h1>
-            <p style={{ fontFamily: F, fontSize: 15.5, color: MUT, lineHeight: 1.85, margin: '0 0 32px' }}>
-              {tr(
-                'تلقّينا طلب تقديمك وسيتواصل معك فريقنا خلال ٢–٣ أيام عمل لتحديد الخطوة التالية.',
-                'We have received your application. Our team will contact you within 2–3 working days about the next step.',
-              )}
-            </p>
-            <a href="/" style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              fontFamily: F, fontWeight: 700, fontSize: 14,
-              padding: '12px 28px', borderRadius: 12,
-              background: GS, border: `1px solid ${GL}`,
-              color: GT, textDecoration: 'none',
-            }}>
-              <ArrowLeft size={14} /> {tr('العودة إلى الرئيسية', 'Back to home')}
-            </a>
-          </div>
-        </div>
-        <SiteFooter />
-      </div>
-    );
-  }
-
-  /* ── Form ── */
   return (
-    <div dir={dir} className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden', ...canvasBg }}>
-      <style>{`
-        @media (max-width: 768px) {
-          .vt-hero-grid { grid-template-columns: 1fr !important; }
-          .vt-hero-img  { display: none !important; }
-          .vt-form-2col { grid-template-columns: 1fr !important; }
-        }
-        .vt-input:focus  { border-color: rgba(255,193,7,0.55) !important; }
-        .vt-select:focus { border-color: rgba(255,193,7,0.55) !important; outline: none; }
-        .vt-select option { background: #101922; color: #fff; }
-        html[data-theme='light'] .vt-select option { background: #FFFFFF; color: #18202F; }
-        .vt-track-btn:hover { border-color: rgba(255,193,7,0.35) !important; }
-        :focus-visible { outline: 2px solid #FFC107 !important; outline-offset: 3px !important; border-radius: 4px !important; }
-      `}</style>
+    <div className="ap">
+      <Hero
+        crumb={tr('انضم لبنك الأصوات', 'Join the voice roster')}
+        kicker={tr('بنك أصوات كاسيت', 'Kaseet voice roster')}
+        title={tr(<>صوتك يستحق <em>أن يُسمَع</em></>, <>Your voice deserves <em>to be heard</em></>)}
+        lead={tr('تصلنا طلبات تعليق صوتي من شركات ومنتجين ووكالات. قدّم صوتك، وإذا ناسب مشروعاً نرشّحك له ونتواصل معك مباشرة.',
+                 'Companies, producers and agencies come to us for voice-over. Send us your voice, and when it fits a project we put you forward and get in touch.')}
+        photo="/apply-voice-talent.jpg"
+        photoAlt={tr('مؤدّية صوتية أمام الميكروفون في استوديو كاسيت', 'A voice artist at the microphone in the Kaseet studio')}
+        photoTag={tr('استوديو كاسيت · عمّان', 'Kaseet Studio · Amman')}
+        capIcon={<Mic2 size={20} />}
+        capTitle={tr('مفتوح لكل الأصوات', 'Open to every voice')}
+        capSub={tr('خرّيجين ومحترفين، من كل اللهجات', 'Graduates and pros, every dialect')}
+        facts={[
+          { b: tr('مجاني', 'Free'), s: tr('التقديم والانضمام', 'to apply and join') },
+          { b: tr('٢–٣ أيام', '2–3 days'), s: tr('نراجع طلبك ونرد', 'to review and reply') },
+          { b: '+9', s: tr('لغات ولهجات', 'languages & dialects') },
+        ]}
+      />
 
-      <Navbar />
+      <Cards
+        title={tr('لماذا تنضم إلى بنك أصوات كاسيت؟', 'Why join the Kaseet voice roster?')}
+        sub={tr('نربط الأصوات المناسبة بالمشاريع المناسبة، ونبقى معك من أول عيّنة إلى التسليم.', 'We match the right voices with the right projects and stay with you from the first sample to delivery.')}
+        items={[
+          { icon: <Briefcase size={20} />, h: tr('مشاريع مدفوعة', 'Paid projects'), p: tr('نرشّحك لإعلانات ووثائقيات وكتب صوتية ودبلجة حسب صوتك ولهجتك.', 'We put you forward for commercials, documentaries, audiobooks and dubbing that suit your voice.') },
+          { icon: <Headphones size={20} />, h: tr('استوديو ومهندس صوت', 'Studio and engineer'), p: tr('تسجّل مشاريعك في استوديو كاسيت مع مهندس صوت عند الحاجة.', 'Record your projects at the Kaseet studio with a sound engineer when needed.') },
+          { icon: <Sparkles size={20} />, h: tr('ملاحظات من مدرّبين', 'Feedback from trainers'), p: tr('نخبرك بصراحة كيف يبدو صوتك وما الذي يحتاج تطويراً قبل أول مشروع.', 'We tell you honestly how your voice comes across and what to work on before your first project.') },
+        ]}
+      />
 
-      {/* ── Hero ── */}
-      <section className="sec sec--hero" style={{ padding: '0 0 80px' }}>
+      <Steps
+        title={tr('كيف يسير الطلب؟', 'How it works')}
+        items={[
+          { h: tr('أرسل طلبك وعيّنتك', 'Send your application and sample'), p: tr('٣ دقائق: بياناتك، لهجاتك، ورابط لتسجيل بصوتك.', 'Three minutes: your details, dialects and a link to a recording.') },
+          { h: tr('نستمع ونقيّم', 'We listen'), p: tr('يستمع فريقنا للعيّنة خلال ٢–٣ أيام عمل، وقد نطلب عيّنة قصيرة إضافية.', 'Our team listens within 2–3 working days and may ask for a short extra sample.') },
+          { h: tr('تنضم وتُرشَّح', 'You join the roster'), p: tr('عند القبول نضيفك لبنك الأصوات ونتواصل معك حين يناسبك مشروع.', 'Once accepted you join the roster and we contact you when a project fits.') },
+        ]}
+      />
 
-        {/* ── Foam bubble geometry (right edge) ── */}
-        <div className="geo" aria-hidden="true">
-          <svg viewBox="0 0 260 280" fill="none" xmlns="http://www.w3.org/2000/svg"
-            style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', width: '11%', minWidth: 60, height: 'auto', opacity: 0.7 }}>
-            {[0,1,2,3,4,5].flatMap(row =>
-              [0,1,2,3,4].map(col => (
-                <circle key={`${row}-${col}`}
-                  cx={col * 48 + (row % 2) * 24 + 10}
-                  cy={row * 44 + 10}
-                  r={6}
-                  fill={`rgba(255,193,7,${0.08 + ((row + col) % 3) * 0.04})`}
+      <section className="ap-sec" id="apply-form" style={{ paddingTop: 0, scrollMarginTop: 90 }}>
+        <div className="ap-wrap">
+          {done ? (
+            <Done
+              title={tr('وصلنا طلبك، شكراً لك!', 'Application received, thank you!')}
+              text={tr('سنستمع إلى عيّنتك ونرد عليك خلال ٢–٣ أيام عمل على واتساب أو البريد الإلكتروني.', "We'll listen to your sample and reply within 2–3 working days by WhatsApp or email.")}
+            />
+          ) : (
+            <>
+              <h2 className="ap-sec-h">{tr('نموذج التقديم', 'Application form')}</h2>
+              <p className="ap-sec-sub">{tr('الحقول المعلَّمة بـ * مطلوبة.', 'Fields marked * are required.')}</p>
+              <div className="ap-form-grid">
+                <form className="ap-form" onSubmit={submit} noValidate>
+                  <Group n={1} title={tr('معلوماتك', 'About you')}>
+                    <div className="ap-row">
+                      <Field id="vt-fullName" label={tr('الاسم الكامل', 'Full name')} required error={errs.fullName}>
+                        <input id="vt-fullName" className="ap-in" autoComplete="name" value={v.fullName} onChange={e => set('fullName', e.target.value)} aria-invalid={!!errs.fullName} />
+                      </Field>
+                      <Field id="vt-city" label={tr('المدينة والدولة', 'City and country')} required error={errs.city}>
+                        <input id="vt-city" className="ap-in" placeholder={tr('عمّان، الأردن', 'Amman, Jordan')} value={v.city} onChange={e => set('city', e.target.value)} aria-invalid={!!errs.city} />
+                      </Field>
+                    </div>
+                    <div className="ap-row">
+                      <Field id="vt-phone" label={tr('رقم واتساب', 'WhatsApp number')} required error={errs.phone}>
+                        <input id="vt-phone" className="ap-in ltr" type="tel" inputMode="tel" autoComplete="tel" placeholder="+962 7X XXX XXXX" value={v.phone} onChange={e => set('phone', e.target.value)} aria-invalid={!!errs.phone} />
+                      </Field>
+                      <Field id="vt-email" label={tr('البريد الإلكتروني', 'Email')} required error={errs.email}>
+                        <input id="vt-email" className="ap-in ltr" type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" value={v.email} onChange={e => set('email', e.target.value)} aria-invalid={!!errs.email} />
+                      </Field>
+                    </div>
+                  </Group>
+
+                  <Group n={2} title={tr('صوتك', 'Your voice')} sub={tr('يساعدنا هذا على ترشيحك للمشروع المناسب', 'This helps us match you to the right project')}>
+                    <Field id="vt-gender" label={tr('نوع الصوت', 'Voice')} required error={errs.gender}>
+                      <div id="vt-gender"><Chips label={tr('نوع الصوت', 'Voice')} options={GENDER} value={v.gender} onChange={x => set('gender', x)} invalid={!!errs.gender} /></div>
+                    </Field>
+                    <Field id="vt-age" label={tr('الفئة العمرية', 'Age range')}>
+                      <div id="vt-age"><Chips label={tr('الفئة العمرية', 'Age range')} options={AGE} value={v.age} onChange={x => set('age', x)} /></div>
+                    </Field>
+                    <Field id="vt-dialects" label={tr('اللغات واللهجات التي تؤدّي بها', 'Languages and dialects you perform in')} required error={errs.dialects} hint={tr('اختر كل ما ينطبق', 'Choose all that apply')}>
+                      <div id="vt-dialects"><Chips multi label={tr('اللغات واللهجات', 'Languages and dialects')} options={DIALECTS} value={v.dialects} onChange={x => set('dialects', x)} invalid={!!errs.dialects} /></div>
+                    </Field>
+                  </Group>
+
+                  <Group n={3} title={tr('خبرتك وعيّنتك', 'Experience and sample')}>
+                    <Field id="vt-experience" label={tr('مستوى خبرتك', 'Your experience')} required error={errs.experience}>
+                      <div id="vt-experience"><Chips label={tr('مستوى خبرتك', 'Your experience')} options={EXPERIENCE} value={v.experience} onChange={x => set('experience', x)} invalid={!!errs.experience} /></div>
+                    </Field>
+                    <Field id="vt-workTypes" label={tr('أنواع الأعمال التي تناسبك', 'Work that suits you')} hint={tr('اختياري، اختر كل ما ينطبق', 'Optional, choose all that apply')}>
+                      <div id="vt-workTypes"><Chips multi label={tr('أنواع الأعمال', 'Work types')} options={WORK} value={v.workTypes} onChange={x => set('workTypes', x)} /></div>
+                    </Field>
+                    <Field id="vt-studio" label={tr('مكان التسجيل', 'Where you record')}>
+                      <div id="vt-studio"><Chips label={tr('مكان التسجيل', 'Where you record')} options={STUDIO} value={v.studio} onChange={x => set('studio', x)} /></div>
+                    </Field>
+                    <Field id="vt-sampleLink" label={tr('رابط عيّنة صوتك', 'Link to your voice sample')} required error={errs.sampleLink}
+                      hint={tr('ديمو، أو ملف على Google Drive، أو SoundCloud، أو حساب فيه أعمالك. ٣٠–٦٠ ثانية تكفي.', 'A demo, a Google Drive file, SoundCloud, or an account with your work. 30–60 seconds is enough.')}>
+                      <div style={{ position: 'relative' }}>
+                        <input id="vt-sampleLink" className="ap-in ltr" type="url" inputMode="url" placeholder="https://" value={v.sampleLink} onChange={e => set('sampleLink', e.target.value)} aria-invalid={!!errs.sampleLink} style={{ paddingInlineStart: 40 }} />
+                        <Link2 size={17} style={{ position: 'absolute', insetInlineStart: 14, top: 16, color: 'var(--k-mut)', pointerEvents: 'none' }} />
+                      </div>
+                    </Field>
+                  </Group>
+
+                  <Group n={4} title={tr('أخيراً', 'Finally')}>
+                    <Field id="vt-howFound" label={tr('كيف عرفت عن كاسيت؟', 'How did you hear about Kaseet?')}>
+                      <div id="vt-howFound"><Chips label={tr('كيف عرفت عن كاسيت', 'How did you hear about Kaseet')} options={HOW} value={v.howFound} onChange={x => set('howFound', x)} /></div>
+                    </Field>
+                    <Field id="vt-notes" label={tr('أي شيء تحب أن نعرفه؟', 'Anything else we should know?')}>
+                      <textarea id="vt-notes" className="ap-in" rows={4} placeholder={tr('أعمال سابقة، أصوات شخصيات تجيدها، أوقات تفرّغك…', 'Previous work, character voices you do well, when you are free…')} value={v.notes} onChange={e => set('notes', e.target.value)} />
+                    </Field>
+                  </Group>
+
+                  <SubmitBar busy={busy} error={error} consent={consent} setConsent={setConsent} label={tr('أرسل طلبي', 'Send my application')} />
+                </form>
+
+                <Aside
+                  title={tr('قبل أن ترسل', 'Before you send')}
+                  tips={[
+                    tr('سجّل العيّنة في مكان هادئ وبصوتك الطبيعي.', 'Record your sample somewhere quiet, in your natural voice.'),
+                    tr('تأكد أن الرابط يفتح لأي شخص بدون طلب إذن.', 'Make sure the link opens for anyone without asking for access.'),
+                    tr('عيّنة قصيرة متقنة أفضل من ملف طويل.', 'A short polished sample beats a long file.'),
+                    tr('لا تعرف من أين تبدأ؟ جرّب «سمّعنا صوتك» أولاً.', 'Not sure where to start? Try “Test your voice” first.'),
+                  ]}
                 />
-              ))
-            )}
-          </svg>
-          {/* Audio waveform — bottom */}
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none"
-            style={{ position: 'absolute', bottom: 0, left: 0, right: 0, width: '100%', height: 80 }}>
-            <path d="M0 50 C200 10 400 65 600 40 S1000 10 1200 40 S1440 55 1440 50"
-              stroke="rgba(255,193,7,.07)" strokeWidth="1.5" fill="none"/>
-            <path d="M0 40 C200 65 400 10 600 40 S1000 65 1200 40 S1440 25 1440 40"
-              stroke="rgba(74,130,196,.05)" strokeWidth="1" fill="none"/>
-          </svg>
-        </div>
-
-        <div style={INNER}>
-
-          {/* breadcrumb */}
-          <nav aria-label={tr('مسار التنقل', 'Breadcrumb')} style={{ display: 'flex', alignItems: 'center', gap: 6, paddingTop: 96, marginBottom: 32 }}>
-            <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 12.5, color: MUT, textDecoration: 'none' }}>
-              <Home size={12} strokeWidth={2} /> {tr('الرئيسية', 'Home')}
-            </a>
-            <span style={{ color: 'rgb(var(--k-w) / 0.20)', fontSize: 11 }}>/</span>
-            <span style={{ fontFamily: F, fontSize: 12.5, color: GT }}>{tr('تقديم موهبة صوتية', 'Voice talent application')}</span>
-          </nav>
-
-          <div className="vt-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1.12fr 0.88fr', gap: 52, alignItems: 'center', position: 'relative', zIndex: 3 }}>
-
-            {/* text */}
-            <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: GS, border: `1px solid ${GL}`, color: GT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999, marginBottom: 20 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: GOLD, flexShrink: 0 }} /> {tr('تقديم موهبة صوتية', 'Voice talent application')}
               </div>
-
-              <h1 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(34px,5vw,58px)', lineHeight: 1.22, letterSpacing: -1.2, margin: '0 0 0', color: OFF }}>
-                {tr(
-                  <>انضم إلى مجتمع كاسيت{' '}<br /><span style={{ color: GT }}>الصوتي</span></>,
-                  <>Join the Kaseet{' '}<br /><span style={{ color: GT }}>voice community</span></>,
-                )}
-              </h1>
-
-              <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 520, marginTop: 16, lineHeight: 1.85 }}>
-                {tr(
-                  'أخبرنا عن موهبتك الصوتية وسنساعدك في اختيار المسار الأنسب — من التعليق الصوتي إلى الإعلام والبودكاست.',
-                  'Tell us about your voice and we’ll help you choose the right track — from voice-over to media and podcasting.',
-                )}
-              </p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 24 }}>
-                {(isEn
-                  ? ['4 tracks to choose from', 'Beginners and pros welcome', 'Reply within 2–3 days', 'Free personal assessment']
-                  : ['٤ مسارات للاختيار', 'مبتدئ ومحترف مرحّب', 'رد خلال ٢–٣ أيام', 'تقييم شخصي مجاني']
-                ).map(txt => (
-                  <span key={txt} style={{ display: 'inline-flex', alignItems: 'center', background: 'rgb(var(--k-w) / 0.04)', border: `1px solid ${CBR}`, padding: '9px 14px', borderRadius: 10, fontFamily: F, fontSize: 13, color: LT }}>
-                    {txt}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* cover image */}
-            <div className="vt-hero-img" style={{ position: 'relative', maxWidth: 380, marginInline: 'auto', width: '100%' }}>
-              <div style={{ position: 'absolute', inset: '-14% -10% -8%', borderRadius: 40, background: `radial-gradient(ellipse at 50% 40%, rgba(255,193,7,.22), transparent 68%)`, filter: 'blur(8px)', zIndex: 0 }} />
-              <div style={{ position: 'relative', borderRadius: 26, overflow: 'hidden', border: `1px solid ${GL}`, aspectRatio: '3/4', boxShadow: `0 34px 90px rgb(var(--k-shadow) / ${isLight ? '.18' : '.55'})`, zIndex: 1 }}>
-                <img
-                  src="/voice-talent-cover.jpg"
-                  alt={tr('استوديو تسجيل كاسيت', 'Kaseet recording studio')}
-                  fetchPriority="high"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 35%', display: 'block' }}
-                />
-                {/* photo overlay — stays dark in both themes */}
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(16,25,34,.92) 0%, rgba(16,25,34,.28) 35%, transparent 60%)' }} />
-                <span style={{ position: 'absolute', top: 18, insetInlineStart: 18, zIndex: 3, display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(16,25,34,.74)', backdropFilter: 'blur(6px)', border: `1px solid ${GL}`, color: GOLD, fontSize: 11.5, fontWeight: 700, fontFamily: F, padding: '7px 13px', borderRadius: 999 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: GOLD }} />
-                  {tr('استوديو كاسيت الأكاديمي', 'Kaseet Academy Studio')}
-                </span>
-                <div style={{ position: 'absolute', inset: 'auto 0 0 0', zIndex: 3, padding: '22px 22px 24px' }}>
-                  <span style={{ fontFamily: F, fontSize: 36, fontWeight: 700, color: GOLD, lineHeight: 0.95 }}>🎙️</span>
-                  <div style={{ fontFamily: F, fontSize: 12.5, color: '#C8D3E2', marginTop: 6 }}>{tr('صوتك بداية رحلتك', 'Your voice is where the journey starts')}</div>
-                </div>
-              </div>
-            </div>
-
-          </div>
+            </>
+          )}
         </div>
       </section>
-
-      {/* ── Form sections ── */}
-      <section className="sec sec--faq" style={{ padding: '0 0 96px' }}>
-        <div style={{ ...INNER, position: 'relative', zIndex: 3, maxWidth: 760 }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-            {/* ١ — Personal */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(0, tr('المعلومات الشخصية', 'Personal details'))}
-              <div className="vt-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <Field label={tr('الاسم الكامل', 'Full name')} required>
-                  <input className="vt-input" value={form.fullName} onChange={e => set('fullName', e.target.value)}
-                    required placeholder={tr('اسمك الكامل', 'Your full name')} style={inputStyle} />
-                </Field>
-                <Field label={tr('المدينة', 'City')} required>
-                  <input className="vt-input" value={form.city} onChange={e => set('city', e.target.value)}
-                    required placeholder={tr('عمّان، بيروت...', 'Amman, Beirut...')} style={inputStyle} />
-                </Field>
-                <Field label={tr('رقم الهاتف (واتساب)', 'Phone number (WhatsApp)')} required>
-                  <input className="vt-input" value={form.phone} onChange={e => set('phone', e.target.value)}
-                    required type="tel" placeholder="+962 7X XXX XXXX"
-                    style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-                <Field label={tr('البريد الإلكتروني', 'Email')} required>
-                  <input className="vt-input" value={form.email} onChange={e => set('email', e.target.value)}
-                    required type="email" placeholder="your@email.com"
-                    style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-                <Field label={tr('العمر', 'Age')}>
-                  <input className="vt-input" value={form.age} onChange={e => set('age', e.target.value)}
-                    type="number" min="14" max="80" placeholder={tr('مثال: 25', 'e.g. 25')} style={inputStyle} />
-                </Field>
-              </div>
-            </div>
-
-            {/* ٢ — Background */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(1, tr('الخلفية الصوتية', 'Your voice background'))}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <Field label={tr('مستوى خبرتك الصوتية', 'Your voice experience level')} required>
-                  <div style={{ position: 'relative' }}>
-                    <select className="vt-select" value={form.experience} onChange={e => set('experience', e.target.value)}
-                      required style={selectStyle}>
-                      <option value="">{tr('اختر مستواك الحالي', 'Choose your current level')}</option>
-                      {EXP_OPTIONS.map(o => <option key={o.value} value={o.value}>{label(o)}</option>)}
-                    </select>
-                    {chevron}
-                  </div>
-                </Field>
-                <Field label={tr('رابط عيّنة صوتية أو حساب إنستغرام (اختياري)', 'Link to a voice sample or Instagram account (optional)')}>
-                  <input className="vt-input" value={form.sampleLink} onChange={e => set('sampleLink', e.target.value)}
-                    type="url" placeholder="https://..." style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-              </div>
-            </div>
-
-            {/* ٣ — Tracks */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(2, tr('المسارات التي تهمّك', 'Tracks you are interested in'), 8)}
-              <p style={{ fontFamily: F, fontSize: 13, color: MUT, margin: '0 0 16px', marginInlineEnd: 42 }}>{tr('يمكنك اختيار أكثر من مسار', 'You can choose more than one track')}</p>
-              <div className="vt-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
-                {TRACK_OPTIONS.map(o => {
-                  const active = form.tracks.includes(o.value);
-                  return (
-                    <button key={o.value} type="button" onClick={() => toggleTrack(o.value)} className="vt-track-btn" style={{
-                      fontFamily: F, fontWeight: 700, fontSize: 13.5,
-                      padding: '12px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'start',
-                      background: active ? 'rgba(255,193,7,0.12)' : 'rgb(var(--k-w) / 0.04)',
-                      border: `1px solid ${active ? 'rgba(255,193,7,0.45)' : CBR}`,
-                      color: active ? GT : LT, transition: 'all 0.18s',
-                    }}>{label(o)}</button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* ٤ — Goal */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(3, tr('هدفك من الانضمام', 'Your goal'))}
-              <Field label={tr('أخبرنا عن هدفك', 'Tell us about your goal')} required>
-                <textarea className="vt-input" value={form.goal} onChange={e => set('goal', e.target.value)}
-                  required rows={4} placeholder={tr('ما الذي تأمل في تحقيقه بعد الانتهاء من البرنامج؟', 'What do you hope to achieve once you finish the programme?')}
-                  style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.75 }} />
-              </Field>
-            </div>
-
-            {/* ٥ — Additional */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(4, tr('معلومات إضافية', 'Additional information'))}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <Field label={tr('كيف عرفت عن كاسيت أكاديمي؟', 'How did you hear about Kaseet Academy?')}>
-                  <div style={{ position: 'relative' }}>
-                    <select className="vt-select" value={form.howFound} onChange={e => set('howFound', e.target.value)}
-                      style={selectStyle}>
-                      <option value="">{tr('اختر...', 'Choose...')}</option>
-                      {HOW_OPTIONS.map(o => <option key={o.value} value={o.value}>{label(o)}</option>)}
-                    </select>
-                    {chevron}
-                  </div>
-                </Field>
-                <Field label={tr('أي ملاحظات أو أسئلة إضافية (اختياري)', 'Any other notes or questions (optional)')}>
-                  <textarea className="vt-input" value={form.notes} onChange={e => set('notes', e.target.value)}
-                    rows={3} placeholder={tr('أي شيء آخر تودّ إضافته...', 'Anything else you would like to add...')}
-                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.75 }} />
-                </Field>
-              </div>
-            </div>
-
-            {submitError && (
-              <p role="alert" style={{ margin: 0, padding: '12px 16px', borderRadius: 10, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(248,113,113,0.34)', color: isLight ? '#B91C1C' : '#fecaca', fontFamily: F, fontSize: 13.5, lineHeight: 1.7 }}>
-                {submitError}
-              </p>
-            )}
-
-            {/* Submit */}
-            <button type="submit" disabled={loading} style={{
-              fontFamily: F, fontWeight: 800, fontSize: 16,
-              padding: '16px 32px', borderRadius: 14,
-              background: loading ? 'rgba(255,193,7,0.50)' : GOLD,
-              border: 'none', color: '#18202F',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              boxShadow: loading ? 'none' : '0 4px 20px rgba(255,193,7,0.28)',
-              transition: 'all 0.2s',
-            }}>
-              {loading ? tr('جاري الإرسال...', 'Sending...') : tr('إرسال طلب التقديم 🎙️', 'Submit application 🎙️')}
-            </button>
-
-            <p style={{ fontFamily: F, fontSize: 12, color: isLight ? MUT : 'rgba(203,213,225,0.40)', textAlign: 'center', margin: 0 }}>
-              {tr('بالإرسال توافق على', 'By submitting, you agree to the')}{' '}
-              <a href="/terms" style={{ color: isLight ? GT : 'rgba(255,193,7,0.65)', textDecoration: 'none' }}>{tr('الشروط والأحكام', 'Terms & conditions')}</a>
-              {' '}{tr('و', 'and')}{' '}
-              <a href="/privacy-policy" style={{ color: isLight ? GT : 'rgba(255,193,7,0.65)', textDecoration: 'none' }}>{tr('سياسة الخصوصية', 'Privacy policy')}</a>
-            </p>
-
-          </form>
-        </div>
-      </section>
-
       <SiteFooter />
     </div>
   );

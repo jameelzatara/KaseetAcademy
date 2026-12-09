@@ -2,7 +2,6 @@
 // مسوّدة مهنية — تحتاج مراجعة محامٍ أردني مرخَّص قبل النشر
 // The page is always cream/navy (both themes), so colours stay literal here.
 import SiteFooter from '@/components/SiteFooter';
-import Navbar from '@/components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -46,7 +45,6 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div style={S.page} dir={dir}>
-      <Navbar />
       <main id="main" style={S.wrap}>
 
         <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('سياسة الخصوصية', 'Privacy policy') }]} theme="light" />

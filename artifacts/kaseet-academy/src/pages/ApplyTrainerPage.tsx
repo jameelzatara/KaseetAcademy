@@ -1,422 +1,230 @@
-// ── Apply — Trainer Page ──────────────────────────────────────
+/**
+ * /apply/trainer — practitioners apply to teach at Kaseet.
+ * Sends to POST /api/apply/trainer (emailed to the team).
+ */
 import { useState } from 'react';
+import { GraduationCap, Users, Building2, Wand2, Link2 } from 'lucide-react';
+import trainerPhoto from '@assets/optimized/trainer-rana-studio.webp';
 import SiteFooter from '@/components/SiteFooter';
-import Navbar from '@/components/Navbar';
-import { CheckCircle, ChevronDown, Home, ArrowLeft } from 'lucide-react';
-import { GOLD, OFF, F, INNER } from './shared/coursePageHelpers';
 import { useLang } from '@/i18n/LanguageContext';
-import { useTheme } from '@/theme/ThemeContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import {
+  Hero, Cards, Steps, Group, Field, Chips, Aside, SubmitBar, Done, postApplication, useForm, focusFirstError,
+  EMAIL_RE, type Opt,
+} from './apply/ApplyKit';
 
-const GT   = 'var(--k-gold-text)';   // gold used as text
-const MUT  = 'var(--k-mut)';
-const LT   = 'var(--k-lt)';
-const CBR  = 'rgb(var(--k-w) / 0.08)';
-const CARD = 'rgb(var(--k-w) / 0.04)';
-const GS   = 'rgba(255,193,7,0.09)';
-const GL   = 'rgba(255,193,7,0.26)';
-
-type FormData = {
-  fullName: string; email: string; phone: string; city: string;
-  specializations: string[]; yearsExp: string; notableWork: string;
-  portfolio: string; social: string;
-  availability: string[]; teachingFormat: string;
-  whyKaseet: string; notes: string;
-};
-
-const INITIAL: FormData = {
-  fullName: '', email: '', phone: '', city: '',
-  specializations: [], yearsExp: '', notableWork: '',
-  portfolio: '', social: '',
-  availability: [], teachingFormat: '',
-  whyKaseet: '', notes: '',
-};
-
-// `value` is what the server receives (keep Arabic); `en` is only the English label.
-type Opt = { value: string; en: string };
-const SPEC_OPTIONS: Opt[] = [
-  { value: 'التعليق الصوتي',               en: 'Voice-over' },
-  { value: 'الإعلام والتقديم التلفزيوني',   en: 'Media & TV presenting' },
-  { value: 'الخطابة والتواصل العام',        en: 'Public speaking & communication' },
-  { value: 'التمثيل الصوتي',               en: 'Voice acting' },
-  { value: 'البودكاست والمحتوى الرقمي',     en: 'Podcasting & digital content' },
-  { value: 'اللغة العربية والنطق',          en: 'Arabic language & pronunciation' },
-  { value: 'أخرى',                         en: 'Other' },
+const SPECS: Opt[] = [
+  { value: 'التعليق الصوتي', en: 'Voice-over' },
+  { value: 'التمثيل الصوتي والدبلجة', en: 'Voice acting & dubbing' },
+  { value: 'الإعلام والتقديم التلفزيوني', en: 'Media & TV presenting' },
+  { value: 'الإلقاء والأداء الصوتي', en: 'Delivery & vocal performance' },
+  { value: 'اللغة العربية والنطق', en: 'Arabic language & pronunciation' },
+  { value: 'البودكاست والمحتوى الرقمي', en: 'Podcasting & digital content' },
+  { value: 'هندسة الصوت والمونتاج', en: 'Sound engineering & editing' },
+  { value: 'أخرى', en: 'Other' },
 ];
-const AVAIL_OPTIONS: Opt[] = [
-  { value: 'أيام الأسبوع (السبت–الأربعاء)', en: 'Weekdays (Sat–Wed)' },
-  { value: 'الخميس',                        en: 'Thursday' },
-  { value: 'الجمعة',                        en: 'Friday' },
-  { value: 'عطل نهاية الأسبوع',             en: 'Weekends' },
-  { value: 'مساءً فقط',                     en: 'Evenings only' },
+const YEARS: Opt[] = [
+  { value: '2–4 سنوات', en: '2–4 years' },
+  { value: '5–9 سنوات', en: '5–9 years' },
+  { value: '10 سنوات فأكثر', en: '10+ years' },
 ];
-const FORMAT_OPTIONS: Opt[] = [
-  { value: 'حضوري في الاستوديو',          en: 'In-person at the studio' },
-  { value: 'مباشر تفاعلي (Online LIVE)',  en: 'Live online (Online LIVE)' },
-  { value: 'كلاهما',                      en: 'Both' },
+const FORMAT: Opt[] = [
+  { value: 'حضوري في الاستوديو', en: 'In person at the studio' },
+  { value: 'مباشر أونلاين', en: 'Live online' },
+  { value: 'كلاهما', en: 'Both' },
+];
+const AVAIL: Opt[] = [
+  { value: 'صباحاً', en: 'Mornings' },
+  { value: 'مساءً', en: 'Evenings' },
+  { value: 'أيام الأسبوع', en: 'Weekdays' },
+  { value: 'نهاية الأسبوع', en: 'Weekends' },
+];
+const TAUGHT: Opt[] = [
+  { value: 'نعم، درّبت مجموعات', en: 'Yes, I have taught groups' },
+  { value: 'ورش أو جلسات فردية', en: 'Workshops or one-to-one only' },
+  { value: 'لا، ستكون أول مرة', en: 'No, it would be my first time' },
 ];
 
-const AR_DIGITS = ['١', '٢', '٣', '٤', '٥'];
-
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: 'rgb(var(--k-w) / 0.82)' }}>
-        {label}{required && <span style={{ color: GT, marginInlineStart: 3 }}>*</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-const inputStyle: React.CSSProperties = {
-  fontFamily: F, fontSize: 14.5, color: OFF,
-  background: 'rgb(var(--k-w) / 0.05)', border: `1px solid ${CBR}`,
-  borderRadius: 10, padding: '12px 16px', outline: 'none',
-  transition: 'border-color 0.2s',
+const INITIAL = {
+  fullName: '', phone: '', email: '', city: '',
+  specializations: [] as string[], yearsExp: '', taught: '', notableWork: '', portfolio: '', social: '',
+  teachingFormat: '', availability: [] as string[], whyKaseet: '', notes: '',
 };
 
 export default function ApplyTrainerPage() {
-  const { tr, isEn, dir } = useLang();
-  const { isLight } = useTheme();
-  const [form, setForm]           = useState<FormData>(INITIAL);
-  const [loading, setLoading]     = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
+  const { tr, isEn } = useLang();
   usePageMeta({
-    title:       { ar: 'انضم إلى فريق مدربي كاسيت', en: 'Join the Kaseet trainer team' },
+    title: { ar: 'درّب مع كاسيت', en: 'Teach with Kaseet' },
     description: {
-      ar: 'نبحث عن مدربين ذوي خبرة وشغف حقيقي بتطوير المواهب الصوتية والإعلامية. أخبرنا عنك وسنتواصل معك.',
-      en: 'We are looking for experienced trainers with a real passion for developing voice and media talent. Tell us about yourself and we will be in touch.',
+      ar: 'إن كنت محترفاً في التعليق الصوتي أو الإعلام أو الإلقاء، شارك خبرتك ودرّب الجيل القادم من الأصوات في كاسيت أكاديمي.',
+      en: 'If you are a professional in voice-over, media or delivery, share your experience and train the next generation of voices at Kaseet Academy.',
     },
   });
 
-  const canvasBg = isLight ? { background: 'var(--k-bg)' } : undefined;
-  const num = (i: number) => (isEn ? String(i + 1) : AR_DIGITS[i]);
-  const label = (o: Opt) => (isEn ? o.en : o.value);
+  const { v, set, errs, setErrs } = useForm(INITIAL);
+  const [consent, setConsent] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
-  const selectStyle: React.CSSProperties = {
-    ...inputStyle,
-    width: '100%',
-    appearance: 'none',
-    WebkitAppearance: 'none',
-    MozAppearance: 'none',
-    paddingInlineEnd: 40,
-    cursor: 'pointer',
-    background: isLight ? 'var(--k-surface)' : 'rgba(16,25,34,0.98)',
-    color: OFF,
+  const validate = () => {
+    const e: Record<string, string> = {};
+    const req = tr('هذا الحقل مطلوب', 'This field is required');
+    if (v.fullName.trim().length < 2) e.fullName = req;
+    if (v.phone.replace(/\D/g, '').length < 7) e.phone = tr('اكتب رقم واتساب صحيحاً', 'Enter a valid WhatsApp number');
+    if (!EMAIL_RE.test(v.email.trim())) e.email = tr('اكتب بريداً إلكترونياً صحيحاً', 'Enter a valid email');
+    if (!v.city.trim()) e.city = req;
+    if (!v.specializations.length) e.specializations = tr('اختر تخصصاً واحداً على الأقل', 'Choose at least one');
+    if (!v.yearsExp) e.yearsExp = tr('اختر سنوات خبرتك', 'Choose your years of experience');
+    if (!v.teachingFormat) e.teachingFormat = tr('اختر طريقة التدريب', 'Choose a format');
+    if (v.whyKaseet.trim().length < 20) e.whyKaseet = tr('اكتب سطرين على الأقل', 'Write at least a couple of lines');
+    setErrs(e as any);
+    return Object.keys(e);
   };
 
-  const set = (k: keyof FormData, v: string) =>
-    setForm(prev => ({ ...prev, [k]: v }));
-
-  const toggle = (k: 'specializations' | 'availability', v: string) => {
-    setForm(prev => ({
-      ...prev,
-      [k]: (prev[k] as string[]).includes(v)
-        ? (prev[k] as string[]).filter(x => x !== v)
-        : [...(prev[k] as string[]), v],
-    }));
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    setError(null);
+    const bad = validate();
+    if (bad.length) { focusFirstError(bad.map(k => `tr-${k}`)); return; }
+    setBusy(true);
+    const err = await postApplication('/api/apply/trainer', v, isEn);
+    setBusy(false);
+    if (err) { setError(err); return; }
+    setDone(true);
+    window.scrollTo({ top: document.getElementById('apply-form')!.offsetTop - 90, behavior: 'smooth' });
   };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.fullName || !form.phone || !form.email || !form.specializations.length) return;
-    setLoading(true);
-    setSubmitError(null);
-    try {
-      const response = await fetch('/api/apply/trainer', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (!response.ok) throw new Error('Application request failed');
-      setSubmitted(true);
-    } catch {
-      setSubmitError(tr(
-        'تعذّر إرسال طلبك حالياً. يرجى التأكد من الاتصال ثم المحاولة مرة أخرى.',
-        'We couldn’t send your application right now. Please check your connection and try again.',
-      ));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const sectionHead = (i: number, title: string, mb = 22) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: mb }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 8, background: GS, border: `1px solid ${GL}`, fontFamily: F, fontWeight: 700, fontSize: 12, color: GT, flexShrink: 0 }}>{num(i)}</span>
-      <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: GT, margin: 0 }}>{title}</h2>
-    </div>
-  );
-
-  if (submitted) {
-    return (
-      <div dir={dir} className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', display: 'flex', flexDirection: 'column', ...canvasBg }}>
-        <Navbar />
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 24px 80px' }}>
-          <div style={{ textAlign: 'center', maxWidth: 520, position: 'relative', zIndex: 3 }}>
-            <CheckCircle size={52} color={GOLD} style={{ marginBottom: 20 }} />
-            <h1 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(26px,4vw,36px)', color: OFF, margin: '0 0 16px' }}>
-              {tr('شكراً! وصل طلبك بنجاح 🎓', 'Thank you! Your application is in 🎓')}
-            </h1>
-            <p style={{ fontFamily: F, fontSize: 15.5, color: MUT, lineHeight: 1.85, margin: '0 0 32px' }}>
-              {tr(
-                'سيراجع فريقنا ملفّك ويتواصل معك خلال ٣–٥ أيام عمل لتحديد خطوات الانضمام.',
-                'Our team will review your profile and contact you within 3–5 working days about the next steps.',
-              )}
-            </p>
-            <a href="/" style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              fontFamily: F, fontWeight: 700, fontSize: 14,
-              padding: '12px 28px', borderRadius: 12,
-              background: GS, border: `1px solid ${GL}`,
-              color: GT, textDecoration: 'none',
-            }}>
-              <ArrowLeft size={14} /> {tr('العودة إلى الرئيسية', 'Back to home')}
-            </a>
-          </div>
-        </div>
-        <SiteFooter />
-      </div>
-    );
-  }
 
   return (
-    <div dir={dir} className="page-masar-canvas" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden', ...canvasBg }}>
-      <style>{`
-        @media (max-width: 768px) {
-          .tr-hero-grid { grid-template-columns: 1fr !important; }
-          .tr-hero-vis  { display: none !important; }
-          .tr-form-2col { grid-template-columns: 1fr !important; }
-        }
-        .tr-input:focus  { border-color: rgba(255,193,7,0.55) !important; }
-        .tr-select:focus { border-color: rgba(255,193,7,0.55) !important; outline: none; }
-        .tr-select option { background: #101922; color: #fff; }
-        html[data-theme='light'] .tr-select option { background: #FFFFFF; color: #18202F; }
-        .tr-chip-btn:hover { border-color: rgba(255,193,7,0.35) !important; }
-        :focus-visible { outline: 2px solid #FFC107 !important; outline-offset: 3px !important; border-radius: 4px !important; }
-      `}</style>
+    <div className="ap">
+      <Hero
+        crumb={tr('درّب مع كاسيت', 'Teach with Kaseet')}
+        kicker={tr('انضم لفريق المدرّبين', 'Join our trainers')}
+        title={tr(<>خبرتك تصنع <em>الصوت القادم</em></>, <>Your experience shapes <em>the next voice</em></>)}
+        lead={tr('نبحث عن محترفين يعملون فعلاً في التعليق الصوتي والإعلام والإلقاء، ويحبّون نقل ما يعرفونه. أنت تجلب الخبرة، ونحن نوفّر الاستوديو والطلاب والتنظيم.',
+                 'We are looking for working professionals in voice-over, media and delivery who love passing on what they know. You bring the experience; we provide the studio, the students and the organising.')}
+        photo={trainerPhoto}
+        photoAlt={tr('المدرّبة رنا العزام في استوديو كاسيت', 'Trainer Rana Al-Azzam in the Kaseet studio')}
+        photoTag={tr('من مدرّبي كاسيت', 'A Kaseet trainer')}
+        capIcon={<GraduationCap size={20} />}
+        capTitle={tr('رنا العزام', 'Rana Al-Azzam')}
+        capSub={tr('مدرّبة التعليق الصوتي في كاسيت', 'Voice-over trainer at Kaseet')}
+        facts={[
+          { b: '+5,000', s: tr('طالب درّبناهم', 'students trained') },
+          { b: '+700', s: tr('دفعة تدريبية', 'cohorts') },
+          { b: tr('حضوري وأونلاين', 'In person & online'), s: tr('تختار ما يناسبك', 'you choose') },
+        ]}
+      />
 
-      <Navbar />
+      <Cards
+        title={tr('ماذا يعني أن تدرّب مع كاسيت؟', 'What teaching with Kaseet looks like')}
+        sub={tr('تركيزك على التدريب، والباقي علينا.', 'You focus on teaching; we handle the rest.')}
+        items={[
+          { icon: <Users size={20} />, h: tr('طلاب جاهزون', 'Students ready to learn'), p: tr('نسوّق للدورة ونسجّل الطلاب ونتابع الدفعات، فتصلك مجموعة جاهزة.', 'We market the course, enrol the students and handle payments, so you meet a ready group.') },
+          { icon: <Building2 size={20} />, h: tr('استوديو مجهّز', 'A fully equipped studio'), p: tr('كابينة تسجيل وميكروفونات ومهندس صوت في عمّان، ومنصّة للبث المباشر أونلاين.', 'A recording booth, microphones and a sound engineer in Amman, plus a platform for live online classes.') },
+          { icon: <Wand2 size={20} />, h: tr('منهج نبنيه معاً', 'A curriculum we build together'), p: tr('نساعدك في تحويل خبرتك إلى محاور وتمارين ومشاريع تخرّج واضحة.', 'We help turn your experience into clear sessions, exercises and graduation projects.') },
+        ]}
+      />
 
-      {/* ── Hero ── */}
-      <section className="sec sec--hero" style={{ padding: '0 0 80px' }}>
+      <Steps
+        title={tr('كيف يسير الطلب؟', 'How it works')}
+        items={[
+          { h: tr('أرسل طلبك', 'Send your application'), p: tr('خبرتك وتخصصك ورابط لأعمالك.', 'Your experience, specialty and a link to your work.') },
+          { h: tr('جلسة تعارف', 'An introductory call'), p: tr('نتواصل خلال أسبوع لجلسة قصيرة نتعرّف فيها على أسلوبك.', 'We get in touch within a week for a short call about how you teach.') },
+          { h: tr('جلسة تجريبية ثم الإطلاق', 'A trial session, then launch'), p: tr('تقدّم جلسة تجريبية، ثم نخطّط معاً لأول دفعة.', 'You give a trial session, then we plan your first cohort together.') },
+        ]}
+      />
 
-        {/* ── Foam bubble geometry (left edge) ── */}
-        <div className="geo" aria-hidden="true">
-          <svg viewBox="0 0 260 280" fill="none" xmlns="http://www.w3.org/2000/svg"
-            style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)', width: '11%', minWidth: 60, height: 'auto', opacity: 0.7 }}>
-            {[0,1,2,3,4,5].flatMap(row =>
-              [0,1,2,3,4].map(col => (
-                <circle key={`${row}-${col}`}
-                  cx={col * 48 + (row % 2) * 24 + 10}
-                  cy={row * 44 + 10}
-                  r={6}
-                  fill={`rgba(255,193,7,${0.08 + ((row + col) % 3) * 0.04})`}
+      <section className="ap-sec" id="apply-form" style={{ paddingTop: 0, scrollMarginTop: 90 }}>
+        <div className="ap-wrap">
+          {done ? (
+            <Done
+              title={tr('وصلنا طلبك، شكراً لك!', 'Application received, thank you!')}
+              text={tr('سيراجع فريقنا خبرتك وأعمالك، ونتواصل معك خلال أسبوع لترتيب جلسة تعارف.', 'Our team will review your experience and work, and contact you within a week to arrange an introductory call.')}
+            />
+          ) : (
+            <>
+              <h2 className="ap-sec-h">{tr('نموذج التقديم', 'Application form')}</h2>
+              <p className="ap-sec-sub">{tr('الحقول المعلَّمة بـ * مطلوبة.', 'Fields marked * are required.')}</p>
+              <div className="ap-form-grid">
+                <form className="ap-form" onSubmit={submit} noValidate>
+                  <Group n={1} title={tr('معلوماتك', 'About you')}>
+                    <div className="ap-row">
+                      <Field id="tr-fullName" label={tr('الاسم الكامل', 'Full name')} required error={errs.fullName}>
+                        <input id="tr-fullName" className="ap-in" autoComplete="name" value={v.fullName} onChange={e => set('fullName', e.target.value)} aria-invalid={!!errs.fullName} />
+                      </Field>
+                      <Field id="tr-city" label={tr('المدينة والدولة', 'City and country')} required error={errs.city}>
+                        <input id="tr-city" className="ap-in" placeholder={tr('عمّان، الأردن', 'Amman, Jordan')} value={v.city} onChange={e => set('city', e.target.value)} aria-invalid={!!errs.city} />
+                      </Field>
+                    </div>
+                    <div className="ap-row">
+                      <Field id="tr-phone" label={tr('رقم واتساب', 'WhatsApp number')} required error={errs.phone}>
+                        <input id="tr-phone" className="ap-in ltr" type="tel" inputMode="tel" autoComplete="tel" placeholder="+962 7X XXX XXXX" value={v.phone} onChange={e => set('phone', e.target.value)} aria-invalid={!!errs.phone} />
+                      </Field>
+                      <Field id="tr-email" label={tr('البريد الإلكتروني', 'Email')} required error={errs.email}>
+                        <input id="tr-email" className="ap-in ltr" type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" value={v.email} onChange={e => set('email', e.target.value)} aria-invalid={!!errs.email} />
+                      </Field>
+                    </div>
+                  </Group>
+
+                  <Group n={2} title={tr('خبرتك', 'Your experience')}>
+                    <Field id="tr-specializations" label={tr('ما الذي تريد أن تدرّبه؟', 'What would you teach?')} required error={errs.specializations} hint={tr('اختر كل ما ينطبق', 'Choose all that apply')}>
+                      <div id="tr-specializations"><Chips multi label={tr('التخصصات', 'Specialties')} options={SPECS} value={v.specializations} onChange={x => set('specializations', x)} invalid={!!errs.specializations} /></div>
+                    </Field>
+                    <Field id="tr-yearsExp" label={tr('سنوات خبرتك المهنية', 'Years of professional experience')} required error={errs.yearsExp}>
+                      <div id="tr-yearsExp"><Chips label={tr('سنوات الخبرة', 'Years of experience')} options={YEARS} value={v.yearsExp} onChange={x => set('yearsExp', x)} invalid={!!errs.yearsExp} /></div>
+                    </Field>
+                    <Field id="tr-taught" label={tr('هل درّبت من قبل؟', 'Have you taught before?')}>
+                      <div id="tr-taught"><Chips label={tr('خبرة التدريب', 'Teaching experience')} options={TAUGHT} value={v.taught} onChange={x => set('taught', x)} /></div>
+                    </Field>
+                    <Field id="tr-notableWork" label={tr('أبرز أعمالك', 'Your best-known work')}>
+                      <textarea id="tr-notableWork" className="ap-in" rows={3} placeholder={tr('قنوات أو شركات عملت معها، برامج، حملات، كتب صوتية…', 'Channels or companies you worked with, shows, campaigns, audiobooks…')} value={v.notableWork} onChange={e => set('notableWork', e.target.value)} />
+                    </Field>
+                    <div className="ap-row">
+                      <Field id="tr-portfolio" label={tr('رابط أعمالك', 'Link to your work')} hint={tr('ديمو، قناة، أو ملف أعمال', 'A demo, channel or portfolio')}>
+                        <div style={{ position: 'relative' }}>
+                          <input id="tr-portfolio" className="ap-in ltr" type="url" inputMode="url" placeholder="https://" value={v.portfolio} onChange={e => set('portfolio', e.target.value)} style={{ paddingInlineStart: 40 }} />
+                          <Link2 size={17} style={{ position: 'absolute', insetInlineStart: 14, top: 16, color: 'var(--k-mut)', pointerEvents: 'none' }} />
+                        </div>
+                      </Field>
+                      <Field id="tr-social" label={tr('لينكدإن أو إنستغرام', 'LinkedIn or Instagram')}>
+                        <input id="tr-social" className="ap-in ltr" placeholder="@" value={v.social} onChange={e => set('social', e.target.value)} />
+                      </Field>
+                    </div>
+                  </Group>
+
+                  <Group n={3} title={tr('التدريب', 'Teaching')}>
+                    <Field id="tr-teachingFormat" label={tr('طريقة التدريب المفضّلة', 'Preferred format')} required error={errs.teachingFormat}>
+                      <div id="tr-teachingFormat"><Chips label={tr('طريقة التدريب', 'Format')} options={FORMAT} value={v.teachingFormat} onChange={x => set('teachingFormat', x)} invalid={!!errs.teachingFormat} /></div>
+                    </Field>
+                    <Field id="tr-availability" label={tr('متى تكون متاحاً؟', 'When are you available?')} hint={tr('اختر كل ما ينطبق', 'Choose all that apply')}>
+                      <div id="tr-availability"><Chips multi label={tr('أوقات التوفر', 'Availability')} options={AVAIL} value={v.availability} onChange={x => set('availability', x)} /></div>
+                    </Field>
+                    <Field id="tr-whyKaseet" label={tr('ماذا ستضيف لطلاب كاسيت؟', 'What would you bring to Kaseet students?')} required error={errs.whyKaseet}>
+                      <textarea id="tr-whyKaseet" className="ap-in" rows={4} placeholder={tr('فكرة دورة، أسلوبك في التدريب، وما الذي سيخرج به الطالب.', 'A course idea, how you teach, and what students would walk away with.')} value={v.whyKaseet} onChange={e => set('whyKaseet', e.target.value)} aria-invalid={!!errs.whyKaseet} />
+                    </Field>
+                    <Field id="tr-notes" label={tr('ملاحظات أخرى', 'Anything else')}>
+                      <textarea id="tr-notes" className="ap-in" rows={3} value={v.notes} onChange={e => set('notes', e.target.value)} />
+                    </Field>
+                  </Group>
+
+                  <SubmitBar busy={busy} error={error} consent={consent} setConsent={setConsent} label={tr('أرسل طلبي', 'Send my application')} />
+                </form>
+
+                <Aside
+                  title={tr('من نبحث عنه', 'Who we are looking for')}
+                  tips={[
+                    tr('يعمل حالياً في المجال، وليس من درسه فقط.', 'Someone working in the field today, not only someone who studied it.'),
+                    tr('عنده أعمال يمكن سماعها أو مشاهدتها.', 'Has work we can hear or watch.'),
+                    tr('صبور ويحب التدريب العملي أكثر من المحاضرات.', 'Patient, and prefers hands-on practice to lectures.'),
+                    tr('يلتزم بمواعيد الدفعة من أولها لآخرها.', 'Commits to the cohort schedule from start to finish.'),
+                  ]}
                 />
-              ))
-            )}
-          </svg>
-          {/* Audio waveform — bottom */}
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none"
-            style={{ position: 'absolute', bottom: 0, left: 0, right: 0, width: '100%', height: 80 }}>
-            <path d="M0 50 C200 10 400 65 600 40 S1000 10 1200 40 S1440 55 1440 50"
-              stroke="rgba(255,193,7,.07)" strokeWidth="1.5" fill="none"/>
-            <path d="M0 40 C200 65 400 10 600 40 S1000 65 1200 40 S1440 25 1440 40"
-              stroke="rgba(74,130,196,.05)" strokeWidth="1" fill="none"/>
-          </svg>
-        </div>
-
-        <div style={INNER}>
-
-          {/* breadcrumb */}
-          <nav aria-label={tr('مسار التنقل', 'Breadcrumb')} style={{ display: 'flex', alignItems: 'center', gap: 6, paddingTop: 96, marginBottom: 32 }}>
-            <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 12.5, color: MUT, textDecoration: 'none' }}>
-              <Home size={12} strokeWidth={2} /> {tr('الرئيسية', 'Home')}
-            </a>
-            <span style={{ color: 'rgb(var(--k-w) / 0.20)', fontSize: 11 }}>/</span>
-            <span style={{ fontFamily: F, fontSize: 12.5, color: GT }}>{tr('التسجيل كمدرب', 'Apply as a trainer')}</span>
-          </nav>
-
-          <div style={{ position: 'relative', zIndex: 3, maxWidth: 680 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: GS, border: `1px solid ${GL}`, color: GT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999, marginBottom: 20 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: GOLD, flexShrink: 0 }} /> {tr('تقديم مدرب', 'Trainer application')}
-            </div>
-
-            <h1 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(34px,5vw,58px)', lineHeight: 1.22, letterSpacing: -1.2, margin: '0 0 0', color: OFF }}>
-              {tr(
-                <>انضم إلى فريق{' '}<br /><span style={{ color: GT }}>مدربي كاسيت</span></>,
-                <>Join the{' '}<br /><span style={{ color: GT }}>Kaseet trainer team</span></>,
-              )}
-            </h1>
-
-            <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 520, marginTop: 16, lineHeight: 1.85 }}>
-              {tr(
-                'نبحث عن مدربين ذوي خبرة وشغف حقيقي بتطوير المواهب الصوتية والإعلامية. أخبرنا عنك وسنتواصل معك.',
-                'We are looking for experienced trainers with a real passion for developing voice and media talent. Tell us about yourself and we’ll be in touch.',
-              )}
-            </p>
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
-
-      {/* ── Form sections ── */}
-      <section className="sec sec--faq" style={{ padding: '0 0 96px' }}>
-        <div style={{ ...INNER, position: 'relative', zIndex: 3, maxWidth: 760 }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-            {/* ١ — Personal */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(0, tr('المعلومات الشخصية', 'Personal details'))}
-              <div className="tr-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <Field label={tr('الاسم الكامل', 'Full name')} required>
-                  <input className="tr-input" value={form.fullName} onChange={e => set('fullName', e.target.value)}
-                    required placeholder={tr('اسمك الكامل', 'Your full name')} style={inputStyle} />
-                </Field>
-                <Field label={tr('المدينة', 'City')} required>
-                  <input className="tr-input" value={form.city} onChange={e => set('city', e.target.value)}
-                    required placeholder={tr('عمّان...', 'Amman...')} style={inputStyle} />
-                </Field>
-                <Field label={tr('رقم الهاتف (واتساب)', 'Phone number (WhatsApp)')} required>
-                  <input className="tr-input" value={form.phone} onChange={e => set('phone', e.target.value)}
-                    required type="tel" placeholder="+962 7X XXX XXXX"
-                    style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-                <Field label={tr('البريد الإلكتروني', 'Email')} required>
-                  <input className="tr-input" value={form.email} onChange={e => set('email', e.target.value)}
-                    required type="email" placeholder="your@email.com"
-                    style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-              </div>
-            </div>
-
-            {/* ٢ — Expertise */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(1, tr('الخبرة والتخصص', 'Experience & specialisation'), 8)}
-              <p style={{ fontFamily: F, fontSize: 13, color: MUT, margin: '0 0 14px', marginInlineEnd: 40 }}>{tr('اختر مجالات تخصصك (يمكن اختيار أكثر من واحد)', 'Choose your areas of expertise (you can pick more than one)')}</p>
-              <div className="tr-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginBottom: 16 }}>
-                {SPEC_OPTIONS.map(o => {
-                  const active = form.specializations.includes(o.value);
-                  return (
-                    <button key={o.value} type="button" onClick={() => toggle('specializations', o.value)} className="tr-chip-btn" style={{
-                      fontFamily: F, fontWeight: 700, fontSize: 13, padding: '11px 12px',
-                      borderRadius: 9, cursor: 'pointer', textAlign: 'start',
-                      background: active ? 'rgba(255,193,7,0.12)' : 'rgb(var(--k-w) / 0.04)',
-                      border: `1px solid ${active ? 'rgba(255,193,7,0.45)' : CBR}`,
-                      color: active ? GT : LT, transition: 'all 0.18s',
-                    }}>{label(o)}</button>
-                  );
-                })}
-              </div>
-              <div className="tr-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <Field label={tr('سنوات الخبرة', 'Years of experience')} required>
-                  <input className="tr-input" value={form.yearsExp} onChange={e => set('yearsExp', e.target.value)}
-                    required type="number" min="1" max="40" placeholder={tr('مثال: 5', 'e.g. 5')} style={inputStyle} />
-                </Field>
-              </div>
-              <div style={{ marginTop: 14 }}>
-                <Field label={tr('أبرز أعمالك أو محطاتك المهنية', 'Your most notable work or career highlights')}>
-                  <textarea className="tr-input" value={form.notableWork} onChange={e => set('notableWork', e.target.value)}
-                    rows={3} placeholder={tr('محطات تلفزيونية، إذاعية، حملات إعلانية...', 'TV channels, radio stations, ad campaigns...')}
-                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.75 }} />
-                </Field>
-              </div>
-            </div>
-
-            {/* ٣ — Links */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(2, tr('الروابط والملف المهني', 'Links & professional profile'))}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <Field label={tr('رابط ملف الأعمال أو الموقع الشخصي', 'Portfolio or personal website link')}>
-                  <input className="tr-input" value={form.portfolio} onChange={e => set('portfolio', e.target.value)}
-                    type="url" placeholder="https://..." style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-                <Field label={tr('رابط يوتيوب / إنستغرام / لينكدإن', 'YouTube / Instagram / LinkedIn link')}>
-                  <input className="tr-input" value={form.social} onChange={e => set('social', e.target.value)}
-                    type="url" placeholder="https://..." style={{ ...inputStyle, direction: 'ltr' }} />
-                </Field>
-              </div>
-            </div>
-
-            {/* ٤ — Availability */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(3, tr('التوفر وطريقة التدريس', 'Availability & teaching format'), 8)}
-              <p style={{ fontFamily: F, fontSize: 13, color: MUT, margin: '0 0 14px', marginInlineEnd: 40 }}>{tr('أوقات توفّرك للتدريس', 'When you are available to teach')}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-                {AVAIL_OPTIONS.map(o => {
-                  const active = form.availability.includes(o.value);
-                  return (
-                    <button key={o.value} type="button" onClick={() => toggle('availability', o.value)} className="tr-chip-btn" style={{
-                      fontFamily: F, fontWeight: 700, fontSize: 13, padding: '9px 16px',
-                      borderRadius: 9, cursor: 'pointer',
-                      background: active ? 'rgba(74,130,196,0.12)' : 'rgb(var(--k-w) / 0.04)',
-                      border: `1px solid ${active ? 'rgba(74,130,196,0.45)' : CBR}`,
-                      color: active ? (isLight ? '#1D4ED8' : '#93c5fd') : LT, transition: 'all 0.18s',
-                    }}>{label(o)}</button>
-                  );
-                })}
-              </div>
-              <Field label={tr('طريقة التدريس المفضّلة', 'Preferred teaching format')} required>
-                <div style={{ position: 'relative' }}>
-                  <select className="tr-select" value={form.teachingFormat} onChange={e => set('teachingFormat', e.target.value)}
-                    required style={selectStyle}>
-                    <option value="">{tr('اختر...', 'Choose...')}</option>
-                    {FORMAT_OPTIONS.map(o => <option key={o.value} value={o.value}>{label(o)}</option>)}
-                  </select>
-                  <ChevronDown size={16} color="currentColor"
-                    style={{ position: 'absolute', insetInlineEnd: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'rgb(var(--k-w) / 0.40)' }} />
-                </div>
-              </Field>
-            </div>
-
-            {/* ٥ — Why Kaseet */}
-            <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: '28px 26px' }}>
-              {sectionHead(4, tr('لماذا كاسيت؟', 'Why Kaseet?'))}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <Field label={tr('لماذا تريد الانضمام لفريق مدربي كاسيت أكاديمي؟', 'Why do you want to join the Kaseet Academy trainer team?')} required>
-                  <textarea className="tr-input" value={form.whyKaseet} onChange={e => set('whyKaseet', e.target.value)}
-                    required rows={4} placeholder={tr('أخبرنا عن رؤيتك ودوافعك...', 'Tell us about your vision and motivation...')}
-                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.75 }} />
-                </Field>
-                <Field label={tr('ملاحظات إضافية (اختياري)', 'Additional notes (optional)')}>
-                  <textarea className="tr-input" value={form.notes} onChange={e => set('notes', e.target.value)}
-                    rows={3} placeholder={tr('أي شيء آخر تودّ إضافته...', 'Anything else you would like to add...')}
-                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.75 }} />
-                </Field>
-              </div>
-            </div>
-
-            {submitError && (
-              <p role="alert" style={{ margin: 0, padding: '12px 16px', borderRadius: 10, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(248,113,113,0.34)', color: isLight ? '#B91C1C' : '#fecaca', fontFamily: F, fontSize: 13.5, lineHeight: 1.7 }}>
-                {submitError}
-              </p>
-            )}
-
-            {/* Submit */}
-            <button type="submit" disabled={loading} style={{
-              fontFamily: F, fontWeight: 800, fontSize: 16,
-              padding: '16px 32px', borderRadius: 14,
-              background: loading ? 'rgba(255,193,7,0.50)' : GOLD,
-              border: 'none', color: '#18202F',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              boxShadow: loading ? 'none' : '0 4px 20px rgba(255,193,7,0.28)',
-              transition: 'all 0.2s',
-            }}>
-              {loading ? tr('جاري الإرسال...', 'Sending...') : tr('إرسال طلب الانضمام 🎓', 'Submit application 🎓')}
-            </button>
-
-            <p style={{ fontFamily: F, fontSize: 12, color: isLight ? MUT : 'rgba(203,213,225,0.40)', textAlign: 'center', margin: 0 }}>
-              {tr('بالإرسال توافق على', 'By submitting, you agree to the')}{' '}
-              <a href="/terms" style={{ color: isLight ? GT : 'rgba(255,193,7,0.65)', textDecoration: 'none' }}>{tr('الشروط والأحكام', 'Terms & conditions')}</a>
-              {' '}{tr('و', 'and')}{' '}
-              <a href="/privacy-policy" style={{ color: isLight ? GT : 'rgba(255,193,7,0.65)', textDecoration: 'none' }}>{tr('سياسة الخصوصية', 'Privacy policy')}</a>
-            </p>
-
-          </form>
-        </div>
-      </section>
-
       <SiteFooter />
     </div>
   );

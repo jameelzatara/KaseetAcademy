@@ -65,7 +65,7 @@ export default function NotFoundPage() {
               boxShadow: '0 4px 20px rgba(255,193,7,0.35)',
             }}
           >
-            {tr('العودة إلى الرئيسية', 'Back to home')}
+            {tr('العودة للرئيسية', 'Back to home')}
           </Link>
           <Link
             href="/masterclass-voice"

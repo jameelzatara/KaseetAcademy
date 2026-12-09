@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from 'react';
 import { Link, useSearch } from 'wouter';
-import Navbar from '../components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -175,7 +174,6 @@ html[data-theme='light'] .post:hover{background:var(--k-surface-2)}
 @media(max-width:640px){.posts{grid-template-columns:1fr}}
       `}</style>
 
-      <Navbar />
 
       <div className="blog-page">
         <div style={{ padding: '8px clamp(16px,4vw,48px)' }} dir={dir}>

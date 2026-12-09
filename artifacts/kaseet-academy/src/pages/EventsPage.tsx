@@ -3,7 +3,6 @@
  * حالة فارغة افتراضية — تُملأ تلقائيًا عند إضافة أحداث
  */
 import { Link } from 'wouter';
-import Navbar from '../components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -64,7 +63,6 @@ export default function EventsPage() {
 
   return (
     <>
-      <Navbar />
       <div style={{ background: CREAM, minHeight: '100vh', paddingTop: 80 }}>
 
         {/* ── Hero ── */}

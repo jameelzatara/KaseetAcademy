@@ -4,7 +4,6 @@
  */
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useParams } from 'wouter';
-import Navbar from '../components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -150,7 +149,6 @@ export default function BlogPostPage() {
   if (!post) {
     return (
       <>
-        <Navbar />
         <div style={{ background: 'var(--k-bg)', minHeight: '100vh', paddingTop: 120, textAlign: 'center', color: 'var(--k-gold-text)', fontFamily: 'var(--font-ar)' }}>
           <h1 style={{ fontSize: 32 }}>{tr('المقال غير موجود', 'Article not found')}</h1>
           <Link href="/blog" style={{ color: 'var(--k-gold-text)', marginTop: 24, display: 'inline-block' }}>← {tr('العودة للمدوّنة', 'Back to the blog')}</Link>
@@ -259,7 +257,6 @@ html[data-theme='light'] .rel{background:var(--k-surface)}
 html[data-theme='light'] .rel:hover{background:var(--k-surface-2)}
       `}</style>
 
-      <Navbar />
 
       <div className="art-page">
         {/* ── شريط التقدّم ──────────────────────────────── */}

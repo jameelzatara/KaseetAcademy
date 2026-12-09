@@ -2,7 +2,6 @@
  * ⑫ TrainersPage — صفحة قائمة المدرّبين
  */
 import { Link } from 'wouter';
-import Navbar from '../components/Navbar';
 import SiteFooter from '../components/SiteFooter';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -51,7 +50,6 @@ export default function TrainersPage() {
 
   return (
     <>
-      <Navbar />
       <div style={{ background: CREAM, minHeight: '100vh', paddingTop: 80 }}>
 
         {/* Hero */}

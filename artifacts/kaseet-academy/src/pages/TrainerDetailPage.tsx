@@ -3,7 +3,6 @@
  */
 import { useEffect } from 'react';
 import { Link, useParams } from 'wouter';
-import Navbar from '../components/Navbar';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -87,7 +86,6 @@ export default function TrainerDetailPage() {
   if (!trainer) {
     return (
       <>
-        <Navbar />
         <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 120, textAlign: 'center' }}>
           <p style={{ fontFamily: F, fontSize: 22, color: INK }}>{tr('لم يُعثر على المدرّب.', 'Trainer not found.')}</p>
           <Link href="/trainers" style={{ color: GOLD, fontFamily: F, fontWeight: 700 }}>
@@ -104,7 +102,6 @@ export default function TrainerDetailPage() {
 
   return (
     <>
-      <Navbar />
       <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 80 }}>
 
         {/* Hero */}
