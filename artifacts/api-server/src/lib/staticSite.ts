@@ -18,10 +18,10 @@ const isApiPath = (p: string) => p === "/api" || p.startsWith("/api/") || p === 
 export const LEGACY_REDIRECTS: Record<string, string> = {
   "/voice-test.html": "/voice-test",
   // The masterclasses have their own pages; the generic course page showed stale facts.
-  "/courses/masar-soti": "/masterclass-voice/",
-  "/courses/masar-elami": "/masterclass-elam/",
+  "/courses/masar-soti": "/masterclass-voice",
+  "/courses/masar-elami": "/masterclass-elam",
   // Same course as /courses/voiceover — one page per course.
-  "/courses/voiceover-basics": "/courses/voiceover/",
+  "/courses/voiceover-basics": "/courses/voiceover",
 };
 
 function defaultRoot(): string {
@@ -71,7 +71,40 @@ export function mountStaticSite(app: Express): void {
     res.type(extname(file)).setHeader("Content-Encoding", encoding as string);
     res.sendFile(compressed, { cacheControl: false }, (err) => { if (err) next(err); });
   });
-  site.use(express.static(root, { setHeaders: cache }));
+  // One URL per page, without a trailing slash: that is the form in the sitemap,
+  // the canonical tags and every internal link. A prerendered page lives at
+  // <path>/index.html, so serve it straight from "/path" (no redirect), and send
+  // "/path/" to "/path" so search engines never see two copies.
+  // "?lang=en" gets the page's English copy (index.en.html), so crawlers that do
+  // not run JavaScript still see an English title, description and heading.
+  site.use((req: Request, res: Response, next: NextFunction) => {
+    if (!["GET", "HEAD"].includes(req.method) || extname(req.path)) return next();
+    const clean = req.path === "/" ? "/" : req.path.replace(/\/+$/, "");
+    const file = req.query.lang === "en" ? "index.en.html" : "index.html";
+    let page: string;
+    try { page = resolve(root, "." + decodeURIComponent(clean), file); } catch { res.sendStatus(400); return; }
+    if (!page.startsWith(root + sep) || !existsSync(page)) {
+      if (file === "index.html") return next();
+      try { page = resolve(root, "." + decodeURIComponent(clean), "index.html"); } catch { res.sendStatus(400); return; }
+      if (!page.startsWith(root + sep) || !existsSync(page)) return next();
+    }
+    if (clean !== req.path) {
+      const q = req.originalUrl.indexOf("?");
+      res.redirect(301, clean + (q >= 0 ? req.originalUrl.slice(q) : ""));
+      return;
+    }
+    res.vary("Accept-Encoding");
+    const encoding = req.acceptsEncodings("br", "gzip", "identity");
+    const compressed = page + (encoding === "br" ? ".br" : encoding === "gzip" ? ".gz" : "");
+    res.setHeader("Cache-Control", "no-cache");
+    if (compressed !== page && existsSync(compressed)) {
+      res.type("html").setHeader("Content-Encoding", encoding as string);
+      res.sendFile(compressed, { cacheControl: false }, (err) => { if (err) next(err); });
+      return;
+    }
+    res.sendFile(page, { cacheControl: false }, (err) => { if (err) next(err); });
+  });
+  site.use(express.static(root, { setHeaders: cache, redirect: false }));
   // Routes without a prerendered copy get the generic shell (spa.html), which
   // has no route-specific preloads; fall back to index.html for older builds.
   const shell = existsSync(resolve(root, "spa.html")) ? "spa.html" : "index.html";

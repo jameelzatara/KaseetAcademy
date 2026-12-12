@@ -25,10 +25,16 @@ import advisorYaqout  from '@assets/optimized/auto/ياقوت_الخشاشنة_�
 import advisorAya     from '@assets/optimized/auto/0_اية_القماز_1786476075148.webp';
 
 /* ── tokens — identical to MasarSotiPage ───────────────────────── */
-const GLD  = GOLD;                      // fills, borders, icons
-const GLDT = 'var(--k-gold-text)';      // gold used as text on the page background
-const GS   = 'rgba(255,193,7,0.09)';
-const GL   = 'rgba(255,193,7,0.26)';
+const GLDT = 'var(--k-gold-text)';      // gold text: the price only
+// Page accent (teal). Gold stays on the booking buttons and the price only.
+const AC   = 'var(--k-teal)';                                         // accent fills / icons / borders
+const ACT  = 'var(--k-teal-t)';                                       // accent used as text
+const AS   = 'color-mix(in srgb, var(--k-teal) 12%, transparent)';    // soft accent surface
+const AL   = 'color-mix(in srgb, var(--k-teal) 38%, transparent)';    // accent border
+const ACI  = '#17796B';   // teal as text on the always-light cream section
+const CREAM_GRAD = 'linear-gradient(90deg, #B07800, #C9771E 45%, #C2573A)'; // --k-grad (light) for the cream section
+const OC_INK = ['#17796B', '#B5532F', '#9A6410', '#17796B'];      // teal / coral / honey on cream
+const KC   = 'var(--k-card)', KCL = 'var(--k-card-line)';
 const MUT  = 'var(--k-mut)';
 const LT   = 'var(--k-lt)';
 const CARD = 'rgb(var(--k-w) / 0.04)';
@@ -179,7 +185,7 @@ const STATIONS: Station[] = [
 ];
 
 const PHASE_BANDS = [
-  { from:0, to:2,  label:{ ar:'المرحلة الأولى',  en:'Phase one'   }, sub:{ ar:'التأسيس',          en:'Foundation'       }, color: GLDT   },
+  { from:0, to:2,  label:{ ar:'المرحلة الأولى',  en:'Phase one'   }, sub:{ ar:'التأسيس',          en:'Foundation'       }, color: ACT   },
   { from:2, to:9,  label:{ ar:'المرحلة الثانية', en:'Phase two'   }, sub:{ ar:'التخصّصات',         en:'Specialisations'  }, color: CYAN   },
   { from:9, to:10, label:{ ar:'المرحلة الثالثة', en:'Phase three' }, sub:{ ar:'القيادة الإعلامية', en:'Media leadership' }, color: VIOLET },
 ];
@@ -298,8 +304,8 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
   const { tr, lang } = useLang();
   const c = s[lang];
   const isPhase3 = s.phase === 3;
-  const ac = isPhase3 ? VIOLET : GLDT;
-  const acBorder = isPhase3 ? 'rgba(167,139,250,.45)' : (open ? GL : CBR);
+  const ac = isPhase3 ? VIOLET : ACT;
+  const acBorder = isPhase3 ? 'rgba(167,139,250,.45)' : (open ? AL : KCL);
   return (
     <div
       role="button" tabIndex={0}
@@ -307,7 +313,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
       onClick={onToggle}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
       style={{
-        background: open ? `linear-gradient(160deg, ${isPhase3 ? 'rgba(167,139,250,.09)' : GS}, rgb(var(--k-w) / 0.025) 60%)` : CARD,
+        background: open ? `linear-gradient(160deg, ${isPhase3 ? 'rgba(167,139,250,.09)' : AS}, ${KC} 60%)` : KC,
         border: `1px solid ${acBorder}`,
         borderRadius: 14, padding: '18px 22px', cursor: 'pointer',
         transition: 'border-color .2s, background .2s',
@@ -324,7 +330,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <span style={{ fontFamily: F, fontSize: 16.5, fontWeight: 800, color: OFF, lineHeight: 1.5 }}>{c.title}</span>
             {s.standalone && (
-              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, background: GLD, color: '#1A1206', padding: '2px 9px', borderRadius: 999 }}>
+              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, background: AS, boxShadow: `inset 0 0 0 1px ${AL}`, color: ACT, padding: '2px 9px', borderRadius: 999 }}>
                 {tr('متاحة منفردةً', 'Also standalone')}
               </span>
             )}
@@ -360,11 +366,11 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ background: CARD, border: `1px solid ${open ? GL : CBR}`, borderRadius: 14, overflow: 'hidden', marginBottom: 10, transition: 'border-color .2s' }}>
+    <div style={{ background: KC, border: `1px solid ${open ? AL : KCL}`, borderRadius: 14, overflow: 'hidden', marginBottom: 10, transition: 'border-color .2s' }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
         <span style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: OFF, textAlign: 'start' }}>{q}</span>
-        <span aria-hidden="true" style={{ color: GLDT, fontSize: 22, lineHeight: 1, transform: open ? 'rotate(45deg)' : 'none', transition: 'transform .25s', flexShrink: 0 }}>+</span>
+        <span aria-hidden="true" style={{ color: ACT, fontSize: 22, lineHeight: 1, transform: open ? 'rotate(45deg)' : 'none', transition: 'transform .25s', flexShrink: 0 }}>+</span>
       </button>
       {open && (
         <div style={{ padding: '0 22px 18px', fontFamily: F, fontSize: 14, color: MUT, lineHeight: 1.85 }}>{a}</div>
@@ -434,7 +440,7 @@ export default function MasarElamiPage() {
         html[data-theme='light'] .elam-page { --elam-k:.3; --elam-cyan:#0E7490; --elam-violet:#6D28D9; --elam-violet-2:#6D28D9; --elam-glass:rgba(255,255,255,.86); --elam-panel:var(--k-surface); --elam-sticky:rgb(var(--k-nav) / .96); }
         @keyframes vu-elam { 0%,100%{height:22%} 50%{height:100%} }
         @keyframes elam-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
-        .elam-vu-bar { width:3px;border-radius:2px;background:rgba(255,193,7,.85);animation:vu-elam 1.5s ease-in-out infinite; }
+        .elam-vu-bar { width:3px;border-radius:2px;background:color-mix(in srgb, var(--k-teal) 85%, transparent);animation:vu-elam 1.5s ease-in-out infinite; }
         .elam-live-dot { animation:elam-pulse 2s ease-in-out infinite; }
         @media (prefers-reduced-motion:reduce){ .elam-vu-bar,.elam-live-dot{animation:none!important} }
         @media (max-width:768px) {
@@ -460,7 +466,7 @@ export default function MasarElamiPage() {
             <span style={{ color: 'rgb(var(--k-w) / .20)', fontSize: 11 }}>/</span>
             <a href="/#masterclasses" style={{ fontFamily: F, fontSize: 12.5, color: MUT, textDecoration: 'none' }}>{tr('الماستركلاسات', 'Masterclasses')}</a>
             <span style={{ color: 'rgb(var(--k-w) / .20)', fontSize: 11 }}>/</span>
-            <span style={{ fontFamily: F, fontSize: 12.5, color: GLDT }}>{tr('المسار الإعلامي', 'Media Track')}</span>
+            <span style={{ fontFamily: F, fontSize: 12.5, color: ACT }}>{tr('المسار الإعلامي', 'Media Track')}</span>
           </nav>
 
           <div className="elam-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1.12fr .88fr', gap: 52, alignItems: 'center' }}>
@@ -468,7 +474,7 @@ export default function MasarElamiPage() {
             <div>
               {/* pills */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: GS, border: `1px solid ${GL}`, color: GLDT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: AS, border: `1px solid ${AL}`, color: ACT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
                   <Target size={12} strokeWidth={2.2} /> {tr('للمبتدئين والصاعدين', 'For beginners and rising talent')}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(103,232,249,.08)', border: '1px solid rgba(103,232,249,.22)', color: CYAN, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
@@ -478,7 +484,7 @@ export default function MasarElamiPage() {
 
               <h1 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(34px,5vw,58px)', lineHeight: 1.22, letterSpacing: -1.2, margin: 0, color: OFF }}>
                 {tr('ماستركلاس الإعلام', 'Media Masterclass')}{' '}<br />
-                <span style={{ color: GLDT }}>{tr('والأداء الإعلامي', '& On-Air Performance')}</span>
+                <span className="k-grad-text">{tr('والأداء الإعلامي', '& On-Air Performance')}</span>
               </h1>
 
               <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 560, marginTop: 16, lineHeight: 1.85 }}>
@@ -491,28 +497,28 @@ export default function MasarElamiPage() {
               {/* feature cards 2×2 */}
               <div className="masar-hero-facts" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, marginTop: 24, maxWidth: 500 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgb(var(--k-w) / .04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
-                  <Layers size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  <Layers size={14} color={AC} strokeWidth={2} style={{ flexShrink: 0 }} />
                   <b style={{ fontFamily: FP, color: OFF, fontWeight: 700 }}>10</b> {tr('محطات تدريبية متسلسلة', 'sequential training stations')}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgb(var(--k-w) / .04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
-                  <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  <Clock size={14} color={AC} strokeWidth={2} style={{ flexShrink: 0 }} />
                   <b style={{ fontFamily: FP, color: OFF, fontWeight: 700 }}>{heroHours}</b> {tr('ساعة تدريبية مكثفة', 'hours of intensive training')}
                 </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgba(255,193,7,.11)', border: `1px solid ${GL}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: GLDT, fontWeight: 700 }}>
-                  <CheckCircle2 size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                  <b style={{ fontFamily: FP, fontSize: 19, color: GLDT, fontWeight: 900, lineHeight: 1 }}>8</b> {tr('مشاريع تطبيقية مصوَّرة', 'filmed hands-on projects')}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: AS, border: `1px solid ${AL}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: ACT, fontWeight: 700 }}>
+                  <CheckCircle2 size={14} color={AC} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  <b style={{ fontFamily: FP, fontSize: 19, color: ACT, fontWeight: 900, lineHeight: 1 }}>8</b> {tr('مشاريع تطبيقية مصوَّرة', 'filmed hands-on projects')}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgb(var(--k-w) / .04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
-                  <MapPin size={14} color={GLD} strokeWidth={2} style={{ flexShrink: 0 }} />
-                  {tr('حضوري في الاستوديو أو أونلاين (Online LIVE)', 'In the studio or live online (Online LIVE)')}
+                  <MapPin size={14} color={AC} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  {tr('حضوري في الاستوديو أو أونلاين مباشر', 'In the studio or live online')}
                 </span>
               </div>
 
               {/* wajeez badge */}
               <a href="https://wajeez.com" target="_blank" rel="noopener noreferrer"
-                style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 18, background: 'var(--elam-glass)', border: '1px solid rgba(255,193,7,.18)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderRadius: 14, padding: '12px 16px', maxWidth: 500, textDecoration: 'none', transition: 'border-color .2s' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,193,7,.42)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,193,7,.18)')}>
+                style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 18, background: 'var(--elam-glass)', border: '1px solid color-mix(in srgb, var(--k-teal) 22%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderRadius: 14, padding: '12px 16px', maxWidth: 500, textDecoration: 'none', transition: 'border-color .2s' }}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--k-teal) 50%, transparent)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--k-teal) 22%, transparent)')}>
                 <div style={{ flexShrink: 0, width: 38, height: 38, borderRadius: 8, background: '#fff', display: 'grid', placeContent: 'center', padding: 4 }}>
                   <img src={wajeezLogo} alt={tr('وجيز', 'Wajeez')} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                 </div>
@@ -525,7 +531,7 @@ export default function MasarElamiPage() {
               {/* CTAs */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
                 <button onClick={scrollToCheckout}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '13px 26px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.22)' }}>
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GOLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '13px 26px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.22)' }}>
                   {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')} <Fwd size={14} />
                 </button>
                 <a href="#tree"
@@ -537,18 +543,18 @@ export default function MasarElamiPage() {
 
             {/* hero shot */}
             <div className="elam-hero-shot" style={{ position: 'relative', maxWidth: 380, marginInline: 'auto', width: '100%' }}>
-              <div style={{ position: 'absolute', inset: '-14% -10% -8%', borderRadius: 40, background: 'radial-gradient(ellipse at 50% 40%, rgba(255,193,7,.22), transparent 68%)', filter: 'blur(8px)', zIndex: -1 }} />
-              <div style={{ position: 'relative', borderRadius: 26, overflow: 'hidden', border: `1px solid ${GL}`, aspectRatio: '3/4', boxShadow: `0 34px 90px ${sink(.5)}` }}>
+              <div style={{ position: 'absolute', inset: '-14% -10% -8%', borderRadius: 40, background: 'radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--k-teal) 24%, transparent), transparent 68%)', filter: 'blur(8px)', zIndex: -1 }} />
+              <div style={{ position: 'relative', borderRadius: 26, overflow: 'hidden', border: `1px solid ${AL}`, aspectRatio: '3/4', boxShadow: `0 34px 90px ${sink(.5)}` }}>
                 <img src={coverMasar} alt={tr('ماستركلاس المسار الإعلامي', 'Media Track Masterclass')} fetchPriority="high"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', display: 'block' }} />
                 <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(26,37,51,.95) 0%, rgba(26,37,51,.32) 30%, transparent 58%)' }} />
-                <span style={{ position: 'absolute', top: 18, insetInlineStart: 18, zIndex: 3, display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(26,37,51,.74)', backdropFilter: 'blur(6px)', border: `1px solid ${GL}`, color: GLD, fontSize: 11.5, fontWeight: 700, fontFamily: F, padding: '7px 13px', borderRadius: 999 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: GLD }} />
+                <span style={{ position: 'absolute', top: 18, insetInlineStart: 18, zIndex: 3, display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(26,37,51,.74)', backdropFilter: 'blur(6px)', border: `1px solid ${AL}`, color: AC, fontSize: 11.5, fontWeight: 700, fontFamily: F, padding: '7px 13px', borderRadius: 999 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: AC }} />
                   {tr('تصوير داخل استوديو الإنتاج', 'Filmed in our production studio')}
                 </span>
                 <div style={{ position: 'absolute', inset: 'auto 0 0 0', zIndex: 3, padding: '22px 22px 24px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
                   <div>
-                    <span style={{ fontFamily: FP, fontSize: 38, fontWeight: 700, color: GLD, lineHeight: .95 }}>8</span>
+                    <span style={{ fontFamily: FP, fontSize: 38, fontWeight: 700, color: AC, lineHeight: .95 }}>8</span>
                     <span style={{ fontFamily: F, fontSize: 12.5, color: PHOTO_LT, marginTop: 4, display: 'block' }}>{tr('مشاريع مصوَّرة · محفظة التخرج', 'filmed projects · graduation portfolio')}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 34 }}>
@@ -570,18 +576,17 @@ export default function MasarElamiPage() {
       <section className="sec" style={{ padding: '96px 0', borderTop: `1px solid ${CBR}` }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GS, border: `1px solid ${GL}`, color: GLDT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD }} />
+            <span className="k-eyebrow">
               {tr('هذا المسار لك', 'This track is for you')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, letterSpacing: -.5, margin: '18px 0 0', color: OFF }}>
-              {tr('هذه الرحلة لك إذا كنت تريد أن', 'This journey is for you if you want to')} <span style={{ color: GLDT }}>...</span>
+              {tr('هذه الرحلة لك إذا كنت تريد أن', 'This journey is for you if you want to')} <span className="k-grad-text">...</span>
             </h2>
           </div>
           <div className="elam-aud-grid masar-audience-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, maxWidth: 880, margin: '0 auto' }}>
             {AUDIENCE_ITEMS[lang].map((item, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 13, background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px' }}>
-                <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: GLD, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 13, background: KC, border: `1px solid ${KCL}`, borderRadius: 14, padding: '16px 18px' }}>
+                <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: AC, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <CheckCircle2 size={13} color="#1A1206" strokeWidth={2.5} />
                 </span>
                 <span style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.75 }}>{item}</span>
@@ -598,11 +603,11 @@ export default function MasarElamiPage() {
         <div className="geo geo--halftone" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
         <div style={{ ...WRP, position: 'relative', zIndex: 3 }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(138,98,0,.09)', border: '1px solid rgba(138,98,0,.28)', color: '#8A6200', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>{tr('محفظة الأعمال', 'Portfolio')}</span>
+            <span className="k-eyebrow" style={{ color: '#8A6200' }}>{tr('محفظة الأعمال', 'Portfolio')}</span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, letterSpacing: -.5, margin: '18px 0 0', color: INK }}>
               {tr(
-                <>تتخرّج <span style={{ color: '#8A6200' }}>بمحفظة</span> لا بشهادة</>,
-                <>You graduate with a <span style={{ color: '#8A6200' }}>portfolio</span>, not just a certificate</>,
+                <>تتخرّج <span className="k-grad-text" style={{ backgroundImage: CREAM_GRAD }}>بمحفظة</span> لا بشهادة</>,
+                <>You graduate with a <span className="k-grad-text" style={{ backgroundImage: CREAM_GRAD }}>portfolio</span>, not just a certificate</>,
               )}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: INK2, maxWidth: 680, marginTop: 14, marginInline: 'auto', lineHeight: 1.8 }}>
@@ -614,13 +619,13 @@ export default function MasarElamiPage() {
           </div>
 
           {/* portfolio table */}
-          <div style={{ background: '#fff', border: '1px solid rgba(24,32,47,.10)', borderRadius: 22, boxShadow: '0 22px 60px rgba(24,32,47,.12)', overflow: 'hidden' }}>
+          <div style={{ background: '#fff', border: '1px solid rgba(24,32,47,.10)', borderRadius: 'var(--k-radius)', boxShadow: '0 22px 60px rgba(24,32,47,.12)', overflow: 'hidden' }}>
             <div style={{ padding: '24px 28px', borderBottom: '1px solid rgba(24,32,47,.10)', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <div style={{ fontFamily: F, fontWeight: 800, fontSize: 20, color: INK }}>{tr('محفظتك الإعلامية', 'Your media portfolio')}</div>
                 <div style={{ fontFamily: F, fontSize: 13, color: INK2, marginTop: 3 }}>{tr('ثمانية مشاريع مصوَّرة من المحطات، ومشروع التخرّج — فيلم إعلامي مكتمل', 'Eight filmed projects from the stations, plus your graduation project — a finished media film')}</div>
               </div>
-              <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tr('8 مشاريع', '8 projects')}</span>
+              <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: ACI, border: '1px solid rgba(23,121,107,.32)', background: 'rgba(23,121,107,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tr('8 مشاريع', '8 projects')}</span>
             </div>
             {PORTFOLIO.map((trk, i) => (
               <div key={trk.n} className="masar-portfolio-row" style={{
@@ -654,11 +659,11 @@ export default function MasarElamiPage() {
 
           {/* outcome cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginTop: 40 }}>
-            {OUTCOMES.map(oc => (
-              <div key={oc.n} style={{ background: 'rgba(24,32,47,.06)', border: '1px solid rgba(24,32,47,.10)', borderRadius: 18, padding: '30px 26px' }}>
-                <span style={{ display: 'block', fontFamily: FP, fontSize: 44, fontWeight: 700, lineHeight: 1, color: '#8A6200', opacity: .28 }}>{oc.n}</span>
+            {OUTCOMES.map((oc, i) => (
+              <div key={oc.n} style={{ background: 'rgba(24,32,47,.06)', border: '1px solid rgba(24,32,47,.10)', borderRadius: 'var(--k-radius)', padding: '30px 26px' }}>
+                <span style={{ display: 'block', fontFamily: FP, fontSize: 44, fontWeight: 700, lineHeight: 1, color: OC_INK[i % 4], opacity: .4 }}>{oc.n}</span>
                 <div style={{ marginTop: 18, paddingTop: 18, borderTop: '1px solid rgba(24,32,47,.10)', position: 'relative' }}>
-                  <div style={{ position: 'absolute', top: 0, insetInlineStart: 0, width: 32, height: 3, background: '#8A6200', borderRadius: 2 }} />
+                  <div style={{ position: 'absolute', top: 0, insetInlineStart: 0, width: 32, height: 3, background: OC_INK[i % 4], borderRadius: 2 }} />
                   <h4 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, lineHeight: 1.5, color: INK, marginBottom: 10 }}>{oc.title[lang]}</h4>
                   <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8 }}>{oc.desc[lang]}</p>
                 </div>
@@ -667,7 +672,7 @@ export default function MasarElamiPage() {
           </div>
 
           {/* wajeez strip */}
-          <div style={{ marginTop: 40, border: '1px solid rgba(30,122,133,.40)', borderRadius: 20, background: 'linear-gradient(150deg, rgba(30,122,133,.10), rgba(24,32,47,.04) 56%)', padding: 'clamp(22px,3vw,34px)' }}>
+          <div style={{ marginTop: 40, border: '1px solid rgba(30,122,133,.40)', borderRadius: 'var(--k-radius)', background: 'linear-gradient(150deg, rgba(30,122,133,.10), rgba(24,32,47,.04) 56%)', padding: 'clamp(22px,3vw,34px)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center', marginBottom: 22 }}>
               <div style={{ flexShrink: 0, width: 54, height: 54, borderRadius: 12, background: '#fff', display: 'grid', placeContent: 'center', padding: 7 }}>
                 <img src={wajeezLogo} alt={tr('وجيز', 'Wajeez')} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -714,12 +719,11 @@ export default function MasarElamiPage() {
       <section id="tree" className="sec sec--tree" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999, boxShadow: '0 6px 22px rgba(255,193,7,.2)' }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+            <span className="k-eyebrow">
               {tr('منهج الماستركلاس', 'Masterclass curriculum')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, letterSpacing: -.5, margin: '18px 0 0', color: OFF }}>
-              {tr('الطريق من الحضور', 'From presence')} <span style={{ color: GLDT }}>{tr('إلى القيادة الإعلامية', 'to media leadership')}</span>
+              {tr('الطريق من الحضور', 'From presence')} <span className="k-grad-text">{tr('إلى القيادة الإعلامية', 'to media leadership')}</span>
             </h2>
             <p style={{ fontFamily: F, fontSize: 16.5, color: MUT, maxWidth: 680, marginTop: 14, marginInline: 'auto', lineHeight: 1.8 }}>
               {tr(
@@ -755,10 +759,11 @@ export default function MasarElamiPage() {
           ))}
 
           {/* graduation box */}
-          <div style={{ maxWidth: 900, margin: '32px auto 0', background: `linear-gradient(160deg, rgba(255,193,7,.16), ${CARD} 54%)`, border: `1px solid ${GLD}`, borderRadius: 20, padding: '32px 30px', boxShadow: `0 0 0 1px rgba(255,193,7,.18), 0 26px 70px ${sink(.4)}` }}>
+          <div className="course-featured" style={{ position: 'relative', maxWidth: 900, margin: '32px auto 0', background: `linear-gradient(160deg, color-mix(in srgb, var(--k-teal) 16%, transparent), ${KC} 54%)`, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', padding: '32px 30px', boxShadow: `0 26px 70px ${sink(.4)}` }}>
+            <span className="k-ring" aria-hidden="true" />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
               <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
-                <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 15, background: GLD, color: '#1A1206', display: 'grid', placeContent: 'center', fontSize: 22, boxShadow: '0 10px 26px rgba(255,193,7,.32)' }}>★</div>
+                <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 15, background: AC, color: '#1A1206', display: 'grid', placeContent: 'center', fontSize: 22, boxShadow: '0 10px 26px color-mix(in srgb, var(--k-teal) 32%, transparent)' }}>★</div>
                 <div>
                   <h3 style={{ fontFamily: F, fontWeight: 800, fontSize: 22, lineHeight: 1.4, margin: 0, color: OFF }}>{tr('مشروع التخرّج — الفيلم الإعلامي المكتمل', 'Graduation project — the finished media film')}</h3>
                   <p style={{ fontFamily: F, fontSize: 14, color: LT, marginTop: 8, maxWidth: 540, lineHeight: 1.8 }}>
@@ -769,7 +774,7 @@ export default function MasarElamiPage() {
                   </p>
                 </div>
               </div>
-              <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: GLDT, background: sink(.3), border: `1px solid ${GL}`, padding: '7px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: ACT, background: sink(.3), border: `1px solid ${AL}`, padding: '7px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {tr('إنتاج داخل الاستوديو', 'Produced in the studio')}
               </span>
             </div>
@@ -786,14 +791,14 @@ export default function MasarElamiPage() {
                 { n:'★',  t:'التسليم والعرض أمام لجنة التقييم',  d:'عرض الفيلم على لجنة مدربين وتلقّي التقييم والشهادة.' },
               ]).map(({ n, t, d }) => (
                 <div key={n} style={{ background: sink(.24), border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 15px' }}>
-                  <div style={{ fontFamily: FP, fontSize: 11.5, fontWeight: 700, color: GLDT, letterSpacing: 1, marginBottom: 6 }}>{tr('الجلسة', 'Session')} {n}</div>
+                  <div style={{ fontFamily: FP, fontSize: 11.5, fontWeight: 700, color: ACT, letterSpacing: 1, marginBottom: 6 }}>{tr('الجلسة', 'Session')} {n}</div>
                   <div style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, marginBottom: 6, color: OFF }}>{t}</div>
                   <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, lineHeight: 1.7 }}>{d}</div>
                 </div>
               ))}
             </div>
             <p style={{ fontFamily: F, fontSize: 14, color: LT, marginTop: 20, lineHeight: 1.8 }}>
-              <strong style={{ color: GLDT }}>{tr('المخرج النهائي:', 'Final output:')}</strong>{' '}
+              <strong style={{ color: ACT }}>{tr('المخرج النهائي:', 'Final output:')}</strong>{' '}
               {tr(
                 'فيلم إعلامي مكتمل (وثائقي قصير أو تقرير موسّع) مُنتَج ومُخرَج بالكامل، ليكون أقوى قطعة في محفظتك أمام أصحاب العمل.',
                 'A finished media film (a short documentary or an extended report), fully produced and directed — the strongest piece in your portfolio for employers.',
@@ -803,7 +808,7 @@ export default function MasarElamiPage() {
 
           <div style={{ textAlign: 'center', marginTop: 34 }}>
             <button onClick={scrollToCheckout}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GLD, color: '#1A1206', fontFamily: F, fontWeight: 800, fontSize: 15.5, padding: '14px 30px', borderRadius: 999, border: 'none', cursor: 'pointer', boxShadow: '0 10px 30px rgba(255,193,7,.24)' }}>
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GOLD, color: '#1A1206', fontFamily: F, fontWeight: 800, fontSize: 15.5, padding: '14px 30px', borderRadius: 999, border: 'none', cursor: 'pointer', boxShadow: '0 10px 30px rgba(255,193,7,.24)' }}>
               {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')} <Fwd size={14} />
             </button>
           </div>
@@ -816,12 +821,11 @@ export default function MasarElamiPage() {
       <section className="sec sec--modes" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GS, border: `1px solid ${GL}`, color: GLDT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD }} />
+            <span className="k-eyebrow">
               {tr('أسلوب الدراسة', 'Study format')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-              {tr('اختر', 'Choose')} <span style={{ color: GLDT }}>{tr('أسلوب تعلّمك', 'how you learn')}</span>
+              {tr('اختر', 'Choose')} <span className="k-grad-text">{tr('أسلوب تعلّمك', 'how you learn')}</span>
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 620, marginTop: 14, marginInline: 'auto' }}>
               {tr('نفس المنهج، ونفس المدرّبين، ونفس مستوى التدريب — اختر الطريقة التي تناسبك.', 'Same curriculum, same trainers, same standard — choose the format that suits you.')}
@@ -831,10 +835,10 @@ export default function MasarElamiPage() {
           <div className="elam-modes-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginTop: 52 }}>
 
             {/* حضوري */}
-            <div style={{ background: CARD, border: `1px solid rgba(255,193,7,.22)`, borderRadius: 20, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div className="k-spot" style={{ ['--spot' as string]: AC, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ padding: 'clamp(22px,2.5vw,28px)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: GLD, display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px rgba(255,193,7,.28)' }}>
+                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: AC, display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px color-mix(in srgb, var(--k-teal) 28%, transparent)' }}>
                     <MapPin size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
@@ -855,30 +859,30 @@ export default function MasarElamiPage() {
                     'تفاعل مع المدرّبين وزملاء المسار',
                   ]).map(item => (
                     <li key={item} style={{ display: 'flex', gap: 10, fontFamily: F, fontSize: 13.5, color: LT, lineHeight: 1.7 }}>
-                      <span style={{ color: GLDT, fontSize: 14, marginTop: 3, flexShrink: 0 }}>✓</span>
+                      <span style={{ color: ACT, fontSize: 14, marginTop: 3, flexShrink: 0 }}>✓</span>
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div style={{ borderTop: `1px solid rgba(255,193,7,.18)`, background: 'rgba(255,193,7,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
+              <div style={{ borderTop: `1px solid color-mix(in srgb, var(--k-teal) 22%, transparent)`, background: 'color-mix(in srgb, var(--k-teal) 6%, transparent)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GLDT, letterSpacing: .5 }}>{tr('الدفعات القادمة', 'Upcoming cohorts')}</span>
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: AC, flexShrink: 0 }} />
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: ACT, letterSpacing: .5 }}>{tr('الدفعات القادمة', 'Upcoming cohorts')}</span>
                 </div>
-                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GLD} onBook={bookCohort('onsite')} />
+                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GOLD} onBook={bookCohort('onsite')} />
               </div>
             </div>
 
             {/* مباشر تفاعلي */}
-            <div style={{ background: CARD, border: `1px solid rgba(103,232,249,.22)`, borderRadius: 20, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div className="k-spot" style={{ ['--spot' as string]: CYAN, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ padding: 'clamp(22px,2.5vw,28px)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
                   <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#67e8f9', display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px rgba(103,232,249,.22)' }}>
                     <Wifi size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
-                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('مباشر تفاعلي (Online LIVE)', 'Live online (Online LIVE)')}</div>
+                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('أونلاين مباشر', 'Live online')}</div>
                     <div style={{ fontFamily: F, fontSize: 12, color: MUT, marginTop: 2 }}>{tr('من أي مكان في العالم العربي', 'From anywhere in the Arab world')}</div>
                   </div>
                 </div>
@@ -920,12 +924,11 @@ export default function MasarElamiPage() {
       <section className="sec sec--trainers" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+            <span className="k-eyebrow">
               {tr('خبراء ماستركلاس الإعلام', 'Media Masterclass experts')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-              {tr('مَن يُرشدك في', 'Who guides you')} <span style={{ color: GLDT }}>{tr('هذا المسار؟', 'on this track?')}</span>
+              {tr('مَن يُرشدك في', 'Who guides you')} <span className="k-grad-text">{tr('هذا المسار؟', 'on this track?')}</span>
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 620, marginTop: 14, marginInline: 'auto' }}>
               {tr(
@@ -936,14 +939,14 @@ export default function MasarElamiPage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 52 }}>
             {TRAINERS.map(t => (
-              <article key={t.id} style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: 'clamp(22px,2.5vw,30px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <article key={t.id} className="k-spot" style={{ ['--spot' as string]: AC, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', padding: 'clamp(22px,2.5vw,30px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <div className="tr-ava">
+                  <div className="tr-ava" style={{ borderColor: AL }}>
                     <img src={t.img} alt={t.name[lang]} style={{ objectPosition: t.imgPosition }} />
                   </div>
                   <div>
                     <div style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: OFF }}>{t.name[lang]}</div>
-                    <div style={{ fontFamily: F, fontSize: 12.5, color: GLDT, marginTop: 4, lineHeight: 1.5 }}>{t.role[lang]}</div>
+                    <div style={{ fontFamily: F, fontSize: 12.5, color: ACT, marginTop: 4, lineHeight: 1.5 }}>{t.role[lang]}</div>
                   </div>
                 </div>
                 <p style={{ fontFamily: F, fontSize: 13.5, color: MUT, lineHeight: 1.85, flex: 1 }}>{t.bio[lang]}</p>
@@ -971,12 +974,11 @@ export default function MasarElamiPage() {
       <section id="checkout" className="sec sec--access" style={{ padding: '96px 0', scrollMarginTop: 80 }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display:'inline-flex', alignItems:'center', gap:8, background:GS, border:`1px solid ${GL}`, color:GLDT, fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
-              <span style={{ width:5, height:5, borderRadius:'50%', background:GLD }} />
+            <span className="k-eyebrow">
               {tr('خطوتك نحو الإعلام', 'Your step into media')}
             </span>
             <h2 style={{ fontFamily:F, fontWeight:800, fontSize:'clamp(28px,4.4vw,44px)', lineHeight:1.35, margin:'18px 0 0', color:OFF }}>
-              {tr('استثمر في', 'Invest in')} <span style={{ color:GLDT }}>{tr('مستقبلك الإعلامي', 'your media future')}</span>
+              {tr('استثمر في', 'Invest in')} <span className="k-grad-text">{tr('مستقبلك الإعلامي', 'your media future')}</span>
             </h2>
           </div>
 
@@ -986,14 +988,15 @@ export default function MasarElamiPage() {
               const sel = checkoutMode === mode;
               return (
                 <button key={mode} onClick={() => setCheckoutMode(mode)}
-                  style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? GLD : CBR}`, background:sel ? GS : 'transparent', color:sel ? GLDT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
+                  style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? AC : CBR}`, background:sel ? AS : 'transparent', color:sel ? ACT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
                   {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر أونلاين', 'Live online')}</>}
                 </button>
               );
             })}
           </div>
 
-          <div style={{ maxWidth:600, marginInline:'auto', background:'var(--elam-panel)', border:`1px solid ${GL}`, borderRadius:26, padding:'clamp(24px,3.5vw,36px)', boxShadow:'0 0 0 1px rgba(255,193,7,.12), 0 34px 70px rgb(13 11 20 / calc(.45 * var(--elam-k, 1)))' }}>
+          <div className="course-featured" style={{ position:'relative', maxWidth:600, marginInline:'auto', background:KC, border:`1px solid ${KCL}`, borderRadius:'var(--k-radius)', padding:'clamp(24px,3.5vw,36px)', boxShadow:'0 34px 70px rgb(13 11 20 / calc(.45 * var(--elam-k, 1)))' }}>
+            <span className="k-ring" aria-hidden="true" />
             {/* السعر */}
             <div style={{ textAlign:'center', marginBottom:28 }}>
               <span style={{ fontFamily:FP, fontWeight:800, fontSize:56, color:GLDT }}>
@@ -1032,14 +1035,14 @@ export default function MasarElamiPage() {
               'جلسات تفاعلية مباشرة أونلاين',
             ])).map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgb(var(--k-w) / .03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
-                <CheckCircle2 size={15} color={GLD} strokeWidth={2.5} />
+                <CheckCircle2 size={15} color={AC} strokeWidth={2.5} />
                 <span style={{ fontFamily:F, fontSize:14, color:LT }}>{feat}</span>
               </div>
             ))}
 
             {/* إمكانية التقسيط — متاحة للمسارين */}
-            <div style={{ padding:'14px 18px', borderRadius:12, background:'rgba(255,193,7,0.08)', border:'1px solid rgba(255,193,7,0.22)', margin:'16px 0 22px' }}>
-              <p style={{ fontFamily:F, fontSize:13.5, color:GLDT, margin:0, lineHeight:1.7 }}>
+            <div style={{ padding:'14px 18px', borderRadius:12, background:AS, border:`1px solid ${AL}`, margin:'16px 0 22px' }}>
+              <p style={{ fontFamily:F, fontSize:13.5, color:ACT, margin:0, lineHeight:1.7 }}>
                 <strong>{tr('إمكانية التقسيط:', 'Pay in instalments:')}</strong>{' '}
                 {checkoutMode === 'onsite'
                   ? tr('بإمكانك دفع 50 ديناراً الآن، ثم إكمال باقي المبلغ على دفعات خلال فترة الماستركلاس.', 'Pay JOD 50 now, then spread the rest over instalments during the Masterclass.')
@@ -1050,7 +1053,7 @@ export default function MasarElamiPage() {
             {/* زر الحجز — only when this mode has an open cohort in the admin panel */}
             {modeCohort ? (
               <button onClick={() => goCheckout(checkoutMode, modeCohort.id)}
-                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
                 <Lock size={16} />
                 {tr('احجز مقعدك', 'Book your seat')} — {checkoutMode === 'onsite' ? tr('ادفع 50 ديناراً الآن', 'pay JOD 50 now') : tr('ادفع $70 الآن', 'pay $70 now')}
                 <Fwd size={14} />
@@ -1060,7 +1063,7 @@ export default function MasarElamiPage() {
                   ? waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام الحضوري', 'Hello, I’d like to register my interest in the next in-person cohort of the Media Masterclass'))
                   : waLink(WA_PHONE_LIVE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام أونلاين', 'Hello, I’d like to register my interest in the next online cohort of the Media Masterclass'))}
                 target="_blank" rel="noopener noreferrer"
-                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
                 {tr('الحجز يُفتح قريباً — سجّل اهتمامك', 'Booking opens soon — register your interest')}
                 <Fwd size={14} />
               </a>
@@ -1083,12 +1086,11 @@ export default function MasarElamiPage() {
       <section className="sec sec--consult" style={{ padding: '0 0 88px' }}>
         <div style={WRP}>
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: GS, border: `1px solid ${GL}`, color: GLDT, fontFamily: F, fontSize: 12, fontWeight: 700, padding: '5px 15px', borderRadius: 999 }}>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
+            <span className="k-eyebrow">
               {tr('استشارة مجانية · دون التزام', 'Free consultation · No commitment')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(24px,3.4vw,36px)', lineHeight: 1.4, color: OFF, margin: '16px 0 10px' }}>
-              {tr('قبل أن تسجّل، تحدّث مع', 'Before you enrol, talk to')} <span style={{ color: GLDT }}>{tr('مستشارتك', 'your advisor')}</span>
+              {tr('قبل أن تسجّل، تحدّث مع', 'Before you enrol, talk to')} <span className="k-grad-text">{tr('مستشارتك', 'your advisor')}</span>
             </h2>
             <p style={{ fontFamily: F, fontSize: 15.5, color: MUT, lineHeight: 1.75, maxWidth: 520, marginInline: 'auto' }}>
               {tr('جلسة قصيرة على واتساب تُحدَّد فيها نقطة بدايتك — لكلّ مسار مستشارة مخصّصة.', 'A short WhatsApp chat to pinpoint where you should start — each format has its own dedicated advisor.')}
@@ -1103,14 +1105,14 @@ export default function MasarElamiPage() {
             ].map(({ mode, label, img, name }) => (
               <button key={mode} onClick={() => setCheckoutMode(mode)} style={{
                 display: 'flex', alignItems: 'center', gap: 9,
-                background: checkoutMode === mode ? GS : 'transparent',
-                border: `1px solid ${checkoutMode === mode ? GL : CBR}`,
+                background: checkoutMode === mode ? AS : 'transparent',
+                border: `1px solid ${checkoutMode === mode ? AL : CBR}`,
                 borderRadius: 999, paddingBlock: 7, paddingInlineStart: 16, paddingInlineEnd: 10, cursor: 'pointer',
               }}>
-                <div style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: checkoutMode === mode ? `2px solid ${GLD}` : '2px solid transparent' }}>
+                <div style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: checkoutMode === mode ? `2px solid ${AC}` : '2px solid transparent' }}>
                   <img src={img} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: checkoutMode === mode ? GLDT : MUT }}>{label}</span>
+                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: checkoutMode === mode ? ACT : MUT }}>{label}</span>
               </button>
             ))}
           </div>
@@ -1173,12 +1175,11 @@ export default function MasarElamiPage() {
       <section className="sec sec--advisor" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+            <span className="k-eyebrow">
               {tr('أسئلة متكرّرة', 'FAQs')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-              {tr('قبل أن', 'Before')} <span style={{ color: GLDT }}>{tr('تسأل', 'you ask')}</span>
+              {tr('قبل أن', 'Before')} <span className="k-grad-text">{tr('تسأل', 'you ask')}</span>
             </h2>
           </div>
           <div style={{ maxWidth: 840, margin: '48px auto 0' }}>
@@ -1193,7 +1194,7 @@ export default function MasarElamiPage() {
         <div className="elam-sticky-cta" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, padding: '10px 16px 16px', paddingBottom: 'max(16px, env(safe-area-inset-bottom))', background: 'var(--elam-sticky)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid rgb(var(--k-w) / 0.08)' }}>
           <button
             onClick={scrollToCheckout}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', boxSizing: 'border-box', background: GLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '14px 20px', borderRadius: 14, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.28)' }}>
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', boxSizing: 'border-box', background: GOLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '14px 20px', borderRadius: 14, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.28)' }}>
             <Lock size={15} />
             {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')}
             <Fwd size={14} />

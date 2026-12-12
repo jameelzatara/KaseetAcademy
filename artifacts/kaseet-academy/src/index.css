@@ -303,31 +303,31 @@ body::before {
 .sec--modes::before {
   background:
     radial-gradient(circle 46% at 30% 46%, rgba(30,122,133,.16), transparent 62%),
-    radial-gradient(circle 42% at 70% 54%, rgba(255,193,7,.13),  transparent 62%);
+    radial-gradient(circle 42% at 70% 54%, color-mix(in srgb, var(--k-honey) 11%, transparent),  transparent 62%);
 }
 
 /* 4 · Outcomes — cream (only section with its own background) */
 .sec--outcomes {
   background: #F4EFE4; color: #18202F;
-  border-top: 2px solid #FFC107;
-  border-bottom: 2px solid #FFC107;
+  border-top: 2px solid color-mix(in srgb, var(--k-honey) 60%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--k-honey) 60%, transparent);
   overflow: hidden;   /* gold borders must be crisp */
 }
 .sec--outcomes::before {
-  background: radial-gradient(ellipse 60% 50% at 78% 6%, rgba(138,98,0,.07), transparent 64%);
+  background: radial-gradient(ellipse 60% 50% at 78% 6%, rgba(181,83,47,.07), transparent 64%);
 }
 
 /* 5 · Trainers — purple-navy */
 .sec--trainers::before {
   background:
     radial-gradient(ellipse 54% 46% at 12% 14%, rgba(107,91,168,.14), transparent 64%),
-    radial-gradient(ellipse 46% 40% at 88% 86%, rgba(255,193,7,.07),  transparent 62%);
+    radial-gradient(ellipse 46% 40% at 88% 86%, color-mix(in srgb, var(--k-coral) 9%, transparent),  transparent 62%);
 }
 
 /* 6 · Pricing / Enroll — golden spotlight (strongest) */
 .sec--pricing::before {
   background:
-    radial-gradient(ellipse 50% 44% at 50% 48%, rgba(255,193,7,.15), transparent 60%),
+    radial-gradient(ellipse 50% 44% at 50% 48%, color-mix(in srgb, var(--k-honey) 13%, transparent), transparent 60%),
     radial-gradient(ellipse 60% 40% at 50% -6%, rgba(74,130,196,.09), transparent 64%);
 }
 
@@ -346,14 +346,14 @@ body::before {
 /* 9 · Final CTA — gold arc from below */
 .sec--final::before {
   background:
-    radial-gradient(ellipse 70% 60% at 50% 118%, rgba(255,193,7,.16), transparent 64%),
+    radial-gradient(ellipse 70% 60% at 50% 118%, color-mix(in srgb, var(--k-coral) 14%, transparent), transparent 64%),
     linear-gradient(180deg, transparent, rgba(107,91,168,.09));
 }
 
 /* 10 · Cohort — gold glow from below + faint purple fade */
 .sec--cohort::before {
   background:
-    radial-gradient(ellipse 66% 58% at 50% 116%, rgba(255,193,7,.13), transparent 64%),
+    radial-gradient(ellipse 66% 58% at 50% 116%, color-mix(in srgb, var(--k-honey) 12%, transparent), transparent 64%),
     linear-gradient(180deg, transparent, rgba(107,91,168,.08));
 }
 
@@ -421,18 +421,18 @@ body::before {
 .sec--cream {
   background: #F5F4F0;
   color: #18202F;
-  border-top: 2px solid rgba(255,193,7,.40);
-  border-bottom: 2px solid rgba(255,193,7,.40);
+  border-top: 2px solid color-mix(in srgb, var(--k-honey) 45%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--k-honey) 45%, transparent);
   overflow: hidden;
 }
 .sec--cream::before {
-  background: radial-gradient(ellipse 60% 50% at 78% 6%, rgba(138,98,0,.06), transparent 64%);
+  background: radial-gradient(ellipse 60% 50% at 78% 6%, rgba(181,83,47,.06), transparent 64%);
 }
 
 /* Outcomes (dark) — warm gold drift */
 .sec--out::before {
   background:
-    radial-gradient(ellipse 52% 44% at 64% 14%, rgba(255,193,7,.11), transparent 60%),
+    radial-gradient(ellipse 52% 44% at 64% 14%, color-mix(in srgb, var(--k-honey) 11%, transparent), transparent 60%),
     radial-gradient(ellipse 46% 40% at 22% 82%, rgba(74,130,196,.09), transparent 62%);
 }
 

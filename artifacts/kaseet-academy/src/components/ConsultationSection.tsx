@@ -41,7 +41,7 @@ export default function ConsultationSection() {
       <div className="absolute pointer-events-none" style={{
         top: -60, left: '50%', transform: 'translateX(-50%)',
         width: '60%', height: 220,
-        background: 'radial-gradient(ellipse at top, rgba(255,193,7,0.09) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse at top, color-mix(in srgb, var(--k-teal) 9%, transparent) 0%, transparent 70%)',
       }} />
 
       <div className="relative z-10 mx-auto px-4" style={{ maxWidth: 1160 }}>
@@ -73,9 +73,9 @@ export default function ConsultationSection() {
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   padding: '5px 14px', borderRadius: 999,
-                  background: 'rgba(255,193,7,0.12)',
-                  border: '1px solid rgba(255,193,7,0.30)',
-                  color: GOLD, fontSize: 13, fontWeight: 700,
+                  background: 'color-mix(in srgb, var(--k-teal) 12%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--k-teal) 38%, transparent)',
+                  color: 'var(--k-teal-t)', fontSize: 13, fontWeight: 800,
                 }}>
                   ✦ {tr('استشارة مجانية', 'Free consultation')}
                 </span>
@@ -90,10 +90,13 @@ export default function ConsultationSection() {
                 color: 'rgb(var(--k-fg) / 0.97)',
               }}>
                 {tr(
-                  <>محتار في اختيار البرنامج الأنسب{' '}<span style={{ color: GOLD }}>لأهدافك؟</span></>,
-                  <>Not sure which programme best fits{' '}<span style={{ color: GOLD }}>your goals?</span></>,
+                  <>لا تعرف{' '}<span className="k-grad-text">من أين تبدأ؟</span></>,
+                  <>Not sure{' '}<span className="k-grad-text">where to start?</span></>,
                 )}
               </h2>
+              <p style={{ margin: 0, fontSize: 'clamp(15px,1.4vw,17px)', lineHeight: 1.8, color: 'rgb(var(--k-fg) / 0.78)' }}>
+                {tr('جلسة مجانية مع مدرّب يسمع صوتك، ويقول لك بصراحة أي دورة تناسبك.', 'A free session with a trainer who listens to your voice and tells you honestly which course fits you.')}
+              </p>
 
               {/* Benefits */}
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -103,7 +106,7 @@ export default function ConsultationSection() {
                   }}>
                     <span style={{
                       width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-                      background: 'rgba(255,193,7,0.12)', border: '1px solid rgba(255,193,7,0.30)',
+                      background: 'color-mix(in srgb, var(--k-teal) 14%, transparent)', border: '1px solid color-mix(in srgb, var(--k-teal) 40%, transparent)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       color: GOLD, fontSize: 12, fontWeight: 900,
                     }}>✓</span>
@@ -153,7 +156,7 @@ export default function ConsultationSection() {
                   cursor: 'pointer',
                   transition: 'color 250ms, border-color 250ms, background 250ms',
                 }}
-                  onMouseEnter={e => Object.assign(e.currentTarget.style, { color: GOLD, borderColor: 'rgba(255,193,7,0.4)', background: 'rgb(var(--k-w) / 0.04)' })}
+                  onMouseEnter={e => Object.assign(e.currentTarget.style, { color: 'var(--k-teal-t)', borderColor: 'color-mix(in srgb, var(--k-teal) 50%, transparent)', background: 'rgb(var(--k-w) / 0.04)' })}
                   onMouseLeave={e => Object.assign(e.currentTarget.style, { color: 'rgb(var(--k-fg) / 0.55)', borderColor: 'rgb(var(--k-w) / 0.18)', background: 'transparent' })}
                 >
                   {tr('استكشف كل البرامج', 'Explore all programmes')}
@@ -178,7 +181,7 @@ export default function ConsultationSection() {
               <div style={{ position: 'relative' }}>
                 <div style={{
                   position: 'absolute', inset: -6, borderRadius: '50%',
-                  boxShadow: '0 0 36px 8px rgba(255,193,7,0.18)',
+                  boxShadow: '0 0 40px 8px color-mix(in srgb, var(--k-teal) 22%, transparent)',
                   pointerEvents: 'none',
                 }} />
                 <HomeImage
@@ -189,7 +192,7 @@ export default function ConsultationSection() {
                   style={{
                     width: 140, height: 140, borderRadius: '50%',
                     objectFit: 'cover', objectPosition: 'center top',
-                    border: '3px solid rgba(255,193,7,0.50)',
+                    border: '3px solid color-mix(in srgb, var(--k-teal) 65%, transparent)',
                     boxShadow: '0 8px 24px rgb(var(--k-shadow) / 0.30)',
                     display: 'block',
                   }}

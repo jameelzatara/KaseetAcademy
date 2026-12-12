@@ -5,22 +5,23 @@ import SectionHeader, { Gold } from './SectionHeader';
 import rawData from '../data/testimonials.json';
 import HomeImage from './HomeImage';
 import { useLang } from '@/i18n/LanguageContext';
+import { STATS } from '@/data/stats';
 
 /* ── Constants ─────────────────────────────────────────── */
-const PLACE_URL = 'https://maps.app.goo.gl/WmBQBMA6f3nbb6gn7';
+const PLACE_URL = STATS.googleMapsUrl;
 const F   = 'var(--font-ar)';
 const FP  = 'Poppins, sans-serif';
 const GOLD     = '#FFC107';             // icon fills
 const GOLD_T   = 'var(--k-gold-text)';  // gold as text
-const GOLD_LINE= 'rgba(255,193,7,0.28)';
-const GOLD_BG  = 'rgba(255,193,7,0.09)';
+const GOLD_LINE= 'color-mix(in srgb, var(--k-honey) 40%, transparent)';
+const GOLD_BG  = 'color-mix(in srgb, var(--k-honey) 12%, transparent)';
 const OFF      = 'rgb(var(--k-fg) / 0.96)';
 // Theme-aware text colours (values set in the <style> block of the section)
 const T2       = 'var(--tst-t2)';
 const T3       = 'var(--tst-t3)';
-const CARD_BG  = 'rgb(var(--k-w) / 0.055)';
-const CARD_HI  = 'rgb(var(--k-w) / 0.10)';
-const CARD_LINE= 'rgb(var(--k-w) / 0.10)';
+const CARD_BG  = 'var(--k-card)';
+const CARD_HI  = 'var(--k-card-hi)';
+const CARD_LINE= 'var(--k-card-line)';
 
 const CLAMP = 180; // chars — show "اقرأ المزيد" above this
 
@@ -111,12 +112,13 @@ function Card({ t }: { t: Testimonial }) {
 
   return (
     <div
-      className="tst-card"
+      className="tst-card k-spot"
       style={{
         background: CARD_BG,
         border: `1px solid ${CARD_LINE}`,
-        borderRadius: 20,
+        borderRadius: 'var(--k-radius)',
         padding: 'clamp(18px,2vw,26px)',
+        ['--spot' as string]: 'var(--k-honey)',
         display: 'flex', flexDirection: 'column', gap: 14,
         textAlign: 'start',
         transition: 'border-color .22s, background .22s, transform .22s',
@@ -307,7 +309,8 @@ export default function TestimonialsSection() {
   return (
     <section
       id="reviews"
-      style={{ background: 'var(--k-deep)', borderTop: '1px solid rgba(255,193,7,0.10)', position: 'relative', overflow: 'hidden' }}
+      className="sec sec--reviews"
+      style={{ position: 'relative', overflow: 'hidden' }}
     >
       <style>{`
         #reviews { --tst-t2: rgba(203,213,225,0.72); --tst-t3: rgba(203,213,225,0.42); --tst-green: #4ade80; }
@@ -317,14 +320,14 @@ export default function TestimonialsSection() {
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none"
           style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 100, display: 'block' }}>
-          <path d="M0 100 Q720 20 1440 100" stroke="rgba(255,193,7,.12)" strokeWidth="1.5" fill="none"/>
-          <path d="M0 100 Q720 50 1440 100" stroke="rgba(255,193,7,.06)" strokeWidth="1" fill="none"/>
+          <path d="M0 100 Q720 20 1440 100" stroke="rgba(242,179,80,.14)" strokeWidth="1.5" fill="none"/>
+          <path d="M0 100 Q720 50 1440 100" stroke="rgba(77,191,174,.10)" strokeWidth="1" fill="none"/>
         </svg>
         {/* Scattered dots */}
         <svg viewBox="0 0 1440 600" preserveAspectRatio="none"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.4 }}>
           {[80,200,360,520,680,820,980,1120,1300].map((x, i) => (
-            <circle key={i} cx={x} cy={[80,160,60,200,120,70,180,100,140][i]} r="2" fill="rgba(255,193,7,.35)"/>
+            <circle key={i} cx={x} cy={[80,160,60,200,120,70,180,100,140][i]} r="2" fill={i % 3 === 0 ? "rgba(238,139,110,.4)" : i % 3 === 1 ? "rgba(77,191,174,.4)" : "rgba(242,179,80,.4)"}/>
           ))}
         </svg>
       </div>
@@ -333,9 +336,9 @@ export default function TestimonialsSection() {
 
         {/* ── Section header ── */}
         <SectionHeader
-          badge={tr('آراء الطلاب', 'Student reviews')}
+          badge={tr('من القلب', 'From the heart')}
           heading={tr(<>بكلماتهم، <Gold>لا بكلماتنا</Gold></>, <>In their words, <Gold>not ours</Gold></>)}
-          description={tr('أصوات حقيقية عبرت من الشغف إلى الاحتراف', 'Real voices that went from passion to profession')}
+          description={tr(`${STATS.googleReviews} مراجعة على خرائط جوجل بتقييم ${STATS.googleRating.toFixed(1)}. هذه بعضها، كما كتبها أصحابها.`, `${STATS.googleReviews} Google Maps reviews, rated ${STATS.googleRating.toFixed(1)}. Here are some, in their authors' own words.`)}
           style={{ marginBottom: 16 }}
         />
 
@@ -403,7 +406,7 @@ export default function TestimonialsSection() {
               aria-label={tr(`صفحة ${i + 1}`, `Page ${i + 1}`)}
               style={{
                 width: i === page ? 28 : 8, height: 8, borderRadius: 4,
-                background: i === page ? GOLD : 'rgb(var(--k-w) / .18)',
+                background: i === page ? 'var(--k-grad)' : 'rgb(var(--k-w) / .18)',
                 border: 'none', cursor: 'pointer', padding: 0,
                 transition: 'all .25s',
               }}
@@ -416,7 +419,9 @@ export default function TestimonialsSection() {
           textAlign: 'center', fontFamily: F, fontSize: 13, color: T3,
           marginTop: 14, marginBottom: 0,
         }}>
-          {tr(`${REVIEWS.length} مراجعة على خرائط جوجل`, `${REVIEWS.length} reviews on Google Maps`)}
+          <a href={PLACE_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+            {tr(`${STATS.googleReviews} مراجعة على خرائط جوجل · ${STATS.googleRating.toFixed(1)}`, `${STATS.googleReviews} reviews on Google Maps · ${STATS.googleRating.toFixed(1)}`)}
+          </a>
         </p>
 
       </div>

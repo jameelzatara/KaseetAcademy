@@ -1,0 +1,129 @@
+/* ══════════════════════════════════════════════════════════════
+   Kaseet look, 2026-12. One palette, one card, one kind of light
+   across the site (tokens in theme.css). Loaded after index.css.
+══════════════════════════════════════════════════════════════ */
+
+/* ── Section atmospheres: soft palette auroras instead of all-gold glows ── */
+.sec--courses::before {
+  background:
+    radial-gradient(ellipse 55% 45% at 85% 8%,  color-mix(in srgb, var(--k-teal) 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 8% 70%,  color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 70%);
+}
+.sec--tracks::before {
+  background:
+    radial-gradient(ellipse 50% 45% at 10% 20%, color-mix(in srgb, var(--k-coral) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 90% 85%, color-mix(in srgb, var(--k-honey) 10%, transparent), transparent 70%);
+}
+.sec--reviews::before {
+  background:
+    radial-gradient(ellipse 50% 45% at 85% 12%, color-mix(in srgb, var(--k-honey) 11%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 12% 88%, color-mix(in srgb, var(--k-teal) 10%, transparent), transparent 70%);
+}
+.sec--advisor::before {
+  background:
+    radial-gradient(ellipse 45% 55% at 85% 55%, color-mix(in srgb, var(--k-teal) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 12% 20%, color-mix(in srgb, var(--k-coral) 9%, transparent), transparent 70%);
+}
+.sec--faq::before {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 72%),
+    radial-gradient(ellipse 40% 40% at 92% 90%, color-mix(in srgb, var(--k-teal) 8%, transparent), transparent 70%);
+}
+
+/* A dot grid that fades out toward the edges: gives each section depth without noise. */
+.sec--courses::after, .sec--tracks::after, .sec--reviews::after, .sec--advisor::after, .sec--faq::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(rgb(var(--k-w) / .09) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 75%);
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 75%);
+}
+html[data-theme='light'] .sec--courses::after, html[data-theme='light'] .sec--tracks::after,
+html[data-theme='light'] .sec--reviews::after, html[data-theme='light'] .sec--advisor::after,
+html[data-theme='light'] .sec--faq::after { background-image: radial-gradient(rgb(var(--k-w) / .13) 1px, transparent 1.4px); }
+
+/* Thin palette line between sections instead of a flat hairline */
+.sec + .sec { border-top: 0; }
+.sec + .sec > .geo::before, .sec--reviews > .geo::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: min(720px, 80%); height: 1px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-teal) 45%, transparent), color-mix(in srgb, var(--k-honey) 55%, transparent), color-mix(in srgb, var(--k-coral) 45%, transparent), transparent);
+  opacity: .5;
+}
+
+/* Film grain over the whole page: the "printed" feel premium sites have. Desktop only. */
+@media (min-width: 768px) {
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  html[data-theme='light'] body::after { opacity: .05; mix-blend-mode: multiply; filter: invert(1); }
+}
+
+/* ── One card ──
+   .k-spot adds a soft light that follows the mouse (lib/spotlight.ts sets --mx/--my),
+   tinted with the card's own --spot colour. */
+.k-spot { position: relative; isolation: isolate; }
+.k-spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  opacity: 0; transition: opacity .35s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--spot, var(--k-honey)) 16%, transparent), transparent 60%);
+}
+.k-spot:hover::after { opacity: 1; }
+/* a border that lights up near the mouse */
+.k-spot::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 2; padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--spot, var(--k-honey)) 85%, transparent), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .35s;
+}
+.k-spot:hover::before { opacity: 1; }
+@media (hover: none) { .k-spot::before, .k-spot::after { display: none; } }
+
+/* ── Featured course: a slowly turning palette ring instead of solid gold neon ── */
+@property --k-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.course-featured {
+  border-color: transparent !important;
+  box-shadow: 0 30px 70px -30px rgb(var(--k-shadow) / .55), 0 0 60px -20px color-mix(in srgb, var(--k-honey) 40%, transparent) !important;
+}
+.course-featured > .k-ring {
+  position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 5;
+  background: conic-gradient(from var(--k-turn), #FFC107, var(--k-honey), var(--k-coral), var(--k-teal), #FFC107);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: k-turn 8s linear infinite;
+}
+@keyframes k-turn { to { --k-turn: 360deg; } }
+
+/* ── Advisor card: same calm treatment ── */
+.advisor-card {
+  border-color: var(--k-card-line) !important;
+  box-shadow: 0 30px 70px -30px rgb(var(--k-shadow) / .5), 0 0 70px -30px color-mix(in srgb, var(--k-teal) 45%, transparent),
+    inset 0 1px 0 rgb(var(--k-w) / .06) !important;
+}
+.advisor-card:hover {
+  border-color: color-mix(in srgb, var(--k-teal) 45%, transparent) !important;
+  box-shadow: 0 34px 80px -30px rgb(var(--k-shadow) / .55), 0 0 80px -24px color-mix(in srgb, var(--k-teal) 55%, transparent),
+    inset 0 1px 0 rgb(var(--k-w) / .08) !important;
+}
+
+/* ── Footer: page colour, with the palette line on top ── */
+.k-footer { position: relative; }
+.k-footer::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--k-teal), var(--k-honey), var(--k-coral), transparent); opacity: .45;
+}
+
+@media (prefers-reduced-motion: reduce) { .course-featured > .k-ring { animation: none; } }
+
+/* ── Section headings ── */
+.k-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-ar); font-weight: 800; font-size: 14px; letter-spacing: .2px; color: var(--k-gold-text);
+}
+.k-eyebrow::before, .k-eyebrow::after { content: ""; width: 26px; height: 2px; border-radius: 2px; background: currentColor; opacity: .8; }
+.k-eyebrow::after { opacity: .35; }
+.k-grad-text {
+  background: var(--k-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

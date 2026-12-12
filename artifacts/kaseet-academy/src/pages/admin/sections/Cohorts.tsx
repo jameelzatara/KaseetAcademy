@@ -360,7 +360,7 @@ export default function Cohorts({ goTo }: { goTo?: (key: string) => void }) {
               <select value={form.mode} onChange={e => setForm(f => ({ ...f, mode: e.target.value }))} disabled={!form.courseSlug}>
                 <option value="">-- اختر النمط --</option>
                 {selectedCourse?.onsiteEnabled && <option value="onsite">حضوري</option>}
-                {selectedCourse?.liveEnabled && <option value="live">أونلاين (مباشر تفاعلي)</option>}
+                {selectedCourse?.liveEnabled && <option value="live">أونلاين مباشر</option>}
               </select>
             </Field>
 

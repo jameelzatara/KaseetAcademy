@@ -171,10 +171,10 @@ export default function VoicesPage() {
         </div>
         <div className="vb-wrap vb-hero">
           <div className="vb-hero-txt" style={{ textAlign: "start" }}>
-            <div className="vb-kicker">KASEET · VOICE BANK</div>
+            <div className="k-eyebrow vb-kicker">KASEET · VOICE BANK</div>
             <h1>{tr(
-              <>اسمع الأصوات.<br />اختر <span style={{ color: "var(--vb-gold-tx)" }}>صوت</span> مشروعك.<br />استلم تسجيلاً جاهزاً.</>,
-              <>Hear the voices.<br />Pick your project's <span style={{ color: "var(--vb-gold-tx)" }}>voice</span>.<br />Get a finished recording.</>,
+              <>اسمع الأصوات.<br />اختر <span className="k-grad-text">صوت</span> مشروعك.<br />استلم تسجيلاً جاهزاً.</>,
+              <>Hear the voices.<br />Pick your project's <span className="k-grad-text">voice</span>.<br />Get a finished recording.</>,
             )}</h1>
             <p className="vb-mob-p">{tr("أصوات حقيقية من خرّيجي كاسيت لمشروعك.", "Real voices from Kaseet graduates for your project.")}</p>
             <p className="vb-desk-p">{tr("أصوات مدرّبة من خرّيجي كاسيت، لإعلاناتك ووثائقياتك والبودكاست والرد الآلي. صوت بشري حقيقي وراء كلّ تسجيل.", "Trained voices from Kaseet graduates for your ads, documentaries, podcasts and phone systems. A real human voice behind every recording.")}</p>
@@ -326,7 +326,7 @@ export default function VoicesPage() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 700, color: "var(--vb-t1b)" }}>
-              <IconHeart filled color="#FFC107" />
+              <IconHeart filled color="#EE8B6E" />
               <span className="vb-listlbl">{tr("قائمتك:", "Your list:")}</span> <span className="pop" style={{ color: "var(--vb-fg)" }} data-testid="text-list-count">{list.length}</span>
             </div>
             <a href={waList} target="_blank" rel="noreferrer" className={"vb-quote" + (list.length ? " on" : "")} data-testid="link-quote">{tr("اطلب عرض سعر", "Request a quote")} <span>{arrow}</span></a>

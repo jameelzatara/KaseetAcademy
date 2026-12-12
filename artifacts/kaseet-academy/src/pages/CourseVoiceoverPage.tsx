@@ -18,12 +18,13 @@ import rana      from '@assets/optimized/trainer-rana-900.webp';
 import omar      from '@assets/trainer-omar_1785428945248.jpg';
 import heroCover from '@assets/optimized/voiceover-cover-900.webp';
 
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#17796B'; // page accent (teal) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
 const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   courseSlug: 'voiceover',
+  accent: 'teal',
   title: tr('أساسيات التعليق والأداء الصوتي', 'Voice-over & Voice Performance Fundamentals'),
   categoryBadge: tr('أساسيات التعليق', 'Voice-over fundamentals'),
   levelBadge: tr('مبتدئ لمتوسط', 'Beginner to intermediate'),
@@ -62,7 +63,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     },
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
@@ -74,8 +75,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور الأونلاين', 'Online brochure'), style: 'teal' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في التسجيل في دورة أساسيات التعليق والأداء الصوتي (مباشر تفاعلي Online LIVE)',
-        "Hello, I'd like to enrol in the Voice-over & Voice Performance Fundamentals course (Online LIVE)",
+        'السلام عليكم، أرغب في التسجيل في دورة أساسيات التعليق والأداء الصوتي (أونلاين مباشر)',
+        "Hello, I'd like to enrol in the Voice-over & Voice Performance Fundamentals course (Live online)",
       ),
       accentStyle: 'teal',
     },
@@ -101,22 +102,22 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   advisors: [
     { name: tr('آية القماز', 'Aya Al-Qammaz'),          role: tr('مستشارة التسجيل · حضوري', 'Enrolment advisor · In-person'),        img: ayaImg,    href: 'https://wa.me/962790234483' },
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر تفاعلي', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
-    { icon: <AudioLines size={20} strokeWidth={1.8} color={GOLD_INK} />,        title: tr('ألوان التعليق الصوتي', 'Voice-over styles'),                  text: tr('إتقان جميع ألوان التعليق الصوتي: الإعلانات، الرد الآلي، الكتب الصوتية، الوثائقيات، الأخبار والدوبلاج.', 'Master every voice-over style: commercials, IVR, audiobooks, documentaries, news and dubbing.') },
-    { icon: <Volume2 size={20} strokeWidth={1.8} color={GOLD_INK} />,           title: tr('مخارج الحروف والنطق', 'Articulation & diction'),            text: tr('تحسين مخارج الحروف وضبط الأداء اللغوي والتخلص من عيوب النطق.', 'Sharpen your articulation, tighten your language and get rid of pronunciation habits.') },
-    { icon: <SlidersHorizontal size={20} strokeWidth={1.8} color={GOLD_INK} />, title: tr('الطبقات الصوتية والإيقاع', 'Pitch, pace & rhythm'),          text: tr('التحكم بالطبقات الصوتية والإيقاع والنَفَس واكتساب مرونة صوتية كاملة.', 'Control pitch, pace and breath, and gain full vocal flexibility.') },
-    { icon: <Mic size={20} strokeWidth={1.8} color={GOLD_INK} />,               title: tr('كسر رهبة الميكروفون', 'Beat mic fright'),                   text: tr('التأقلم الكامل مع البيئة الصوتية الاحترافية والعمل بثقة تامة.', 'Feel completely at home in a professional studio and work with full confidence.') },
-    { icon: <Sparkles size={20} strokeWidth={1.8} color={GOLD_INK} />,          title: tr('الثقة والحضور الصوتي', 'Confidence & vocal presence'),      text: tr('بناء شخصية صوتية قوية تعكس الاحترافية أمام العملاء وشركات الإنتاج.', 'Build a strong vocal identity that signals professionalism to clients and production houses.') },
-    { icon: <Briefcase size={20} strokeWidth={1.8} color={GOLD_INK} />,         title: tr('التواصل المهني', 'Professional communication'),            text: tr('فهم سوق العمل الصوتي والتفاعل مع التوجيهات الإخراجية بكفاءة.', 'Understand the voice market and respond to direction efficiently.') },
+    { icon: <AudioLines size={20} strokeWidth={1.8} color={ACCENT_INK} />,        title: tr('ألوان التعليق الصوتي', 'Voice-over styles'),                  text: tr('إتقان جميع ألوان التعليق الصوتي: الإعلانات، الرد الآلي، الكتب الصوتية، الوثائقيات، الأخبار والدوبلاج.', 'Master every voice-over style: commercials, IVR, audiobooks, documentaries, news and dubbing.') },
+    { icon: <Volume2 size={20} strokeWidth={1.8} color={ACCENT_INK} />,           title: tr('مخارج الحروف والنطق', 'Articulation & diction'),            text: tr('تحسين مخارج الحروف وضبط الأداء اللغوي والتخلص من عيوب النطق.', 'Sharpen your articulation, tighten your language and get rid of pronunciation habits.') },
+    { icon: <SlidersHorizontal size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('الطبقات الصوتية والإيقاع', 'Pitch, pace & rhythm'),          text: tr('التحكم بالطبقات الصوتية والإيقاع والنَفَس واكتساب مرونة صوتية كاملة.', 'Control pitch, pace and breath, and gain full vocal flexibility.') },
+    { icon: <Mic size={20} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('كسر رهبة الميكروفون', 'Beat mic fright'),                   text: tr('التأقلم الكامل مع البيئة الصوتية الاحترافية والعمل بثقة تامة.', 'Feel completely at home in a professional studio and work with full confidence.') },
+    { icon: <Sparkles size={20} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('الثقة والحضور الصوتي', 'Confidence & vocal presence'),      text: tr('بناء شخصية صوتية قوية تعكس الاحترافية أمام العملاء وشركات الإنتاج.', 'Build a strong vocal identity that signals professionalism to clients and production houses.') },
+    { icon: <Briefcase size={20} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('التواصل المهني', 'Professional communication'),            text: tr('فهم سوق العمل الصوتي والتفاعل مع التوجيهات الإخراجية بكفاءة.', 'Understand the voice market and respond to direction efficiently.') },
   ],
 
   outcomes: [
-    { icon: <AudioWaveform size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('تسجيلات استوديو عالية الجودة', 'High-quality studio recordings'),       text: tr('عيّنات صوتية احترافية مسجّلة بأحدث اللاقطات داخل استوديوهات كاسيت الفعلية.', 'Professional voice samples recorded on top-tier microphones inside the actual Kaseet studios.') },
-    { icon: <Mic  size={22} strokeWidth={1.8} color={GOLD_INK} />,          title: tr('ديمو صوتي احترافي (Voice Demo CV)', 'Professional Voice Demo CV'), text: tr('ملفّ صوتي متكامل مُهندَس بأحدث المؤثّرات، يستعرض خامات صوتك في مختلف ألوان التعليق.', 'A fully engineered audio showcase that presents the range of your voice across different voice-over styles.') },
-    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
+    { icon: <AudioWaveform size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('تسجيلات استوديو عالية الجودة', 'High-quality studio recordings'),       text: tr('عيّنات صوتية احترافية مسجّلة بأحدث اللاقطات داخل استوديوهات كاسيت الفعلية.', 'Professional voice samples recorded on top-tier microphones inside the actual Kaseet studios.') },
+    { icon: <Mic  size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('ديمو صوتي احترافي (Voice Demo CV)', 'Professional Voice Demo CV'), text: tr('ملفّ صوتي متكامل مُهندَس بأحدث المؤثّرات، يستعرض خامات صوتك في مختلف ألوان التعليق.', 'A fully engineered audio showcase that presents the range of your voice across different voice-over styles.') },
+    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
   ],
 
   graduationProject: {
@@ -157,7 +158,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     },
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [
@@ -173,7 +174,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
         'Hands-on practice starts early and runs throughout — once your voice and studio basics are in place, you work on a range of scripts and voice-over styles, improving with every session.',
       ),
       gradNote: tr(
-        'مشروع التخرّج: 3 جلسات إنتاج مباشرة مع مهندس الصوت، لتنفيذ تطبيقات صوتية حقيقية وإخراج ملفات جاهزة للاستخدام المهني — تمامًا كما في التدريب الحضوري، ولكن عن بُعد.',
+        'مشروع التخرّج: 3 جلسات إنتاج مباشرة مع مهندس الصوت، لتنفيذ تطبيقات صوتية حقيقية وإخراج ملفات جاهزة للاستخدام المهني — تمامًا كما في التدريب الحضوري، ولكن أونلاين.',
         'Graduation project: 3 live production sessions with a sound engineer to record real work and deliver files ready for professional use — just like the in-person course, but remote.',
       ),
     },

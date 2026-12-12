@@ -21,7 +21,8 @@ const PHOTOS: Record<string, string> = {
   // 'dr-soheib-khawaldeh' ← لا صورة — avatar احتياطي
 };
 
-const GOLD   = '#FFC107';
+const HONEY_INK = '#9A6410';   // honey (trainers accent) as text on the always-light cream page
+const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
 const CREAM  = '#F5F4F0';
 const INK    = '#18202F';
 const INK2   = '#56617A';
@@ -61,10 +62,7 @@ export default function TrainersPage() {
           <div style={{ maxWidth: 1100, margin: '0 auto 20px' }} dir={dir}>
             <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('المدرّبون', 'Trainers') }]} theme={isLight ? 'light' : 'dark'} />
           </div>
-          <p style={{
-            fontFamily: FP, fontSize: 12, fontWeight: 600, letterSpacing: '0.12em',
-            color: 'var(--k-gold-text)', textTransform: 'uppercase', marginBottom: 12,
-          }}>Our Trainers</p>
+          <p className="k-eyebrow" style={{ marginBottom: 12 }}>Our Trainers</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
             color: 'var(--k-strong)', margin: 0,
@@ -94,7 +92,7 @@ export default function TrainersPage() {
               <Link key={trainer.slug} href={`/trainers/${trainer.slug}`} style={{ textDecoration: 'none' }}>
                 <div
                   style={{
-                    background: '#fff', borderRadius: 20,
+                    background: '#fff', borderRadius: 'var(--k-radius)',
                     boxShadow: '0 2px 20px rgba(0,0,0,0.07)',
                     border: '1px solid rgba(24,32,47,0.07)',
                     overflow: 'hidden', cursor: 'pointer',
@@ -144,7 +142,7 @@ export default function TrainersPage() {
                       color: INK, margin: '0 0 4px',
                     }}>{name}</h2>
                     <p style={{
-                      fontFamily: F, fontSize: 13, color: '#8A6200',
+                      fontFamily: F, fontSize: 13, color: HONEY_INK,
                       fontWeight: 700, margin: '0 0 12px',
                     }}>{isEn ? trainer.titleEn : trainer.title}</p>
                     <p style={{
@@ -158,8 +156,8 @@ export default function TrainersPage() {
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {trainer.courses.filter(c => c !== 'public-speaking' && c !== 'masar-khataba').map((c) => (
                         <span key={c} style={{
-                          background: `${GOLD}18`, border: `1px solid ${GOLD}44`,
-                          color: '#8A6200', fontFamily: F, fontSize: 12, fontWeight: 700,
+                          background: honeyMix(12), border: `1px solid ${honeyMix(38)}`,
+                          color: HONEY_INK, fontFamily: F, fontSize: 12, fontWeight: 700,
                           padding: '3px 10px', borderRadius: 999,
                         }}>
                           {COURSE_LABELS[c]?.[lang] ?? c}

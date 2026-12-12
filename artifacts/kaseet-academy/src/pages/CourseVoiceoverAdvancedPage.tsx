@@ -10,7 +10,7 @@ import yasarImg from '@assets/optimized/auto/المدربة_يسار_عبده_17
 import omarImg from '@assets/trainer-omar_1785428945248.jpg';
 import heroCover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#17796B'; // page accent (teal) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -30,6 +30,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
   const trackNote = tr('تتركّز المحاور التدريبية ومشروع التخرّج في المسار الذي تختاره.', 'The training modules and graduation project focus on the track you choose.');
   return {
     courseSlug: 'voiceover-advanced',
+    accent: 'teal',
     cohortCourseSlug: 'voiceover',
     cohortLevel: 'advanced',
     title: tr('التعليق الصوتي · المسار المتقدّم', 'Voice-over · Advanced Track'),
@@ -65,7 +66,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
       },
       {
         key: 'live',
-        label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+        label: tr('أونلاين مباشر', 'Live online'),
         icon: 'wifi',
         platform: 'Google Meet',
         price: '350',
@@ -76,8 +77,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
         badgeHours: tr('16 ساعة', '16 hours'),
         waPhone: '962771052222',
         waMessage: tr(
-          'السلام عليكم، أرغب في التسجيل في دورة التعليق الصوتي · المسار المتقدّم (مباشر تفاعلي Online LIVE)',
-          "Hello, I'd like to enrol in the Voice-over · Advanced Track course (Online LIVE)",
+          'السلام عليكم، أرغب في التسجيل في دورة التعليق الصوتي · المسار المتقدّم (أونلاين مباشر)',
+          "Hello, I'd like to enrol in the Voice-over · Advanced Track course (Live online)",
         ),
         accentStyle: 'teal',
       },
@@ -107,13 +108,13 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     ),
     advisors: [
       { name: tr('آية القماز', 'Aya Al-Qammaz'), role: tr('مستشارة التسجيل · حضوري', 'Enrolment advisor · In-person'), img: ayaImg, href: 'https://wa.me/962790234483' },
-      { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر تفاعلي', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+      { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
     ],
     goals: [
-      { icon: <SlidersHorizontal size={20} strokeWidth={1.8} color={GOLD_INK} />, title: tr('تحكّم كامل في الأداء', 'Full control of your performance'), text: tr('تنتقل بين النبرات والأحاسيس بقرارٍ واعٍ لا بالمصادفة، وتكرّر الأداء نفسه بثبات عند الإعادة.', 'Switch tones and emotions by deliberate choice, not by chance, and repeat the same read reliably on every take.') },
-      { icon: <Mic2 size={20} strokeWidth={1.8} color={GOLD_INK} />, title: tr('عمق في تخصّصك', 'Depth in your specialism'), text: tr('تتعمّق في متطلّبات مسارك المتقدّم حتى تؤدّي بمستوى يُنافس المحترفين فيه.', 'Go deep into what your advanced track demands until you perform at a level that competes with the pros.') },
-      { icon: <AudioLines size={20} strokeWidth={1.8} color={GOLD_INK} />, title: tr('أداء تحت ضغط الجودة', 'Performing to a quality bar'), text: tr('تلبّي معايير التسجيل الاحترافي: نظافة الأداء، ودقّة التوقيت، والالتزام بروح النصّ.', 'Meet professional recording standards: clean delivery, precise timing and staying true to the script.') },
-      { icon: <BriefcaseBusiness size={20} strokeWidth={1.8} color={GOLD_INK} />, title: tr('الجاهزية للسوق', 'Market readiness'), text: tr('تعرف كيف تُسعّر، وكيف تتعامل مع بريف العميل، وكيف تسلّم ملفاً بمواصفات البثّ.', 'Know how to price your work, handle a client brief and deliver files to broadcast spec.') },
+      { icon: <SlidersHorizontal size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('تحكّم كامل في الأداء', 'Full control of your performance'), text: tr('تنتقل بين النبرات والأحاسيس بقرارٍ واعٍ لا بالمصادفة، وتكرّر الأداء نفسه بثبات عند الإعادة.', 'Switch tones and emotions by deliberate choice, not by chance, and repeat the same read reliably on every take.') },
+      { icon: <Mic2 size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('عمق في تخصّصك', 'Depth in your specialism'), text: tr('تتعمّق في متطلّبات مسارك المتقدّم حتى تؤدّي بمستوى يُنافس المحترفين فيه.', 'Go deep into what your advanced track demands until you perform at a level that competes with the pros.') },
+      { icon: <AudioLines size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('أداء تحت ضغط الجودة', 'Performing to a quality bar'), text: tr('تلبّي معايير التسجيل الاحترافي: نظافة الأداء، ودقّة التوقيت، والالتزام بروح النصّ.', 'Meet professional recording standards: clean delivery, precise timing and staying true to the script.') },
+      { icon: <BriefcaseBusiness size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('الجاهزية للسوق', 'Market readiness'), text: tr('تعرف كيف تُسعّر، وكيف تتعامل مع بريف العميل، وكيف تسلّم ملفاً بمواصفات البثّ.', 'Know how to price your work, handle a client brief and deliver files to broadcast spec.') },
     ],
     outcomes: [
       { n: '01', title: tr('تطبيقات أداء موجَّهة داخل مسارك', 'Guided performance work in your track'), text: tr('أعمال موثّقة تدخل محفظتك مباشرةً وتتركّز في مسارك المختار.', 'Documented pieces that go straight into your portfolio, focused on your chosen track.') },
@@ -140,7 +141,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     },
     curriculumModes: [
       { key: 'onsite', label: tr('حضوري', 'In-person'), icon: 'map-pin', accentStyle: 'gold', lectures, note: trackNote },
-      { key: 'live', label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'), icon: 'wifi', accentStyle: 'teal', lectures, note: trackNote },
+      { key: 'live', label: tr('أونلاين مباشر', 'Live online'), icon: 'wifi', accentStyle: 'teal', lectures, note: trackNote },
     ],
     trainers: [
       {

@@ -7,7 +7,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { contactFor } from '@/data/contact';
 
-const LINK = '#8A6200';   // dark gold — readable on cream
+const LINK = '#9A6410';   // honey text (--k-honey-t) — readable on cream
 
 const S = {
   page:    { minHeight: '100dvh', background: '#FDFBF7' },
@@ -19,7 +19,7 @@ const S = {
   p:       { fontFamily: 'var(--font-ar)', fontWeight: 400, fontSize: 15.5, color: 'rgba(26,37,51,0.75)', lineHeight: 1.95, margin: '0 0 14px', textAlign: 'start' as const },
   ul:      { paddingInlineStart: 20, margin: '0 0 14px', listStyleType: 'disc' as const },
   li:      { fontFamily: 'var(--font-ar)', fontSize: 15.5, color: 'rgba(26,37,51,0.72)', lineHeight: 1.9, marginBottom: 6 },
-  info:    { background: 'rgba(255,193,7,0.05)', border: '1px solid rgba(255,193,7,0.20)', borderRadius: 14, padding: '20px 22px', marginBottom: 14 },
+  info:    { background: 'rgba(242,179,80,0.08)', border: '1px solid rgba(242,179,80,0.30)', borderRadius: 14, padding: '20px 22px', marginBottom: 14 },
   table:   { width: '100%', borderCollapse: 'collapse' as const, marginBottom: 20 },
   th:      { fontFamily: 'var(--font-ar)', fontWeight: 700, fontSize: 13.5, color: '#7B2D60', padding: '10px 14px', textAlign: 'start' as const, borderBottom: '1px solid rgba(123,45,96,0.18)', background: 'rgba(123,45,96,0.06)' },
   td:      { fontFamily: 'var(--font-ar)', fontSize: 13.5, color: 'rgba(26,37,51,0.72)', padding: '10px 14px', borderBottom: '1px solid rgba(26,37,51,0.07)', lineHeight: 1.7, textAlign: 'start' as const },

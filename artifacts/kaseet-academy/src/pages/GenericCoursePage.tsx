@@ -31,13 +31,17 @@ interface ApiCourseDetail {
 const CREAM = '#F4EFE4';
 const INK = '#18202F';
 const INK2 = '#56617A';
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#17796B';   // page accent (teal) as text on the always-light cream hero
+const HONEY = 'var(--k-honey)';
+const HONEY_INK = '#9A6410';
+const tealMix = (p: number) => `color-mix(in srgb, var(--k-teal) ${p}%, transparent)`;
+const honeyMix = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
 const CREAM_LINE = 'rgba(24,32,47,.10)';
 const F = 'var(--font-ar)';
 const FP = "'Poppins', sans-serif";
 const GOLD = '#FFC107';
 const TEAL = '#1E7A85';
-const ONSITE_BG = 'linear-gradient(135deg,rgba(255,193,7,.13) 0%,rgba(255,168,0,.07) 100%)';
+const ONSITE_BG = `linear-gradient(135deg,${honeyMix(16)} 0%,${honeyMix(7)} 100%)`;
 const ONLINE_BG = 'linear-gradient(135deg,rgba(30,122,133,.13) 0%,rgba(0,150,136,.07) 100%)';
 
 const WRAP: React.CSSProperties = {
@@ -108,7 +112,7 @@ export default function GenericCoursePage() {
   if (course.liveEnabled) {
     modes.push({
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: course.livePriceUSD?.toString() ?? '',
@@ -118,7 +122,7 @@ export default function GenericCoursePage() {
       badgeMeetings: course.liveSessions ? tr(`${course.liveSessions} محاضرات`, `${course.liveSessions} sessions`) : undefined,
       badgeHours: course.liveHours ? tr(`${course.liveHours} ساعة`, `${course.liveHours} hours`) : undefined,
       waPhone: '962771052222',
-      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (مباشر تفاعلي Online LIVE)`, `Hello, I’d like to enrol in the ${course.nameAr} course (live online)`),
+      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (أونلاين مباشر)`, `Hello, I’d like to enrol in the ${course.nameAr} course (live online)`),
       accentStyle: 'teal',
     });
   }
@@ -159,7 +163,7 @@ export default function GenericCoursePage() {
             <div className="ka-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1fr min(400px,38vw)', gap: 'clamp(24px,4vw,56px)', alignItems: 'start' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: GOLD_INK, background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.28)', borderRadius: 999, padding: '3px 12px' }}>
+                  <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: ACCENT_INK, background: tealMix(13), border: `1px solid ${tealMix(38)}`, borderRadius: 999, padding: '3px 12px' }}>
                     {tr('دورة تدريبية', 'Training course')}
                   </span>
                   <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: INK2, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '3px 12px' }}>
@@ -180,7 +184,7 @@ export default function GenericCoursePage() {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
                   {badges.map(({ icon, label }) => (
                     <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: INK2 }}>
-                      <span style={{ color: GOLD_INK }}>{icon}</span>{label}
+                      <span style={{ color: ACCENT_INK }}>{icon}</span>{label}
                     </span>
                   ))}
                 </div>
@@ -192,13 +196,13 @@ export default function GenericCoursePage() {
                     const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
                     const cardBg = active ? (isGold ? ONSITE_BG : ONLINE_BG) : 'rgba(24,32,47,.03)';
                     const cardBorder = active
-                      ? (isGold ? GOLD : 'rgba(30,122,133,.60)')
-                      : (isGold ? 'rgba(255,193,7,.24)' : 'rgba(30,122,133,.24)');
+                      ? (isGold ? HONEY : 'rgba(30,122,133,.60)')
+                      : (isGold ? honeyMix(30) : 'rgba(30,122,133,.24)');
                     const priceColor = active ? (isGold ? GOLD : TEAL) : INK2;
-                    const iconBg = active ? (isGold ? GOLD : TEAL) : (isGold ? 'rgba(255,193,7,.16)' : 'rgba(30,122,133,.14)');
-                    const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? GOLD_INK : TEAL);
-                    const labelColor = active ? (isGold ? GOLD : TEAL) : INK;
-                    const shadow = active ? (isGold ? '0 4px 18px rgba(255,193,7,.26)' : '0 4px 18px rgba(30,122,133,.16)') : 'none';
+                    const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(30,122,133,.14)');
+                    const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? HONEY_INK : TEAL);
+                    const labelColor = active ? (isGold ? HONEY_INK : TEAL) : INK;
+                    const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(30,122,133,.16)') : 'none';
 
                     return (
                       <button key={m.key} role="radio" aria-checked={active}
@@ -227,12 +231,12 @@ export default function GenericCoursePage() {
               </div>
 
               {course.imageUrl ? (
-                <div style={{ position: 'relative', borderRadius: 24, overflow: 'hidden', aspectRatio: '4/5', background: '#e2dcca', boxShadow: '0 24px 64px rgba(24,32,47,.12)' }}>
+                <div style={{ position: 'relative', borderRadius: 'var(--k-radius)', overflow: 'hidden', aspectRatio: '4/5', background: '#e2dcca', boxShadow: '0 24px 64px rgba(24,32,47,.12)' }}>
                   <img src={course.imageUrl} alt={course.nameAr} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               ) : (
-                <div style={{ position: 'relative', borderRadius: 24, overflow: 'hidden', aspectRatio: '4/5', background: '#e2dcca', boxShadow: '0 24px 64px rgba(24,32,47,.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <BookOpen size={48} color={GOLD_INK} opacity={0.2} />
+                <div style={{ position: 'relative', borderRadius: 'var(--k-radius)', overflow: 'hidden', aspectRatio: '4/5', background: '#e2dcca', boxShadow: '0 24px 64px rgba(24,32,47,.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <BookOpen size={48} color={ACCENT_INK} opacity={0.2} />
                 </div>
               )}
             </div>

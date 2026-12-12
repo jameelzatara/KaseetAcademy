@@ -9,10 +9,11 @@
   --co-line2: rgba(20, 26, 38, .16);
   --co-gold: #FFC107;
   --co-gold-d: #F2B300;
+  --co-teal: #4DBFAE;
   --co-navy: #1F2838;
   --co-green: #15803D;
   --co-red: #DC2626;
-  --co-ring: 0 0 0 4px rgba(255, 193, 7, .28);
+  --co-ring: 0 0 0 4px rgba(77, 191, 174, .30);
   min-height: 100vh;
   background: var(--co-bg);
   color: var(--co-ink);
@@ -43,7 +44,7 @@
 }
 
 /* Cards */
-.co-card { background: var(--co-card); border: 1px solid var(--co-line); border-radius: 20px; padding: 22px 20px; box-shadow: 0 1px 2px rgba(20, 26, 38, .04), 0 12px 32px -12px rgba(20, 26, 38, .10); }
+.co-card { background: var(--co-card); border: 1px solid var(--co-line); border-radius: var(--k-radius); padding: 22px 20px; box-shadow: 0 1px 2px rgba(20, 26, 38, .04), 0 12px 32px -12px rgba(20, 26, 38, .10); }
 @media (min-width: 600px) { .co-card { padding: 28px; } }
 .co-section + .co-section { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--co-line); }
 .co-section h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 17px; font-weight: 800; }
@@ -69,9 +70,9 @@
 .co-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .co-plan { position: relative; display: block; width: 100%; padding: 18px 14px 14px; border: 1.5px solid var(--co-line2); border-radius: 16px; background: #fff; text-align: start; font-family: inherit; color: var(--co-ink); cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
 .co-plan:hover { border-color: rgba(20, 26, 38, .32); }
-.co-plan[aria-checked="true"] { border-color: var(--co-ink); background: #FFFDF5; box-shadow: 0 0 0 1px var(--co-ink); }
+.co-plan[aria-checked="true"] { border-color: var(--co-ink); background: #F5FBFA; box-shadow: 0 0 0 1px var(--co-ink); }
 .co-plan:focus-visible { outline: none; box-shadow: var(--co-ring); }
-.co-plan-badge { position: absolute; top: -10px; inset-inline-start: 12px; padding: 2px 10px; border-radius: 999px; background: var(--co-gold); color: var(--co-ink); font-size: 11px; font-weight: 800; }
+.co-plan-badge { position: absolute; top: -10px; inset-inline-start: 12px; padding: 2px 10px; border-radius: 999px; background: var(--co-teal); color: var(--co-ink); font-size: 11px; font-weight: 800; }
 .co-plan-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
 .co-radio { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--co-line2); flex-shrink: 0; }
 .co-plan[aria-checked="true"] .co-radio { border-color: var(--co-ink); background: var(--co-ink); }
@@ -111,15 +112,15 @@ html[dir='ltr'] .co-discount .co-input { text-align: left; }
 .co-fine strong { color: var(--co-ink2); font-weight: 700; }
 
 /* Summary (dark) */
-.co-sum { border-radius: 20px; padding: 22px 20px; color: #fff; background: radial-gradient(120% 120% at 100% 0%, #2B3A55 0%, var(--co-navy) 55%, #171E2B 100%); box-shadow: 0 18px 40px -18px rgba(20, 26, 38, .55); }
+.co-sum { border-radius: var(--k-radius); padding: 22px 20px; color: #fff; background: radial-gradient(120% 120% at 100% 0%, #2B3A55 0%, var(--co-navy) 55%, #171E2B 100%); box-shadow: 0 18px 40px -18px rgba(20, 26, 38, .55); }
 @media (min-width: 600px) { .co-sum { padding: 26px; } }
-.co-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 193, 7, .14); color: var(--co-gold); font-size: 12px; font-weight: 800; }
+.co-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(77, 191, 174, .16); color: var(--co-teal); font-size: 12px; font-weight: 800; }
 .co-sum h2 { margin: 12px 0 0; font-size: 20px; font-weight: 900; line-height: 1.35; }
 /* The summary card is navy in both themes, so its text stays literal white (not --k-w, which turns navy in light mode). */
 .co-meta { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; color: rgba(255, 255, 255, .78); }
 .co-meta li { display: flex; align-items: center; gap: 10px; }
 .co-meta svg { color: rgba(255, 255, 255, .5); flex-shrink: 0; }
-.co-seats { display: inline-flex; margin-top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 193, 7, .16); color: var(--co-gold); font-size: 12.5px; font-weight: 800; }
+.co-seats { display: inline-flex; margin-top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(77, 191, 174, .16); color: var(--co-teal); font-size: 12.5px; font-weight: 800; }
 .co-lines { margin-top: 20px; padding-top: 16px; border-top: 1px dashed rgba(255, 255, 255, .18); display: grid; gap: 10px; font-size: 14px; }
 .co-line { display: flex; justify-content: space-between; gap: 12px; color: rgba(255, 255, 255, .78); }
 .co-line s { color: rgba(255, 255, 255, .45); }
@@ -130,7 +131,7 @@ html[dir='ltr'] .co-discount .co-input { text-align: left; }
 .co-total small { display: block; text-align: end; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, .55); font-weight: 500; }
 .co-perks { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 13px; color: rgba(255, 255, 255, .72); }
 .co-perks li { display: flex; gap: 8px; align-items: flex-start; }
-.co-perks svg { color: var(--co-gold); flex-shrink: 0; margin-top: 2px; }
+.co-perks svg { color: var(--co-teal); flex-shrink: 0; margin-top: 2px; }
 
 /* Loading / error */
 .co-state { display: grid; place-items: center; min-height: 70vh; text-align: center; }

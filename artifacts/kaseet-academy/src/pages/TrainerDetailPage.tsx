@@ -21,7 +21,8 @@ const PHOTOS: Record<string, string> = {
   'omar-darabkeh': omar,
 };
 
-const GOLD  = '#FFC107';
+const HONEY_INK = '#9A6410';   // honey (trainers accent) as text on the always-light cream page
+const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
 const INK   = '#18202F';
 const INK2  = '#56617A';
 const F     = 'var(--font-ar)';
@@ -29,7 +30,7 @@ const FP    = "'Poppins', sans-serif";
 
 const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
   'voiceover':         { ar: 'أساسيات التعليق والأداء الصوتي', en: 'Voice-over & Voice Performance Fundamentals' },
-  'voiceover-live':    { ar: 'أساسيات التعليق — أونلاين LIVE',  en: 'Voice-over Fundamentals — Online LIVE' },
+  'voiceover-live':    { ar: 'أساسيات التعليق — أونلاين مباشر',  en: 'Voice-over Fundamentals — Live online' },
   'presenter':         { ar: 'المذيع المحترف',                 en: 'The Professional Presenter' },
   'arabic-language':   { ar: 'اللغة العربية للمذيعين',         en: 'Arabic Language for Presenters' },
   'public-speaking':   { ar: 'فن الخطابة والتأثير',            en: 'Public Speaking & Influence' },
@@ -88,7 +89,7 @@ export default function TrainerDetailPage() {
       <>
         <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 120, textAlign: 'center' }}>
           <p style={{ fontFamily: F, fontSize: 22, color: INK }}>{tr('لم يُعثر على المدرّب.', 'Trainer not found.')}</p>
-          <Link href="/trainers" style={{ color: GOLD, fontFamily: F, fontWeight: 700 }}>
+          <Link href="/trainers" style={{ color: HONEY_INK, fontFamily: F, fontWeight: 700 }}>
             ← {tr('عودة إلى فريق المدرّبين', 'Back to our trainers')}
           </Link>
         </div>
@@ -117,7 +118,7 @@ export default function TrainerDetailPage() {
             <div style={{
               width: 'clamp(100px,20vw,160px)', height: 'clamp(100px,20vw,160px)',
               borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
-              border: `3px solid ${GOLD}55`,
+              border: `3px solid ${honeyMix(45)}`,
             }}>
               {photo ? (
                 <img
@@ -140,7 +141,7 @@ export default function TrainerDetailPage() {
 
             {/* Info */}
             <div style={{ flex: 1 }}>
-              <p style={{ fontFamily: FP, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', color: 'var(--k-gold-text)', textTransform: 'uppercase', margin: '0 0 8px' }}>
+              <p className="k-eyebrow" style={{ margin: '0 0 8px' }}>
                 Kaseet Trainer
               </p>
               <h1 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(26px,4vw,42px)', color: 'var(--k-strong)', margin: '0 0 6px' }}>
@@ -157,7 +158,7 @@ export default function TrainerDetailPage() {
         <div style={{ maxWidth: 860, margin: '0 auto', padding: 'clamp(32px,6vw,64px) clamp(16px,4vw,48px)' }}>
 
           {/* Bio */}
-          <section style={{ background: '#fff', borderRadius: 20, padding: '28px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '28px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 20, color: INK, marginBottom: 16 }}>
               {tr(<>نبذة عن {name}</>, <>About {name}</>)}
             </h2>
@@ -167,15 +168,15 @@ export default function TrainerDetailPage() {
           </section>
 
           {/* Specialties */}
-          <section style={{ background: '#fff', borderRadius: 20, padding: '24px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
               {tr('مجالات التخصّص', 'Areas of expertise')}
             </h2>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {(isEn ? trainer.specialtiesEn : trainer.specialties).map((s) => (
                 <span key={s} style={{
-                  background: `${GOLD}18`, border: `1px solid ${GOLD}44`,
-                  color: '#8A6200', fontFamily: F, fontSize: 14, fontWeight: 700,
+                  background: honeyMix(12), border: `1px solid ${honeyMix(38)}`,
+                  color: HONEY_INK, fontFamily: F, fontSize: 14, fontWeight: 700,
                   padding: '5px 16px', borderRadius: 999,
                 }}>
                   {s}
@@ -185,7 +186,7 @@ export default function TrainerDetailPage() {
           </section>
 
           {/* Courses */}
-          <section style={{ background: '#fff', borderRadius: 20, padding: '24px 32px', marginBottom: 40, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 40, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
               {tr('الدورات التي يُدرّسها', 'Courses taught')}
             </h2>
@@ -205,7 +206,7 @@ export default function TrainerDetailPage() {
                     <span style={{ fontFamily: F, fontWeight: 700, fontSize: 16, color: INK }}>
                       {COURSE_LABELS[c]?.[lang] ?? c}
                     </span>
-                    <span style={{ color: GOLD, fontSize: 18 }}>{isEn ? '→' : '←'}</span>
+                    <span style={{ color: HONEY_INK, fontSize: 18 }}>{isEn ? '→' : '←'}</span>
                   </div>
                 </Link>
               ))}

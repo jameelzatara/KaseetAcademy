@@ -7,7 +7,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { CONTACT, contactFor } from '@/data/contact';
 
-const LINK = '#8A6200';   // dark gold — readable on cream
+const LINK = '#9A6410';   // honey text (--k-honey-t) — readable on cream
 
 const S = {
   page:  { minHeight: '100dvh', background: '#FDFBF7' },
@@ -19,7 +19,7 @@ const S = {
   p:     { fontFamily: 'var(--font-ar)', fontWeight: 400, fontSize: 15.5, color: 'rgba(26,37,51,0.75)', lineHeight: 1.95, margin: '0 0 14px', textAlign: 'start' as const },
   ul:    { paddingInlineStart: 20, margin: '0 0 14px', listStyleType: 'disc' as const },
   li:    { fontFamily: 'var(--font-ar)', fontSize: 15.5, color: 'rgba(26,37,51,0.72)', lineHeight: 1.9, marginBottom: 6 },
-  info:  { background: 'rgba(255,193,7,0.05)', border: '1px solid rgba(255,193,7,0.20)', borderRadius: 14, padding: '20px 22px', marginBottom: 14 },
+  info:  { background: 'rgba(242,179,80,0.08)', border: '1px solid rgba(242,179,80,0.30)', borderRadius: 14, padding: '20px 22px', marginBottom: 14 },
 };
 
 // email / WhatsApp come from the single source in data/contact.ts
@@ -69,7 +69,7 @@ export default function TermsPage() {
         <p style={S.p}>{tr(<>تقدّم {brand} الخدمات التالية:</>, <>{brand} provides the following services:</>)}</p>
         <ul style={S.ul}>
           <li style={S.li}>{tr('برامج تدريبية حضورية في استوديو كاسيت بعمّان، الأردن.', 'In-person training programmes at Kaseet Studio in Amman, Jordan.')}</li>
-          <li style={S.li}>{tr('دورات مباشرة تفاعلية عبر الإنترنت (Online LIVE) بجداول أسبوعية ثابتة.', 'Interactive live online courses (Online LIVE) on fixed weekly schedules.')}</li>
+          <li style={S.li}>{tr('دورات أونلاين مباشرة بجداول أسبوعية ثابتة.', 'Interactive live online courses on fixed weekly schedules.')}</li>
           <li style={S.li}>{tr('ماستركلاسات احترافية في الأداء الصوتي، الإعلام، وفن الخطابة.', 'Professional Masterclasses in voice performance, media and public speaking.')}</li>
           <li style={S.li}>{tr('استشارات تعليمية مجانية عبر واتساب.', 'Free learning consultations via WhatsApp.')}</li>
           <li style={S.li}>{tr('إصدار شهادات إتمام معتمدة من تطبيق وجيز.', 'Completion certificates accredited by the Wajeez app.')}</li>
@@ -101,7 +101,7 @@ export default function TermsPage() {
         <h2 style={S.h2}>{tr('5. الجدول الزمني والحضور', '5. Schedule and attendance')}</h2>
         <ul style={S.ul}>
           <li style={S.li}>{tr('يُنشر الجدول المفصّل لكل دورة قبل بدئها بما لا يقل عن 7 أيام.', 'The detailed schedule for each course is published at least 7 days before it starts.')}</li>
-          <li style={S.li}>{tr('تُسجَّل جلسات مباشر تفاعلي (Online LIVE) وتُرفع خلال 24 ساعة في مساحة المتدرب.', 'Live online sessions (Online LIVE) are recorded and uploaded to the trainee area within 24 hours.')}</li>
+          <li style={S.li}>{tr('تُسجَّل جلسات الأونلاين المباشر وتُرفع خلال 24 ساعة في مساحة المتدرب.', 'Live online sessions are recorded and uploaded to the trainee area within 24 hours.')}</li>
           <li style={S.li}>{tr('الغياب لا يُسقط الرسوم إلا في حالات مقبولة وموثّقة طبياً أو قانونياً.', 'Absence does not cancel fees, except in accepted cases with medical or legal documentation.')}</li>
           <li style={S.li}>{tr('تحتفظ الأكاديمية بحق تأجيل أي جلسة أو تغيير مكانها مع إشعار 48 ساعة.', 'The Academy may postpone or relocate any session with 48 hours’ notice.')}</li>
           <li style={S.li}>{tr('في حالة إلغاء الدورة كاملاً من طرف الأكاديمية، يُعاد المبلغ كاملاً خلال 7 أيام عمل.', 'If the Academy cancels a course entirely, the full amount is refunded within 7 working days.')}</li>
@@ -125,7 +125,7 @@ export default function TermsPage() {
 
         {/* ── 7 ── */}
         <h2 style={S.h2}>{tr('7. قواعد السلوك', '7. Code of conduct')}</h2>
-        <p style={S.p}>{tr('يلتزم المتدرب بما يلي داخل الجلسات (حضورياً ومباشر تفاعلي):', 'In sessions (in-person and live online), trainees agree to:')}</p>
+        <p style={S.p}>{tr('يلتزم المتدرب بما يلي داخل الجلسات (حضورياً وأونلاين مباشر):', 'In sessions (in-person and live online), trainees agree to:')}</p>
         <ul style={S.ul}>
           <li style={S.li}>{tr('الاحترام الكامل للمدربين والمتدربين الآخرين.', 'Show full respect to trainers and fellow trainees.')}</li>
           <li style={S.li}>{tr('الالتزام بالجداول الزمنية والتعليمات الإدارية.', 'Follow the schedules and administrative instructions.')}</li>

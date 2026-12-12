@@ -192,7 +192,7 @@ export interface OrderEmailData {
 }
 
 function modeLabel(mode: "onsite" | "live"): string {
-  return mode === "onsite" ? "حضوري — استوديو كاسيت" : "أونلاين — مباشر تفاعلي";
+  return mode === "onsite" ? "حضوري — استوديو كاسيت" : "أونلاين مباشر";
 }
 
 type DetailRow = { label: string; value: string; ltr?: boolean };

@@ -109,7 +109,7 @@ export default function StudentSignIn({ onDone }: { onDone: () => void }) {
       {/* ── Brand panel ── */}
       <aside className="ssi-brand">
         <img className="ssi-logo" src={logo} alt={tr('كاسيت أكاديمي', 'Kaseet Academy')} />
-        <span className="ssi-kicker"><i />{tr('منصّة الطالب', 'Student platform')}</span>
+        <span className="k-eyebrow ssi-kicker">{tr('منصّة الطالب', 'Student platform')}</span>
         <h2 className="ssi-h">
           {tr(<>كل ما يخصّ دورتك،<br /><em>في مكان واحد.</em></>, <>Everything about your course,<br /><em>in one place.</em></>)}
         </h2>
@@ -129,7 +129,7 @@ export default function StudentSignIn({ onDone }: { onDone: () => void }) {
         <div className="ssi-wave" aria-hidden="true">
           {BARS.map((h, i) => <b key={i} style={{ height: `${h * 100}%`, animationDelay: `${(i % 8) * 0.12}s` }} />)}
         </div>
-        <div className="ssi-trust"><ShieldCheck size={15} color="#FFC107" />{tr('دخول آمن برمز لمرة واحدة، بدون كلمة سر.', 'Secure one-time code. No password to remember.')}</div>
+        <div className="ssi-trust"><ShieldCheck size={15} color="#4DBFAE" />{tr('دخول آمن برمز لمرة واحدة، بدون كلمة سر.', 'Secure one-time code. No password to remember.')}</div>
       </aside>
 
       {/* ── Form ── */}

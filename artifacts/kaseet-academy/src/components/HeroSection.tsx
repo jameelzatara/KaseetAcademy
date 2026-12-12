@@ -6,6 +6,10 @@ import { useTheme } from '@/theme/ThemeContext';
 import StatsBar from './StatsBar';
 import Waveform from './Waveform';
 import heroBgDesktop from '@assets/optimized/hero-bg-1600.webp';
+import HeroWall from './HeroWall';
+
+// PROTOTYPE: the moving wall replaces the group photo on the local dev site only.
+const SHOW_WALL = true;
 
 const rotatingWords = [
   'صوتٍ حكاية',
@@ -30,6 +34,16 @@ export default function HeroSection() {
   const { tr, isEn } = useLang();
   const { isLight } = useTheme();
   const words = isEn ? rotatingWordsEn : rotatingWords;
+  const [reel, setReel] = useState<number | null>(null);
+  // The students' stage sits lower on the page, in a part that loads a moment after the hero.
+  const watchStudents = () => {
+    const go = (tries: number) => {
+      const el = document.getElementById('student-projects');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (tries > 0) window.setTimeout(() => go(tries - 1), 250);
+    };
+    go(12);
+  };
 
   useEffect(() => {
     // Keep the mobile hero static; desktop rotates only while visible.
@@ -54,7 +68,8 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="sec sec--hero relative w-full min-h-[100dvh] flex flex-col overflow-hidden">
+    <section className={`sec sec--hero relative w-full min-h-[100dvh] flex flex-col overflow-hidden${SHOW_WALL ? ' is-wall' : ''}`}>
+      {!SHOW_WALL && <>
       {/* Background Image */}
       <div className="absolute inset-0 z-0 block">
         <img
@@ -99,6 +114,8 @@ export default function HeroSection() {
           <path d="M226 70 Q310 80 380 90" stroke="rgba(255,193,7,.06)" strokeWidth="1" strokeDasharray="4 6" fill="none"/>
         </svg>
       </div>
+
+      </>}
 
       {/* Waveform at bottom */}
       <div className="absolute bottom-0 left-0 right-0 z-0 pointer-events-none">
@@ -205,12 +222,18 @@ export default function HeroSection() {
               ? <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
               : <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />}
           </button>
+          {SHOW_WALL && (
+            <button type="button" className="khw-cta2" onClick={watchStudents} data-testid="button-hero-watch">
+              <span><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg></span>
+              {tr('شاهد مشاريع طلابنا', 'Watch our students')}
+            </button>
+          )}
         </div>
 
         {/* Scroll Indicator — equalizer bars → first section */}
         <button
           onClick={scrollToFirstSection}
-          className="ka-hero-enter ka-hero-enter--indicator group flex flex-col items-center gap-3 cursor-pointer p-4 hover:opacity-80 transition-opacity"
+          className="khw-scroll-hint ka-hero-enter ka-hero-enter--indicator group flex flex-col items-center gap-3 cursor-pointer p-4 hover:opacity-80 transition-opacity"
           style={{ marginTop: 'clamp(20px,5vh,48px)' }}
         >
           <div className="flex items-end justify-center gap-1 h-[20px]">
@@ -235,6 +258,8 @@ export default function HeroSection() {
           </span>
         </button>
       </div>
+
+      {SHOW_WALL && <HeroWall open={reel} setOpen={setReel} />}
 
       {/* Stats Bar at bottom */}
       <div className="relative z-20 w-full px-4 md:px-6 pb-6 mt-auto flex justify-center">

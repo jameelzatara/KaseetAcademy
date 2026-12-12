@@ -15,12 +15,13 @@ import heroCover from '@assets/optimized/presenter-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import ayaImg    from '@assets/optimized/auto/اية_القماز_1785619557679.webp';
 
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#B5532F'; // page accent (coral) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
 const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   courseSlug: 'presenter',
+  accent: 'coral',
   title: tr('الدورة المكثفة: المذيع المحترف ومهارات الإعلام الرقمي', 'Intensive Course: Professional Presenting & Digital Media Skills'),
   categoryBadge: tr('الإعلام والتقديم', 'Media & presenting'),
   description: tr(
@@ -74,18 +75,18 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ],
 
   goals: [
-    { icon: <Tv size={22} strokeWidth={1.8} color={GOLD_INK} />,       title: tr('التحرير الصحفي الاحترافي', 'Professional news writing'),     text: tr('إتقان هرم الأخبار المقلوب، الأسئلة الخمس، وكتابة التقارير بمعايير غرف الأخبار العالمية.', 'Master the inverted pyramid and the 5 Ws, and write reports to international newsroom standards.') },
-    { icon: <Mic size={22} strokeWidth={1.8} color={GOLD_INK} />,       title: tr('الإلقاء أمام الكاميرا', 'On-camera delivery'),               text: tr('تقنيات الإلقاء المرئي: الصوت والنبرة والإيقاع والتعامل مع الـ teleprompter بثقة احترافية.', 'On-screen delivery techniques: voice, tone, pace and working the teleprompter with professional confidence.') },
-    { icon: <Volume2 size={22} strokeWidth={1.8} color={GOLD_INK} />,   title: tr('لغة الجسد والحضور البصري', 'Body language and screen presence'), text: tr('قراءة لغة الجسد وتوظيفها في الأداء الإعلامي — التعبير بالعيون والوجه واليدين والوضعية.', 'Read body language and use it on air — expression through the eyes, face, hands and posture.') },
-    { icon: <BookOpen size={22} strokeWidth={1.8} color={GOLD_INK} />,  title: tr('فن إدارة الحوار', 'The art of the interview'),             text: tr('إدارة الحوار المرئي والمسموع: التحضير، طرح الأسئلة، والتعامل مع المتحدثين الصعبين.', 'Running TV and radio interviews: preparation, asking the right questions and handling difficult guests.') },
-    { icon: <Video size={22} strokeWidth={1.8} color={GOLD_INK} />,     title: tr('التغطية الميدانية والبث', 'Field reporting and broadcast'),   text: tr('مهارات العمل في الميدان، التقرير المباشر، وإعداد التحقيقات الصحفية المرئية الاحترافية.', 'Working in the field, reporting live and putting together professional video investigations.') },
-    { icon: <Briefcase size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('النزاهة والتحقق الإعلامي', 'Media integrity and fact-checking'), text: tr('معايير التثبّت من المعلومات وتحرّي الدقة في عصر السوشيال ميديا — أدوات ومنهجية.', 'Standards for verifying information and ensuring accuracy in the social media age — tools and method.') },
+    { icon: <Tv size={22} strokeWidth={1.8} color={ACCENT_INK} />,       title: tr('التحرير الصحفي الاحترافي', 'Professional news writing'),     text: tr('إتقان هرم الأخبار المقلوب، الأسئلة الخمس، وكتابة التقارير بمعايير غرف الأخبار العالمية.', 'Master the inverted pyramid and the 5 Ws, and write reports to international newsroom standards.') },
+    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,       title: tr('الإلقاء أمام الكاميرا', 'On-camera delivery'),               text: tr('تقنيات الإلقاء المرئي: الصوت والنبرة والإيقاع والتعامل مع الـ teleprompter بثقة احترافية.', 'On-screen delivery techniques: voice, tone, pace and working the teleprompter with professional confidence.') },
+    { icon: <Volume2 size={22} strokeWidth={1.8} color={ACCENT_INK} />,   title: tr('لغة الجسد والحضور البصري', 'Body language and screen presence'), text: tr('قراءة لغة الجسد وتوظيفها في الأداء الإعلامي — التعبير بالعيون والوجه واليدين والوضعية.', 'Read body language and use it on air — expression through the eyes, face, hands and posture.') },
+    { icon: <BookOpen size={22} strokeWidth={1.8} color={ACCENT_INK} />,  title: tr('فن إدارة الحوار', 'The art of the interview'),             text: tr('إدارة الحوار المرئي والمسموع: التحضير، طرح الأسئلة، والتعامل مع المتحدثين الصعبين.', 'Running TV and radio interviews: preparation, asking the right questions and handling difficult guests.') },
+    { icon: <Video size={22} strokeWidth={1.8} color={ACCENT_INK} />,     title: tr('التغطية الميدانية والبث', 'Field reporting and broadcast'),   text: tr('مهارات العمل في الميدان، التقرير المباشر، وإعداد التحقيقات الصحفية المرئية الاحترافية.', 'Working in the field, reporting live and putting together professional video investigations.') },
+    { icon: <Briefcase size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('النزاهة والتحقق الإعلامي', 'Media integrity and fact-checking'), text: tr('معايير التثبّت من المعلومات وتحرّي الدقة في عصر السوشيال ميديا — أدوات ومنهجية.', 'Standards for verifying information and ensuring accuracy in the social media age — tools and method.') },
   ],
 
   outcomes: [
-    { icon: <Tv size={22} strokeWidth={1.8} color={GOLD_INK} />,    title: tr('تقرير صحفي ميداني متكامل', 'A complete field news report'),   text: tr('إنتاج تقرير صحفي احترافي بمعايير غرف الأخبار، يُستخدم في المحفظة المهنية مباشرة.', 'Produce a professional news report to newsroom standards, ready for your portfolio.') },
-    { icon: <Video size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('تسجيل تقديمي أمام الكاميرا', 'An on-camera presenting reel'), text: tr('تسجيل أداء تقديمي مُقيَّم مباشرةً من المدربة — وثيقة مهنية تُبرز قدراتك الإعلامية.', 'A presenting recording assessed directly by your trainer — a professional showcase of your media skills.') },
-    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),  text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
+    { icon: <Tv size={22} strokeWidth={1.8} color={ACCENT_INK} />,    title: tr('تقرير صحفي ميداني متكامل', 'A complete field news report'),   text: tr('إنتاج تقرير صحفي احترافي بمعايير غرف الأخبار، يُستخدم في المحفظة المهنية مباشرة.', 'Produce a professional news report to newsroom standards, ready for your portfolio.') },
+    { icon: <Video size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('تسجيل تقديمي أمام الكاميرا', 'An on-camera presenting reel'), text: tr('تسجيل أداء تقديمي مُقيَّم مباشرةً من المدربة — وثيقة مهنية تُبرز قدراتك الإعلامية.', 'A presenting recording assessed directly by your trainer — a professional showcase of your media skills.') },
+    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),  text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
   ],
 
   graduationProject: {

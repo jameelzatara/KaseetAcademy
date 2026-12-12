@@ -42,7 +42,7 @@ function PostCard({ post }: { post: BlogPost }) {
   const t = localizePost(post, isEn);
   return (
     <Link href={`/blog/${post.slug}`}>
-      <article className="post">
+      <article className="post k-spot">
         <GeneratedCover slug={post.slug} title={t.title} category={post.category} />
         <div className="pb">
           <span className="ptag">{t.category}</span>
@@ -103,61 +103,54 @@ export default function BlogIndexPage() {
 .blog-page .btn-gold{background:#FFC107;color:#1A1206;box-shadow:0 10px 28px rgba(255,193,7,.22)}
 .blog-page .btn-gold:hover{transform:translateY(-2px)}
 .blog-page .btn-ghost{background:rgb(var(--k-w) / .05);color:#FFFFFF;border-color:rgb(var(--k-w) / .16)}
-.blog-page .btn-ghost:hover{border-color:rgba(255,193,7,.28);color:#FFC107}
-.blog-page .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#FFC107;color:#1A1206;font-size:12.5px;font-weight:700;padding:6px 15px;border-radius:999px}
-.blog-page .eyebrow i{width:6px;height:6px;border-radius:50%;background:#1A1206;display:block}
+.blog-page .btn-ghost:hover{border-color:color-mix(in srgb,var(--k-honey) 38%,transparent);color:var(--k-honey-t)}
 .gc{position:relative;aspect-ratio:16/10;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:#1A2533}
 .gc::before{content:"";position:absolute;inset:0;z-index:1}
-.gc[data-cat="البداية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(255,193,7,.22),transparent 72%)}
+.gc[data-cat="البداية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,color-mix(in srgb,var(--k-honey) 22%,transparent),transparent 72%)}
 .gc[data-cat="المهارة"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(74,130,196,.24),transparent 72%)}
 .gc[data-cat="التقنية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(30,122,133,.24),transparent 72%)}
 .gc[data-cat="السوق"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(107,91,168,.24),transparent 72%)}
 .gc[data-cat="قصص"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(31,157,87,.20),transparent 72%)}
 .gc-pat{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.gc-cat{position:relative;z-index:2;align-self:flex-start;margin-bottom:auto;font-size:11.5px;font-weight:700;color:#FFC107;background:rgba(0,0,0,.38);border:1px solid rgba(255,193,7,.28);padding:4px 12px;border-radius:999px}
+.gc-cat{position:relative;z-index:2;align-self:flex-start;margin-bottom:auto;font-size:11.5px;font-weight:700;color:var(--k-honey);background:rgba(0,0,0,.38);border:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:4px 12px;border-radius:999px}
 .gc-title{position:relative;z-index:2;font-weight:800;color:#fff;line-height:1.5;text-shadow:0 2px 16px rgba(0,0,0,.65)}
-.gc-mark{position:absolute;top:20px;inset-inline-end:22px;z-index:2;font-size:15px;font-weight:800;color:#FFC107;opacity:.55}
+.gc-mark{position:absolute;top:20px;inset-inline-end:22px;z-index:2;font-size:15px;font-weight:800;color:var(--k-honey);opacity:.55}
 .blog-page .hero{position:relative;overflow:hidden;isolation:isolate;padding:84px 0 54px;text-align:center}
-.blog-page .hero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 72% 62% at 50% 0%,rgba(255,193,7,.13),transparent 72%)}
+.blog-page .hero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 72% 62% at 50% 0%,color-mix(in srgb,var(--k-honey) 13%,transparent),transparent 72%)}
 .blog-page .hero .wrap{position:relative;z-index:2}
 .blog-page .hero h1{font-size:clamp(29px,4.4vw,46px);font-weight:800;line-height:1.3;letter-spacing:-1px;margin-top:18px}
-.blog-page .hero h1 span{color:#FFC107}
+.blog-page .hero h1 span{background:var(--k-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .blog-page .hero p{color:#9DA9BB;font-size:16.5px;max-width:640px;margin:15px auto 0}
 .blog-page .cats{display:flex;gap:10px;overflow-x:auto;padding:26px 0 30px;justify-content:center;flex-wrap:wrap}
 .blog-page .cat{padding:9px 18px;border-radius:999px;background:#22303F;border:1px solid rgb(var(--k-w) / .09);color:#C7D1DF;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap}
-.blog-page .cat:hover{border-color:rgba(255,193,7,.28)}
-.blog-page .cat.on{background:#FFC107;color:#1A1206;border-color:#FFC107}
-.feat{display:grid;grid-template-columns:1.12fr 1fr;background:#22303F;border:1px solid rgba(255,193,7,.28);border-radius:22px;overflow:hidden;margin-bottom:34px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,193,7,.14),0 26px 66px rgba(0,0,0,.4);transition:.25s;text-decoration:none;color:inherit;display:grid}
-.feat:hover{transform:translateY(-3px)}
+.blog-page .cat:hover{border-color:color-mix(in srgb,var(--k-honey) 38%,transparent)}
+.blog-page .cat.on{background:var(--k-honey);color:#1A1206;border-color:var(--k-honey)}
+.feat{--spot:var(--k-honey);display:grid;grid-template-columns:1.12fr 1fr;background:var(--k-card);border:1px solid color-mix(in srgb,var(--k-honey) 30%,transparent);border-radius:var(--k-radius);overflow:hidden;margin-bottom:34px;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--k-honey) 12%,transparent),0 26px 66px rgba(0,0,0,.4);transition:.25s;text-decoration:none;color:inherit;display:grid}
+.feat:hover{transform:translateY(-3px);background:var(--k-card-hi)}
 .feat .fb{padding:34px 32px;display:flex;flex-direction:column;justify-content:center}
-.feat .ftag{align-self:flex-start;font-size:11.5px;font-weight:700;color:#FFC107;background:rgba(255,193,7,.10);border:1px solid rgba(255,193,7,.28);padding:4px 12px;border-radius:999px}
+.feat .ftag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--k-honey-t);background:color-mix(in srgb,var(--k-honey) 12%,transparent);border:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:4px 12px;border-radius:999px}
 .feat h2{font-size:26px;font-weight:800;line-height:1.5;margin:14px 0 12px}
 .feat p{font-size:15px;color:#9DA9BB;line-height:1.95}
 .feat .fm{margin-top:18px;padding-top:16px;border-top:1px solid rgb(var(--k-w) / .09);font-size:13px;color:#7B879B;display:flex;align-items:center;gap:10px}
-.feat .fgo{color:#FFC107;font-weight:700;margin-inline-start:auto}
+.feat .fgo{color:var(--k-honey-t);font-weight:700;margin-inline-start:auto}
 .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-bottom:70px}
-.post{background:#22303F;border:1px solid rgb(var(--k-w) / .09);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:.25s;text-decoration:none;color:inherit}
-.post:hover{transform:translateY(-4px);border-color:rgba(255,193,7,.28);background:#2B3B4E}
+.post{--spot:var(--k-honey);background:var(--k-card);border:1px solid var(--k-card-line);border-radius:var(--k-radius);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:.25s;text-decoration:none;color:inherit}
+.post:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--k-honey) 38%,transparent);background:var(--k-card-hi)}
 .pb{padding:22px 20px;display:flex;flex-direction:column;flex:1}
-.ptag{align-self:flex-start;font-size:11.5px;font-weight:700;color:#FFC107;background:rgba(255,193,7,.10);border:1px solid rgba(255,193,7,.28);padding:4px 11px;border-radius:999px}
+.ptag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--k-honey-t);background:color-mix(in srgb,var(--k-honey) 12%,transparent);border:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:4px 11px;border-radius:999px}
 .post h3{font-size:17.5px;font-weight:800;line-height:1.55;margin:12px 0 8px}
 .post p{font-size:14px;color:#9DA9BB;line-height:1.85;flex:1}
 .pm{margin-top:16px;padding-top:14px;border-top:1px solid rgb(var(--k-w) / .09);font-size:12.5px;color:#7B879B}
-.blog-page .endcta{background:#22303F;border-top:1px solid rgba(255,193,7,.28);padding:56px 0;text-align:center}
+.blog-page .endcta{background:#22303F;border-top:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:56px 0;text-align:center}
 .blog-page .endcta h2{font-size:27px;font-weight:800;line-height:1.45}
-.blog-page .endcta h2 span{color:#FFC107}
+.blog-page .endcta h2 span{background:var(--k-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .blog-page .endcta p{color:#9DA9BB;margin:14px auto 26px;max-width:520px}
 .blog-page .endcta .row{display:flex;gap:13px;justify-content:center;flex-wrap:wrap}
 @media(max-width:1000px){.posts{grid-template-columns:repeat(2,1fr)}.feat{grid-template-columns:1fr}}
 /* Light theme — warm white canvas, white cards, navy ink. The generated covers (.gc) stay dark like artwork. */
 html[data-theme='light'] .blog-page{background:var(--k-bg);color:var(--k-strong)}
 html[data-theme='light'] .blog-page .btn-ghost{color:var(--k-strong)}
-html[data-theme='light'] .blog-page .btn-ghost:hover{color:var(--k-gold-text)}
-html[data-theme='light'] .blog-page .hero h1 span,
-html[data-theme='light'] .blog-page .endcta h2 span,
-html[data-theme='light'] .feat .ftag,
-html[data-theme='light'] .feat .fgo,
-html[data-theme='light'] .ptag{color:var(--k-gold-text)}
+html[data-theme='light'] .blog-page .btn-ghost:hover{color:var(--k-honey-t)}
 html[data-theme='light'] .blog-page .hero p,
 html[data-theme='light'] .feat p,
 html[data-theme='light'] .post p,
@@ -165,12 +158,9 @@ html[data-theme='light'] .blog-page .endcta p{color:var(--k-lt)}
 html[data-theme='light'] .feat .fm,
 html[data-theme='light'] .pm{color:var(--k-mut)}
 html[data-theme='light'] .blog-page .cat{background:var(--k-surface);color:var(--k-lt)}
-html[data-theme='light'] .blog-page .cat.on{background:#FFC107;color:#1A1206}
-html[data-theme='light'] .feat,
-html[data-theme='light'] .post,
+html[data-theme='light'] .blog-page .cat.on{background:var(--k-honey);color:#1A1206}
 html[data-theme='light'] .blog-page .endcta{background:var(--k-surface)}
-html[data-theme='light'] .feat{box-shadow:0 0 0 1px rgba(255,193,7,.14),0 18px 44px rgb(var(--k-shadow) / .10)}
-html[data-theme='light'] .post:hover{background:var(--k-surface-2)}
+html[data-theme='light'] .feat{box-shadow:0 0 0 1px color-mix(in srgb,var(--k-honey) 14%,transparent),0 18px 44px rgb(var(--k-shadow) / .10)}
 @media(max-width:640px){.posts{grid-template-columns:1fr}}
       `}</style>
 
@@ -184,7 +174,7 @@ html[data-theme='light'] .post:hover{background:var(--k-surface-2)}
           {/* ── الهيرو ──────────────────────────────────── */}
           <header className="hero">
             <div className="wrap">
-              <span className="eyebrow"><i></i> {tr('مدوّنة كاسيت', 'Kaseet Blog')}</span>
+              <span className="k-eyebrow">{tr('مدوّنة كاسيت', 'Kaseet Blog')}</span>
               <h1>{tr(<>كلّ ما تحتاج معرفته عن <span>الصوت والتعليق</span></>, <>Everything you need to know about <span>voice and voice-over</span></>)}</h1>
               <p>{tr('مقالات عملية من داخل الاستوديو — عن المهارة، والمعدّات، والسوق، ومن أين تبدأ.', 'Practical articles from inside the studio — on skill, gear, the market, and where to start.')}</p>
             </div>
@@ -208,7 +198,7 @@ html[data-theme='light'] .post:hover{background:var(--k-surface-2)}
             {/* ── المقال المميّز ───────────────────────── */}
             {(activeCat === 'الكلّ' || activeCat === featured.category) && (
               <Link href={`/blog/${featured.slug}`}>
-                <article className="feat">
+                <article className="feat k-spot">
                   <GeneratedCover
                     slug={featured.slug}
                     title={ft.title}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import HeroSection        from '@/components/HeroSection';
-import ReelsSection       from '@/components/ReelsSection';
+import FeedbackSection    from '@/components/FeedbackSection';
 import CoursesSection     from '@/components/CoursesSection';
 import { usePageMeta }    from '@/hooks/usePageMeta';
 import { useLang }        from '@/i18n/LanguageContext';
@@ -75,7 +75,7 @@ export default function Home() {
       <HomeMediaContext.Provider value={true}>
       <main className="w-full home-memory" style={{ position: 'relative', zIndex: 1 }}>
         <HeroSection />
-        <div id="reels"><ReelsSection lightEmbed /></div>
+        <div id="reels"><FeedbackSection /></div>
         <div id="courses"><CoursesSection /></div>
         <DeferredHomeSecondaryContent />
       </main>

@@ -25,17 +25,10 @@ const CREAM      = '#F4EFE4';
 const CREAM_CARD = '#FFFFFF';
 const INK        = '#18202F';
 const INK2       = '#56617A';
-const GOLD_INK   = '#8A6200';
-/* Dark "action" panels (cohorts, advisors, graduation) — themed below */
+/* Dark "action" panels (cohorts, advisors, graduation) — themed below; cards use var(--k-card) */
 const CANVAS     = 'var(--k-bg)';
-const CARD       = 'var(--ka-card, #22303F)';
-const CARD_HI    = 'var(--ka-card-hi, #2B3B4E)';
-const PANEL      = 'var(--ka-panel, #1A2533)';           // dark card sitting on the cream canvas
 const SUNK       = 'var(--ka-sunk, rgba(0,0,0,.18))';
-const GOLD_T     = 'var(--k-gold-text)';                  // gold used as text on the dark panels
-const GOLD_T70   = 'color-mix(in srgb, var(--k-gold-text) 70%, transparent)';
-const GOLD       = '#FFC107';
-const GOLD_LINE  = 'rgba(255,193,7,.28)';
+const GOLD       = '#FFC107';                              // call-to-action buttons only
 const TEAL       = '#1E7A85';
 const F          = 'var(--font-ar)';
 const FP         = "'Poppins', sans-serif";
@@ -43,8 +36,27 @@ const OFF        = 'rgb(var(--k-fg) / 0.92)';
 const MUTED      = 'rgb(var(--k-fg) / 0.58)';
 const CREAM_LINE = 'rgba(24,32,47,.10)';
 const WAJIZ_GREEN = '#009688';
-const ONSITE_BG  = 'linear-gradient(135deg,rgba(255,193,7,.13) 0%,rgba(255,168,0,.07) 100%)';
+const ONSITE_BG  = 'linear-gradient(135deg,color-mix(in srgb, var(--k-honey) 16%, transparent) 0%,color-mix(in srgb, var(--k-honey) 7%, transparent) 100%)';
 const ONLINE_BG  = 'linear-gradient(135deg,rgba(30,122,133,.13) 0%,rgba(0,150,136,.07) 100%)';
+
+/* ── Kaseet palette ──
+   Page accent (teal / coral / honey) is set once on .ka-course-page; CohortsSection used on its
+   own (GenericCoursePage) falls back to teal. The in-person mode reads as honey, live online as teal.
+   *_INK = accent dark enough for text on the cream sections, which stay light in both themes. */
+const ACC        = 'var(--ka-acc, var(--k-teal))';
+const ACC_T      = 'var(--ka-acc-t, var(--k-teal-t))';
+const ACC_INK    = 'var(--ka-acc-ink, #17796B)';
+const accMix     = (p: number) => `color-mix(in srgb, ${ACC} ${p}%, transparent)`;
+const HONEY      = 'var(--k-honey)';
+const HONEY_INK  = '#9A6410';
+const honeyMix   = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
+
+export type CourseAccent = 'teal' | 'coral' | 'honey';
+const ACCENT_VARS: Record<CourseAccent, React.CSSProperties> = {
+  teal:  { ['--ka-acc' as string]: 'var(--k-teal)',  ['--ka-acc-t' as string]: 'var(--k-teal-t)',  ['--ka-acc-ink' as string]: '#17796B' },
+  coral: { ['--ka-acc' as string]: 'var(--k-coral)', ['--ka-acc-t' as string]: 'var(--k-coral-t)', ['--ka-acc-ink' as string]: '#B5532F' },
+  honey: { ['--ka-acc' as string]: 'var(--k-honey)', ['--ka-acc-t' as string]: 'var(--k-honey-t)', ['--ka-acc-ink' as string]: '#9A6410' },
+};
 
 const WRAP: React.CSSProperties = {
   maxWidth: 1180, margin: '0 auto',
@@ -206,6 +218,8 @@ export interface TrainerConfig {
 
 export interface CoursePageLayoutProps {
   courseSlug: string;
+  /** Page accent colour from the Kaseet palette (default teal). */
+  accent?: CourseAccent;
   cohortCourseSlug?: string;
   cohortLevel?: 'beginner' | 'advanced';
   /** Shows advanced voiceover cohorts on the dedicated Online LIVE page only. */
@@ -288,7 +302,7 @@ function FillBar({ fill, remaining }: { fill: number | null; remaining: number |
     <div className="ka-fill-bar" style={{ width: 120, height: 6, borderRadius: 999, background: 'rgb(var(--k-w) / .10)', overflow: 'hidden', flexShrink: 0 }}>
       <div style={{
         height: '100%', width: `${f}%`, borderRadius: 999, transition: 'width .5s',
-        background: full ? 'rgb(var(--k-w) / .22)' : hot ? 'linear-gradient(90deg,#FFC107,#E8836F)' : GOLD,
+        background: full ? 'rgb(var(--k-w) / .22)' : hot ? 'linear-gradient(90deg,var(--k-honey),var(--k-coral))' : ACC,
       }} />
     </div>
   );
@@ -327,22 +341,22 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
   const trackLabel = c.track ? TRACK_LABELS[c.track]?.[isEn ? 'en' : 'ar'] : undefined;
 
   return (
-    <div style={{ background: CARD_HI, borderRadius: 16, border: `1px solid ${isOpen ? GOLD_LINE : 'rgb(var(--k-w) / .07)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1 }}>
+    <div style={{ background: 'var(--k-card)', borderRadius: 16, border: `1px solid ${isOpen ? accMix(38) : 'var(--k-card-line)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1 }}>
       <div className="ka-cohort-inner" style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         {/* Date box */}
-        <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: isOpen ? 'rgba(255,193,7,.12)' : 'rgb(var(--k-w) / .06)', border: `1px solid ${isOpen ? GOLD_LINE : 'rgb(var(--k-w) / .10)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 20, color: isOpen ? GOLD_T : 'rgb(var(--k-fg) / .55)', lineHeight: 1 }}>{dayNum}</span>
-          <span style={{ fontFamily: F, fontSize: 11, color: isOpen ? GOLD_T70 : 'rgb(var(--k-fg) / .40)', lineHeight: 1, marginTop: 2 }}>{monthLabel}</span>
+        <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: isOpen ? accMix(12) : 'rgb(var(--k-w) / .06)', border: `1px solid ${isOpen ? accMix(38) : 'rgb(var(--k-w) / .10)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 20, color: isOpen ? ACC_T : 'rgb(var(--k-fg) / .55)', lineHeight: 1 }}>{dayNum}</span>
+          <span style={{ fontFamily: F, fontSize: 11, color: isOpen ? `color-mix(in srgb, ${ACC_T} 70%, transparent)` : 'rgb(var(--k-fg) / .40)', lineHeight: 1, marginTop: 2 }}>{monthLabel}</span>
         </div>
         {/* Info */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
             <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: OFF }}>{tr('الدفعة', 'Cohort')} #{c.id}</span>
-            {isOpen && <span style={{ background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.35)', color: GOLD_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('تبدأ قريباً', 'Starting soon')}</span>}
+            {isOpen && <span style={{ background: accMix(14), border: `1px solid ${accMix(38)}`, color: ACC_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('تبدأ قريباً', 'Starting soon')}</span>}
             {c.level === 'advanced' && <span style={{ background: 'rgba(30,122,133,.16)', border: '1px solid rgba(30,122,133,.38)', color: 'var(--ka-teal-text, #8FE5E4)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('متقدم', 'Advanced')}</span>}
-            {trackLabel && <span style={{ background: 'rgba(255,193,7,.09)', border: '1px solid rgba(255,193,7,.25)', color: 'var(--ka-gold-soft, #FFE29A)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{trackLabel}</span>}
+            {trackLabel && <span style={{ background: honeyMix(10), border: `1px solid ${honeyMix(30)}`, color: 'var(--k-honey-t)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{trackLabel}</span>}
             {isRunning && <span style={{ background: 'rgb(var(--k-w) / .08)', border: '1px solid rgb(var(--k-w) / .14)', color: 'rgb(var(--k-fg) / .55)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlayCircle size={11} strokeWidth={1.8} /> {tr('جارية الآن', 'In progress')}</span>}
-            {isOpen && !soldOut && <span style={{ background: 'rgba(255,193,7,.10)', color: GOLD_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgba(255,193,7,.22)' }}>{tr('متاح التسجيل', 'Enrolment open')}</span>}
+            {isOpen && !soldOut && <span style={{ background: accMix(10), color: ACC_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: `1px solid ${accMix(28)}` }}>{tr('متاح التسجيل', 'Enrolment open')}</span>}
             {soldOut && <span style={{ background: 'rgb(var(--k-w) / .06)', color: 'rgb(var(--k-fg) / .45)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: '1px solid rgb(var(--k-w) / .10)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Lock size={11} strokeWidth={1.8} /> {tr('نفذت المقاعد', 'Sold out')}</span>}
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: F, fontSize: 11.5, color: 'rgb(var(--k-fg) / .58)' }}>
               {isOnline ? <Video size={12} strokeWidth={1.8} /> : <MapPin size={12} strokeWidth={1.8} />}{isEn ? enPlatform(c.platform) : c.platform}
@@ -412,15 +426,15 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
             <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '-18px 0 14px' }}>{admission.subtitle}</p>
           </>
         )}
-        <div style={{ background: embedded ? CARD_HI : CREAM_CARD, border: `1px solid ${embedded ? GOLD_LINE : CREAM_LINE}`, borderRadius: 16, padding: '16px 20px', boxShadow: embedded ? '0 10px 28px rgb(var(--k-shadow) / .16)' : '0 4px 16px rgba(24,32,47,.04)' }}>
+        <div style={{ background: embedded ? 'var(--k-card)' : CREAM_CARD, border: `1px solid ${embedded ? 'var(--k-card-line)' : CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '16px 20px', boxShadow: embedded ? '0 10px 28px rgb(var(--k-shadow) / .16)' : '0 4px 16px rgba(24,32,47,.04)' }}>
           <p style={{ fontFamily: F, fontSize: 13.5, color: embedded ? 'rgb(var(--k-fg) / .78)' : INK2, lineHeight: 1.75, margin: '0 0 14px' }}>{admission.body}</p>
           <div className="ka-admission-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
             <div style={{ background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.24)', borderRadius: 11, padding: '11px 14px' }}>
               <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: '#15803d', margin: '0 0 4px' }}>✓ {admission.acceptedLabel}</h3>
               <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.acceptedText}</p>
             </div>
-            <div style={{ background: 'rgba(138,98,0,.07)', border: '1px solid rgba(138,98,0,.20)', borderRadius: 11, padding: '11px 14px' }}>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: embedded ? GOLD_T : GOLD_INK, margin: '0 0 4px' }}>↺ {admission.practiceLabel}</h3>
+            <div style={{ background: accMix(8), border: `1px solid ${accMix(28)}`, borderRadius: 11, padding: '11px 14px' }}>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: embedded ? ACC_T : ACC_INK, margin: '0 0 4px' }}>↺ {admission.practiceLabel}</h3>
               <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.practiceText}</p>
             </div>
           </div>
@@ -429,7 +443,7 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
             {advisors.slice(0, 2).map((advisor, index) => (
               <a key={advisor.name} href={advisor.href} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? INK : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
-                {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('مباشر تفاعلي', 'Live online')}
+                {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online')}
               </a>
             ))}
           </div>
@@ -637,7 +651,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   };
 
   return (
-    <section id="cohorts" style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: CANVAS, padding: '80px 0', borderTop: `2px solid ${GOLD}`, borderBottom: `2px solid ${GOLD}` }}>
+    <section id="cohorts" style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: CANVAS, padding: '80px 0', borderTop: `2px solid ${accMix(55)}`, borderBottom: `2px solid ${accMix(55)}` }}>
       <style>{KA_THEME_CSS}</style>
       {/* Dot grid */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
@@ -652,7 +666,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
           <rect width="800" height="600" fill="url(#ka-cal)" />
         </svg>
       </div>
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'radial-gradient(ellipse 62% 48% at 78% 6%, rgba(255,193,7,.14), transparent 68%), radial-gradient(ellipse 54% 46% at 16% 94%, rgba(30,122,133,.13), transparent 70%)' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: `radial-gradient(ellipse 62% 48% at 78% 6%, ${accMix(14)}, transparent 68%), radial-gradient(ellipse 54% 46% at 16% 94%, color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 70%)` }} />
 
       <div style={{ ...WRAP, position: 'relative', zIndex: 3 }}>
         {/* Header */}
@@ -668,15 +682,15 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
               const active = tab === m.key;
               const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
               return (
-                <button key={m.key} onClick={() => handleTab(m.key)} style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderRadius: 16, cursor: 'pointer', background: active ? 'rgba(255,193,7,.10)' : 'rgb(var(--k-w) / .04)', border: `1.5px solid ${active ? GOLD : 'rgb(var(--k-w) / .10)'}`, boxShadow: active ? '0 0 0 1px rgba(255,193,7,.22)' : 'none', transition: '.2s', fontFamily: F }}>
+                <button key={m.key} onClick={() => handleTab(m.key)} style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderRadius: 16, cursor: 'pointer', background: active ? accMix(10) : 'var(--k-card)', border: `1.5px solid ${active ? ACC : 'var(--k-card-line)'}`, boxShadow: active ? `0 0 0 1px ${accMix(22)}` : 'none', transition: '.2s', fontFamily: F }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? GOLD : 'rgb(var(--k-w) / .08)', color: active ? INK : 'rgb(var(--k-fg) / .55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
+                    <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? ACC : 'rgb(var(--k-w) / .08)', color: active ? INK : 'rgb(var(--k-fg) / .55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
                     <div style={{ textAlign: 'start' }}>
-                      <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? GOLD_T : OFF }}>{m.label}</div>
+                      <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? ACC_T : OFF }}>{m.label}</div>
                       <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{cohortCountLabel(openCounts[m.key] ?? 0, isEn)}</div>
                     </div>
                   </div>
-                  {active && <div style={{ width: 8, height: 8, borderRadius: '50%', background: GOLD, flexShrink: 0 }} />}
+                  {active && <div style={{ width: 8, height: 8, borderRadius: '50%', background: ACC, flexShrink: 0 }} />}
                 </button>
               );
             })}
@@ -685,18 +699,18 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
         {/* Open cohorts, loading state, or empty state */}
         {liveSeatsStatus === 'loading' ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--k-card)', borderRadius: 'var(--k-radius)', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
             <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
             <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: 0 }}>{tr('جاري تحميل المواعيد…', 'Loading the schedule…')}</p>
           </div>
         ) : liveSeatsStatus === 'error' ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--k-card)', borderRadius: 'var(--k-radius)', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
             <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
             <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>{tr('تعذر تحميل المواعيد حالياً', "We couldn't load the schedule right now")}</p>
             <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: 0 }}>{tr('يرجى تحديث الصفحة بعد قليل', 'Please refresh the page in a moment')}</p>
           </div>
         ) : openCohorts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgb(var(--k-w) / .04)', borderRadius: 16, border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--k-card)', borderRadius: 'var(--k-radius)', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
             <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
             <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>{tr('الدفعات القادمة ستُعلَن قريباً', 'New cohorts will be announced soon')}</p>
             <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: '0 0 20px' }}>{tr('سجّل اهتمامك الآن وسيتواصل معك الفريق فور فتح التسجيلات', "Register your interest now and our team will contact you as soon as enrolment opens")}</p>
@@ -715,8 +729,8 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
         {/* Running cohorts — collapsible */}
         {runCohorts.length > 0 && (
-          <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgb(var(--k-w) / .08)', marginBottom: 28 }}>
-            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: CARD, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
+          <div style={{ borderRadius: 'var(--k-radius)', overflow: 'hidden', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
+            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: 'var(--k-card)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <PlayCircle size={16} color="currentColor" strokeWidth={1.8} style={{ color: 'rgb(var(--k-fg) / .55)' }} />
                 <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(`${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
@@ -738,11 +752,11 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
         {admission && advisors && <AdmissionSection admission={admission} advisors={advisors} embedded />}
 
         {/* Wajeez partner chip */}
-        <div style={{ marginTop: 0, padding: '14px 20px', borderRadius: 12, background: 'rgb(var(--k-w) / .04)', border: '1px solid rgb(var(--k-w) / .08)', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <GraduationCap size={20} color={GOLD} strokeWidth={1.8} />
+        <div style={{ marginTop: 0, padding: '14px 20px', borderRadius: 12, background: 'var(--k-card)', border: '1px solid var(--k-card-line)', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <GraduationCap size={20} color={ACC} strokeWidth={1.8} />
           <div>
             <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: OFF }}>{tr('شهادة معتمدة من تطبيق ', 'Certificate accredited by the ')}</span>
-            <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: GOLD_T, textDecoration: 'none' }}>{tr('وجيز', 'Wajeez')}</a>
+            <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: ACC_T, textDecoration: 'none' }}>{tr('وجيز', 'Wajeez')}</a>
             {isEn && <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: OFF }}> app</span>}
             <span style={{ fontFamily: F, fontSize: 12, color: MUTED, marginInlineStart: 8 }}>{tr('— أكبر منصة صوتية في الشرق الأوسط', '— the largest audio platform in the Middle East')}</span>
           </div>
@@ -758,7 +772,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 function SecTitle({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 32 }}>
-      <div style={{ width: 4, height: 30, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
+      <div style={{ width: 4, height: 30, background: ACC, borderRadius: 4, flexShrink: 0 }} />
       <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(22px,2.6vw,30px)', color: INK, margin: 0 }}>{children}</h2>
     </div>
   );
@@ -777,11 +791,11 @@ function AboutSection({ programDescription, advisors, goals }: {
         <SecTitle>{tr('نبذة عن البرنامج وأهدافه', 'About the programme and its goals')}</SecTitle>
         <div className="ka-about-grid" style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 24, marginBottom: 48, alignItems: 'stretch' }}>
           {/* Description */}
-          <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '28px 32px', boxShadow: '0 4px 16px rgba(24,32,47,.05)', display: 'flex', alignItems: 'center' }}>
+          <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '28px 32px', boxShadow: '0 4px 16px rgba(24,32,47,.05)', display: 'flex', alignItems: 'center' }}>
             <p style={{ fontFamily: F, fontSize: 16, color: INK2, lineHeight: 2.1, margin: 0 }}>{programDescription}</p>
           </div>
           {/* Advisors */}
-          <div style={{ background: PANEL, border: '1px solid var(--ka-panel-line, transparent)', borderRadius: 20, padding: '24px 22px', boxShadow: 'var(--ka-panel-shadow, 0 16px 48px rgba(24,32,47,.22))', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-card-line)', borderRadius: 'var(--k-radius)', padding: '24px 22px', boxShadow: 'var(--ka-panel-shadow, 0 16px 48px rgba(24,32,47,.22))', display: 'flex', flexDirection: 'column' }}>
             <div style={{ marginBottom: 16 }}>
               <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(15px,1.6vw,19px)', color: OFF, margin: '0 0 5px' }}>{tr('هل تحتاج مساعدة في التسجيل؟', 'Need help enrolling?')}</h3>
               <p style={{ fontFamily: F, fontSize: 12.5, color: MUTED, margin: 0 }}>{tr('تواصل مع مستشاراتنا الأكاديميات مباشرة — نحن هنا للمساعدة', 'Talk directly to our academic advisors — we’re here to help')}</p>
@@ -790,17 +804,17 @@ function AboutSection({ programDescription, advisors, goals }: {
               {advisors.map(({ name, role, img, href }) => (
                 <a key={name} href={href} target="_blank" rel="noopener noreferrer"
                   style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgb(var(--k-w) / .05)', border: '1px solid rgb(var(--k-w) / .10)', borderRadius: 14, padding: '12px 16px', textDecoration: 'none', transition: 'background .18s, border-color .18s, transform .18s', flex: 1 }}
-                  onMouseEnter={e => Object.assign(e.currentTarget.style, { background:'rgba(255,193,7,.10)', borderColor:'rgba(255,193,7,.30)', transform:'translateY(-2px)' })}
+                  onMouseEnter={e => Object.assign(e.currentTarget.style, { background:accMix(10), borderColor:accMix(38), transform:'translateY(-2px)' })}
                   onMouseLeave={e => Object.assign(e.currentTarget.style, { background:'rgb(var(--k-w) / .05)', borderColor:'rgb(var(--k-w) / .10)', transform:'none' })}
                 >
                   <div style={{ position: 'relative', flexShrink: 0 }}>
-                    <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${GOLD_LINE}` }} />
-                    <span style={{ position: 'absolute', bottom: 1, right: 1, width: 10, height: 10, borderRadius: '50%', background: '#22c55e', border: `2px solid ${PANEL}` }} />
+                    <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${accMix(45)}` }} />
+                    <span style={{ position: 'absolute', bottom: 1, right: 1, width: 10, height: 10, borderRadius: '50%', background: '#22c55e', border: '2px solid var(--k-card)' }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: F, fontWeight: 800, fontSize: 14, color: OFF }}>{name}</div>
                     <div style={{ fontFamily: F, fontSize: 11.5, color: MUTED, marginTop: 2 }}>{role}</div>
-                    <div style={{ fontFamily: F, fontSize: 11.5, color: GOLD_T70, marginTop: 3, display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ fontFamily: F, fontSize: 11.5, color: ACC_T, marginTop: 3, display: 'flex', alignItems: 'center', gap: 4 }}>
                       <MessageCircle size={11} strokeWidth={1.8} /> {tr('تواصل عبر واتساب', 'Chat on WhatsApp')}
                     </div>
                   </div>
@@ -814,16 +828,16 @@ function AboutSection({ programDescription, advisors, goals }: {
         </div>
         {/* Goals */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-          <div style={{ width: 4, height: 26, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
+          <div style={{ width: 4, height: 26, background: ACC, borderRadius: 4, flexShrink: 0 }} />
           <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(18px,2.2vw,24px)', color: INK, margin: 0 }}>{tr('الأهداف المتحققة', 'What you’ll achieve')}</h3>
         </div>
         <div className="ka-goals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
           {goals.map(({ icon, title, text }) => (
-            <div key={title} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 14, padding: '18px 16px', boxShadow: '0 4px 14px rgba(24,32,47,.05)', transition: 'transform .22s, box-shadow .22s, border-color .22s' }}
-              onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'translateY(-3px)', boxShadow:'0 12px 28px rgba(24,32,47,.10)', borderColor:'rgba(138,98,0,.28)' })}
+            <div key={title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '18px 16px', boxShadow: '0 4px 14px rgba(24,32,47,.05)', transition: 'transform .22s, box-shadow .22s, border-color .22s' }}
+              onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'translateY(-3px)', boxShadow:'0 12px 28px rgba(24,32,47,.10)', borderColor:accMix(40) })}
               onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'none', boxShadow:'0 4px 14px rgba(24,32,47,.05)', borderColor:CREAM_LINE })}
             >
-              <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', marginBottom: 12 }}>{icon}</div>
+              <div style={{ width: 38, height: 38, borderRadius: 10, background: accMix(16), color: ACC_INK, display: 'grid', placeContent: 'center', marginBottom: 12 }}>{icon}</div>
               <h4 style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: INK, margin: '0 0 6px' }}>{title}</h4>
               <p style={{ fontFamily: F, fontSize: 12.5, color: INK2, lineHeight: 1.75, margin: 0 }}>{text}</p>
             </div>
@@ -848,17 +862,17 @@ function OutcomesSection({ outcomes, graduationProject }: {
         <SecTitle>{tr('المخرجات التدريبية المتوقّعة', 'What you’ll walk away with')}</SecTitle>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginBottom: graduationProject ? 40 : 0 }}>
           {outcomes.map(({ n, icon, title, text }) => (
-            <div key={title} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 18, padding: '26px 24px', boxShadow: '0 12px 34px rgba(24,32,47,.07)', transition: 'transform .25s, box-shadow .25s, border-color .25s' }}
-              onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'translateY(-3px)', boxShadow:'0 18px 44px rgba(24,32,47,.12)', borderColor:'rgba(138,98,0,.30)' })}
+            <div key={title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '26px 24px', boxShadow: '0 12px 34px rgba(24,32,47,.07)', transition: 'transform .25s, box-shadow .25s, border-color .25s' }}
+              onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'translateY(-3px)', boxShadow:'0 18px 44px rgba(24,32,47,.12)', borderColor:accMix(40) })}
               onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { transform:'none', boxShadow:'0 12px 34px rgba(24,32,47,.07)', borderColor:CREAM_LINE })}
             >
               {n ? (
                 /* numbered card — ordinal badge smaller than heading */
-                <div style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(255,193,7,.13)', border: '1px solid rgba(138,98,0,.18)', borderRadius: 8, padding: '3px 11px', marginBottom: 16 }}>
-                  <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 12, color: GOLD_INK, letterSpacing: '0.06em' }}>{n}</span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', background: accMix(13), border: `1px solid ${accMix(32)}`, borderRadius: 8, padding: '3px 11px', marginBottom: 16 }}>
+                  <span style={{ fontFamily: FP, fontWeight: 700, fontSize: 12, color: ACC_INK, letterSpacing: '0.06em' }}>{n}</span>
                 </div>
               ) : icon ? (
-                <div style={{ width: 46, height: 46, borderRadius: 13, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', marginBottom: 16 }}>{icon}</div>
+                <div style={{ width: 46, height: 46, borderRadius: 13, background: accMix(16), color: ACC_INK, display: 'grid', placeContent: 'center', marginBottom: 16 }}>{icon}</div>
               ) : null}
               <h3 style={{ fontFamily: F, fontWeight: 800, fontSize: n ? 19 : 15, color: INK, margin: '0 0 8px' }}>{title}</h3>
               <p style={{ fontFamily: F, fontSize: 13.5, color: INK2, lineHeight: 1.75, margin: 0 }}>{text}</p>
@@ -867,10 +881,11 @@ function OutcomesSection({ outcomes, graduationProject }: {
         </div>
 
         {graduationProject && (
-          <div style={{ background: CREAM_CARD, border: `2px solid ${GOLD}`, borderRadius: 22, padding: 'clamp(24px,3vw,36px)', boxShadow: '0 0 0 6px rgba(255,193,7,.10), 0 22px 60px rgba(24,32,47,.12)' }}>
+          <div className="course-featured" style={{ position: 'relative', background: CREAM_CARD, border: '2px solid transparent', borderRadius: 'var(--k-radius)', padding: 'clamp(24px,3vw,36px)', boxShadow: '0 22px 60px rgba(24,32,47,.12)' }}>
+            <span className="k-ring" aria-hidden="true" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', flexShrink: 0 }}>
-                <GraduationCap size={22} strokeWidth={1.8} color={GOLD_INK} />
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: accMix(16), display: 'grid', placeContent: 'center', flexShrink: 0 }}>
+                <GraduationCap size={22} strokeWidth={1.8} color={ACC_INK} />
               </div>
               <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(17px,2vw,21px)', color: INK, margin: 0 }}>{tr('مشروع التخرّج · الإنتاج الفعلي في الاستوديو', 'Graduation project · real production in the studio')}</h3>
             </div>
@@ -882,7 +897,7 @@ function OutcomesSection({ outcomes, graduationProject }: {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12, marginBottom: 20 }}>
                 {graduationProject.sessions.map(({ num, title, body }) => (
                   <div key={num} style={{ background: CREAM, borderRadius: 14, padding: 18, border: `1px solid ${CREAM_LINE}` }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,193,7,.16)', display: 'grid', placeContent: 'center', marginBottom: 10, fontFamily: FP, fontWeight: 700, fontSize: 13, color: GOLD_INK }}>{num}</div>
+                    <div style={{ width: 32, height: 32, borderRadius: 9, background: accMix(16), display: 'grid', placeContent: 'center', marginBottom: 10, fontFamily: FP, fontWeight: 700, fontSize: 13, color: ACC_INK }}>{num}</div>
                     <h4 style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: INK, margin: '0 0 6px' }}>{title}</h4>
                     <p style={{ fontFamily: F, fontSize: 13, color: INK2, margin: 0, lineHeight: 1.7 }}>{body}</p>
                   </div>
@@ -890,10 +905,10 @@ function OutcomesSection({ outcomes, graduationProject }: {
               </div>
             )}
             {graduationProject.finalOutput && (
-              <div style={{ background: 'rgba(255,193,7,.10)', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <GraduationCap size={18} strokeWidth={1.8} color={GOLD_INK} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div style={{ background: accMix(10), borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <GraduationCap size={18} strokeWidth={1.8} color={ACC_INK} style={{ flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  <div style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: GOLD_INK, marginBottom: 3 }}>{tr('المخرج النهائي', 'Final deliverable')}</div>
+                  <div style={{ fontFamily: F, fontWeight: 800, fontSize: 13.5, color: ACC_INK, marginBottom: 3 }}>{tr('المخرج النهائي', 'Final deliverable')}</div>
                   <p style={{ fontFamily: F, fontSize: 13, color: INK2, margin: 0, lineHeight: 1.7 }}>{graduationProject.finalOutput}</p>
                 </div>
               </div>
@@ -915,9 +930,9 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
   const { tr } = useLang();
   const [tab, setTab] = useState(curriculumModes[0].key);
   const current = curriculumModes.find(m => m.key === tab) ?? curriculumModes[0];
-  const accentCol  = current.accentStyle === 'teal' ? TEAL : GOLD_INK;
-  const accentBg   = current.accentStyle === 'teal' ? 'rgba(30,122,133,.11)' : 'rgba(255,193,7,.13)';
-  const accentBord = current.accentStyle === 'teal' ? 'rgba(30,122,133,.28)' : 'rgba(255,193,7,.30)';
+  const accentCol  = current.accentStyle === 'teal' ? TEAL : HONEY_INK;
+  const accentBg   = current.accentStyle === 'teal' ? 'rgba(30,122,133,.11)' : honeyMix(14);
+  const accentBord = current.accentStyle === 'teal' ? 'rgba(30,122,133,.28)' : honeyMix(40);
 
   return (
     <section className="ka-curriculum" style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
@@ -958,7 +973,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
             {curriculumModes.map(m => {
               const TabIcon = m.icon === 'map-pin' ? MapPin : Wifi;
               const active = tab === m.key;
-              const activeBg = m.accentStyle === 'teal' ? TEAL : GOLD_INK;
+              const activeBg = m.accentStyle === 'teal' ? TEAL : HONEY_INK;
               return (
                 <button key={m.key} onClick={() => setTab(m.key)} style={{ flex: 1, padding: '11px 0', borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 13.5, transition: '.18s', background: active ? activeBg : 'transparent', color: active ? '#fff' : INK2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                   <TabIcon size={14} strokeWidth={1.8} />{m.label}
@@ -1006,7 +1021,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
    ══════════════════════════════════════════════════════════════ */
 function BadgeChip({ badge }: { badge: { label: string; type: BadgeType } }) {
   const styles: Record<BadgeType, React.CSSProperties> = {
-    achieve: { background: 'rgba(255,193,7,.14)', color: GOLD_INK, border: '1px solid rgba(255,193,7,.28)' },
+    achieve: { background: honeyMix(16), color: HONEY_INK, border: `1px solid ${honeyMix(40)}` },
     cert:    { background: 'rgba(30,122,133,.10)', color: TEAL,    border: '1px solid rgba(30,122,133,.22)' },
     qual:    { background: 'rgba(24,32,47,.07)',   color: INK2,    border: `1px solid ${CREAM_LINE}` },
   };
@@ -1027,12 +1042,12 @@ function TrainersSection({ trainers }: { trainers: TrainerConfig[] }) {
         <SecTitle>{tr('خبراؤنا في التدريس', 'Meet your trainers')}</SecTitle>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {trainers.map(({ img, name, title, bio, badges }) => (
-            <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)' }}>
+            <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)' }}>
               <div style={{ padding: '24px 28px', display: 'flex', alignItems: 'flex-start', gap: 22 }}>
-                <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid rgba(255,193,7,.38)', flexShrink: 0 }} />
+                <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `3px solid ${accMix(45)}`, flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
                   <div style={{ fontFamily: F, fontWeight: 900, fontSize: 20, color: INK, marginBottom: 5 }}>{name}</div>
-                  <div style={{ fontFamily: F, fontWeight: 600, fontSize: 13.5, color: GOLD_INK, marginBottom: 14 }}>{title}</div>
+                  <div style={{ fontFamily: F, fontWeight: 600, fontSize: 13.5, color: ACC_INK, marginBottom: 14 }}>{title}</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
                     {badges.map(b => <BadgeChip key={b.label} badge={b} />)}
                   </div>
@@ -1109,7 +1124,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
           <div>
             {/* Badges row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-              <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: GOLD_INK, background: 'rgba(255,193,7,.14)', border: '1px solid rgba(255,193,7,.28)', borderRadius: 999, padding: '3px 12px' }}>
+              <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: ACC_INK, background: accMix(13), border: `1px solid ${accMix(38)}`, borderRadius: 999, padding: '3px 12px' }}>
                 {categoryBadge}
               </span>
               {levelBadge && (
@@ -1126,7 +1141,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
               {badges.map(({ icon, label }) => (
                 <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: INK2 }}>
-                  <span style={{ color: GOLD_INK }}>{icon}</span>{label}
+                  <span style={{ color: ACC_INK }}>{icon}</span>{label}
                 </span>
               ))}
               <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(0,150,136,.10)', border: '1px solid rgba(0,150,136,.32)', borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: WAJIZ_GREEN, textDecoration: 'none' }}>
@@ -1142,13 +1157,13 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
                 const cardBg = active ? (isGold ? ONSITE_BG : ONLINE_BG) : 'rgba(24,32,47,.03)';
                 const cardBorder = active
-                  ? (isGold ? GOLD : 'rgba(30,122,133,.60)')
-                  : (isGold ? 'rgba(255,193,7,.24)' : 'rgba(30,122,133,.24)');
+                  ? (isGold ? HONEY : 'rgba(30,122,133,.60)')
+                  : (isGold ? honeyMix(30) : 'rgba(30,122,133,.24)');
                 const priceColor = active ? (isGold ? GOLD : TEAL) : INK2;
-                const iconBg = active ? (isGold ? GOLD : TEAL) : (isGold ? 'rgba(255,193,7,.16)' : 'rgba(30,122,133,.14)');
-                const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? GOLD_INK : TEAL);
-                const labelColor = active ? (isGold ? GOLD : TEAL) : INK;
-                const shadow = active ? (isGold ? '0 4px 18px rgba(255,193,7,.26)' : '0 4px 18px rgba(30,122,133,.16)') : 'none';
+                const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(30,122,133,.14)');
+                const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? HONEY_INK : TEAL);
+                const labelColor = active ? (isGold ? HONEY_INK : TEAL) : INK;
+                const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(30,122,133,.16)') : 'none';
                 const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key], isEn) : m.platform);
 
                 return (
@@ -1183,9 +1198,9 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
               <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {brochures.map(({ href, style: s }, idx) => {
                   const isGold = (s ?? 'gold') === 'gold';
-                  const accent = isGold ? GOLD_INK : TEAL;
-                  const bg     = isGold ? 'rgba(255,193,7,.10)' : 'rgba(30,122,133,.10)';
-                  const border = isGold ? 'rgba(255,193,7,.35)' : 'rgba(30,122,133,.35)';
+                  const accent = isGold ? HONEY_INK : TEAL;
+                  const bg     = isGold ? honeyMix(12) : 'rgba(30,122,133,.10)';
+                  const border = isGold ? honeyMix(42) : 'rgba(30,122,133,.35)';
                   // Always label as "كتيّب"; if dual-brochure page distinguish by style
                   const displayLabel = brochures.length === 1
                     ? tr('تحميل الكتيّب', 'Download brochure')
@@ -1205,7 +1220,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
           {/* ─── Left: sticky card ─── */}
           <div className="ka-hero-sticky" style={{ position: 'sticky', top: 84 }}>
-            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)' }}>
+            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)' }}>
               {/* Cover */}
               <div style={{ aspectRatio: '4/3', overflow: 'hidden' }}>
                 <img src={heroImage} alt={title} fetchPriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: heroImagePosition ?? 'center' }} />
@@ -1219,7 +1234,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 18px 14px' }}>
                     {heroTrainers.map(({ img, name }) => (
                       <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '2px solid rgba(255,193,7,.40)', flexShrink: 0 }} />
+                        <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `2px solid ${accMix(45)}`, flexShrink: 0 }} />
                         <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: INK }}>{name}</span>
                       </div>
                     ))}
@@ -1234,7 +1249,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                     <CreditCard size={14} strokeWidth={1.8} /> {tr('احجز بعربون 50 د.أ', 'Book with a 50 JOD deposit')}
                   </span>
                 )}
-                <button onClick={onShare} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, border: 'none', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: GOLD_INK, transition: 'filter .15s', flex: 1, justifyContent: 'center', whiteSpace: 'nowrap' }}
+                <button onClick={onShare} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: accMix(14), border: `1px solid ${accMix(38)}`, borderRadius: 999, padding: '8px 12px', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: ACC_INK, transition: 'filter .15s', flex: 1, justifyContent: 'center', whiteSpace: 'nowrap' }}
                   onMouseEnter={e => (e.currentTarget.style.filter = 'brightness(1.08)')}
                   onMouseLeave={e => (e.currentTarget.style.filter = 'none')}
                 >
@@ -1265,7 +1280,7 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
           {tracks.items.map(track => {
             const available = track.status === 'available';
             return (
-              <div key={track.title} style={{ background: CREAM_CARD, border: `1px solid ${available ? 'rgba(138,98,0,.25)' : CREAM_LINE}`, borderRadius: 16, padding: '20px 18px', boxShadow: '0 6px 22px rgba(24,32,47,.06)', opacity: available ? 1 : .72 }}>
+              <div key={track.title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${available ? accMix(40) : CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '20px 18px', boxShadow: '0 6px 22px rgba(24,32,47,.06)', opacity: available ? 1 : .72 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
                   <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 15, color: INK, margin: 0 }}>{track.title}</h3>
                   <span style={{ flexShrink: 0, borderRadius: 999, padding: '3px 9px', fontFamily: F, fontWeight: 800, fontSize: 10.5, color: available ? '#15803d' : INK2, background: available ? 'rgba(34,197,94,.10)' : 'rgba(24,32,47,.07)', border: `1px solid ${available ? 'rgba(34,197,94,.25)' : CREAM_LINE}` }}>
@@ -1273,7 +1288,7 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
                   </span>
                 </div>
                 {track.description && <p style={{ fontFamily: F, fontSize: 12.5, color: INK2, lineHeight: 1.75, minHeight: 44, margin: '0 0 16px' }}>{track.description}</p>}
-                <div style={{ fontFamily: FP, fontSize: 12, fontWeight: 700, color: GOLD_INK }}>{track.hours}</div>
+                <div style={{ fontFamily: FP, fontSize: 12, fontWeight: 700, color: ACC_INK }}>{track.hours}</div>
                 {available && (
                   <a href="#cohorts" style={{ display: 'inline-flex', marginTop: 14, fontFamily: F, fontWeight: 800, fontSize: 12.5, color: TEAL, textDecoration: 'none' }}>
                     {tr('عرض الدفعات ←', 'View cohorts →')}
@@ -1296,17 +1311,17 @@ function GraduationBlock() {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
   const pills = [{ h: 40 }, { h: 100, img: 'p1' }, { h: 70, img: 'p3' }, { h: 50 }, { h: 88, img: 'p2' }];
   return (
-    <section style={{ background: CANVAS, padding: '64px 0', borderTop: `2px solid ${GOLD}` }}>
+    <section style={{ background: CANVAS, padding: '64px 0', borderTop: `2px solid ${accMix(55)}` }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', flexWrap: 'wrap', gap: 36, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: '1 1 320px', fontFamily: F }}>
-          <div style={{ color: GOLD_T, fontSize: 13, fontWeight: 700, marginBottom: 10 }}>{tr('ما بعد الدورة', 'After the course')}</div>
+          <div className="k-eyebrow" style={{ marginBottom: 10 }}>{tr('ما بعد الدورة', 'After the course')}</div>
           <h2 style={{ color: 'var(--ka-grad-h, #F8F5ED)', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>{tr('اسمع أين وصل من سبقوك', 'Hear where past students got to')}</h2>
           <p style={{ color: 'var(--ka-grad-p, #B8C2CF)', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>{tr('تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.', 'Graduation projects straight out of the Kaseet studio, voiced by students from earlier cohorts.')}</p>
           <Link href="/graduation-projects" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: '#1A2533', fontWeight: 800, textDecoration: 'none', fontFamily: F }}>{tr('استمع إلى مشاريع التخرّج', 'Listen to graduation projects')}</Link>
         </div>
         <div aria-hidden="true" style={{ flex: '0 1 340px', height: 200, display: 'flex', alignItems: 'center', gap: 10 }}>
           {pills.map((p, i) => (
-            <div key={i} style={{ flex: 1, height: `${p.h}%`, borderRadius: 999, overflow: 'hidden', background: p.img ? CARD : (i % 2 ? 'transparent' : GOLD), border: !p.img && i % 2 ? `1.5px solid ${GOLD_LINE}` : 'none' }}>
+            <div key={i} style={{ flex: 1, height: `${p.h}%`, borderRadius: 999, overflow: 'hidden', background: p.img ? 'var(--k-card)' : (i % 2 ? 'transparent' : ACC), border: !p.img && i % 2 ? `1.5px solid ${accMix(45)}` : 'none' }}>
               {p.img && <img src={`${base}graduation/${p.img}.jpg`} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
             </div>
           ))}
@@ -1317,7 +1332,7 @@ function GraduationBlock() {
 }
 
 export default function CoursePageLayout(props: CoursePageLayoutProps) {
-  const { courseSlug, showAdvancedCohorts = false } = props;
+  const { courseSlug, showAdvancedCohorts = false, accent = 'teal' } = props;
   const { tr, isEn, dir } = useLang();
   const [liveCourse, setLiveCourse] = useState<LiveCourseSettings | null>(null);
   const { liveSeats, status: liveSeatsStatus } = useLiveSeats();
@@ -1444,7 +1459,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
   const singleBrochure = modes.length === 1 ? modes[0].brochure : undefined;
 
   return (
-    <div dir={dir} className="ka-course-page" style={{ background: CREAM, minHeight: '100vh' }}>
+    <div dir={dir} className="ka-course-page" style={{ ...ACCENT_VARS[accent], background: CREAM, minHeight: '100vh' }}>
       <style>{KA_THEME_CSS}</style>
       <style>{`
         @media print {

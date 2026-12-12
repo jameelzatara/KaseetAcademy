@@ -47,7 +47,7 @@ function injectMidCta(html: string, isEn = false): string {
 function GeneratedCover({ slug, title, category }: { slug: string; title: string; category: string }) {
   const { tr, isEn } = useLang();
   const catGrad: Record<string, string> = {
-    'البداية':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(255,193,7,.26),transparent 72%)',
+    'البداية':  'radial-gradient(ellipse 80% 74% at 28% 18%,color-mix(in srgb,var(--k-honey) 26%,transparent),transparent 72%)',
     'المهارة':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(74,130,196,.26),transparent 72%)',
     'التقنية':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(30,122,133,.26),transparent 72%)',
     'السوق':    'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(107,91,168,.26),transparent 72%)',
@@ -149,9 +149,9 @@ export default function BlogPostPage() {
   if (!post) {
     return (
       <>
-        <div style={{ background: 'var(--k-bg)', minHeight: '100vh', paddingTop: 120, textAlign: 'center', color: 'var(--k-gold-text)', fontFamily: 'var(--font-ar)' }}>
+        <div style={{ background: 'var(--k-bg)', minHeight: '100vh', paddingTop: 120, textAlign: 'center', color: 'var(--k-honey-t)', fontFamily: 'var(--font-ar)' }}>
           <h1 style={{ fontSize: 32 }}>{tr('المقال غير موجود', 'Article not found')}</h1>
-          <Link href="/blog" style={{ color: 'var(--k-gold-text)', marginTop: 24, display: 'inline-block' }}>← {tr('العودة للمدوّنة', 'Back to the blog')}</Link>
+          <Link href="/blog" style={{ color: 'var(--k-honey-t)', marginTop: 24, display: 'inline-block' }}>← {tr('العودة للمدوّنة', 'Back to the blog')}</Link>
         </div>
         <SiteFooter />
       </>
@@ -173,23 +173,23 @@ export default function BlogPostPage() {
 .art-page .btn-gold{background:#FFC107;color:#1A1206;box-shadow:0 10px 28px rgba(255,193,7,.22)}
 .art-page .btn-gold:hover{transform:translateY(-2px)}
 .art-page .btn-ghost{background:rgb(var(--k-w) / .05);color:#FFFFFF;border-color:rgb(var(--k-w) / .16)}
-.art-page .btn-ghost:hover{border-color:rgba(255,193,7,.28);color:#FFC107}
-.bar{position:fixed;top:0;inset-inline-start:0;height:3px;background:#FFC107;z-index:70;width:0;transition:width .1s linear}
+.art-page .btn-ghost:hover{border-color:color-mix(in srgb,var(--k-honey) 38%,transparent);color:var(--k-honey-t)}
+.bar{position:fixed;top:0;inset-inline-start:0;height:3px;background:var(--k-honey);z-index:70;width:0;transition:width .1s linear}
 .crumb{max-width:720px;margin:0 auto;padding:30px 24px 0;font-size:13.5px;color:#7B879B}
 .crumb a{color:#7B879B;text-decoration:none}
-.crumb a:hover{color:#FFC107}
+.crumb a:hover{color:var(--k-honey-t)}
 .crumb .sep{margin:0 8px;opacity:.5}
 .head{max-width:720px;margin:0 auto;padding:20px 24px 0}
-.head .tag{display:inline-block;font-size:12px;font-weight:700;color:#FFC107;background:rgba(255,193,7,.10);border:1px solid rgba(255,193,7,.28);padding:5px 14px;border-radius:999px}
+.head .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--k-honey-t);background:color-mix(in srgb,var(--k-honey) 12%,transparent);border:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:5px 14px;border-radius:999px}
 .head h1{font-size:clamp(27px,4.2vw,40px);font-weight:800;line-height:1.4;letter-spacing:-.8px;margin:18px 0 16px}
 .head .meta{display:flex;align-items:center;gap:14px;font-size:13.5px;color:#7B879B;padding-bottom:26px;border-bottom:1px solid rgb(var(--k-w) / .09)}
 .cover{max-width:900px;margin:30px auto;padding:0 24px}
 .gc{position:relative;aspect-ratio:2/1;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;background:#1A2533;border:1px solid rgb(var(--k-w) / .09)}
 .gc::before{content:"";position:absolute;inset:0;z-index:1;background:var(--gc-grad,radial-gradient(ellipse 80% 74% at 28% 18%,rgba(74,130,196,.26),transparent 72%))}
 .gc-pat{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.gc-cat{position:relative;z-index:2;align-self:flex-start;margin-bottom:auto;font-size:12px;font-weight:700;color:#FFC107;background:rgba(0,0,0,.4);border:1px solid rgba(255,193,7,.28);padding:5px 14px;border-radius:999px}
+.gc-cat{position:relative;z-index:2;align-self:flex-start;margin-bottom:auto;font-size:12px;font-weight:700;color:var(--k-honey);background:rgba(0,0,0,.4);border:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:5px 14px;border-radius:999px}
 .gc-title{position:relative;z-index:2;font-size:clamp(20px,3vw,30px);font-weight:800;color:#fff;line-height:1.5;text-shadow:0 2px 18px rgba(0,0,0,.7);max-width:80%}
-.gc-mark{position:absolute;top:28px;inset-inline-end:32px;z-index:2;font-size:19px;font-weight:800;color:#FFC107;opacity:.55}
+.gc-mark{position:absolute;top:28px;inset-inline-end:32px;z-index:2;font-size:19px;font-weight:800;color:var(--k-honey);opacity:.55}
 article{max-width:720px;margin:0 auto;padding:14px 24px 60px}
 article p{font-size:17.5px;line-height:2.1;color:#C7D1DF;margin-bottom:22px}
 article p.lead{font-size:19px;color:#FFFFFF;line-height:2.05}
@@ -199,28 +199,28 @@ article h3{font-size:20px;font-weight:800;color:#FFFFFF;margin:32px 0 12px}
 article ul{margin:0 0 24px;margin-inline-start:22px;padding:0}
 article ol{margin:0 0 24px;margin-inline-start:22px;padding:0}
 article li{font-size:17px;line-height:2;color:#C7D1DF;margin-bottom:11px}
-article blockquote{border-inline-start:3px solid #FFC107;background:rgba(255,193,7,.09);padding:20px 24px;border-radius:0;border-start-end-radius:14px;border-end-end-radius:14px;margin:30px 0;font-size:18px;color:#FFFFFF;line-height:2}
+article blockquote{border-inline-start:3px solid var(--k-honey);background:color-mix(in srgb,var(--k-honey) 9%,transparent);padding:20px 24px;border-radius:0;border-start-end-radius:14px;border-end-end-radius:14px;margin:30px 0;font-size:18px;color:#FFFFFF;line-height:2}
 article .note{font-size:14.5px;color:#7B879B;background:rgb(var(--k-w) / .04);border:1px solid rgb(var(--k-w) / .09);border-radius:12px;padding:16px 20px}
 article table{width:100%;border-collapse:collapse;margin:28px 0;font-size:15px}
-article th{background:rgba(255,193,7,.12);color:#FFC107;font-weight:700;padding:12px 16px;text-align:start;border:1px solid rgb(var(--k-w) / .09)}
+article th{background:color-mix(in srgb,var(--k-honey) 12%,transparent);color:var(--k-honey-t);font-weight:700;padding:12px 16px;text-align:start;border:1px solid rgb(var(--k-w) / .09)}
 article td{padding:11px 16px;border:1px solid rgb(var(--k-w) / .09);color:#C7D1DF}
 article tr:hover td{background:rgb(var(--k-w) / .03)}
-.mid-cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(100deg,rgba(255,193,7,.14),#22303F 62%);border:1px solid rgba(255,193,7,.28);border-radius:18px;padding:24px 26px;margin:40px 0}
-.mc-ic{width:52px;height:52px;border-radius:15px;background:#FFC107;display:grid;place-content:center;font-size:24px;flex:0 0 auto}
+.mid-cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(100deg,color-mix(in srgb,var(--k-honey) 14%,transparent),var(--k-card) 62%);border:1px solid color-mix(in srgb,var(--k-honey) 30%,transparent);border-radius:var(--k-radius);padding:24px 26px;margin:40px 0}
+.mc-ic{width:52px;height:52px;border-radius:15px;background:var(--k-honey);display:grid;place-content:center;font-size:24px;flex:0 0 auto}
 .mc-b{flex:1;min-width:210px}
 .mc-b b{display:block;font-size:17px;color:#FFFFFF}
 .mc-b span{display:block;font-size:14.5px;color:#C7D1DF;margin-top:5px;line-height:1.8}
-.art-page .endcta{background:#22303F;border-top:1px solid rgba(255,193,7,.28);padding:54px 0;text-align:center}
+.art-page .endcta{background:#22303F;border-top:1px solid color-mix(in srgb,var(--k-honey) 38%,transparent);padding:54px 0;text-align:center}
 .art-page .endcta h2{font-size:26px;font-weight:800;line-height:1.45}
-.art-page .endcta h2 span{color:#FFC107}
+.art-page .endcta h2 span{background:var(--k-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .art-page .endcta p{color:#9DA9BB;margin:14px auto 26px;max-width:520px;padding:0 24px}
 .art-page .endcta .row{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;padding:0 24px}
 .rels{max-width:1160px;margin:0 auto;padding:56px 24px 70px}
 .rels h3{font-size:22px;font-weight:800;margin-bottom:22px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.rel{background:#22303F;border:1px solid rgb(var(--k-w) / .09);border-radius:16px;padding:22px 20px;text-decoration:none;display:block;transition:.25s}
-.rel:hover{border-color:rgba(255,193,7,.28);background:#2B3B4E;transform:translateY(-3px)}
-.rtag{font-size:11.5px;font-weight:700;color:#FFC107}
+.rel{--spot:var(--k-honey);background:var(--k-card);border:1px solid var(--k-card-line);border-radius:var(--k-radius);padding:22px 20px;text-decoration:none;display:block;transition:.25s}
+.rel:hover{border-color:color-mix(in srgb,var(--k-honey) 38%,transparent);background:var(--k-card-hi);transform:translateY(-3px)}
+.rtag{font-size:11.5px;font-weight:700;color:var(--k-honey-t)}
 .rel h4{font-size:16px;font-weight:800;color:#FFFFFF;line-height:1.55;margin:10px 0 12px}
 .rm{font-size:12.5px;color:#7B879B}
 @media(max-width:820px){.rgrid{grid-template-columns:1fr}}
@@ -228,16 +228,12 @@ article tr:hover td{background:rgb(var(--k-w) / .03)}
 html[data-theme='light'] .art-page{background:var(--k-bg);color:var(--k-strong)}
 html[data-theme='light'] .art-page .btn-ghost{color:var(--k-strong)}
 html[data-theme='light'] .art-page .btn-ghost:hover,
-html[data-theme='light'] .crumb a:hover{color:var(--k-gold-text)}
+html[data-theme='light'] .crumb a:hover{color:var(--k-honey-t)}
 html[data-theme='light'] .crumb,
 html[data-theme='light'] .crumb a,
 html[data-theme='light'] .head .meta,
 html[data-theme='light'] article .note,
 html[data-theme='light'] .rm{color:var(--k-mut)}
-html[data-theme='light'] .head .tag,
-html[data-theme='light'] article th,
-html[data-theme='light'] .art-page .endcta h2 span,
-html[data-theme='light'] .rtag{color:var(--k-gold-text)}
 html[data-theme='light'] article p,
 html[data-theme='light'] article li,
 html[data-theme='light'] article td,
@@ -251,10 +247,8 @@ html[data-theme='light'] article h3,
 html[data-theme='light'] article blockquote,
 html[data-theme='light'] .mc-b b,
 html[data-theme='light'] .rel h4{color:var(--k-strong)}
-html[data-theme='light'] .mid-cta{background:linear-gradient(100deg,rgba(255,193,7,.16),var(--k-surface) 62%)}
-html[data-theme='light'] .art-page .endcta,
-html[data-theme='light'] .rel{background:var(--k-surface)}
-html[data-theme='light'] .rel:hover{background:var(--k-surface-2)}
+html[data-theme='light'] .mid-cta{background:linear-gradient(100deg,color-mix(in srgb,var(--k-honey) 16%,transparent),var(--k-card) 62%)}
+html[data-theme='light'] .art-page .endcta{background:var(--k-surface)}
       `}</style>
 
 
@@ -311,7 +305,7 @@ html[data-theme='light'] .rel:hover{background:var(--k-surface-2)}
                 {related.map(rel => {
                   const rt = localizePost(rel, isEn);
                   return (
-                    <Link key={rel.slug} href={`/blog/${rel.slug}`} className="rel">
+                    <Link key={rel.slug} href={`/blog/${rel.slug}`} className="rel k-spot">
                       <span className="rtag">{rt.category}</span>
                       <h4>{rt.title}</h4>
                       <span className="rm"><span className="art-num">{rel.readingMinutes}</span> {tr('دقائق', 'min')}</span>

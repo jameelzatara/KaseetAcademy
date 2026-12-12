@@ -28,31 +28,8 @@ export default function SectionHeader({ badge, heading, description, className, 
         ...style,
       }}
     >
-      {/* Badge */}
-      <div style={{
-        display:     'inline-flex',
-        alignItems:  'center',
-        gap:         7,
-        marginBottom: 14,
-        padding:     '5px 16px',
-        borderRadius: 999,
-        background:  'rgba(255,193,7,0.09)',
-        border:      '1px solid rgba(255,193,7,0.25)',
-        fontFamily:  'var(--font-ar)',
-        fontWeight:  700,
-        fontSize:    12.5,
-        color:       'var(--k-gold-text)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-      }}>
-        <span style={{
-          width: 6, height: 6, borderRadius: '50%',
-          background: '#FFC107',
-          boxShadow: '0 0 6px rgba(255,193,7,0.70)',
-          flexShrink: 0,
-        }} />
-        {badge}
-      </div>
+      {/* Badge: a short line + the words, like the students' sections */}
+      <div className="k-eyebrow" style={{ marginBottom: 14 }}>{badge}</div>
 
       {/* H2 — 48px / 900 / 1.15lh */}
       <h2 style={{
@@ -85,14 +62,7 @@ export default function SectionHeader({ badge, heading, description, className, 
   );
 }
 
-/** Gold span: use inside SectionHeader heading for accent words */
+/** Accent words inside a heading: the brand gradient (gold → honey → coral). */
 export function Gold({ children }: { children: ReactNode }) {
-  return (
-    <span style={{
-      color:      'var(--k-gold-text)',
-      textShadow: '0 0 18px rgba(255,193,7,0.18)',  /* very subtle glow */
-    }}>
-      {children}
-    </span>
-  );
+  return <span className="k-grad-text">{children}</span>;
 }

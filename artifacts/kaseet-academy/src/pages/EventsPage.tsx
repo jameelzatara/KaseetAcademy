@@ -9,7 +9,9 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useLang } from '@/i18n/LanguageContext';
 import { useTheme } from '@/theme/ThemeContext';
 
-const GOLD   = '#FFC107';
+const GOLD   = '#FFC107';      // call-to-action buttons only
+const HONEY_INK = '#9A6410';   // honey (events accent) as text on the always-light cream page
+const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
 const CREAM  = '#F5F4F0';
 const INK    = '#18202F';
 const INK2   = '#56617A';
@@ -74,10 +76,7 @@ export default function EventsPage() {
           <div style={{ maxWidth: 860, margin: '0 auto 20px' }}>
             <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('الفعاليات', 'Events') }]} theme="dark" />
           </div>
-          <p style={{
-            fontFamily: FP, fontSize: 12, fontWeight: 600, letterSpacing: '0.12em',
-            color: 'var(--k-gold-text)', textTransform: 'uppercase', marginBottom: 12,
-          }}>{tr('Events', 'Kaseet Academy')}</p>
+          <p className="k-eyebrow" style={{ marginBottom: 12 }}>{tr('Events', 'Kaseet Academy')}</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
             color: 'var(--k-strong)', margin: 0,
@@ -97,7 +96,7 @@ export default function EventsPage() {
             <div style={{ textAlign: 'center', padding: '64px 24px' }}>
               <div style={{
                 width: 88, height: 88, borderRadius: '50%',
-                background: `${GOLD}18`, border: `2px solid ${GOLD}40`,
+                background: honeyMix(12), border: `2px solid ${honeyMix(38)}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 38, margin: '0 auto 24px',
               }}>🗓️</div>
@@ -179,7 +178,7 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
   const desc  = (isEn && event.description_en) || event.description;
   return (
     <div style={{
-      background: '#fff', borderRadius: 16,
+      background: '#fff', borderRadius: 'var(--k-radius)',
       border: '1px solid rgba(24,32,47,0.08)',
       padding: '20px 24px',
       boxShadow: '0 2px 16px rgba(0,0,0,0.05)',
@@ -187,14 +186,14 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {/* Date box */}
         <div style={{
-          background: isPast ? '#f3f4f6' : `${GOLD}18`,
-          border: `1px solid ${isPast ? '#d1d5db' : `${GOLD}40`}`,
+          background: isPast ? '#f3f4f6' : honeyMix(12),
+          border: `1px solid ${isPast ? '#d1d5db' : honeyMix(38)}`,
           borderRadius: 12, padding: '10px 16px', textAlign: 'center',
           minWidth: 70, flexShrink: 0,
         }}>
           <p style={{
             fontFamily: F, fontWeight: 800, fontSize: 16,
-            color: isPast ? '#9ca3af' : '#8A6200', margin: 0,
+            color: isPast ? '#9ca3af' : HONEY_INK, margin: 0,
           }}>
             {date.split(' ')[0]}
           </p>
@@ -209,8 +208,8 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
             <span style={{
-              background: event.isFree ? '#d1fae5' : `${GOLD}22`,
-              color: event.isFree ? '#065f46' : '#8A6200',
+              background: event.isFree ? '#d1fae5' : honeyMix(16),
+              color: event.isFree ? '#065f46' : HONEY_INK,
               fontFamily: F, fontSize: 12, fontWeight: 700,
               padding: '2px 10px', borderRadius: 999,
             }}>

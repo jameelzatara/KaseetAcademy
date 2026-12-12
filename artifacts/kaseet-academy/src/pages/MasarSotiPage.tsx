@@ -36,10 +36,16 @@ const SOTI_REEL_URLS = [
 ];
 
 /* ── tokens ─────────────────────────────────────── */
-const GLD  = GOLD;                    // gold fills / buttons / icons
-const GT   = 'var(--k-gold-text)';    // gold used as text
-const GS   = 'rgba(255,193,7,0.09)';
-const GL   = 'rgba(255,193,7,0.26)';
+const GT   = 'var(--k-gold-text)';    // gold text: the price and the pay-in-full button only
+// Page accent (coral). Gold stays on the booking/payment buttons and the price only.
+const AC   = 'var(--k-coral)';                                        // accent fills / icons / borders
+const ACT  = 'var(--k-coral-t)';                                      // accent used as text
+const AS   = 'color-mix(in srgb, var(--k-coral) 12%, transparent)';   // soft accent surface
+const AL   = 'color-mix(in srgb, var(--k-coral) 38%, transparent)';   // accent border
+const ACI  = '#B5532F';   // coral as text on the always-light cream section
+const CREAM_GRAD = 'linear-gradient(90deg, #B07800, #C9771E 45%, #C2573A)'; // --k-grad (light) for the cream section
+const OC_INK = ['#B5532F', '#17796B', '#9A6410', '#B5532F'];      // coral / teal / honey on cream
+const KC   = 'var(--k-card)', KCH = 'var(--k-card-hi)', KCL = 'var(--k-card-line)';
 const MUT  = 'var(--k-mut)';
 const LT   = 'var(--k-lt)';
 const CARD = 'rgb(var(--k-w) / 0.04)';
@@ -302,12 +308,12 @@ const FAQS = [
     a:'نعم، الماستركلاس مصمَّم ليبدأ من الصفر. المحطتان الأولى والثانية (الأساسيات واللغة العربية) تضعانك على أرضية صلبة قبل الدخول في التخصّصات. الشرط الوحيد: صوت سليم واستعداد للتدريب.' },
   { q:'هل يمكنني اختيار بعض المحطات فقط؟',
     a:'لا، والقرار مقصود. المعلّق الذي يعيش من صوته في السوق العربي لا يعتمد على تخصّص واحد: الإعلانات موسمية، والكتب الصوتية طويلة الأمد، والتسجيلات المؤسسية ثابتة. ومعرفتك بها جميعاً تحمي دخلك من خمود قطاع بعينه.' },
-  { q:'ما الفرق بين الحضوري والمباشر التفاعلي (Online LIVE)؟',
+  { q:'ما الفرق بين الحضوري والأونلاين المباشر؟',
     a:'المنهج والمدرّبون ومستوى التدريب واحد في الحالتين. الفرق في بيئة التعلّم: في الحضوري تسجّل داخل استوديو كاسيت بميكروفون كوندنسر وغرفة معالَجة صوتياً مع تصحيح فوري. وفي المباشر التفاعلي تتدرّب من موقعك عبر جلسات مباشرة حيّة مع المدرّب، وتُحفظ لك تسجيلات الجلسات للمراجعة.' },
   { q:'هل أحتاج استوديو ومعدّات خاصة؟',
-    a:'لا في الحضوري، إذ تُسجّل في استوديو كاسيت. وفي المباشر التفاعلي (Online LIVE)، المحطة الثالثة مخصّصة لتعليمك تجهيز مساحة تسجيل مقبولة بأقلّ تكلفة. أمّا مشروع التخرّج فيُهندَس بيد مهندس الصوت في الحالتين.' },
-  { q:'هل التسجيلات متاحة في Online LIVE؟',
-    a:'نعم، تسجيلات الجلسات متاحة للمراجعة في مسار المباشر التفاعلي (Online LIVE). تعود إليها متى شئت طوال فترة الماستركلاس.' },
+    a:'لا في الحضوري، إذ تُسجّل في استوديو كاسيت. وفي الأونلاين المباشر، المحطة الثالثة مخصّصة لتعليمك تجهيز مساحة تسجيل مقبولة بأقلّ تكلفة. أمّا مشروع التخرّج فيُهندَس بيد مهندس الصوت في الحالتين.' },
+  { q:'هل التسجيلات متاحة في الأونلاين المباشر؟',
+    a:'نعم، تسجيلات الجلسات متاحة للمراجعة في مسار الأونلاين المباشر. تعود إليها متى شئت طوال فترة الماستركلاس.' },
   { q:'هل التقسيط متاح؟',
     a:'نعم، التقسيط متاح. تُثبَّت مقعدك بالدفعة الأولى، وتُوزَّع باقي الدفعات على مراحل الماستركلاس. للتفاصيل تحدّث مع ياقوت مباشرة.' },
   { q:'هل أستطيع دراسة بعض الدورات أولًا ثم الالتحاق بالماستركلاس؟',
@@ -360,9 +366,9 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
       style={{
         background: isWj
-          ? `linear-gradient(180deg, rgba(30,122,133,.14), ${open ? GS : CARD} 55%)`
-          : (open ? `linear-gradient(160deg, ${GS}, rgb(var(--k-w) / 0.025) 60%)` : CARD),
-        border: `1px solid ${isWj ? (open ? 'rgba(30,122,133,.55)' : 'rgba(30,122,133,.36)') : (open ? GL : CBR)}`,
+          ? `linear-gradient(180deg, rgba(30,122,133,.14), ${open ? AS : KC} 55%)`
+          : (open ? `linear-gradient(160deg, ${AS}, ${KC} 60%)` : KC),
+        border: `1px solid ${isWj ? (open ? 'rgba(30,122,133,.55)' : 'rgba(30,122,133,.36)') : (open ? AL : KCL)}`,
         borderRadius: 14, padding: '18px 22px', cursor: 'pointer',
         transition: 'border-color .2s, background .2s', marginBottom: 0,
       }}>
@@ -370,17 +376,17 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
         <div style={{
           flexShrink: 0, width: 42, height: 42, borderRadius: 12,
           background: 'var(--soti-well)',
-          border: `1px solid ${isWj ? 'rgba(30,122,133,.55)' : (open ? GL : CBR)}`,
+          border: `1px solid ${isWj ? 'rgba(30,122,133,.55)' : (open ? AL : CBR)}`,
           display: 'grid', placeContent: 'center',
           fontFamily: FP, fontSize: 14, fontWeight: 700,
-          color: isWj ? TEAL : GT,
+          color: isWj ? TEAL : ACT,
         }}>{s.n}</div>
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <span style={{ fontFamily: F, fontSize: 16.5, fontWeight: 800, color: OFF, lineHeight: 1.5 }}>{s.title}</span>
             {s.standalone && (
-              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, background: GLD, color: '#1A1206', padding: '2px 9px', borderRadius: 999 }}>
+              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, background: AS, boxShadow: `inset 0 0 0 1px ${AL}`, color: ACT, padding: '2px 9px', borderRadius: 999 }}>
                 {tr('متاحة منفردةً', 'Also standalone')}
               </span>
             )}
@@ -393,7 +399,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
           <div style={{ fontFamily: F, fontSize: 13, color: MUT, lineHeight: 1.7 }}>{s.sub}</div>
         </div>
 
-        <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, color: isWj ? TEAL : GT }}>
+        <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, color: isWj ? TEAL : ACT }}>
           <ChevronDown size={16} color="currentColor"
             style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .25s' }} />
         </div>
@@ -411,7 +417,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
             ))}
           </div>
           <div style={{ fontFamily: F, fontSize: 13.5, color: LT, lineHeight: 1.75, marginBottom: 10 }}>
-            <span style={{ color: isWj ? TEAL : GT, fontWeight: 700 }}>{tr('المشروع التطبيقي: ', 'Hands-on project: ')}</span>{s.project}
+            <span style={{ color: isWj ? TEAL : ACT, fontWeight: 700 }}>{tr('المشروع التطبيقي: ', 'Hands-on project: ')}</span>{s.project}
           </div>
           {s.note && (
             <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 8 }}>{s.note}</div>
@@ -426,11 +432,11 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ background: CARD, border: `1px solid ${open ? GL : CBR}`, borderRadius: 14, overflow: 'hidden', marginBottom: 10, transition: 'border-color .2s' }}>
+    <div style={{ background: KC, border: `1px solid ${open ? AL : KCL}`, borderRadius: 14, overflow: 'hidden', marginBottom: 10, transition: 'border-color .2s' }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
         <span style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: OFF, textAlign: 'start' }}>{q}</span>
-        <span aria-hidden="true" style={{ color: GT, fontSize: 22, lineHeight: 1, transform: open ? 'rotate(45deg)' : 'none', transition: 'transform .25s', flexShrink: 0 }}>+</span>
+        <span aria-hidden="true" style={{ color: ACT, fontSize: 22, lineHeight: 1, transform: open ? 'rotate(45deg)' : 'none', transition: 'transform .25s', flexShrink: 0 }}>+</span>
       </button>
       {open && (
         <div style={{ padding: '0 22px 18px', fontFamily: F, fontSize: 14, color: MUT, lineHeight: 1.85 }}>{a}</div>
@@ -491,7 +497,7 @@ export default function MasarSotiPage() {
   usePageMeta({
     title: tr('ماستركلاس التعليق والأداء الصوتي', 'Voice-over & Voice Performance Masterclass'),
     description: tr(
-      'ماستركلاس 44 ساعة مع مشروع تخرّج في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري ومباشر تفاعلي. شهادة معتمدة من وجيز.',
+      'ماستركلاس 44 ساعة مع مشروع تخرّج في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري وأونلاين مباشر. شهادة معتمدة من وجيز.',
       'A 44-hour Masterclass in professional voice-over and voice performance, with a graduation project. 12 training stations and 13 voice pieces. In-person or live online. Certificate accredited by Wajeez.',
     ),
   });
@@ -525,16 +531,16 @@ export default function MasarSotiPage() {
     <div dir={dir} className="page-masar-canvas soti-page masar-masterclass-page" style={{ fontFamily: F, color: OFF, minHeight: '100vh', overflowX: 'hidden' }}>
       <style>{`
         /* page-scoped colours: dark = original literals, light = darker for contrast */
-        .soti-page { --soti-cy:#67e8f9; --soti-teal:#8FDAE3; --soti-vi:#a78bfa; --soti-b1:#FFC107;
+        .soti-page { --soti-cy:#67e8f9; --soti-teal:#8FDAE3; --soti-vi:#a78bfa; --soti-b1:#EE8B6E;
           --soti-well:rgba(0,0,0,.22); --soti-well-2:rgba(0,0,0,.24); --soti-well-3:rgba(0,0,0,.3);
           --soti-panel:#131B27; --soti-glass:rgba(2,6,23,.75); --soti-sticky:rgba(10,14,24,0.96); }
-        html[data-theme='light'] .soti-page { --soti-cy:#0E7490; --soti-teal:#1E7A85; --soti-vi:#6D28D9; --soti-b1:#8A6200;
+        html[data-theme='light'] .soti-page { --soti-cy:#0E7490; --soti-teal:#1E7A85; --soti-vi:#6D28D9; --soti-b1:#B5532F;
           --soti-well:rgba(27,43,75,.05); --soti-well-2:rgba(27,43,75,.04); --soti-well-3:rgba(255,255,255,.7);
           --soti-panel:#FFFFFF; --soti-glass:rgba(255,255,255,.85); --soti-sticky:rgba(251,248,241,.96); }
         @keyframes vu { 0%,100%{height:22%} 50%{height:100%} }
         @keyframes soti-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
         @keyframes kaseetSpin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-        .soti-vu-bar { width:3px;border-radius:2px;background:rgba(255,193,7,.85);animation:vu 1.5s ease-in-out infinite; }
+        .soti-vu-bar { width:3px;border-radius:2px;background:color-mix(in srgb, var(--k-coral) 85%, transparent);animation:vu 1.5s ease-in-out infinite; }
         .soti-live-dot { animation:soti-pulse 2s ease-in-out infinite; }
         .ka-spin-ring { animation:kaseetSpin 18s linear infinite; transform-origin:200px 200px; }
         .ka-spin-slow { animation:kaseetSpin 32s linear infinite reverse; transform-origin:200px 200px; }
@@ -564,7 +570,7 @@ export default function MasarSotiPage() {
             <span style={{ color:'rgb(var(--k-w) / .20)', fontSize:11 }}>/</span>
             <a href="/#masterclasses" style={{ fontFamily:F, fontSize:12.5, color:MUT, textDecoration:'none' }}>{tr('الماستركلاسات', 'Masterclasses')}</a>
             <span style={{ color:'rgb(var(--k-w) / .20)', fontSize:11 }}>/</span>
-            <span style={{ fontFamily:F, fontSize:12.5, color:GT }}>{tr('التعليق والأداء الصوتي', 'Voice-over & voice performance')}</span>
+            <span style={{ fontFamily:F, fontSize:12.5, color:ACT }}>{tr('التعليق والأداء الصوتي', 'Voice-over & voice performance')}</span>
           </nav>
 
           <div className="soti-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1.12fr .88fr', gap: 52, alignItems: 'center' }}>
@@ -572,14 +578,14 @@ export default function MasarSotiPage() {
             <div>
               {/* two audience / skill pills */}
               <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:20 }}>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:7, background:GS, border:`1px solid ${GL}`, color:GT, fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
+                <span style={{ display:'inline-flex', alignItems:'center', gap:7, background:AS, border:`1px solid ${AL}`, color:ACT, fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
                   <Target size={12} strokeWidth={2.2} /> {tr('للمبتدئين والصاعدين', 'For beginners and rising voices')}
                 </span>
               </div>
 
               <h1 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(34px,5vw,58px)', lineHeight: 1.22, letterSpacing: -1.2, margin: '0 0 0', color: OFF }}>
                 {tr('ماستركلاس التعليق', 'Voice-over')}{' '}<br />
-                <span style={{ color: GT }}>{tr('والأداء الصوتي', '& Voice Performance Masterclass')}</span>
+                <span className="k-grad-text">{tr('والأداء الصوتي', '& Voice Performance Masterclass')}</span>
               </h1>
 
               <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 560, marginTop: 16, lineHeight: 1.85 }}>
@@ -594,35 +600,35 @@ export default function MasarSotiPage() {
 
                 {/* 12 محطة */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgb(var(--k-w) / .04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
-                  <Layers size={14} color={GLD} strokeWidth={2} style={{ flexShrink:0 }} />
+                  <Layers size={14} color={AC} strokeWidth={2} style={{ flexShrink:0 }} />
                   <b style={{ fontFamily:FP, color:OFF, fontWeight:700 }}>12</b> {tr('محطة تدريبية متسلسلة', 'training stations in sequence')}
                 </span>
 
                 {/* 44 ساعة */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgb(var(--k-w) / .04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
-                  <Clock size={14} color={GLD} strokeWidth={2} style={{ flexShrink:0 }} />
+                  <Clock size={14} color={AC} strokeWidth={2} style={{ flexShrink:0 }} />
                   <b style={{ fontFamily:FP, color:OFF, fontWeight:700 }}>{heroHours}</b> {tr('ساعة تدريبية مكثفة', 'hours of intensive training')}
                 </span>
 
                 {/* ★ 13 مخرجاً — dominant */}
-                <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgba(255,193,7,.11)', border:`1px solid ${GL}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:GT, fontWeight:700 }}>
-                  <Mic size={14} color={GLD} strokeWidth={2} style={{ flexShrink:0 }} />
-                  <b style={{ fontFamily:FP, fontSize:19, color:GT, fontWeight:900, lineHeight:1 }}>13</b> {tr('مخرجاً صوتياً (ألبوم التخرج)', 'voice pieces (your graduation album)')}
+                <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:AS, border:`1px solid ${AL}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:ACT, fontWeight:700 }}>
+                  <Mic size={14} color={AC} strokeWidth={2} style={{ flexShrink:0 }} />
+                  <b style={{ fontFamily:FP, fontSize:19, color:ACT, fontWeight:900, lineHeight:1 }}>13</b> {tr('مخرجاً صوتياً (ألبوم التخرج)', 'voice pieces (your graduation album)')}
                 </span>
 
                 {/* حضوري / أونلاين */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgb(var(--k-w) / .04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
-                  <MapPin size={14} color={GLD} strokeWidth={2} style={{ flexShrink:0 }} />
-                  {tr('حضوري في الاستوديو أو أونلاين (Online LIVE)', 'In-person in the studio or live online')}
+                  <MapPin size={14} color={AC} strokeWidth={2} style={{ flexShrink:0 }} />
+                  {tr('حضوري في الاستوديو أو أونلاين مباشر', 'In-person in the studio or live online')}
                 </span>
 
               </div>
 
               {/* wajeez badge — clickable link */}
               <a href="https://wajeez.com" target="_blank" rel="noopener noreferrer"
-                style={{ display:'flex', alignItems:'center', gap:14, marginTop:18, background:'var(--soti-glass)', border:'1px solid rgba(255,193,7,.18)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', borderRadius:14, padding:'12px 16px', maxWidth:500, textDecoration:'none', cursor:'pointer', transition:'border-color .2s' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,193,7,.42)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,193,7,.18)')}>
+                style={{ display:'flex', alignItems:'center', gap:14, marginTop:18, background:'var(--soti-glass)', border:'1px solid color-mix(in srgb, var(--k-coral) 22%, transparent)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', borderRadius:14, padding:'12px 16px', maxWidth:500, textDecoration:'none', cursor:'pointer', transition:'border-color .2s' }}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--k-coral) 50%, transparent)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--k-coral) 22%, transparent)')}>
                 <div style={{ flexShrink:0, width:38, height:38, borderRadius:8, background:'#fff', display:'grid', placeContent:'center', padding:4 }}>
                   <img src={wajeezLogo} alt={tr('وجيز', 'Wajeez')} style={{ width:'100%', height:'100%', objectFit:'contain' }} />
                 </div>
@@ -635,7 +641,7 @@ export default function MasarSotiPage() {
               {/* CTAs */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
                 <button onClick={scrollToCheckout}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '13px 26px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.22)' }}>
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GOLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '13px 26px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.22)' }}>
                   {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')} <Fwd size={14} />
                 </button>
                 <a href="#tree"
@@ -647,20 +653,20 @@ export default function MasarSotiPage() {
 
             {/* ── hero shot ── */}
             <div className="soti-hero-shot" style={{ position:'relative', maxWidth:380, marginInline:'auto', width:'100%' }}>
-              <div style={{ position:'absolute', inset:'-14% -10% -8%', borderRadius:40, background:'radial-gradient(ellipse at 50% 40%, rgba(255,193,7,.22), transparent 68%)', filter:'blur(8px)', zIndex:-1 }} />
-              <div style={{ position:'relative', borderRadius:26, overflow:'hidden', border:`1px solid ${GL}`, aspectRatio:'3/4', boxShadow:'0 34px 90px rgb(var(--k-shadow) / .5)' }}>
+              <div style={{ position:'absolute', inset:'-14% -10% -8%', borderRadius:40, background:'radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--k-coral) 24%, transparent), transparent 68%)', filter:'blur(8px)', zIndex:-1 }} />
+              <div style={{ position:'relative', borderRadius:26, overflow:'hidden', border:`1px solid ${AL}`, aspectRatio:'3/4', boxShadow:'0 34px 90px rgb(var(--k-shadow) / .5)' }}>
                 <img src={heroShot} alt={tr('ماستركلاس التعليق والأداء الصوتي', 'Voice-over & Voice Performance Masterclass')} fetchPriority="high"
                   style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'52% 20%', display:'block' }} />
                 <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(26,37,51,.95) 0%, rgba(26,37,51,.32) 30%, transparent 58%)' }} />
                 {/* pill */}
-                <span style={{ position:'absolute', top:18, insetInlineStart:18, zIndex:3, display:'inline-flex', alignItems:'center', gap:7, background:'rgba(26,37,51,.74)', backdropFilter:'blur(6px)', border:`1px solid ${GL}`, color:GLD, fontSize:11.5, fontWeight:700, fontFamily:F, padding:'7px 13px', borderRadius:999 }}>
-                  <span style={{ width:6, height:6, borderRadius:'50%', background:GLD }} />
+                <span style={{ position:'absolute', top:18, insetInlineStart:18, zIndex:3, display:'inline-flex', alignItems:'center', gap:7, background:'rgba(26,37,51,.74)', backdropFilter:'blur(6px)', border:`1px solid ${AL}`, color:AC, fontSize:11.5, fontWeight:700, fontFamily:F, padding:'7px 13px', borderRadius:999 }}>
+                  <span style={{ width:6, height:6, borderRadius:'50%', background:AC }} />
                   {tr('تسجيل داخل استوديو كاسيت', 'Recording in the Kaseet studio')}
                 </span>
                 {/* foot */}
                 <div style={{ position:'absolute', inset:'auto 0 0 0', zIndex:3, padding:'22px 22px 24px', display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:16 }}>
                   <div>
-                    <span style={{ fontFamily:FP, fontSize:38, fontWeight:700, color:GLD, lineHeight:.95 }}>13</span>
+                    <span style={{ fontFamily:FP, fontSize:38, fontWeight:700, color:AC, lineHeight:.95 }}>13</span>
                     <span style={{ fontFamily:F, fontSize:12.5, color:'#C8D3E2', marginTop:4, display:'block' }}>{tr('مخرجاً صوتياً · ألبوم التخرج', 'voice pieces · graduation album')}</span>
                   </div>
                   <div style={{ display:'flex', alignItems:'flex-end', gap:3, height:34 }}>
@@ -692,9 +698,9 @@ export default function MasarSotiPage() {
         <div className="geo geo--halftone" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
         <div style={{ ...WRP, position: 'relative', zIndex: 3 }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(138,98,0,.09)', border: '1px solid rgba(138,98,0,.28)', color: '#8A6200', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>{tr('محفظة الأعمال', 'Portfolio')}</span>
+            <span className="k-eyebrow" style={{ color: '#8A6200' }}>{tr('محفظة الأعمال', 'Portfolio')}</span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, letterSpacing: -.5, margin: '18px 0 0', color: INK }}>
-              {tr(<>تتخرّج <span style={{ color: '#8A6200' }}>بألبوم</span> لا بشهادة</>, <>You graduate with <span style={{ color: '#8A6200' }}>an album</span>, not just a certificate</>)}
+              {tr(<>تتخرّج <span className="k-grad-text" style={{ backgroundImage: CREAM_GRAD }}>بألبوم</span> لا بشهادة</>, <>You graduate with <span className="k-grad-text" style={{ backgroundImage: CREAM_GRAD }}>an album</span>, not just a certificate</>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: INK2, maxWidth: 680, marginTop: 14, marginInline: 'auto', lineHeight: 1.8 }}>
               {tr('العميل لا يسأل عن شهادتك، بل يطلب أن يسمع أعمالك. هذه محفظتك عند إتمام الماستركلاس.', 'Clients don’t ask about your certificate; they ask to hear your work. This is your portfolio when you finish the Masterclass.')}
@@ -702,13 +708,13 @@ export default function MasarSotiPage() {
           </div>
 
           {/* album table */}
-          <div style={{ background: '#fff', border: '1px solid rgba(24,32,47,.10)', borderRadius: 22, boxShadow: '0 22px 60px rgba(24,32,47,.12)', overflow: 'hidden' }}>
+          <div style={{ background: '#fff', border: '1px solid rgba(24,32,47,.10)', borderRadius: 'var(--k-radius)', boxShadow: '0 22px 60px rgba(24,32,47,.12)', overflow: 'hidden' }}>
             <div style={{ padding: '24px 28px', borderBottom: '1px solid rgba(24,32,47,.10)', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <div style={{ fontFamily: F, fontWeight: 800, fontSize: 20, color: INK }}>{tr('محفظتك الصوتية', 'Your voice portfolio')}</div>
                 <div style={{ fontFamily: F, fontSize: 13, color: INK2, marginTop: 3 }}>{tr('اثنا عشر مخرجاً من المحطات، ومشروع التخرّج المُهندَس في الاستوديو', 'Twelve pieces from the stations, plus your studio-engineered graduation project')}</div>
               </div>
-              <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: '#8A6200', border: '1px solid rgba(138,98,0,.32)', background: 'rgba(138,98,0,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tr('13 مخرجاً', '13 pieces')}</span>
+              <span style={{ fontFamily: FP, fontSize: 13, fontWeight: 700, color: ACI, border: '1px solid rgba(181,83,47,.32)', background: 'rgba(181,83,47,.07)', padding: '7px 15px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tr('13 مخرجاً', '13 pieces')}</span>
             </div>
             {(showAllAlbum ? ALBUM_L : ALBUM_L.slice(0, 4)).map((trk, i) => (
               <div key={trk.n} className="soti-track-grid-row masar-portfolio-row" style={{
@@ -726,7 +732,7 @@ export default function MasarSotiPage() {
             ))}
             {!showAllAlbum && (
               <button type="button" onClick={() => setShowAllAlbum(true)}
-                style={{ display: 'block', width: '100%', padding: '13px 28px', background: 'rgba(24,32,47,.035)', border: 'none', borderBottom: '1px solid rgba(24,32,47,.10)', fontFamily: F, fontSize: 14, fontWeight: 800, color: '#8A6200', cursor: 'pointer' }}>
+                style={{ display: 'block', width: '100%', padding: '13px 28px', background: 'rgba(24,32,47,.035)', border: 'none', borderBottom: '1px solid rgba(24,32,47,.10)', fontFamily: F, fontSize: 14, fontWeight: 800, color: ACI, cursor: 'pointer' }}>
                 {tr(<>اعرض المخرجات الـ{ALBUM.length} كاملة +</>, <>Show all {ALBUM.length} pieces +</>)}
               </button>
             )}
@@ -747,11 +753,11 @@ export default function MasarSotiPage() {
 
           {/* outcome cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginTop: 40 }}>
-            {OUTCOMES_L.map(oc => (
-              <div key={oc.n} style={{ background: 'rgba(24,32,47,.06)', border: '1px solid rgba(24,32,47,.10)', borderRadius: 18, padding: '30px 26px' }}>
-                <span style={{ display: 'block', fontFamily: FP, fontSize: 44, fontWeight: 700, lineHeight: 1, color: '#8A6200', opacity: .28 }}>{oc.n}</span>
+            {OUTCOMES_L.map((oc, i) => (
+              <div key={oc.n} style={{ background: 'rgba(24,32,47,.06)', border: '1px solid rgba(24,32,47,.10)', borderRadius: 'var(--k-radius)', padding: '30px 26px' }}>
+                <span style={{ display: 'block', fontFamily: FP, fontSize: 44, fontWeight: 700, lineHeight: 1, color: OC_INK[i % 4], opacity: .4 }}>{oc.n}</span>
                 <div style={{ marginTop: 18, paddingTop: 18, borderTop: '1px solid rgba(24,32,47,.10)', position: 'relative' }}>
-                  <div style={{ position: 'absolute', top: 0, insetInlineStart: 0, width: 32, height: 3, background: '#8A6200', borderRadius: 2 }} />
+                  <div style={{ position: 'absolute', top: 0, insetInlineStart: 0, width: 32, height: 3, background: OC_INK[i % 4], borderRadius: 2 }} />
                   <h4 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, lineHeight: 1.5, color: INK, marginBottom: 10 }}>{oc.title}</h4>
                   <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8 }}>{oc.desc}</p>
                 </div>
@@ -760,7 +766,7 @@ export default function MasarSotiPage() {
           </div>
 
           {/* wajeez strip */}
-          <div style={{ marginTop: 40, border: '1px solid rgba(30,122,133,.40)', borderRadius: 20, background: 'linear-gradient(150deg, rgba(30,122,133,.10), rgba(24,32,47,.04) 56%)', padding: 'clamp(22px,3vw,34px)' }}>
+          <div style={{ marginTop: 40, border: '1px solid rgba(30,122,133,.40)', borderRadius: 'var(--k-radius)', background: 'linear-gradient(150deg, rgba(30,122,133,.10), rgba(24,32,47,.04) 56%)', padding: 'clamp(22px,3vw,34px)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center', marginBottom: 22 }}>
               <div style={{ flexShrink: 0, width: 54, height: 54, borderRadius: 12, background: '#fff', display: 'grid', placeContent: 'center', padding: 7 }}>
                 <img src={wajeezLogo} alt={tr('وجيز', 'Wajeez')} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -798,12 +804,11 @@ export default function MasarSotiPage() {
       <section id="tree" className="sec sec--tree" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999, boxShadow: '0 6px 22px rgba(255,193,7,.2)' }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+            <span className="k-eyebrow">
               {tr('منهج الماستركلاس', 'Masterclass curriculum')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, letterSpacing: -.5, margin: '18px 0 0', color: OFF }}>
-              {tr(<>الطريق من التنفّس <span style={{ color: GT }}>إلى أوّل فاتورة</span></>, <>The road from breathing <span style={{ color: GT }}>to your first invoice</span></>)}
+              {tr(<>الطريق من التنفّس <span className="k-grad-text">إلى أوّل فاتورة</span></>, <>The road from breathing <span className="k-grad-text">to your first invoice</span></>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16.5, color: MUT, maxWidth: 680, marginTop: 14, marginInline: 'auto', lineHeight: 1.8 }}>
               {tr(
@@ -818,7 +823,7 @@ export default function MasarSotiPage() {
               {([['onsite', tr('حضوري · 44 ساعة', 'In-person · 44 hours')], ['live', tr('أونلاين · 44 ساعة', 'Online · 44 hours')]] as const).map(([m, label]) => (
                 <button key={m} role="tab" aria-selected={checkoutMode === m} onClick={() => setCheckoutMode(m)}
                   style={{ fontFamily: F, fontSize: 13, fontWeight: 800, padding: '8px 16px', borderRadius: 999, border: 'none', cursor: 'pointer',
-                    background: checkoutMode === m ? GLD : 'transparent', color: checkoutMode === m ? '#1A1206' : MUT }}>
+                    background: checkoutMode === m ? AC : 'transparent', color: checkoutMode === m ? '#1A1206' : MUT }}>
                   {label}
                 </button>
               ))}
@@ -831,10 +836,10 @@ export default function MasarSotiPage() {
 
           <p style={{ maxWidth: 900, margin: '0 auto 14px', fontFamily: F, fontSize: 13.5, color: LT, textAlign: 'center', lineHeight: 1.8 }}>
             {checkoutMode === 'onsite'
-              ? tr(<>16 ساعة أساسيات حضورية + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: GT }}>44 ساعة</strong></>,
-                   <>16 h in-person basics + 25 h Masterclass + 3 h graduation project = <strong style={{ color: GT }}>44 hours</strong></>)
-              : tr(<>12 ساعة أساسيات أونلاين + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: GT }}>44 ساعة</strong></>,
-                   <>12 h online basics + 29 h Masterclass + 3 h graduation project = <strong style={{ color: GT }}>44 hours</strong></>)}
+              ? tr(<>16 ساعة أساسيات حضورية + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: ACT }}>44 ساعة</strong></>,
+                   <>16 h in-person basics + 25 h Masterclass + 3 h graduation project = <strong style={{ color: ACT }}>44 hours</strong></>)
+              : tr(<>12 ساعة أساسيات أونلاين + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: ACT }}>44 ساعة</strong></>,
+                   <>12 h online basics + 29 h Masterclass + 3 h graduation project = <strong style={{ color: ACT }}>44 hours</strong></>)}
           </p>
           {bands.map((band, p) => {
             const phaseOpen = openPhases.includes(p);
@@ -842,7 +847,7 @@ export default function MasarSotiPage() {
             return (
               <div key={band.label.en} style={{ maxWidth: 900, margin: '0 auto 12px' }}>
                 <button type="button" aria-expanded={phaseOpen} onClick={() => togglePhase(p)}
-                  style={{ width: '100%', textAlign: 'start', display: 'flex', alignItems: 'center', gap: 14, background: phaseOpen ? GS : CARD, border: `1px solid ${phaseOpen ? GL : CBR}`, borderInlineStart: `4px solid ${band.color}`, borderRadius: 14, padding: '16px 20px', cursor: 'pointer' }}>
+                  style={{ width: '100%', textAlign: 'start', display: 'flex', alignItems: 'center', gap: 14, background: phaseOpen ? `linear-gradient(${AS}, ${AS}), ${KC}` : KC, borderBlock: `1px solid ${phaseOpen ? AL : KCL}`, borderInlineEnd: `1px solid ${phaseOpen ? AL : KCL}`, borderInlineStart: `4px solid ${band.color}`, borderRadius: 14, padding: '16px 20px', cursor: 'pointer' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: F, fontSize: 16, fontWeight: 800, color: OFF }}>
                       {pick(band.label, lang)} · <span style={{ color: band.color }}>{pick(band.sub, lang)}</span>
@@ -866,10 +871,11 @@ export default function MasarSotiPage() {
             );
           })}
 
-          <div style={{ maxWidth: 900, margin: '32px auto 0', background: `linear-gradient(160deg, rgba(255,193,7,.16), ${CARD} 54%)`, border: `1px solid ${GLD}`, borderRadius: 20, padding: '32px 30px', boxShadow: `0 0 0 1px rgba(255,193,7,.18), 0 26px 70px rgb(var(--k-shadow) / .4)` }}>
+          <div className="course-featured" style={{ position: 'relative', maxWidth: 900, margin: '32px auto 0', background: `linear-gradient(160deg, color-mix(in srgb, var(--k-coral) 16%, transparent), ${KC} 54%)`, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', padding: '32px 30px', boxShadow: '0 26px 70px rgb(var(--k-shadow) / .4)' }}>
+            <span className="k-ring" aria-hidden="true" />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
               <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
-                <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 15, background: GLD, color: '#1A1206', display: 'grid', placeContent: 'center', fontSize: 22, boxShadow: '0 10px 26px rgba(255,193,7,.32)' }}>★</div>
+                <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 15, background: AC, color: '#1A1206', display: 'grid', placeContent: 'center', fontSize: 22, boxShadow: '0 10px 26px color-mix(in srgb, var(--k-coral) 32%, transparent)' }}>★</div>
                 <div>
                   <h3 style={{ fontFamily: F, fontWeight: 800, fontSize: 22, lineHeight: 1.4, margin: 0, color: OFF }}>{tr('مشروع التخرّج الموحّد · الإنتاج الفعلي', 'The graduation project · real production')}</h3>
                   <p style={{ fontFamily: F, fontSize: 14, color: LT, marginTop: 8, maxWidth: 540, lineHeight: 1.8 }}>
@@ -877,7 +883,7 @@ export default function MasarSotiPage() {
                   </p>
                 </div>
               </div>
-              <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: GT, background: 'var(--soti-well-3)', border: `1px solid ${GL}`, padding: '7px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <span style={{ fontFamily: F, fontSize: 12.5, fontWeight: 700, color: ACT, background: 'var(--soti-well-3)', border: `1px solid ${AL}`, padding: '7px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {tr('3 ساعات + الهندسة الصوتية', '3 hours + sound engineering')}
               </span>
             </div>
@@ -889,7 +895,7 @@ export default function MasarSotiPage() {
                 { n:'★',  t:tr('الهندسة والتسليم', 'Engineering & delivery'),              d:tr('مكساج وماسترنج وتصدير بأعلى مواصفات البثّ العالمية.', 'Mixing, mastering and export to the highest international broadcast specs.') },
               ].map(({ n, t, d }) => (
                 <div key={n} style={{ background: 'var(--soti-well-2)', border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 15px' }}>
-                  <div style={{ fontFamily: FP, fontSize: 11.5, fontWeight: 700, color: GT, letterSpacing: 1, marginBottom: 6 }}>{tr('الجلسة', 'Session')} {n}</div>
+                  <div style={{ fontFamily: FP, fontSize: 11.5, fontWeight: 700, color: ACT, letterSpacing: 1, marginBottom: 6 }}>{tr('الجلسة', 'Session')} {n}</div>
                   <div style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, marginBottom: 6, color: OFF }}>{t}</div>
                   <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, lineHeight: 1.7 }}>{d}</div>
                 </div>
@@ -897,15 +903,15 @@ export default function MasarSotiPage() {
             </div>
             <p style={{ fontFamily: F, fontSize: 14, color: LT, marginTop: 20, lineHeight: 1.8 }}>
               {tr(
-                <><strong style={{ color: GT }}>المخرج النهائي:</strong> عمل صوتي متكامل (Demo Reel) منتَج ومُهندَس بالكامل بيد مهندس صوت متخصّص، ليكون أقوى قطعة في محفظتك أمام العملاء.</>,
-                <><strong style={{ color: GT }}>The final result:</strong> a complete demo reel, fully produced and engineered by a specialist sound engineer, to be the strongest piece in your portfolio for clients.</>,
+                <><strong style={{ color: ACT }}>المخرج النهائي:</strong> عمل صوتي متكامل (Demo Reel) منتَج ومُهندَس بالكامل بيد مهندس صوت متخصّص، ليكون أقوى قطعة في محفظتك أمام العملاء.</>,
+                <><strong style={{ color: ACT }}>The final result:</strong> a complete demo reel, fully produced and engineered by a specialist sound engineer, to be the strongest piece in your portfolio for clients.</>,
               )}
             </p>
           </div>
 
           <div style={{ textAlign: 'center', marginTop: 34 }}>
             <button onClick={scrollToCheckout}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GLD, color: '#1A1206', fontFamily: F, fontWeight: 800, fontSize: 15.5, padding: '14px 30px', borderRadius: 999, border: 'none', cursor: 'pointer', boxShadow: '0 10px 30px rgba(255,193,7,.24)' }}>
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: GOLD, color: '#1A1206', fontFamily: F, fontWeight: 800, fontSize: 15.5, padding: '14px 30px', borderRadius: 999, border: 'none', cursor: 'pointer', boxShadow: '0 10px 30px rgba(255,193,7,.24)' }}>
               {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')} <Fwd size={14} />
             </button>
           </div>
@@ -916,12 +922,11 @@ export default function MasarSotiPage() {
       <section className="sec sec--modes" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GS, border: `1px solid ${GL}`, color: GT, fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '6px 15px', borderRadius: 999 }}>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD }} />
+            <span className="k-eyebrow">
               {tr('أسلوب الدراسة', 'Study format')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-              {tr(<>اختر <span style={{ color: GT }}>أسلوب تعلّمك</span></>, <>Choose <span style={{ color: GT }}>how you learn</span></>)}
+              {tr(<>اختر <span className="k-grad-text">أسلوب تعلّمك</span></>, <>Choose <span className="k-grad-text">how you learn</span></>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 620, marginTop: 14, marginInline: 'auto' }}>
               {tr('نفس المنهج، ونفس المدرّبين، ونفس مستوى التدريب — اختر الطريقة التي تناسبك.', 'Same curriculum, same trainers, same standard of training. Pick the format that suits you.')}
@@ -931,10 +936,10 @@ export default function MasarSotiPage() {
           <div className="soti-modes-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginTop: 52 }}>
 
             {/* بطاقة حضوري */}
-            <div style={{ background: CARD, border: `1px solid rgba(255,193,7,.22)`, borderRadius: 20, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div className="k-spot" style={{ ['--spot' as string]: AC, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ padding: 'clamp(22px,2.5vw,28px)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: GLD, display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px rgba(255,193,7,.28)' }}>
+                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: AC, display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px color-mix(in srgb, var(--k-coral) 28%, transparent)' }}>
                     <MapPin size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
@@ -955,23 +960,23 @@ export default function MasarSotiPage() {
                     'تفاعل مباشر مع المدرّب والمتدرّبين',
                   ]).map(item => (
                     <li key={item} style={{ display: 'flex', gap: 10, fontFamily: F, fontSize: 13.5, color: LT, lineHeight: 1.7 }}>
-                      <span style={{ color: GT, fontSize: 14, marginTop: 3, flexShrink: 0 }}>✓</span>
+                      <span style={{ color: ACT, fontSize: 14, marginTop: 3, flexShrink: 0 }}>✓</span>
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div style={{ borderTop: `1px solid rgba(255,193,7,.18)`, background: 'rgba(255,193,7,.05)', padding: '16px clamp(18px,2.5vw,24px)' }}>
+              <div style={{ borderTop: `1px solid color-mix(in srgb, var(--k-coral) 22%, transparent)`, background: 'color-mix(in srgb, var(--k-coral) 6%, transparent)', padding: '16px clamp(18px,2.5vw,24px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
-                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: GT, letterSpacing: .5 }}>{tr('الدفعات القادمة', 'Upcoming cohorts')}</span>
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: AC, flexShrink: 0 }} />
+                  <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 700, color: ACT, letterSpacing: .5 }}>{tr('الدفعات القادمة', 'Upcoming cohorts')}</span>
                 </div>
-                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GLD} onBook={bookCohort('onsite')} />
+                <NextCohort list={live.upcoming.onsite} running={live.running.onsite} color={GOLD} onBook={bookCohort('onsite')} />
               </div>
             </div>
 
             {/* بطاقة مباشر تفاعلي */}
-            <div style={{ background: CARD, border: `1px solid rgba(103,232,249,.22)`, borderRadius: 20, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div className="k-spot" style={{ ['--spot' as string]: CY, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ padding: 'clamp(22px,2.5vw,28px)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
                   <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#67e8f9', display: 'grid', placeContent: 'center', flexShrink: 0, boxShadow: '0 6px 16px rgba(103,232,249,.22)' }}>
@@ -1018,12 +1023,11 @@ export default function MasarSotiPage() {
       <section className="sec sec--trainers" style={{ padding: '96px 0' }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+            <span className="k-eyebrow">
               {tr('خبراء ماستركلاس التعليق', 'Your voice-over experts')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-              {tr(<>مَن يُرشدك في <span style={{ color: GT }}>هذا المسار؟</span></>, <>Who guides you <span style={{ color: GT }}>on this track?</span></>)}
+              {tr(<>مَن يُرشدك في <span className="k-grad-text">هذا المسار؟</span></>, <>Who guides you <span className="k-grad-text">on this track?</span></>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 16, color: MUT, maxWidth: 620, marginTop: 14, marginInline: 'auto' }}>
               {tr('معلّقون محترفون من داخل بيئة العمل الحقيقية — يمنحونك خبرة المايكرفون وتوجيه الأداء طوال رحلتك التدريبية.', 'Working voice professionals who bring real mic experience and performance direction to every step of your training.')}
@@ -1031,20 +1035,20 @@ export default function MasarSotiPage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 52 }}>
             {TRAINERS_L.map(t => (
-              <article key={t.name} style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 20, padding: 'clamp(22px,2.5vw,30px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <article key={t.name} className="k-spot" style={{ ['--spot' as string]: AC, background: KC, border: `1px solid ${KCL}`, borderRadius: 'var(--k-radius)', padding: 'clamp(22px,2.5vw,30px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                   {t.img ? (
-                    <div className="tr-ava">
+                    <div className="tr-ava" style={{ borderColor: AL }}>
                       <img src={t.img} alt={t.name} style={t.imgPosition ? { objectPosition: t.imgPosition } : undefined} />
                     </div>
                   ) : (
-                    <div style={{ width: 88, height: 88, borderRadius: '50%', flexShrink: 0, border: '2px solid rgba(255,193,7,.32)', background: 'linear-gradient(135deg, #1A2E4A, #2D4A70)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F, fontWeight: 800, fontSize: 22, color: GLD }}>
+                    <div style={{ width: 88, height: 88, borderRadius: '50%', flexShrink: 0, border: `2px solid ${AL}`, background: 'linear-gradient(135deg, #1A2E4A, #2D4A70)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F, fontWeight: 800, fontSize: 22, color: AC }}>
                       {tr('يع', 'YA')}
                     </div>
                   )}
                   <div>
                     <div style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: OFF }}>{t.name}</div>
-                    <div style={{ fontFamily: F, fontSize: 12.5, color: GT, marginTop: 4, lineHeight: 1.5 }}>{t.role}</div>
+                    <div style={{ fontFamily: F, fontSize: 12.5, color: ACT, marginTop: 4, lineHeight: 1.5 }}>{t.role}</div>
                   </div>
                 </div>
                 <p style={{ fontFamily: F, fontSize: 13.5, color: MUT, lineHeight: 1.85, flex: 1 }}>{t.bio}</p>
@@ -1070,12 +1074,11 @@ export default function MasarSotiPage() {
       <section id="checkout" className="sec sec--access" style={{ padding: '96px 0', scrollMarginTop: 80 }}>
         <div style={WRP}>
           <div style={SH}>
-            <span style={{ display:'inline-flex', alignItems:'center', gap:8, background:GS, border:`1px solid ${GL}`, color:GT, fontFamily:F, fontSize:12.5, fontWeight:700, padding:'6px 15px', borderRadius:999 }}>
-              <span style={{ width:5, height:5, borderRadius:'50%', background:GLD }} />
+            <span className="k-eyebrow">
               {tr('خطوتك نحو السوق الصوتي', 'Your step into the voice market')}
             </span>
             <h2 style={{ fontFamily:F, fontWeight:800, fontSize:'clamp(28px,4.4vw,44px)', lineHeight:1.35, margin:'18px 0 0', color:OFF }}>
-              {tr(<>استثمر في <span style={{ color:GT }}>مستقبلك الصوتي</span></>, <>Invest in <span style={{ color:GT }}>your voice career</span></>)}
+              {tr(<>استثمر في <span className="k-grad-text">مستقبلك الصوتي</span></>, <>Invest in <span className="k-grad-text">your voice career</span></>)}
             </h2>
           </div>
 
@@ -1094,13 +1097,13 @@ export default function MasarSotiPage() {
                 )}
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'rgba(255,193,7,.06)', border: `1px solid ${GL}`, borderRadius: 16, padding: '14px 18px' }}>
-              <Mic size={18} color={GLD} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'color-mix(in srgb, var(--k-coral) 7%, transparent)', border: `1px solid ${AL}`, borderRadius: 16, padding: '14px 18px' }}>
+              <Mic size={18} color={AC} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 3 }} />
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
                 <strong style={{ color: OFF }}>{tr('جديد على التعليق الصوتي؟', 'New to voice-over?')}</strong> {tr('تبدأ بـ', 'You start with the ')}{checkoutMode === 'onsite'
-                  ? <a href="/courses/voiceover" style={{ color: GT, fontWeight: 700 }}>{tr('دورة الأساسيات الحضورية', 'in-person basics course')}</a>
-                  : <a href="/courses/voiceover-live" style={{ color: GT, fontWeight: 700 }}>{tr('دورة الأساسيات أونلاين', 'live online basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
-                <strong style={{ color: GT }}>{checkoutMode === 'onsite'
+                  ? <a href="/courses/voiceover" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات الحضورية', 'in-person basics course')}</a>
+                  : <a href="/courses/voiceover-live" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات أونلاين', 'live online basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
+                <strong style={{ color: ACT }}>{checkoutMode === 'onsite'
                   ? tr('16 ساعة أساسيات + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '16 h basics + 25 h Masterclass + 3 h graduation project = 44 hours')
                   : tr('12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '12 h basics + 29 h Masterclass + 3 h graduation project = 44 hours')}</strong>.
               </p>
@@ -1113,14 +1116,15 @@ export default function MasarSotiPage() {
               const sel = checkoutMode === mode;
               return (
                 <button key={mode} onClick={() => setCheckoutMode(mode)}
-                  style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? GLD : CBR}`, background:sel ? GS : 'transparent', color:sel ? GT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
+                  style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? AC : CBR}`, background:sel ? AS : 'transparent', color:sel ? ACT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
                   {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر أونلاين', 'Live online')}</>}
                 </button>
               );
             })}
           </div>
 
-          <div style={{ maxWidth:600, marginInline:'auto', background:'var(--soti-panel)', border:`1px solid ${GL}`, borderRadius:26, padding:'clamp(24px,3.5vw,36px)', boxShadow:'0 0 0 1px rgba(255,193,7,.12), 0 34px 70px rgba(13,11,20,.45)' }}>
+          <div className="course-featured" style={{ position:'relative', maxWidth:600, marginInline:'auto', background:KC, border:`1px solid ${KCL}`, borderRadius:'var(--k-radius)', padding:'clamp(24px,3.5vw,36px)', boxShadow:'0 34px 70px rgba(13,11,20,.45)' }}>
+            <span className="k-ring" aria-hidden="true" />
             {/* السعر */}
             <div style={{ textAlign:'center', marginBottom:28 }}>
               <span style={{ fontFamily:FP, fontWeight:800, fontSize:56, color:GT }}>
@@ -1141,14 +1145,14 @@ export default function MasarSotiPage() {
               checkoutMode === 'onsite' ? tr('حضوري في استوديو كاسيت بعمّان', 'In-person at the Kaseet studio in Amman') : tr('أونلاين مباشر من أي مكان', 'Live online from anywhere'),
             ].map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgb(var(--k-w) / .03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
-                <CheckCircle2 size={15} color={GLD} strokeWidth={2.5} />
+                <CheckCircle2 size={15} color={AC} strokeWidth={2.5} />
                 <span style={{ fontFamily:F, fontSize:14, color:LT }}>{feat}</span>
               </div>
             ))}
 
             {/* إمكانية التقسيط — متاحة للمسارين */}
-            <div style={{ padding:'14px 18px', borderRadius:12, background:'rgba(255,193,7,0.08)', border:'1px solid rgba(255,193,7,0.22)', margin:'16px 0 22px' }}>
-              <p style={{ fontFamily:F, fontSize:13.5, color:GT, margin:0, lineHeight:1.7 }}>
+            <div style={{ padding:'14px 18px', borderRadius:12, background:AS, border:`1px solid ${AL}`, margin:'16px 0 22px' }}>
+              <p style={{ fontFamily:F, fontSize:13.5, color:ACT, margin:0, lineHeight:1.7 }}>
                 <strong>{tr('إمكانية التقسيط:', 'Pay in instalments:')}</strong>{' '}
                 {tr(
                   <>ادفع {vm.deposit}$ الآن لتثبيت مقعدك، والباقي ({vm.remaining}$) على دفعتين خلال فترة الماستركلاس.</>,
@@ -1161,13 +1165,13 @@ export default function MasarSotiPage() {
             {modeCohort ? (
               <>
                 <button onClick={() => goCheckout(checkoutMode, modeCohort.id, 'deposit')}
-                  style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
+                  style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
                   <Lock size={16} />
                   {tr(<>احجز مقعدك – ادفع {vm.deposit}$ الآن</>, <>Book your seat – pay ${vm.deposit} now</>)}
                   <Fwd size={14} />
                 </button>
                 <button onClick={() => goCheckout(checkoutMode, modeCohort.id, 'full')}
-                  style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GT, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GLD}`, cursor:'pointer', marginBottom:14 }}>
+                  style={{ display:'flex', alignItems:'center', justifyContent:'center', width:'100%', boxSizing:'border-box', background:'transparent', color:GT, fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:`1px solid ${GOLD}`, cursor:'pointer', marginBottom:14 }}>
                   {tr(<>ادفع كاملاً {vm.full}$ ووفّر {vm.saving}$</>, <>Pay in full ${vm.full} and save ${vm.saving}</>)}
                 </button>
               </>
@@ -1176,7 +1180,7 @@ export default function MasarSotiPage() {
                 ? waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق الحضوري', 'Hello, I’d like to register my interest in the next in-person cohort of the Voice-over Masterclass'))
                 : waLink(WA_PHONE_ONLINE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق أونلاين', 'Hello, I’d like to register my interest in the next live online cohort of the Voice-over Masterclass'))}
                 target="_blank" rel="noopener noreferrer"
-                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
+                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
                 {tr('الحجز يُفتح قريباً — سجّل اهتمامك', 'Booking opens soon – register your interest')}
                 <Fwd size={14} />
               </a>
@@ -1197,12 +1201,11 @@ export default function MasarSotiPage() {
       <section className="sec sec--consult" style={{ padding: '0 0 88px' }}>
         <div style={WRP}>
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: GS, border: `1px solid ${GL}`, color: GT, fontFamily: F, fontSize: 12, fontWeight: 700, padding: '5px 15px', borderRadius: 999 }}>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GLD, flexShrink: 0 }} />
+            <span className="k-eyebrow">
               {tr('استشارة مجانية · دون التزام', 'Free consultation · no commitment')}
             </span>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(24px,3.4vw,36px)', lineHeight: 1.4, color: OFF, margin: '16px 0 10px' }}>
-              {tr(<>قبل أن تسجّل، تحدّث مع <span style={{ color: GT }}>مستشارتك</span></>, <>Before you enrol, talk to <span style={{ color: GT }}>your advisor</span></>)}
+              {tr(<>قبل أن تسجّل، تحدّث مع <span className="k-grad-text">مستشارتك</span></>, <>Before you enrol, talk to <span className="k-grad-text">your advisor</span></>)}
             </h2>
             <p style={{ fontFamily: F, fontSize: 15.5, color: MUT, lineHeight: 1.75, maxWidth: 520, marginInline: 'auto' }}>
               {tr('جلسة قصيرة على واتساب تُحدَّد فيها نقطة بدايتك — لكلّ مسار مستشارة مخصّصة.', 'A short WhatsApp chat to work out your starting point. Each format has its own dedicated advisor.')}
@@ -1216,14 +1219,14 @@ export default function MasarSotiPage() {
             ].map(({ mode, label, img, name }) => (
               <button key={mode} onClick={() => setCheckoutMode(mode)} style={{
                 display: 'flex', alignItems: 'center', gap: 9,
-                background: checkoutMode === mode ? GS : 'transparent',
-                border: `1px solid ${checkoutMode === mode ? GL : CBR}`,
+                background: checkoutMode === mode ? AS : 'transparent',
+                border: `1px solid ${checkoutMode === mode ? AL : CBR}`,
                 borderRadius: 999, paddingBlock: 7, paddingInlineStart: 16, paddingInlineEnd: 10, cursor: 'pointer',
               }}>
-                <div style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: checkoutMode === mode ? `2px solid ${GLD}` : '2px solid transparent' }}>
+                <div style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: checkoutMode === mode ? `2px solid ${AC}` : '2px solid transparent' }}>
                   <img src={img} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: checkoutMode === mode ? GT : MUT }}>{label}</span>
+                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, color: checkoutMode === mode ? ACT : MUT }}>{label}</span>
               </button>
             ))}
           </div>
@@ -1282,12 +1285,11 @@ export default function MasarSotiPage() {
         <div style={WRP}>
           <div style={{ marginTop: 0 }}>
             <div style={SH}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: GLD, color: '#1A1206', fontFamily: F, fontSize: 12.5, fontWeight: 700, padding: '7px 16px', borderRadius: 999 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1A1206' }} />
+              <span className="k-eyebrow">
                 {tr('أسئلة متكرّرة', 'FAQ')}
               </span>
               <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 'clamp(28px,4.4vw,44px)', lineHeight: 1.35, margin: '18px 0 0', color: OFF }}>
-                {tr(<>قبل أن <span style={{ color: GT }}>تسأل</span></>, <>Before you <span style={{ color: GT }}>ask</span></>)}
+                {tr(<>قبل أن <span className="k-grad-text">تسأل</span></>, <>Before you <span className="k-grad-text">ask</span></>)}
               </h2>
             </div>
             <div style={{ maxWidth: 840, margin: '48px auto 0' }}>
@@ -1303,7 +1305,7 @@ export default function MasarSotiPage() {
         <div className="soti-sticky-cta" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, padding: '10px 16px 16px', paddingBottom: 'max(16px, env(safe-area-inset-bottom))', background: 'var(--soti-sticky)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid rgb(var(--k-w) / 0.08)' }}>
           <button
             onClick={scrollToCheckout}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', boxSizing: 'border-box', background: GLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '14px 20px', borderRadius: 14, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.28)' }}>
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', boxSizing: 'border-box', background: GOLD, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 15, padding: '14px 20px', borderRadius: 14, border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(255,193,7,.28)' }}>
             <Lock size={15} />
             {tr('احجز مقعدك في الماستركلاس', 'Book your seat in the Masterclass')}
             <Fwd size={14} />

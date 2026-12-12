@@ -319,7 +319,7 @@ router.post("/checkout/session", async (req, res) => {
     }
 
     const courseName = COURSE_NAMES[courseSlug] ?? courseSlug;
-    const modeLabel  = mode === "onsite" ? "حضوري" : "مباشر تفاعلي (Online LIVE)";
+    const modeLabel  = mode === "onsite" ? "حضوري" : "أونلاين مباشر";
 
     let totalJOD = 0, totalUSD = 0, chargeUSD = 0;
     let paidJOD = 0, remainingJOD = 0;
@@ -1069,7 +1069,7 @@ router.post("/checkout/payment-intent", async (req, res) => {
     }
 
     const courseName = COURSE_NAMES[courseSlug] ?? courseSlug;
-    const modeLabel  = mode === "onsite" ? "حضوري" : "مباشر تفاعلي (Online LIVE)";
+    const modeLabel  = mode === "onsite" ? "حضوري" : "أونلاين مباشر";
 
     let totalJOD = 0, totalUSD = 0, chargeUSD = 0;
     let effectivePlan: "full" | "deposit" = plan;

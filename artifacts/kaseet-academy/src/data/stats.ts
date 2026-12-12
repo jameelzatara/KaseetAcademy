@@ -7,6 +7,6 @@ export const STATS = {
   courses:         700,  // دورة تدريبية
   trainingHours:  8500,  // ساعة تدريب مباشر
   googleRating:    5.0,  // تقييم Google
-  googleReviews:    88,  // عدد المراجعات
+  googleReviews:   150,  // عدد المراجعات (Google Maps, Dec 2026)
   googleMapsUrl: 'https://maps.app.goo.gl/WmBQBMA6f3nbb6gn7',
 } as const;

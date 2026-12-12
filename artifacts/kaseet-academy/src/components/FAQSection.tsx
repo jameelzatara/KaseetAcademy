@@ -13,8 +13,8 @@ const FAQS: FAQItem[] = [
     defaultOpen: true,
   },
   {
-    q: 'ما الفرق بين الحضوري والمباشر التفاعلي (Online LIVE)؟',
-    a: 'الدورات الحضورية تُعقد في استوديو كاسيت بعمّان وتتيح تدريباً ميدانياً على معدات تسجيل احترافية، أمام الميكروفون فعلياً. أما المباشر التفاعلي (Online LIVE) فيُبثّ تفاعلياً بجدول أسبوعي ثابت ويتيح لك الانضمام من أي مكان في العالم مع تفاعل حي مع المدرب ومجموعة دراسية متقاربة. كلا الشكلين يمنحان شهادة رسمية.',
+    q: 'ما الفرق بين الحضوري والأونلاين المباشر؟',
+    a: 'الدورات الحضورية تُعقد في استوديو كاسيت بعمّان وتتيح تدريباً ميدانياً على معدات تسجيل احترافية، أمام الميكروفون فعلياً. أما الأونلاين المباشر فيُبثّ تفاعلياً بجدول أسبوعي ثابت ويتيح لك الانضمام من أي مكان في العالم مع تفاعل حي مع المدرب ومجموعة دراسية متقاربة. كلا الشكلين يمنحان شهادة رسمية.',
   },
   {
     q: 'أنا مبتدئ تماماً — من أين أبدأ؟',
@@ -34,11 +34,11 @@ const FAQS: FAQItem[] = [
   },
   {
     q: 'ماذا لو فاتتني جلسة؟',
-    a: 'المباشر التفاعلي (Online LIVE): الجلسات مسجلة ومتاحة عبر المنصة.\nالحضوري: فريق كاسيت يوضح خيارات التعويض المتاحة.',
+    a: 'الأونلاين المباشر: الجلسات مسجلة ومتاحة عبر المنصة.\nالحضوري: فريق كاسيت يوضح خيارات التعويض المتاحة.',
   },
   {
     q: 'هل أستطيع الدراسة من خارج الأردن؟',
-    a: 'نعم، البرامج المباشرة التفاعلية (Online LIVE) متاحة عالمياً من أي مكان.',
+    a: 'نعم، برامج الأونلاين المباشر متاحة عالمياً من أي مكان.',
   },
 ];
 
@@ -87,14 +87,16 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
   return (
     <div style={{
       borderRadius: 18,
-      background: open
-        ? 'rgba(255,193,7,0.04)'
-        : hov
-          ? 'rgb(var(--k-w) / 0.05)'
-          : 'rgb(var(--k-w) / 0.03)',
+      position: 'relative',
+      backgroundColor: open || hov ? 'var(--k-card-hi)' : 'var(--k-card)',
+      // when open: a honey bar on the reading side and a soft tint fading from it
+      backgroundImage: open ? `linear-gradient(var(--k-honey), var(--k-honey)), linear-gradient(to ${isEn ? 'right' : 'left'}, color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 40%)` : 'none',
+      backgroundSize: '3px 100%, 100% 100%',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: `${isEn ? 'left' : 'right'} top, 0 0`,
       backdropFilter:       'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
-      border:    open ? '1px solid rgba(255,193,7,0.22)' : '1px solid rgb(var(--k-w) / 0.06)',
+      border:    open ? '1px solid color-mix(in srgb, var(--k-honey) 30%, transparent)' : '1px solid var(--k-card-line)',
       overflow:  'hidden',
       boxShadow: isLight ? '0 10px 30px rgb(var(--k-shadow) / 0.07)' : '0 10px 30px rgba(0,0,0,0.22)',
       transition: 'background 220ms, border 220ms, box-shadow 220ms',
@@ -122,10 +124,10 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
           flexShrink: 0,
           width: 28, height: 28,
           borderRadius: '50%',
-          background: open ? 'rgba(255,193,7,0.15)' : 'rgb(var(--k-w) / 0.07)',
-          border: `1px solid ${open ? 'rgba(255,193,7,0.40)' : 'rgb(var(--k-w) / 0.10)'}`,
+          background: open ? 'var(--k-honey)' : 'rgb(var(--k-w) / 0.07)',
+          border: `1px solid ${open ? 'var(--k-honey)' : 'rgb(var(--k-w) / 0.10)'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: open ? 'var(--k-gold-text)' : 'rgb(var(--k-fg) / 0.52)',
+          color: open ? '#1A2231' : 'rgb(var(--k-fg) / 0.52)',
           fontSize: 18, fontWeight: 500, lineHeight: 1,
           transition: 'all 220ms ease',
           transform: open ? 'rotate(45deg)' : 'rotate(0)',
@@ -155,7 +157,7 @@ function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; defaultOp
           <div style={{
             height: 1,
             // fades away from the reading start
-            background: `linear-gradient(to ${isEn ? 'right' : 'left'}, rgba(255,193,7,0.22), transparent)`,
+            background: `linear-gradient(to ${isEn ? 'right' : 'left'}, color-mix(in srgb, var(--k-honey) 40%, transparent), transparent)`,
             marginBottom: 18,
           }} />
           <p style={{
@@ -201,7 +203,7 @@ export default function FAQSection() {
       <div className="absolute pointer-events-none" style={{
         top: -60, left: '50%', transform: 'translateX(-50%)',
         width: '70%', height: 200,
-        background: 'radial-gradient(ellipse at top, rgba(255,193,7,0.07) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse at top, color-mix(in srgb, var(--k-honey) 8%, transparent) 0%, transparent 70%)',
       }} />
 
       <div className="relative z-10 mx-auto px-4" style={{ maxWidth: 820 }}>

@@ -122,7 +122,7 @@ export default function SiteFooter() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(isEn)) }}
       />
 
-      <footer id="footer" style={{ background: 'var(--k-deep-2)', borderTop: '1px solid rgba(255,193,7,0.14)' }}>
+      <footer id="footer" className="k-footer" style={{ background: 'var(--k-surface-2)' }}>
 
         {/* ── Main 4-column grid ── */}
         <div style={{ maxWidth: 1160, margin: '0 auto', padding: '52px 24px 36px' }}>

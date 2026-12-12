@@ -101,17 +101,18 @@ function TrackCard({ track: trackAr }: { track: Track }) {
   const Fwd = isEn ? ArrowRight : ArrowLeft;
 
   const cardStyle: React.CSSProperties = {
-    borderRadius:         22,
+    borderRadius:         'var(--k-radius)',
     overflow:             'hidden',
-    background:           hov ? 'rgb(var(--k-w) / 0.055)' : 'rgb(var(--k-w) / 0.035)',
+    background:           hov ? 'var(--k-card-hi)' : 'var(--k-card)',
+    ['--spot' as string]: 'var(--k-coral)',
     backdropFilter:       'blur(16px)',
     WebkitBackdropFilter: 'blur(16px)',
     // Keep the border transparent in both states. Changing border color on
     // hover caused a bright flickering outline while the pointer crossed cards.
-    border:     '1px solid transparent',
+    border:     '1px solid var(--k-card-line)',
     boxShadow:  isLight
       ? (hov ? '0 20px 45px rgb(var(--k-shadow) / 0.16)' : '0 10px 30px rgb(var(--k-shadow) / 0.08)')
-      : (hov ? '0 20px 45px rgba(0,0,0,0.40)' : '0 10px 30px rgba(0,0,0,0.25)'),
+      : (hov ? '0 24px 54px rgba(0,0,0,0.45), 0 0 50px -18px color-mix(in srgb, var(--k-coral) 55%, transparent)' : '0 10px 30px rgba(0,0,0,0.25)'),
     transform:  hov ? 'translateY(-6px)' : 'translateY(0)',
     transition: 'transform 0.28s ease, background 0.28s ease, box-shadow 0.28s ease',
     display:    'flex',
@@ -147,7 +148,7 @@ function TrackCard({ track: trackAr }: { track: Track }) {
         {hov && (
           <div style={{
             position: 'absolute', inset: 0,
-            background: 'linear-gradient(135deg, rgba(255,193,7,0.06) 0%, transparent 55%)',
+            background: 'linear-gradient(135deg, color-mix(in srgb, var(--k-coral) 12%, transparent) 0%, transparent 55%)',
             pointerEvents: 'none',
           }} />
         )}
@@ -175,13 +176,13 @@ function TrackCard({ track: trackAr }: { track: Track }) {
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '4px 10px', borderRadius: 999,
-          background: 'rgba(255,193,7,0.08)',
-          border: '1px solid rgba(255,193,7,0.20)',
+          background: 'color-mix(in srgb, var(--k-coral) 12%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--k-coral) 32%, transparent)',
           alignSelf: 'flex-start',
         }}>
           <span style={{
             fontFamily: 'Poppins, sans-serif', fontSize: 11, fontWeight: 600,
-            color: 'var(--k-gold-text)', opacity: 0.85, letterSpacing: '0.02em',
+            color: 'var(--k-coral-t)', letterSpacing: '0.02em',
           }}>
             {track.hours}
           </span>
@@ -190,7 +191,7 @@ function TrackCard({ track: trackAr }: { track: Track }) {
         {/* Gold accent */}
         <div style={{
           height: 2, borderRadius: 2,
-          background: hov ? '#FFC107' : 'rgba(255,193,7,0.35)',
+          background: hov ? 'var(--k-grad)' : 'color-mix(in srgb, var(--k-coral) 45%, transparent)',
           width: hov ? 56 : 36,
           transition: 'background 0.3s, width 0.3s',
           alignSelf: 'flex-start',
@@ -245,6 +246,7 @@ function TrackCard({ track: trackAr }: { track: Track }) {
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}
         style={cardStyle}
+        className="k-spot"
       >
         {inner}
       </Link>
@@ -256,6 +258,7 @@ function TrackCard({ track: trackAr }: { track: Track }) {
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={cardStyle}
+      className="k-spot"
     >
       {inner}
     </div>
@@ -290,7 +293,7 @@ export default function TracksSection() {
       <div className="absolute pointer-events-none" style={{
         top: -80, left: '50%', transform: 'translateX(-50%)',
         width: '80%', height: 200,
-        background: 'radial-gradient(ellipse at top, rgba(255,193,7,0.07) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse at top, color-mix(in srgb, var(--k-coral) 8%, transparent) 0%, transparent 70%)',
       }} />
 
       <div className="relative z-10 mx-auto px-4" style={{ maxWidth: 1160 }}>
@@ -299,7 +302,7 @@ export default function TracksSection() {
         <SectionHeader
           badge={tr('ماستركلاسات كاسيت', 'Kaseet Masterclasses')}
           heading={tr(<>حين تريد أن <Gold>تتجاوز الأساسيات</Gold></>, <>When you want to <Gold>go beyond the basics</Gold></>)}
-          description={tr('مسارات من 40 ساعة وأكثر، تنتهي بمشاريع حقيقية في ملفك.', 'Tracks of 40+ hours that end with real projects in your portfolio.')}
+          description={tr('مسارات من 40 ساعة وأكثر، تخرج منها بمشاريع حقيقية تُسمِعها لأي عميل.', 'Tracks of 40+ hours that leave you with real projects you can play to any client.')}
           style={{ marginBottom: 48 }}
         />
 

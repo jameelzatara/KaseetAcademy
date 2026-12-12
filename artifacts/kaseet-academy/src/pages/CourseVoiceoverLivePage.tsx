@@ -14,13 +14,14 @@ import omarImg   from '@assets/trainer-omar_1785428945248.jpg';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#17796B'; // page accent (teal) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
 const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   courseSlug: 'voiceover',
-  title: tr('دورة التعليق والأداء الصوتي — مباشر تفاعلي (Online LIVE)', 'Voice-over & Voice Performance — Online LIVE'),
+  accent: 'teal',
+  title: tr('دورة التعليق والأداء الصوتي — أونلاين مباشر', 'Voice-over & Voice Performance — Live online'),
   categoryBadge: tr('التعليق الصوتي — أونلاين', 'Voice-over — online'),
   description: tr(
     'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي: من تجهيز الاستوديو المنزلي إلى إنتاج ديمو صوتي احترافي جاهز لسوق العمل.',
@@ -34,7 +35,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   modes: [
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
@@ -46,8 +47,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور الأونلاين', 'Online brochure'), style: 'teal' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في التسجيل في دورة التعليق والأداء الصوتي (مباشر تفاعلي Online LIVE)',
-        "Hello, I'd like to enrol in the Voice-over & Voice Performance course (Online LIVE)",
+        'السلام عليكم، أرغب في التسجيل في دورة التعليق والأداء الصوتي (أونلاين مباشر)',
+        "Hello, I'd like to enrol in the Voice-over & Voice Performance course (Live online)",
       ),
       accentStyle: 'teal',
     },
@@ -58,7 +59,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     { img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam') },
   ],
 
-  shareTitle: tr('دورة التعليق والأداء الصوتي (Online LIVE) — كاسيت أكاديمي', 'Voice-over & Voice Performance (Online LIVE) — Kaseet Academy'),
+  shareTitle: tr('دورة التعليق والأداء الصوتي (أونلاين مباشر) — كاسيت أكاديمي', 'Voice-over & Voice Performance (Live online) — Kaseet Academy'),
   shareDescription: tr(
     'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي مع عمر الدرابكة ورنا العزام',
     'A hands-on voice-over programme in live online sessions with Omar Al-Darabkeh and Rana Al-Azzam',
@@ -70,22 +71,22 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ),
 
   advisors: [
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر تفاعلي (Online LIVE)', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
-    { icon: <AudioLines size={22} strokeWidth={1.8} color={GOLD_INK} />,        title: tr('الاستوديو المنزلي', 'Your home studio'),                   text: tr('تجهيز بيئة تسجيل احترافية في المنزل دون ميزانية ضخمة: اختيار الميكروفون، العزل الصوتي، وبرامج التسجيل.', 'Set up a professional recording space at home without a big budget: choosing a mic, acoustic treatment and recording software.') },
-    { icon: <Volume2 size={22} strokeWidth={1.8} color={GOLD_INK} />,           title: tr('أساسيات الصوت والتنفس', 'Voice and breathing basics'),     text: tr('تأسيس مهاري شامل: مناطق الرنين، التنفس الحجابي وإدارة النَفَس أثناء التسجيل.', 'A thorough skills foundation: resonance zones, diaphragmatic breathing and breath management while recording.') },
-    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('النطق ومخارج الحروف', 'Diction and articulation'),         text: tr('تشريح عملي على النطق السليم لكل حرف عربي — مخارج الحروف الـ28 والتخلص من النطق الرخو.', 'A practical breakdown of correct pronunciation for every Arabic letter — all 28 points of articulation, and no more lazy diction.') },
-    { icon: <Mic size={22} strokeWidth={1.8} color={GOLD_INK} />,               title: tr('اللغة العربية للمعلّق', 'Arabic for voice artists'),       text: tr('قواعد تطبيقية: الهمزات والمدود، فن الوقف والابتداء، ومنهجية التحرير اللغوي قبل التسجيل.', 'Applied rules: hamzas and long vowels, where to pause and resume, and a method for editing scripts before you record.') },
-    { icon: <Sparkles size={22} strokeWidth={1.8} color={GOLD_INK} />,          title: tr('التلوين الانفعالي', 'Emotional colour'),                   text: tr('أداء صادق يستحضر العاطفة دون تمثيل مصطنع: شجرة المشاعر وترميز النص عاطفياً.', 'Honest delivery that carries real emotion without overacting: the emotion tree and emotional script mark-up.') },
-    { icon: <Briefcase size={22} strokeWidth={1.8} color={GOLD_INK} />,         title: tr('التطبيق والانطلاق في السوق', 'Practice and market launch'), text: tr('إنتاج Voice Demo CV وبناء الهوية الصوتية الشخصية وخطة الـ100 يوم الأولى.', 'Produce your Voice Demo CV, define your vocal identity and plan your first 100 days.') },
+    { icon: <AudioLines size={22} strokeWidth={1.8} color={ACCENT_INK} />,        title: tr('الاستوديو المنزلي', 'Your home studio'),                   text: tr('تجهيز بيئة تسجيل احترافية في المنزل دون ميزانية ضخمة: اختيار الميكروفون، العزل الصوتي، وبرامج التسجيل.', 'Set up a professional recording space at home without a big budget: choosing a mic, acoustic treatment and recording software.') },
+    { icon: <Volume2 size={22} strokeWidth={1.8} color={ACCENT_INK} />,           title: tr('أساسيات الصوت والتنفس', 'Voice and breathing basics'),     text: tr('تأسيس مهاري شامل: مناطق الرنين، التنفس الحجابي وإدارة النَفَس أثناء التسجيل.', 'A thorough skills foundation: resonance zones, diaphragmatic breathing and breath management while recording.') },
+    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('النطق ومخارج الحروف', 'Diction and articulation'),         text: tr('تشريح عملي على النطق السليم لكل حرف عربي — مخارج الحروف الـ28 والتخلص من النطق الرخو.', 'A practical breakdown of correct pronunciation for every Arabic letter — all 28 points of articulation, and no more lazy diction.') },
+    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('اللغة العربية للمعلّق', 'Arabic for voice artists'),       text: tr('قواعد تطبيقية: الهمزات والمدود، فن الوقف والابتداء، ومنهجية التحرير اللغوي قبل التسجيل.', 'Applied rules: hamzas and long vowels, where to pause and resume, and a method for editing scripts before you record.') },
+    { icon: <Sparkles size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('التلوين الانفعالي', 'Emotional colour'),                   text: tr('أداء صادق يستحضر العاطفة دون تمثيل مصطنع: شجرة المشاعر وترميز النص عاطفياً.', 'Honest delivery that carries real emotion without overacting: the emotion tree and emotional script mark-up.') },
+    { icon: <Briefcase size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('التطبيق والانطلاق في السوق', 'Practice and market launch'), text: tr('إنتاج Voice Demo CV وبناء الهوية الصوتية الشخصية وخطة الـ100 يوم الأولى.', 'Produce your Voice Demo CV, define your vocal identity and plan your first 100 days.') },
   ],
 
   outcomes: [
-    { icon: <AudioWaveform size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('ملف صوتي احترافي (Voice Demo CV)', 'Professional Voice Demo CV'), text: tr('ملف صوتي متكامل مُهندَس بأحدث المؤثّرات، يستعرض خامات صوتك في مختلف ألوان التعليق.', 'A fully engineered audio showcase that presents the range of your voice across different voice-over styles.') },
-    { icon: <Mic size={22} strokeWidth={1.8} color={GOLD_INK} />,           title: tr('هوية صوتية متميزة', 'A distinctive vocal identity'),             text: tr('تحديد بصمتك الصوتية الشخصية وأسلوبك في الأداء الاحترافي وبناء ثقتك أمام الميكروفون.', 'Define your personal vocal signature and professional style, and build real confidence at the mic.') },
-    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
+    { icon: <AudioWaveform size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('ملف صوتي احترافي (Voice Demo CV)', 'Professional Voice Demo CV'), text: tr('ملف صوتي متكامل مُهندَس بأحدث المؤثّرات، يستعرض خامات صوتك في مختلف ألوان التعليق.', 'A fully engineered audio showcase that presents the range of your voice across different voice-over styles.') },
+    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,           title: tr('هوية صوتية متميزة', 'A distinctive vocal identity'),             text: tr('تحديد بصمتك الصوتية الشخصية وأسلوبك في الأداء الاحترافي وبناء ثقتك أمام الميكروفون.', 'Define your personal vocal signature and professional style, and build real confidence at the mic.') },
+    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
   ],
 
   graduationProject: {
@@ -106,7 +107,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   curriculumModes: [
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [
@@ -159,7 +160,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 export default function CourseVoiceoverLivePage() {
   const { tr } = useLang();
   usePageMeta({
-    title: tr('دورة التعليق والأداء الصوتي — مباشر تفاعلي (Online LIVE)', 'Voice-over & Voice Performance — Online LIVE'),
+    title: tr('دورة التعليق والأداء الصوتي — أونلاين مباشر', 'Voice-over & Voice Performance — Live online'),
     description: tr(
       'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي مع عمر الدرابكة ورنا العزام. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
       'A hands-on voice-over programme in live online sessions with Omar Al-Darabkeh and Rana Al-Azzam. Wajeez-accredited certificate — Kaseet Academy.',

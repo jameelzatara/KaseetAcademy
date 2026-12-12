@@ -28,8 +28,15 @@ const BG    = 'var(--pm-bg)';
 const CARD  = 'var(--pm-card)';
 const CARD2 = 'var(--pm-card2)';
 const CBR   = 'rgb(var(--k-w) / 0.08)';
-const GL    = 'rgba(255,193,7,0.28)';
-const GS    = 'rgba(255,193,7,0.08)';
+// palette accents (2026-12): teal for this modal's UI; honey marks the in-person option; gold stays on the pay buttons and prices
+const ACC   = '#4DBFAE';           // fills, borders, lucide icon props
+const ACCT  = 'var(--k-teal-t)';   // as text
+const AL    = 'rgba(77,191,174,0.38)';
+const AS    = 'rgba(77,191,174,0.10)';
+const HNY   = '#F2B350';
+const HNYT  = 'var(--k-honey-t)';
+const HL    = 'rgba(242,179,80,0.38)';
+const HS    = 'rgba(242,179,80,0.10)';
 const CYN   = 'var(--pm-cyn)';
 const CL    = 'rgba(103,232,249,0.22)';
 const CS    = 'rgba(103,232,249,0.07)';
@@ -338,8 +345,8 @@ function Stepper({ step }: { step: Step }) {
               <div style={{
                 width: 30, height: 30, borderRadius: '50%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: done ? GRN : active ? GLD : 'rgb(var(--k-w) / .08)',
-                border: `2px solid ${done ? GRN : active ? GLD : CBR}`,
+                background: done ? GRN : active ? ACC : 'rgb(var(--k-w) / .08)',
+                border: `2px solid ${done ? GRN : active ? ACC : CBR}`,
                 transition: 'all .3s',
               }}>
                 {done
@@ -347,7 +354,7 @@ function Stepper({ step }: { step: Step }) {
                   : <span style={{ fontFamily: FP, fontSize: 11, fontWeight: 800, color: active ? '#0F1A2E' : MUT }}>{idx}</span>
                 }
               </div>
-              <span style={{ fontFamily: F, fontSize: 11, color: active ? GLDT : done ? GRN : MUT, fontWeight: active ? 700 : 400 }}>{label}</span>
+              <span style={{ fontFamily: F, fontSize: 11, color: active ? ACCT : done ? GRN : MUT, fontWeight: active ? 700 : 400 }}>{label}</span>
             </div>
             {i < steps.length - 1 && (
               <div style={{ width: 44, height: 2, background: i + 1 < current ? GRN : CBR, margin: '0 6px', marginBottom: 18, transition: 'background .3s' }} />
@@ -409,10 +416,10 @@ function CurrencyPicker({
               onClick={() => { onChange(c); setOpen(false); }}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                width: '100%', background: c === value ? 'rgba(255,193,7,0.08)' : 'transparent',
+                width: '100%', background: c === value ? AS : 'transparent',
                 border: 'none', borderBottom: `1px solid rgb(var(--k-w) / 0.05)`,
                 padding: '10px 14px', cursor: 'pointer',
-                fontFamily: F, fontSize: 13, color: c === value ? GLDT : LT,
+                fontFamily: F, fontSize: 13, color: c === value ? ACCT : LT,
                 fontWeight: c === value ? 700 : 400,
                 textAlign: 'start',
               }}
@@ -441,7 +448,7 @@ function OrderSummary({
 }) {
   const { tr, lang } = useLang();
   const isOnsite = mode === 'onsite';
-  const accentT  = isOnsite ? GLDT : CYN;
+  const accentT  = isOnsite ? HNYT : CYN;
 
   // For LIVE, the authoritative price is priceUSD (what Stripe charges).
   // Derive a JOD base from priceUSD so all currency conversions stay consistent.
@@ -470,7 +477,7 @@ function OrderSummary({
 
   return (
     <div style={{
-      background: isOnsite ? GS : CS, border: `1px solid ${isOnsite ? GL : CL}`,
+      background: isOnsite ? HS : CS, border: `1px solid ${isOnsite ? HL : CL}`,
       borderRadius: 14, padding: '14px 16px', marginBottom: 16,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
@@ -479,7 +486,7 @@ function OrderSummary({
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
             {isOnsite ? <MapPin size={11} {...ic(accentT)} strokeWidth={2.5} /> : <Wifi size={11} {...ic(accentT)} strokeWidth={2.5} />}
             <span style={{ fontFamily: F, fontSize: 12, color: accentT, fontWeight: 700 }}>
-              {isOnsite ? tr('حضوري · استوديو كاسيت', 'In-person · Kaseet Studio') : tr('مباشر تفاعلي · Online LIVE', 'Live online · interactive')}
+              {isOnsite ? tr('حضوري · استوديو كاسيت', 'In-person · Kaseet Studio') : tr('أونلاين مباشر', 'Live online · interactive')}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3 }}>
@@ -525,13 +532,13 @@ function Field({
   return (
     <div style={{
       position: 'relative',
-      background: CARD2, border: `1.5px solid ${focused ? GLD : CBR}`,
+      background: CARD2, border: `1.5px solid ${focused ? ACC : CBR}`,
       borderRadius: 12, transition: 'border-color .2s',
     }}>
       {/* icon pinned to the reading start */}
       <span style={{
         position: 'absolute', insetInlineStart: 14, top: '50%', transform: 'translateY(-50%)',
-        color: focused ? GLD : MUT, display: 'flex', pointerEvents: 'none',
+        color: focused ? ACC : MUT, display: 'flex', pointerEvents: 'none',
         transition: 'color .2s',
       }}>
         {icon}
@@ -569,7 +576,7 @@ function PhoneField({
     /* LTR container: code on LEFT, number+icon on RIGHT */
     <div style={{
       display: 'flex', alignItems: 'stretch', direction: 'ltr',
-      background: CARD2, border: `1.5px solid ${focused ? GLD : CBR}`,
+      background: CARD2, border: `1.5px solid ${focused ? ACC : CBR}`,
       borderRadius: 12, overflow: 'hidden', transition: 'border-color .2s',
     }}>
       {/* dial-code selector — LEFT */}
@@ -612,7 +619,7 @@ function PhoneField({
         />
         <Phone
           size={14}
-          {...ic(focused ? GLD : MUT, { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
+          {...ic(focused ? ACC : MUT, { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
         />
       </div>
     </div>
@@ -626,12 +633,12 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
   return (
     <div style={{
       position: 'relative',
-      background: CARD2, border: `1.5px solid ${focused ? GLD : CBR}`,
+      background: CARD2, border: `1.5px solid ${focused ? ACC : CBR}`,
       borderRadius: 12, transition: 'border-color .2s',
     }}>
       <MapPin
         size={15}
-        {...ic(focused ? GLD : MUT, { position: 'absolute', insetInlineStart: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
+        {...ic(focused ? ACC : MUT, { position: 'absolute', insetInlineStart: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', transition: 'color .2s' })}
       />
       <select
         value={value}
@@ -696,8 +703,8 @@ function StripePaymentForm({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* security bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: GS, border: `1px solid ${GL}`, borderRadius: 12, padding: '12px 14px' }}>
-        <Lock size={15} color={GLD} style={{ flexShrink: 0 }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: AS, border: `1px solid ${AL}`, borderRadius: 12, padding: '12px 14px' }}>
+        <Lock size={15} color={ACC} style={{ flexShrink: 0 }} />
         <div>
           <div style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: OFF }}>{tr('دفع آمن عبر Stripe', 'Secure payment via Stripe')}</div>
           <div style={{ fontFamily: F, fontSize: 12, color: MUT }}>{tr('بياناتك مشفَّرة ولا تمرّ بخوادمنا إطلاقاً', 'Your details are encrypted and never touch our servers')}</div>
@@ -755,7 +762,7 @@ function StripePaymentForm({
           tr('مقعدك محجوز لك وحدك', 'Your seat is reserved just for you'),
         ].map(line => (
           <div key={line} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: F, fontSize: 12.5, color: LT }}>
-            <CheckCircle2 size={13} color={GLD} style={{ flexShrink: 0 }} /> {line}
+            <CheckCircle2 size={13} color={ACC} style={{ flexShrink: 0 }} /> {line}
           </div>
         ))}
       </div>
@@ -970,11 +977,11 @@ export default function PaymentModal({
   const stripeAppearance = isLight
     ? {
         theme: 'stripe' as const,
-        variables: { colorPrimary: '#B88A00', colorBackground: '#FFFFFF', colorText: '#18202F', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
+        variables: { colorPrimary: '#17796B', colorBackground: '#FFFFFF', colorText: '#18202F', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
       }
     : {
         theme: 'night' as const,
-        variables: { colorPrimary: GLD, colorBackground: '#1A2535', colorText: '#FFFFFF', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
+        variables: { colorPrimary: ACC, colorBackground: '#1A2535', colorText: '#FFFFFF', colorDanger: '#C2453C', fontFamily: 'var(--font-ar)', borderRadius: '12px', spacingUnit: '4px' },
       };
 
   if (!isOpen) return null;
@@ -1013,8 +1020,8 @@ export default function PaymentModal({
             padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: GS, border: `1px solid ${GL}`, display: 'grid', placeContent: 'center', flexShrink: 0 }}>
-                <Lock size={15} color={GLD} />
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: AS, border: `1px solid ${AL}`, display: 'grid', placeContent: 'center', flexShrink: 0 }}>
+                <Lock size={15} color={ACC} />
               </div>
               <div>
                 <div style={{ fontFamily: FP, fontSize: 14.5, fontWeight: 800, color: OFF }}>{tr('حجز مقعد في الماستركلاس', 'Book your Masterclass seat')}</div>
@@ -1042,17 +1049,17 @@ export default function PaymentModal({
                     {/* حضوري */}
                     <ModeCard
                       selected={form.mode === 'onsite'}
-                      accent={GLD}
-                      accentBg={GS}
-                      accentBorder={GL}
+                      accent={HNY}
+                      accentBg={HS}
+                      accentBorder={HL}
                       onClick={() => { if (modeOpen('onsite')) setForm(f => ({ ...f, mode: 'onsite' })); }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-                        <MapPin size={13} {...ic(form.mode === 'onsite' ? GLD : MUT)} strokeWidth={2.2} />
+                        <MapPin size={13} {...ic(form.mode === 'onsite' ? HNY : MUT)} strokeWidth={2.2} />
                         <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'onsite' ? OFF : LT }}>{tr('حضوري', 'In-person')}</span>
                       </div>
                       <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('استوديو كاسيت · عمّان', 'Kaseet Studio · Amman')} · {modeOpen('onsite') ? startLabel(cohorts?.onsite?.startAr ?? cohortStartArProp, cohorts ? cohorts.onsite?.startISO : cohortStartISOOnsiteProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
-                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? GLDT : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? priceUSD : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
+                      <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'onsite' ? HNYT : LT, lineHeight: 1 }}>{voiceMasterclassUSD ? priceUSD : priceJOD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>{voiceMasterclassUSD ? 'USD' : 'JOD'}</span></div>
                     </ModeCard>
 
                     {/* مباشر تفاعلي */}
@@ -1067,7 +1074,7 @@ export default function PaymentModal({
                         <Wifi size={13} {...ic(form.mode === 'live' ? CYN : MUT)} strokeWidth={2.2} />
                         <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>{tr('أونلاين مباشر', 'Live online')}</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('عن بُعد من أي مكان', 'Join from anywhere')} · {modeOpen('live') ? startLabel(cohorts?.live?.startAr ?? cohortStartArProp, cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('أونلاين مباشر من أي مكان', 'Join from anywhere')} · {modeOpen('live') ? startLabel(cohorts?.live?.startAr ?? cohortStartArProp, cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
                       <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'live' ? CYN : LT, lineHeight: 1 }}>${priceUSD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>USD</span></div>
                     </ModeCard>
                   </div>
@@ -1080,7 +1087,7 @@ export default function PaymentModal({
                     <PlanCard selected={form.plan === 'deposit'} onClick={() => setForm(f => ({ ...f, plan: 'deposit' }))}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                         <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.plan === 'deposit' ? OFF : LT }}>{tr('تقسيط مريح', 'Easy instalments')}</span>
-                        <span style={{ fontFamily: F, fontSize: 10.5, fontWeight: 700, background: GLD, color: '#0F1A2E', padding: '2px 8px', borderRadius: 999 }}>{tr('موصى به', 'Recommended')}</span>
+                        <span style={{ fontFamily: F, fontSize: 10.5, fontWeight: 700, background: ACC, color: '#0F1A2E', padding: '2px 8px', borderRadius: 999 }}>{tr('موصى به', 'Recommended')}</span>
                       </div>
                       <div style={{ fontFamily: F, fontSize: 13, color: LT, lineHeight: 1.7 }}>
                         {isEn
@@ -1222,7 +1229,7 @@ export default function PaymentModal({
             {/* ── POLLING ── */}
             {(step === 'polling' || (step === 'payment' && !clientSecret)) && (
               <div style={{ textAlign: 'center', padding: '48px 0' }}>
-                <div style={{ width: 46, height: 46, borderRadius: '50%', border: `3px solid ${CBR}`, borderTopColor: GLD, margin: '0 auto 18px', animation: 'spin 1s linear infinite' }} />
+                <div style={{ width: 46, height: 46, borderRadius: '50%', border: `3px solid ${CBR}`, borderTopColor: ACC, margin: '0 auto 18px', animation: 'spin 1s linear infinite' }} />
                 <div style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: OFF }}>{tr('جاري تأكيد الدفع…', 'Confirming your payment…')}</div>
                 <div style={{ fontFamily: F, fontSize: 13, color: MUT, marginTop: 6 }}>{tr('قد يستغرق لحظة — لا تغلق هذه النافذة', 'This may take a moment. Please keep this window open.')}</div>
               </div>
@@ -1236,12 +1243,12 @@ export default function PaymentModal({
                 </div>
                 <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: OFF, marginBottom: 4 }}>{tr('تمّ تثبيت مقعدك! 🎉', 'Your seat is locked in! 🎉')}</div>
                 <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 22 }}>{tr('مرحباً بك في ماستركلاس كاسيت', 'Welcome to the Kaseet Masterclass')}</div>
-                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: GLDT, fontWeight: 700 }}>{orderId}</span></div>}
+                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: ACCT, fontWeight: 700 }}>{orderId}</span></div>}
                 <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px', textAlign: 'start', marginBottom: 18 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                     {[
-                      { icon: <CalendarDays size={14} color={GLD} />, text: tr(`يبدأ ${cohortStartAr} · ${cohortDays} · ${cohortTimeAr}`, `Starts ${cohortStartLabel} · ${cohortDays} · ${cohortTimeAr}`) },
-                      { icon: <User size={14} color={GLD} />, text: tr(`المدرّب: ${cohortTrainer}`, `Trainer: ${cohortTrainer}`) },
+                      { icon: <CalendarDays size={14} color={ACC} />, text: tr(`يبدأ ${cohortStartAr} · ${cohortDays} · ${cohortTimeAr}`, `Starts ${cohortStartLabel} · ${cohortDays} · ${cohortTimeAr}`) },
+                      { icon: <User size={14} color={ACC} />, text: tr(`المدرّب: ${cohortTrainer}`, `Trainer: ${cohortTrainer}`) },
                       ...(paidAmount > 0 ? [{ icon: <CheckCircle2 size={14} {...ic(GRN)} />, text: tr(`المدفوع: ${paidAmount} ${paidCurrency}${remaining > 0 ? ` · المتبقّي: ${remaining} JOD` : ''}`, `Paid: ${paidAmount} ${paidCurrency}${remaining > 0 ? ` · Remaining: ${remaining} JOD` : ''}`) }] : []),
                     ].map(({ icon, text }) => (
                       <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 9, fontFamily: F, fontSize: 13.5, color: LT }}>{icon} {text}</div>
@@ -1319,21 +1326,21 @@ export default function PaymentModal({
                   );
                 })()}
 
-                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
+                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: ACCT, background: AS, border: `1px solid ${AL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
               </div>
             )}
 
             {/* ── PENDING ── */}
             {step === 'pending' && (
               <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(255,193,7,.10)', border: `2px solid ${GL}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-                  <ShieldCheck size={30} color={GLD} />
+                <div style={{ width: 68, height: 68, borderRadius: '50%', background: AS, border: `2px solid ${AL}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+                  <ShieldCheck size={30} color={ACC} />
                 </div>
                 <div style={{ fontFamily: FP, fontSize: 19, fontWeight: 800, color: OFF, marginBottom: 8 }}>{tr('الدفع قيد المعالجة', 'Payment processing')}</div>
                 <div style={{ fontFamily: F, fontSize: 13.5, color: LT, lineHeight: 1.85, maxWidth: 340, marginInline: 'auto', marginBottom: 20 }}>
                   {tr('تلقّينا طلبك — سنُرسل إليك إيصال التسجيل فور تأكيد الدفع. عادةً لا يتجاوز ذلك دقيقة واحدة.', 'We’ve received your order and will send your enrolment receipt as soon as the payment is confirmed. This usually takes under a minute.')}
                 </div>
-                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: GLDT, fontWeight: 700 }}>{orderId}</span></div>}
+                {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: ACCT, fontWeight: 700 }}>{orderId}</span></div>}
                 <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 12, padding: '14px 18px', textAlign: 'start', marginBottom: 24 }}>
                   <div style={{ fontFamily: F, fontSize: 13, color: MUT }}>{tr('لم يصلك إيصال خلال 5 دقائق؟ تواصل معنا:', 'No receipt within 5 minutes? Get in touch:')}</div>
                   <a href={tr('https://wa.me/962771052222?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%84%D9%85%20%D9%8A%D8%B5%D9%84%D9%86%D9%8A%20%D8%A5%D9%8A%D8%B5%D8%A7%D9%84%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9', `https://wa.me/962771052222?text=${encodeURIComponent('Hi, I paid but haven’t received a receipt yet')}`)} target="_blank" rel="noopener noreferrer"
@@ -1341,7 +1348,7 @@ export default function PaymentModal({
                     {tr('واتساب كاسيت', 'Kaseet on WhatsApp')} (<bdi dir="ltr">+962 77 105 2222</bdi>)
                   </a>
                 </div>
-                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
+                <button onClick={onClose} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: ACCT, background: AS, border: `1px solid ${AL}`, borderRadius: 10, padding: '10px 32px', cursor: 'pointer' }}>{tr('إغلاق', 'Close')}</button>
               </div>
             )}
 
@@ -1353,7 +1360,7 @@ export default function PaymentModal({
                 </div>
                 <div style={{ fontFamily: FP, fontSize: 18, fontWeight: 800, color: ERR, marginBottom: 10 }}>{tr('تعذّر إتمام الدفع', 'We couldn’t complete the payment')}</div>
                 <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 24, lineHeight: 1.8 }}>{tr('يرجى المحاولة مرة أخرى أو التواصل مع المستشارة عبر واتساب.', 'Please try again, or reach your advisor on WhatsApp.')}</div>
-                <button onClick={() => setStep('form')} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: GLDT, background: GS, border: `1px solid ${GL}`, borderRadius: 10, padding: '11px 32px', cursor: 'pointer' }}>{tr('حاول مجدداً', 'Try again')}</button>
+                <button onClick={() => setStep('form')} style={{ fontFamily: F, fontSize: 14, fontWeight: 700, color: ACCT, background: AS, border: `1px solid ${AL}`, borderRadius: 10, padding: '11px 32px', cursor: 'pointer' }}>{tr('حاول مجدداً', 'Try again')}</button>
               </div>
             )}
 
@@ -1383,9 +1390,9 @@ export default function PaymentModal({
         /* thin, styled scrollbar for the modal body */
         .ka-modal-body::-webkit-scrollbar { width: 4px; }
         .ka-modal-body::-webkit-scrollbar-track { background: transparent; }
-        .ka-modal-body::-webkit-scrollbar-thumb { background: rgba(255,193,7,0.25); border-radius: 4px; }
-        .ka-modal-body::-webkit-scrollbar-thumb:hover { background: rgba(255,193,7,0.45); }
-        .ka-modal-body { scrollbar-width: thin; scrollbar-color: rgba(255,193,7,0.25) transparent; }
+        .ka-modal-body::-webkit-scrollbar-thumb { background: rgba(77,191,174,0.30); border-radius: 4px; }
+        .ka-modal-body::-webkit-scrollbar-thumb:hover { background: rgba(77,191,174,0.50); }
+        .ka-modal-body { scrollbar-width: thin; scrollbar-color: rgba(77,191,174,0.30) transparent; }
 
         /* mobile: keep centered, slightly taller */
         @media (max-width: 600px) {
@@ -1442,8 +1449,8 @@ function PlanCard({ selected, onClick, children }: { selected: boolean; onClick:
     <button
       onClick={onClick}
       style={{
-        width: '100%', background: selected ? GS : CARD,
-        border: `2px solid ${selected ? GLD : CBR}`,
+        width: '100%', background: selected ? AS : CARD,
+        border: `2px solid ${selected ? ACC : CBR}`,
         borderRadius: 14, padding: '14px 16px', cursor: 'pointer',
         transition: 'all .2s', textAlign: 'start',
       }}
@@ -1451,8 +1458,8 @@ function PlanCard({ selected, onClick, children }: { selected: boolean; onClick:
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <div style={{
           width: 20, height: 20, borderRadius: '50%', flexShrink: 0, marginTop: 2,
-          border: `2px solid ${selected ? GLD : MUT}`,
-          background: selected ? GLD : 'transparent',
+          border: `2px solid ${selected ? ACC : MUT}`,
+          background: selected ? ACC : 'transparent',
           display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s',
         }}>
           {selected && <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#0F1A2E' }} />}

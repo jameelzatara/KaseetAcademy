@@ -45,6 +45,18 @@ function setCanonical(url: string) {
   el.setAttribute('href', url);
 }
 
+/** Arabic page ↔ English copy (?lang=en), mirroring the prerendered tags. */
+function setAlternate(hreflang: string, url: string) {
+  let el = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${hreflang}"]`);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'alternate');
+    el.setAttribute('hreflang', hreflang);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', url);
+}
+
 function setRobots(noIndex: boolean) {
   let el = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
   if (!el) {
@@ -70,13 +82,20 @@ export function usePageMeta({ title: titleIn, description: descIn, ogImage, ogTy
     const pagePath  = window.location.pathname.replace(/\/{2,}/g, '/');
 
     // Build canonical from OG_BASE + current pathname (strip hash/search)
-    const canonical = pagePath === '/' ? `${OG_BASE}/` : `${OG_BASE}${pagePath.replace(/\/$/, '')}`;
+    const arabicUrl = pagePath === '/' ? `${OG_BASE}/` : `${OG_BASE}${pagePath.replace(/\/$/, '')}`;
+    const englishUrl = `${arabicUrl}?lang=en`;
+    const canonical = isEn ? englishUrl : arabicUrl;
     const url       = canonical; // og:url matches canonical
 
     document.title = fullTitle;
 
     // Canonical link
     setCanonical(canonical);
+    if (!noIndex) {
+      setAlternate('ar', arabicUrl);
+      setAlternate('en', englishUrl);
+      setAlternate('x-default', arabicUrl);
+    }
     setRobots(Boolean(noIndex));
 
     setMeta('meta[name="description"]', 'name', 'description', description ?? '');

@@ -82,3 +82,19 @@ html[data-theme='light']        { --k-deep: #EFE9DC; --k-deep-2: #F3EEE3; --k-li
 html[data-theme='light'] img[src*='kaseet-logo'] {
   filter: drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 1px 2px rgba(24,32,47,.25));
 }
+
+/* ── Kaseet palette (2026-12): gold stays the brand; three companions carry the sections ──
+   coral = dubbing / characters, teal = narration / courses, honey = studio / masterclasses.
+   *-t = the same colour dark enough to be text on the light theme. */
+:root, html[data-theme='dark'] {
+  --k-coral: #EE8B6E; --k-teal: #4DBFAE; --k-honey: #F2B350; --k-cream: #F4EDE4;
+  --k-coral-t: #EE8B6E; --k-teal-t: #4DBFAE; --k-honey-t: #F2B350;
+  --k-card: #212E41; --k-card-hi: #273650; --k-card-line: rgb(255 255 255 / .09);
+  --k-grad: linear-gradient(90deg, #FFC107, #F2B350 45%, #EE8B6E);
+  --k-radius: 24px;
+}
+html[data-theme='light'] {
+  --k-coral-t: #B5532F; --k-teal-t: #17796B; --k-honey-t: #9A6410;
+  --k-card: #FFFFFF; --k-card-hi: #FFFDF8; --k-card-line: rgb(27 43 75 / .10);
+  --k-grad: linear-gradient(90deg, #B07800, #C9771E 45%, #C2573A);
+}

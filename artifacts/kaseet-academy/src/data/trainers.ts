@@ -33,7 +33,7 @@ export const TRAINERS: Trainer[] = [
     bio:         "مدرّبة صوتية متخصّصة في الأداء التعليقي والإذاعي. سبق لها أن حصدت جوائز على مستوى إقليمي في الأداء الصوتي. تُدرّب دورات أساسيات التعليق وأونلاين LIVE في كاسيت أكاديمي.",
     fullBio:     `يسار عبده مدرّبة صوتية ومذيعة متميّزة، تحمل خبرة واسعة في مجال الأداء التعليقي والإذاعي. حصلت على جوائز إقليمية معتبرة تكريمًا لمستوى أدائها الصوتي المحترف.
 
-تُدرّس يسار في كاسيت أكاديمي دورات «أساسيات التعليق والأداء الصوتي» بنمطيها الحضوري والمباشر تفاعليًا (Online LIVE). تتميّز بأسلوب تدريبي يجمع بين العلمية والدفء، مما يجعل كل طالب يشعر بالثقة ويبدأ رحلته الصوتية بخطى ثابتة.`,
+تُدرّس يسار في كاسيت أكاديمي دورات «أساسيات التعليق والأداء الصوتي» بنمطيها الحضوري والأونلاين المباشر. تتميّز بأسلوب تدريبي يجمع بين العلمية والدفء، مما يجعل كل طالب يشعر بالثقة ويبدأ رحلته الصوتية بخطى ثابتة.`,
     avatarColor: "#4F3B78",
     courses:     ["voiceover", "voiceover-live"],
     specialties: ["الأداء التعليقي", "التعليق الإذاعي", "تطوير الصوت"],
@@ -41,7 +41,7 @@ export const TRAINERS: Trainer[] = [
     bioEn:       "A voice trainer specialising in voice-over and radio performance, with regional awards for her voice work. She teaches the Voice-over Fundamentals and Live online courses at Kaseet Academy.",
     fullBioEn:   `Yasar Abdo is an accomplished voice trainer and broadcaster with wide experience in voice-over and radio performance. She has received notable regional awards in recognition of her professional voice work.
 
-At Kaseet Academy, Yasar teaches "Voice-over & Voice Performance Fundamentals" both in person and live online (Online LIVE). Her teaching blends method with warmth, so every student feels confident and starts their voice journey on solid ground.`,
+At Kaseet Academy, Yasar teaches "Voice-over & Voice Performance Fundamentals" both in person and live online. Her teaching blends method with warmth, so every student feels confident and starts their voice journey on solid ground.`,
     specialtiesEn: ["Voice-over performance", "Radio voice-over", "Voice development"],
     social:      {},
   },
@@ -77,7 +77,7 @@ At Kaseet Academy, Yasar teaches "Voice-over & Voice Performance Fundamentals" b
     bioEn:       "A professional voice-over artist with more than 12 years voicing commercials, documentaries and TV programmes. He teaches the live online Voice-over Fundamentals courses at Kaseet, driven by a real passion for training new generations of voice artists.",
     fullBioEn:   `Omar Al-Darabkeh is a professional voice-over artist with more than 12 years of experience voicing commercials, documentaries and a wide range of programmes. Omar believes voice-over is a craft built through practice, patience and a methodical approach.
 
-At Kaseet Academy, Omar teaches the "Voice-over Fundamentals" courses live online (Online LIVE), making sure every student leaves with professional-grade material and a complete understanding of the voice-over market.`,
+At Kaseet Academy, Omar teaches the "Voice-over Fundamentals" courses live online, making sure every student leaves with professional-grade material and a complete understanding of the voice-over market.`,
     specialtiesEn: ["Commercial voice-over", "Documentaries", "Film voice-over"],
     social:      {},
   },

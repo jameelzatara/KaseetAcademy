@@ -1,0 +1,102 @@
+/* Students in their own words. Follows the site theme; --acc follows the card on top. */
+@property --acc { syntax: '<color>'; inherits: true; initial-value: #EE8B6E; }
+
+.kfb{--coral:#EE8B6E;--honey:#F2B350;--teal:#4DBFAE;--card:var(--k-card);--line:rgb(var(--k-fg) / .12);--fg2:rgb(var(--k-fg) / .68);
+  position:relative;isolation:isolate;overflow:hidden;padding:96px 20px 100px;color:rgb(var(--k-fg));font-family:var(--font-ar);transition:--acc .8s}
+.kfb::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(30% 40% at 85% 30%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),
+  radial-gradient(30% 40% at 12% 80%,rgba(77,191,174,.09),transparent 70%)}
+.kfb-wrap{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.kfb-words{min-width:0}
+
+.kfb h2{font-size:clamp(34px,4.8vw,58px);font-weight:900;line-height:1.15;margin:14px 0;letter-spacing:-.4px;color:rgb(var(--k-fg))}
+/* A strike that draws itself across every line the phrase wraps onto */
+.kfb h2 .strike{color:var(--fg2);font-weight:800;background:linear-gradient(var(--coral),var(--coral)) no-repeat right 58% / 0% 5px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .8s .5s cubic-bezier(.2,.8,.2,1)}
+.kfb[dir='ltr'] h2 .strike{background-position:left 58%}
+.kfb.in h2 .strike{background-size:100% 5px}
+.kfb h2 .them{background:linear-gradient(90deg,#FFC107,var(--honey) 50%,var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme='light'] .kfb h2 .them{background:linear-gradient(90deg,#C98A00,#D9822B 50%,#D9694A);-webkit-background-clip:text;background-clip:text}
+.kfb-sub{font-size:18px;line-height:1.8;color:var(--fg2);max-width:520px;margin:0}
+
+.kfb-rail{display:flex;gap:16px;margin-top:30px;padding:4px 2px 6px;overflow-x:auto;scrollbar-width:none}
+.kfb-rail::-webkit-scrollbar{display:none}
+.kfb-story{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:78px;font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--fg2)}
+.kfb-story .ring{width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(var(--coral),var(--honey),var(--teal),var(--coral));transition:transform .3s}
+.kfb-story.seen .ring{background:var(--line)}
+.kfb-story.on .ring{animation:kfb-spin 3s linear infinite}
+.kfb-story.on .ring>*{animation:kfb-spin 3s linear infinite reverse}
+@keyframes kfb-spin{to{transform:rotate(360deg)}}
+.kfb-story:hover .ring{transform:scale(1.06)}
+.kfb-story img,.kfb-story .grp{width:100%;height:100%;border-radius:50%;border:3px solid var(--k-bg);display:block}
+.kfb-story img{object-fit:cover;object-position:50% 28%}
+.kfb-story .grp{display:grid;place-items:center;background:var(--card);color:var(--coral)}
+.kfb-story small{font-size:12.5px;font-weight:800;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.kfb-story.on small{color:rgb(var(--k-fg))}
+.kfb-story:focus-visible{outline:none}
+.kfb-story:focus-visible .ring{box-shadow:0 0 0 3px var(--k-bg),0 0 0 5px var(--acc)}
+
+.kfb-quote{position:relative;margin-top:34px;padding:30px 30px 26px;border-radius:26px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgb(var(--k-shadow) / .45);overflow:hidden}
+.kfb-quote::before{content:"”";position:absolute;top:-34px;inset-inline-end:18px;font-size:190px;font-weight:900;line-height:1;font-family:Georgia,serif;
+  color:color-mix(in srgb,var(--acc) 26%,transparent);pointer-events:none}
+.kfb-quote .head{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.kfb-quote .who{font-size:15px;font-weight:800}
+.kfb-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:99px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+html[data-theme='light'] .kfb-tag{color:color-mix(in srgb,var(--acc) 60%,#1B2B4B)}
+.kfb-quote h3{position:relative;font-size:clamp(24px,2.6vw,32px);font-weight:900;line-height:1.35;min-height:2.7em;margin:0;color:rgb(var(--k-fg))}
+.kfb-quote h3.q{font-size:clamp(28px,3vw,38px)}
+.kfb-quote h3 span{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(6px);animation:kfb-word .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes kfb-word{to{opacity:1;transform:none;filter:none}}
+.kfb-quote .go{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kfb-btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:800;font-size:16px;padding-block:12px;padding-inline:14px 22px;border-radius:99px;border:0;cursor:pointer;
+  color:#1A2231;background:var(--acc);box-shadow:0 12px 30px -12px var(--acc);transition:transform .3s}
+.kfb-btn:hover{transform:translateY(-2px)}
+.kfb-btn i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1A2231;color:var(--acc)}
+.kfb-btn i svg{margin-inline-start:2px}
+.kfb-seen{font-size:13.5px;color:var(--fg2);font-weight:700}
+.kfb-seen b{color:rgb(var(--k-fg))}
+
+.kfb-deck{position:relative;height:720px;padding-bottom:70px;display:grid;place-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.kfb-card{position:absolute;top:10px;width:340px;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#0d121b;cursor:pointer;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .6s,filter .6s;will-change:transform}
+.kfb-card.moving{transition:none}
+.kfb-card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.kfb-card .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35))}
+.kfb-card.top{box-shadow:0 40px 90px -24px rgba(0,0,0,.7),0 0 0 2px color-mix(in srgb,var(--acc) 85%,transparent)}
+.kfb-play{position:absolute;top:91%;left:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:0;cursor:pointer;z-index:2;
+  display:grid;place-items:center;color:#1A2231;background:#fff;box-shadow:0 14px 40px -8px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.22,1,.36,1),background .4s}
+.kfb-play svg{margin-left:3px}
+.kfb-play::before,.kfb-play::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0;animation:kfb-ripple 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+.kfb-play::after{animation-delay:1.2s}
+@keyframes kfb-ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+.kfb-card.top:hover .kfb-play,.kfb-play:focus-visible{transform:scale(1.08);background:var(--acc);outline:none}
+.kfb-scr{position:absolute;inset:0;overflow:hidden;background:#000;z-index:3}
+.kfb-scr iframe{position:absolute;border:0}
+.kfb-x{position:absolute;top:12px;inset-inline-end:12px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.kfb-nav{position:absolute;bottom:0;display:flex;gap:12px;z-index:20}
+.kfb-nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:rgb(var(--k-fg));font-size:18px;cursor:pointer;display:grid;place-items:center;transition:border-color .25s,color .25s}
+.kfb-nav button:hover{border-color:var(--acc);color:var(--acc)}
+.kfb-hint{position:absolute;bottom:-34px;font-size:12.5px;font-weight:700;color:var(--fg2)}
+
+@media (max-width:900px){
+  .kfb{padding:64px 0 72px}
+  .kfb-wrap{grid-template-columns:1fr;gap:22px}
+  .kfb-words{display:contents}
+  .kfb-eyebrow{justify-self:center}
+  .kfb h2,.kfb-sub{text-align:center;padding:0 20px;margin-inline:auto}
+  .kfb h2{margin-top:4px;margin-bottom:0}
+  .kfb-rail{order:1;margin-top:4px;padding-inline:20px}
+  .kfb-deck{order:2;height:590px;padding-bottom:64px}
+  .kfb-card{width:286px}
+  .kfb-quote{order:3;margin:0 16px;padding:22px 22px 20px}
+  .kfb-quote h3,.kfb-quote h3.q{min-height:0;font-size:22px}
+  .kfb-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .kfb *,.kfb *::before,.kfb *::after{animation:none!important;transition:none!important}
+  .kfb-quote h3 span{opacity:1;transform:none;filter:none}
+}
+/* home-memory.css stops animation on phones; the quote words must still show. */
+.home-memory .kfb-quote h3 span{opacity:1}
+@media (max-width:767px){.home-memory .kfb-quote h3 span{transform:none;filter:none}}

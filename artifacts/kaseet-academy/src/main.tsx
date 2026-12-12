@@ -6,6 +6,10 @@ import { reloadForNewVersion } from './components/RouteLoadState';
 
 import './index.css';
 import './theme.css';
+import './brand.css';
+import { installSpotlight } from './lib/spotlight';
+
+installSpotlight();
 
 performance.mark('kaseet:js-ready');
 // Vite fires this when a page's files from an older deploy are gone: load the new version.

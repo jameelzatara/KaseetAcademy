@@ -4,7 +4,9 @@
     "title": "بنك أصوات كاسيت",
     "desc": "استمع إلى أصوات خريجي كاسيت، اختر الصوت المناسب لمشروعك واطلب تسجيلاً احترافياً.",
     "changefreq": "weekly",
-    "priority": 0.8
+    "priority": 0.8,
+    "titleEn": "Kaseet Voice Bank",
+    "descEn": "Listen to Kaseet graduates, pick the right voice for your project and order a professional recording."
   },
   {
     "path": "/",
@@ -12,21 +14,29 @@
     "desc": "كاسيت أكاديمي في عمّان تقدّم تدريباً عملياً في التعليق والأداء الصوتي، التقديم الإعلامي، اللغة العربية والخطابة، عبر دورات وماستركلاسات يقودها محترفون.",
     "schema": "home",
     "changefreq": "weekly",
-    "priority": 1
+    "priority": 1,
+    "h1": "كاسيت أكاديمي: تدريب التعليق والأداء الصوتي والتقديم الإعلامي في عمّان",
+    "titleEn": "Kaseet Academy | Voice-over & Media Training in Amman",
+    "descEn": "Kaseet Academy in Amman offers hands-on training in voice-over and voice performance, media presenting, Arabic language and public speaking, through courses and masterclasses led by working professionals.",
+    "h1En": "Kaseet Academy: voice-over, voice performance and media presenting training in Amman"
   },
   {
     "path": "/voice-test",
     "title": "سمّعنا صوتك — تقييم صوتي مجاني",
     "desc": "سجّل دقيقة بصوتك، ويرسل لك مدرّب خلال 48 ساعة تقريراً يحدّد المجالات الأنسب لصوتك ومن أين تبدأ، مع خصم 20% على دورة أساسيات التعليق الصوتي.",
     "changefreq": "monthly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Test Your Voice: Free Voice Assessment",
+    "descEn": "Record one minute of your voice and a trainer sends you a report within about 48 hours on the fields that suit your voice and where to start, plus 20% off the Voice-over Basics course."
   },
   {
     "path": "/blog",
     "title": "مدوّنة كاسيت | أدلة الصوت والإعلام",
     "desc": "اقرأ مقالات وأدلة كاسيت العملية عن التعليق الصوتي، الإلقاء، التسجيل المنزلي، تطوير خامة الصوت وبداية العمل في السوق العربي.",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Kaseet Blog | Voice & Media Guides",
+    "descEn": "Practical Kaseet articles and guides on voice-over, delivery, home recording, developing your voice and starting out in the Arab market."
   },
   {
     "path": "/courses/voiceover",
@@ -34,16 +44,19 @@
     "desc": "تعلّم أساسيات التعليق والأداء الصوتي عملياً: التنفّس، مخارج الحروف، بناء النبرة والتسجيل بثقة، ضمن تدريب كاسيت أكاديمي بإشراف مدرّبين محترفين.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Voice-over & Voice Performance Course",
+    "descEn": "Learn voice-over and voice performance fundamentals hands-on: breathing, articulation, tone and recording with confidence, at Kaseet Academy with professional trainers."
   },
-
   {
     "path": "/courses/voiceover-live",
-    "title": "دورة التعليق الصوتي أونلاين LIVE",
-    "desc": "تدريب مباشر وتفاعلي عبر الإنترنت لتطوير التعليق والأداء الصوتي، يجمع بين الشرح والتمارين والتوجيه العملي لتسجيل صوت أوضح وأكثر احترافية.",
+    "title": "دورة التعليق الصوتي أونلاين مباشر",
+    "desc": "تدريب أونلاين مباشر وتفاعلي لتطوير التعليق والأداء الصوتي، يجمع بين الشرح والتمارين والتوجيه العملي لتسجيل صوت أوضح وأكثر احترافية.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Live Online Voice-over Course",
+    "descEn": "Live, interactive online training in voice-over and voice performance, combining instruction, exercises and practical coaching for a clearer, more professional recorded voice."
   },
   {
     "path": "/courses/voiceover-advanced",
@@ -51,7 +64,9 @@
     "desc": "طوّر أدواتك الاحترافية في التعليق الصوتي عبر تدريب متقدم على الأداء وتفسير النص والتسجيل، لمن يريد الانتقال بصوته إلى مستوى مهني أقوى.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Advanced Voice-over Course",
+    "descEn": "Sharpen your professional voice-over tools with advanced training in performance, script interpretation and recording, for those ready to take their voice to a stronger professional level."
   },
   {
     "path": "/courses/presenter",
@@ -59,7 +74,9 @@
     "desc": "اكتسب مهارات التقديم الإعلامي والحضور أمام الكاميرا والإلقاء الواثق في دورة عملية من كاسيت أكاديمي، تناسب الطامحين للعمل في الإعلام الرقمي والمرئي.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Professional Presenter & Media Presenting Course",
+    "descEn": "Build media presenting skills, on-camera presence and confident delivery in a hands-on Kaseet Academy course for aspiring digital and broadcast presenters."
   },
   {
     "path": "/courses/arabic-language",
@@ -67,49 +84,63 @@
     "desc": "حسّن فصاحتك ونطقك وسلامة لغتك العربية في التقديم والإلقاء، من خلال تدريب عملي يساعد المذيعين وصنّاع المحتوى على التواصل بوضوح وثقة.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Arabic Language Course for Presenters",
+    "descEn": "Improve your fluency, pronunciation and correct Arabic in presenting and public speaking, with practical training that helps presenters and content creators communicate clearly and confidently."
   },
   {
     "path": "/trainers",
     "title": "مدرّبو كاسيت أكاديمي | خبرات صوت وإعلام",
     "desc": "تعرّف على فريق كاسيت أكاديمي من المدربين والممارسين في الأداء الصوتي، التعليق، الإعلام، اللغة العربية والخطابة والتواصل.",
     "changefreq": "monthly",
-    "priority": 0.7
+    "priority": 0.7,
+    "titleEn": "Kaseet Academy Trainers | Voice & Media Experts",
+    "descEn": "Meet the Kaseet Academy team of trainers and practitioners in voice performance, voice-over, media, Arabic language, public speaking and communication."
   },
   {
     "path": "/trainers/yasar-abdo",
     "title": "يسار عبده | مدرّبة أداء صوتي ومذيعة في كاسيت أكاديمي",
-    "desc": "تعرّف على يسار عبده، مدرّبة أداء صوتي ومذيعة في كاسيت أكاديمي، وخبرته في التدريب العملي وتطوير مهارات المتدربين في الصوت والإعلام والتواصل.",
+    "desc": "تعرّف على يسار عبده، مدرّبة أداء صوتي ومذيعة في كاسيت أكاديمي، وخبرتها في التدريب العملي وتطوير مهارات المتدربين في الصوت والإعلام والتواصل.",
     "changefreq": "monthly",
-    "priority": 0.6
+    "priority": 0.6,
+    "titleEn": "Yasar Abdo | Voice Performance Trainer & Presenter at Kaseet Academy",
+    "descEn": "Meet Yasar Abdo, a voice performance trainer and presenter at Kaseet Academy, and her experience in hands-on training that develops students' voice, media and communication skills."
   },
   {
     "path": "/trainers/rana-azzam",
     "title": "رنا العزام | إعلامية ومدربة أداء ومختصة بالتحرير اللغوي في كاسيت أكاديمي",
     "desc": "رنا العزام: معدة ومقدمة برامج فضائية وإذاعية وبودكاست، عملت في رؤيا وصاد وحياة FM ومدققة لغوية في مجمع اللغة العربية، وتدرّب في كاسيت أكاديمي.",
     "changefreq": "monthly",
-    "priority": 0.6
+    "priority": 0.6,
+    "titleEn": "Rana Al-Azzam | Broadcaster, Performance Trainer & Arabic Language Editor at Kaseet Academy",
+    "descEn": "Rana Al-Azzam: TV, radio and podcast producer and presenter who worked at Roya, Saad and Hayat FM and as a language editor at the Arabic Language Academy, and now trains at Kaseet Academy."
   },
   {
     "path": "/trainers/omar-darabkeh",
     "title": "عمر الدرابكة | معلّق صوتي محترف ومدرّب في كاسيت أكاديمي",
     "desc": "تعرّف على عمر الدرابكة، معلّق صوتي محترف ومدرّب في كاسيت أكاديمي، وخبرته في التدريب العملي وتطوير مهارات المتدربين في الصوت والإعلام والتواصل.",
     "changefreq": "monthly",
-    "priority": 0.6
+    "priority": 0.6,
+    "titleEn": "Omar Al-Darabkeh | Professional Voice-over Artist & Trainer at Kaseet Academy",
+    "descEn": "Meet Omar Al-Darabkeh, a professional voice-over artist and trainer at Kaseet Academy, and his experience in hands-on training that develops students' voice, media and communication skills."
   },
   {
     "path": "/trainers/dr-soheib-khawaldeh",
     "title": "د. صهيب الخوالدة | دكتوراه في علم الاتصال — مدرّب فن الخطابة في كاسيت أكاديمي",
     "desc": "تعرّف على د. صهيب الخوالدة، دكتوراه في علم الاتصال — مدرّب فن الخطابة في كاسيت أكاديمي، وخبرته في التدريب العملي وتطوير مهارات المتدربين في الصوت والإعلام والتواصل.",
     "changefreq": "monthly",
-    "priority": 0.6
+    "priority": 0.6,
+    "titleEn": "Dr. Soheib Al-Khawaldeh | PhD in Communication, Public Speaking Trainer at Kaseet Academy",
+    "descEn": "Meet Dr. Soheib Al-Khawaldeh, PhD in communication and public speaking trainer at Kaseet Academy, and his experience in hands-on training that develops students' voice, media and communication skills."
   },
   {
     "path": "/events",
     "title": "أحداث وورش كاسيت أكاديمي",
     "desc": "تابع الأحداث وورش العمل المباشرة في كاسيت أكاديمي، وفرص التدريب التي تجمع المهتمين بالأداء الصوتي والإعلام والخطابة.",
     "changefreq": "weekly",
-    "priority": 0.7
+    "priority": 0.7,
+    "titleEn": "Kaseet Academy Events & Workshops",
+    "descEn": "Follow live events and workshops at Kaseet Academy, and training opportunities that bring together people interested in voice performance, media and public speaking."
   },
   {
     "path": "/masterclass-elam",
@@ -117,7 +148,9 @@
     "desc": "ماستركلاس عملي يطوّر مهارات الإعلام والتقديم الرقمي والحضور أمام الكاميرا، ويمنحك أدوات واضحة لبناء رسالة مؤثرة وأداء مهني واثق.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Media & Digital Presenting Masterclass",
+    "descEn": "A hands-on masterclass that builds media and digital presenting skills and on-camera presence, with clear tools to craft a strong message and deliver it with professional confidence."
   },
   {
     "path": "/masterclass-voice",
@@ -125,27 +158,35 @@
     "desc": "ماستركلاس مكثف في التعليق والأداء الصوتي يجمع بين فهم خامة الصوت والتمارين التطبيقية وأدوات التسجيل، لتتحدث وتسجّل بثقة ووضوح.",
     "schema": "course",
     "changefreq": "weekly",
-    "priority": 0.9
+    "priority": 0.9,
+    "titleEn": "Voice-over & Voice Performance Masterclass",
+    "descEn": "An intensive voice-over and voice performance masterclass that combines understanding your voice, applied exercises and recording tools, so you speak and record with confidence and clarity."
   },
   {
     "path": "/privacy-policy",
     "title": "سياسة الخصوصية | كاسيت أكاديمي",
     "desc": "اطّلع على سياسة الخصوصية في كاسيت أكاديمي وكيف نتعامل مع البيانات الشخصية والمعلومات التي تقدّمها عند استخدام الموقع وخدمات التدريب.",
     "changefreq": "yearly",
-    "priority": 0.3
+    "priority": 0.3,
+    "titleEn": "Privacy Policy | Kaseet Academy",
+    "descEn": "Read Kaseet Academy's privacy policy and how we handle the personal data and information you provide when using the website and training services."
   },
   {
     "path": "/terms",
     "title": "الشروط والأحكام | كاسيت أكاديمي",
     "desc": "اقرأ الشروط والأحكام المنظمة لاستخدام موقع كاسيت أكاديمي والتسجيل في الدورات والماستركلاسات والخدمات التعليمية المقدمة.",
     "changefreq": "yearly",
-    "priority": 0.3
+    "priority": 0.3,
+    "titleEn": "Terms & Conditions | Kaseet Academy",
+    "descEn": "Read the terms and conditions for using the Kaseet Academy website and enrolling in courses, masterclasses and educational services."
   },
   {
     "path": "/refund-policy",
     "title": "سياسة الاسترداد | كاسيت أكاديمي",
     "desc": "اطّلع على سياسة الاسترداد في كاسيت أكاديمي والشروط والإجراءات المرتبطة بطلبات استرجاع رسوم التسجيل في الدورات والبرامج التدريبية.",
     "changefreq": "yearly",
-    "priority": 0.3
+    "priority": 0.3,
+    "titleEn": "Refund Policy | Kaseet Academy",
+    "descEn": "Read Kaseet Academy's refund policy and the conditions and steps for requesting a refund of course and programme fees."
   }
 ]

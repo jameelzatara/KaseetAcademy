@@ -21,11 +21,11 @@ export default function NotFoundPage() {
         alignItems: 'center', justifyContent: 'center',
         padding: '120px 24px 60px', textAlign: 'center',
       }}>
-        {/* Gold 404 */}
-        <div style={{
+        {/* Palette-gradient 404 */}
+        <div className="k-grad-text" style={{
           fontFamily: 'Poppins, sans-serif', fontWeight: 900,
           fontSize: 'clamp(80px,14vw,140px)',
-          color: 'var(--k-gold-text)', lineHeight: 1,
+          lineHeight: 1,
           opacity: 0.22, userSelect: 'none',
           letterSpacing: '-4px',
         }} aria-hidden="true">

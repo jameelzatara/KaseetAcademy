@@ -26,12 +26,20 @@ function useAccentText() {
   return (c: string) => {
     if (!isLight) return c;
     if (c.toUpperCase() === '#FFC107') return 'var(--k-gold-text)';
+    if (c === 'var(--k-honey)') return 'var(--k-honey-t)';
     return `color-mix(in srgb, ${c} 45%, #18202F)`;
   };
 }
 
-function CohortCard({ c, color, isNext, onBook }: { c: MasterclassCohort; color: string; isNext: boolean; onBook?: (c: MasterclassCohort) => void }) {
+/** Callers pass gold for the in-person mode; outside the button that becomes honey. */
+function paletteAccent(c: string): string {
+  return c.toUpperCase() === '#FFC107' ? 'var(--k-honey)' : c;
+}
+
+function CohortCard({ c, color: ctaColor, isNext, onBook }: { c: MasterclassCohort; color: string; isNext: boolean; onBook?: (c: MasterclassCohort) => void }) {
   const { tr, isEn } = useLang();
+  // Gold is kept for the enrol button only; the card's accents use honey (the masterclass colour).
+  const color = paletteAccent(ctaColor);
   const txt = useAccentText();
   const bookable = !c.full && !c.running;
   const pct = c.capacity > 0 ? Math.min(100, Math.round((c.enrolled / c.capacity) * 100)) : 0;
@@ -46,8 +54,8 @@ function CohortCard({ c, color, isNext, onBook }: { c: MasterclassCohort; color:
   return (
     <div style={{
       borderRadius: 14, padding: '12px 14px', display: 'grid', gap: 7,
-      background: c.full ? 'rgb(var(--k-w) / .025)' : 'rgb(var(--k-w) / .045)',
-      border: `1px solid ${isNext ? color : 'rgb(var(--k-w) / .09)'}`,
+      background: c.full ? 'rgb(var(--k-w) / .025)' : 'var(--k-card)',
+      border: `1px solid ${isNext ? `color-mix(in srgb, ${color} 60%, transparent)` : 'var(--k-card-line)'}`,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         {c.running
@@ -62,7 +70,7 @@ function CohortCard({ c, color, isNext, onBook }: { c: MasterclassCohort; color:
             <CheckCircle2 size={12} /> {tr('اكتملت', 'Fully booked')}
           </span>
         ) : isNext ? (
-          <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 800, color: txt(color), background: 'rgb(var(--k-w) / .05)', border: `1px solid ${color}`, borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
+          <span style={{ fontFamily: F, fontSize: 11.5, fontWeight: 800, color: txt(color), background: `color-mix(in srgb, ${color} 12%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 38%, transparent)`, borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
             {tr('الحجز مفتوح', 'Booking open')}
           </span>
         ) : null}
@@ -86,7 +94,7 @@ function CohortCard({ c, color, isNext, onBook }: { c: MasterclassCohort; color:
       </div>
       {bookable && onBook && (
         <button type="button" onClick={() => onBook(c)}
-          style={{ marginTop: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', boxSizing: 'border-box', background: color, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 14.5, padding: '11px 16px', borderRadius: 11, border: 'none', cursor: 'pointer' }}>
+          style={{ marginTop: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', boxSizing: 'border-box', background: ctaColor, color: '#0f172a', fontFamily: F, fontWeight: 800, fontSize: 14.5, padding: '11px 16px', borderRadius: 11, border: 'none', cursor: 'pointer' }}>
           {tr('سجّل الآن في هذه الدفعة', 'Enrol in this cohort')} <Arrow size={14} />
         </button>
       )}
@@ -107,7 +115,7 @@ export default function MasterclassNextCohort({ list, running = [], color, onBoo
     return (
       <div style={{ display: 'grid', gap: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <CalendarDays size={14} color={color} strokeWidth={2} style={{ flexShrink: 0 }} />
+          <CalendarDays size={14} color={paletteAccent(color)} strokeWidth={2} style={{ flexShrink: 0 }} />
           <span style={{ fontFamily: F, fontSize: 13, color: LT }}>
             {tr(<>الموعد القادم <strong style={{ color: OFF }}>يُعلن قريباً</strong></>, <>Next start date <strong style={{ color: OFF }}>announced soon</strong></>)}
           </span>

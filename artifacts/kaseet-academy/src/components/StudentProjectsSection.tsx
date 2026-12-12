@@ -219,7 +219,7 @@ export default function StudentProjectsSection() {
         <div className="ksg-head">
           <span className="ksg-eyebrow"><span />{say('من مقاعد الدورة… إلى الميكروفون', 'From the classroom… to the microphone')}</span>
           <h2 id="ksg-title">{say(<>هذه أصواتهم <span>بعد</span> كاسيت</>, <>This is how they sound <span>after</span> Kaseet</>)}</h2>
-          <p>{say('كانوا يتردّدون أمام الميكروفون. اسمعهم الآن.', 'They used to freeze in front of the microphone. Listen to them now.')}</p>
+          <p>{say('كانوا يتردّدون أمام الميكروفون. اختر اسماً واسمع صوته اليوم.', 'They used to freeze in front of the microphone. Pick a name and hear them today.')}</p>
         </div>
 
         {load.state === 'loading' && (

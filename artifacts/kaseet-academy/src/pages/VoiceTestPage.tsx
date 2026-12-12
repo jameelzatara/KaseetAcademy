@@ -199,7 +199,7 @@ export default function VoiceTestPage() {
     cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r;
     const cx = cv.getContext('2d'); if (!cx) return;
     cx.clearRect(0, 0, cv.width, cv.height);
-    cx.strokeStyle = 'rgba(255,193,7,.26)'; cx.lineWidth = 2;
+    cx.strokeStyle = 'rgba(238,139,110,.30)'; cx.lineWidth = 2;
     cx.beginPath(); cx.moveTo(0, cv.height / 2); cx.lineTo(cv.width, cv.height / 2); cx.stroke();
   };
   useEffect(() => { if (step === 2 && !recording) idleWave(); }, [step, recording]);
@@ -261,7 +261,7 @@ export default function VoiceTestPage() {
       const n = 64, bw = cv.width / n;
       for (let i = 0; i < n; i++) {
         const v = data[Math.floor((i * bins) / n)] / 255, h = Math.max(2, v * cv.height * 0.86);
-        cx.fillStyle = `rgba(255,193,7,${(0.32 + v * 0.68).toFixed(2)})`;
+        cx.fillStyle = `rgba(238,139,110,${(0.32 + v * 0.68).toFixed(2)})`;
         cx.fillRect(i * bw + bw * 0.22, (cv.height - h) / 2, bw * 0.56, h);
       }
     };
@@ -371,7 +371,7 @@ export default function VoiceTestPage() {
         <div className="hero-img"><img src={heroImage} width={1400} height={933} alt={tr('متدرّبة تسجّل داخل غرفة صوتية معالجة في استوديو كاسيت', 'A trainee recording in a treated vocal booth at the Kaseet studio')} style={{ transform: isEn ? 'none' : 'scaleX(-1)' }} fetchPriority="high" /></div>
         <div className="hero-in">
           <div className="hero-box">
-            <span className="eyebrow"><i /> {tr('تقييم صوتي مجاني · يسمعه مدرّب لا خوارزمية', 'Free voice evaluation · heard by a coach, not an algorithm')}</span>
+            <span className="k-eyebrow">{tr('تقييم صوتي مجاني · يسمعه مدرّب لا خوارزمية', 'Free voice evaluation · heard by a coach, not an algorithm')}</span>
             <h1>{tr(<>اخفض صوت العالم... <span>وارفع صوتك</span></>, <>Turn the world down… <span>turn your voice up</span></>)}</h1>
             <p className="hero-lead">
               {tr(
@@ -408,7 +408,7 @@ export default function VoiceTestPage() {
         <Geo index={0} />
         <div className="wrap">
           <div className="sec-head rv">
-            <span className="eyebrow-ghost">{tr('قبل أن تسجّل', 'Before you record')}</span>
+            <span className="k-eyebrow">{tr('قبل أن تسجّل', 'Before you record')}</span>
             <h2 className="sec-title">{tr(<>ماذا ستستلم <span>بالتحديد</span>؟</>, <>What exactly <span>will you get</span>?</>)}</h2>
             <p className="sec-sub">{tr('ليس تقييماً عامّاً بعبارات مجاملة، بل قراءة مبنيّة على خمسة معايير يسمعها مدرّب متخصّص.', 'Not a vague, polite review — a reading built on five criteria, heard by a specialist coach.')}</p>
           </div>
@@ -437,7 +437,7 @@ export default function VoiceTestPage() {
         <Geo index={1} />
         <div className="wrap">
           <div className="sec-head rv">
-            <span className="eyebrow"><i /> {tr('الاستوديو التفاعلي', 'The interactive studio')}</span>
+            <span className="k-eyebrow">{tr('الاستوديو التفاعلي', 'The interactive studio')}</span>
             <h2 className="sec-title">{tr(<>دقيقة واحدة <span>وتعرف موقعك</span></>, <>One minute <span>to know where you stand</span></>)}</h2>
             <p className="sec-sub">{tr('ثلاث خطوات: تُعرّفنا على هدفك، ثمّ تسجّل، ثمّ تستلم قياساتك وكود خصمك.', 'Three steps: tell us your goal, record, then get your measurements and discount code.')}</p>
           </div>
@@ -502,7 +502,7 @@ export default function VoiceTestPage() {
                     <div className="prev-row">
                       <button type="button" className="mini-btn" onClick={startRecording} disabled={recording}>{tr('إعادة التسجيل', 'Record again')}</button>
                       {validTake && (
-                        <button type="button" className="mini-btn" style={{ borderColor: 'var(--gold)', color: 'var(--gold-tx)' }} onClick={() => goTo(3)}>{tr('التسجيل جيّد، تابع', 'Sounds good, continue')} {arrow}</button>
+                        <button type="button" className="mini-btn" style={{ borderColor: 'var(--acc)', color: 'var(--acc-tx)' }} onClick={() => goTo(3)}>{tr('التسجيل جيّد، تابع', 'Sounds good, continue')} {arrow}</button>
                       )}
                     </div>
                   </div>
@@ -557,14 +557,14 @@ export default function VoiceTestPage() {
                       <>I agree to my details and voice recording being processed to evaluate it and send the report, in line with the <a href="/privacy-policy">Privacy policy</a>.</>,
                     )}</span></label>
                   <div className="priv">{tr(
-                    <>يستمع إلى تسجيلك <b style={{ color: 'var(--t2)' }}>مقيّم واحد</b> من فريق التقييم لغرض إعداد تقريرك. لا يُنشر ولا يُستخدم في أيّ مادّة تسويقية دون إذنك الصريح، ويُحفظ لمدّة محدَّدة ثمّ يُحذف. ويمكنك طلب حذفه في أيّ وقت على <b style={{ color: 'var(--gold-tx)' }}>info@kaseet.com</b>.</>,
-                    <>Your recording is heard by <b style={{ color: 'var(--t2)' }}>one evaluator</b> from the panel, only to prepare your report. It is never published or used in any marketing without your explicit permission, is kept for a limited time and then deleted. You can ask us to delete it at any time at <b style={{ color: 'var(--gold-tx)' }}>info@kaseet.com</b>.</>,
+                    <>يستمع إلى تسجيلك <b style={{ color: 'var(--t2)' }}>مقيّم واحد</b> من فريق التقييم لغرض إعداد تقريرك. لا يُنشر ولا يُستخدم في أيّ مادّة تسويقية دون إذنك الصريح، ويُحفظ لمدّة محدَّدة ثمّ يُحذف. ويمكنك طلب حذفه في أيّ وقت على <b style={{ color: 'var(--acc-tx)' }}>info@kaseet.com</b>.</>,
+                    <>Your recording is heard by <b style={{ color: 'var(--t2)' }}>one evaluator</b> from the panel, only to prepare your report. It is never published or used in any marketing without your explicit permission, is kept for a limited time and then deleted. You can ask us to delete it at any time at <b style={{ color: 'var(--acc-tx)' }}>info@kaseet.com</b>.</>,
                   )}</div>
                   {(formErr || upload.state === 'error') && (
                     <div className="err on" role="alert">
                       <b>{formErr ? tr('تحقّق من بياناتك.', 'Please check your details.') : tr('لم يكتمل الإرسال.', "Sending didn't finish.")}</b>{' '}
                       {formErr ? pick(FORM_ERR[formErr], lang) : (upload.state === 'error' ? pick(upload.message, lang) : '')}
-                      {!formErr && <>{tr(' ويمكنك دائماً ', ' You can always ')}<a href={waLink()} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-tx)' }}>{tr('مراسلتنا على واتساب', 'message us on WhatsApp')}</a>.</>}
+                      {!formErr && <>{tr(' ويمكنك دائماً ', ' You can always ')}<a href={waLink()} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--acc-tx)' }}>{tr('مراسلتنا على واتساب', 'message us on WhatsApp')}</a>.</>}
                     </div>
                   )}
                   {sending && (
@@ -636,13 +636,13 @@ export default function VoiceTestPage() {
         <Geo index={2} />
         <div className="wrap">
           <div className="sec-head rv">
-            <span className="eyebrow"><i /> {tr('لجنة التقييم', 'The evaluation panel')}</span>
+            <span className="k-eyebrow">{tr('لجنة التقييم', 'The evaluation panel')}</span>
             <h2 className="sec-title">{tr(<>مَن <span>يستمع</span> إلى صوتك</>, <>Who <span>listens</span> to your voice</>)}</h2>
             <p className="sec-sub">{tr('لا خوارزمية ولا نظام آلي. عيّنتك يستمع إليها مقيّم متخصّص، ويوقّع تقريرك باسمه.', 'No algorithm, no automated system. A specialist evaluator listens to your sample and signs your report by name.')}</p>
           </div>
           <div className="ev-grid rv">
             {EVALUATORS.map((p) => (
-              <article className="evc" key={p.img}>
+              <article className="evc k-spot" key={p.img}>
                 <div className="ev-ava"><img src={`/${p.img}`} alt={pick(p.name, lang)} loading="lazy" width={96} height={96} /></div>
                 <h3>{pick(p.name, lang)}</h3><p className="ev-role">{pick(p.role, lang)}</p><p className="ev-bio">{pick(p.bio, lang)}</p>
                 <span className="ev-judge">{pick(p.judge, lang)}</span>
@@ -682,7 +682,7 @@ export default function VoiceTestPage() {
         <Geo index={3} />
         <div className="wrap">
           <div className="sec-head rv">
-            <span className="eyebrow"><i /> {tr('أسئلة متكرّرة', 'FAQ')}</span>
+            <span className="k-eyebrow">{tr('أسئلة متكرّرة', 'FAQ')}</span>
             <h2 className="sec-title">{tr(<>قبل أن <span>تسأل</span></>, <>Before <span>you ask</span></>)}</h2>
           </div>
           <div className="faq rv">
@@ -714,7 +714,7 @@ export default function VoiceTestPage() {
       <section className="sec sec--end">
         <div className="wrap">
           <div className="rv">
-            <span className="eyebrow"><i /> {tr('دقيقة واحدة', 'One minute')}</span>
+            <span className="k-eyebrow">{tr('دقيقة واحدة', 'One minute')}</span>
             <h2>{tr(<>لا تُؤجّل سؤالاً <span>جوابه دقيقة</span></>, <>Don't put off a question <span>that takes a minute to answer</span></>)}</h2>
             <p>{tr('أكثر من ألفَي صوت مرّوا من هنا. معظمهم كان يؤجّل السؤال سنوات.', "More than two thousand voices have come through here. Most of them had put off the question for years.")}</p>
             <div className="end-row">

@@ -33,7 +33,7 @@ export function Hero(props: {
           <div className="ap-crumb">
             <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: props.crumb }]} theme={isLight ? 'light' : 'dark'} />
           </div>
-          <span className="ap-kicker"><i />{props.kicker}</span>
+          <span className="k-eyebrow">{props.kicker}</span>
           <h1 className="ap-h1">{props.title}</h1>
           <p className="ap-lead">{props.lead}</p>
           <div className="ap-hero-cta">
@@ -167,7 +167,7 @@ export function SubmitBar({ busy, error, label, consent, setConsent }: {
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
         <span>{tr('أوافق على أن تتواصل معي كاسيت بخصوص هذا الطلب، وأن تُحفظ بياناتي لهذا الغرض فقط وفق ',
                  'I agree that Kaseet may contact me about this application and keep my details for this purpose only, under the ')}
-          <Link href="/privacy-policy" style={{ color: 'var(--k-gold-text)', fontWeight: 700 }}>{tr('سياسة الخصوصية', 'privacy policy')}</Link>.
+          <Link href="/privacy-policy" style={{ color: 'var(--k-teal-t)', fontWeight: 700 }}>{tr('سياسة الخصوصية', 'privacy policy')}</Link>.
         </span>
       </label>
       {error && <p className="ap-alert" role="alert"><AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />{error}</p>}

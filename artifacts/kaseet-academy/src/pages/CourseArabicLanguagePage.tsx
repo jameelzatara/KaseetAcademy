@@ -15,12 +15,13 @@ import heroCover from '@assets/optimized/arabic-language-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
-const GOLD_INK = '#8A6200';
+const ACCENT_INK = '#9A6410'; // page accent (honey) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
 const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   courseSlug: 'arabic-language',
+  accent: 'honey',
   title: tr('تمكين اللغة العربية وفنون التحرير اللغوي', 'Arabic Language Mastery & the Art of Editing'),
   categoryBadge: tr('اللغة العربية', 'Arabic language'),
   description: tr(
@@ -35,7 +36,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   modes: [
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
@@ -47,8 +48,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       brochure: { href: '/brochures/arabic-language.pdf', label: tr('تحميل البروشور', 'Download brochure'), style: 'gold' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (مباشر تفاعلي Online LIVE)',
-        "Hello, I'd like to ask about the Arabic Language Mastery & the Art of Editing course (Online LIVE)",
+        'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (أونلاين مباشر)',
+        "Hello, I'd like to ask about the Arabic Language Mastery & the Art of Editing course (Live online)",
       ),
       accentStyle: 'teal',
     },
@@ -70,22 +71,22 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ),
 
   advisors: [
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر تفاعلي (Online LIVE)', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
-    { icon: <BookOpen size={22} strokeWidth={1.8} color={GOLD_INK} />,          title: tr('النحو والصرف في الكتابة والتحدث', 'Grammar in writing and speech'),          text: tr('توظيف قواعد النحو والصرف بسلاسة في الكتابة والتحدث بثقة كاملة — من القاعدة إلى التطبيق الفوري.', 'Apply grammar and morphology smoothly in writing and speech with full confidence — from the rule to instant practice.') },
-    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('التحرير والتدقيق المعاصر', 'Modern editing and proofreading'),              text: tr('امتلاك أدوات تحرير النصوص ومراجعتها وتدقيقها بمعايير معاصرة مع القدرة على رصد الأخطاء وتصحيحها.', 'Gain the tools to edit, review and proofread texts to modern standards, spotting and fixing errors.') },
-    { icon: <Star size={22} strokeWidth={1.8} color={GOLD_INK} />,              title: tr('تجنّب الأخطاء الإعلامية الشائعة', 'Avoid common media mistakes'),             text: tr('تجنب الأخطاء الإملائية والأسلوبية الشائعة في الإعلام والمنصات الرقمية والتحدث بلغة سليمة ومهنية.', 'Avoid the spelling and style mistakes common in media and on digital platforms, and speak in correct, professional Arabic.') },
-    { icon: <Mic size={22} strokeWidth={1.8} color={GOLD_INK} />,               title: tr('نصوص عربية رصينة ومتماسكة', 'Solid, coherent Arabic texts'),                 text: tr('إنتاج نصوص عربية سليمة ومتماسكة بأسلوب رصين يجمع الفصاحة والإيجاز — يناسب الإعلام والمحتوى الرقمي.', 'Write correct, coherent Arabic in a measured style that is both eloquent and concise — right for media and digital content.') },
-    { icon: <Briefcase size={22} strokeWidth={1.8} color={GOLD_INK} />,         title: tr('تحليل النصوص وتشخيص الخلل اللغوي', 'Text analysis and diagnosing language issues'), text: tr('تطوير القدرة على تحليل النصوص الأدبية والإعلامية واكتشاف مواطن القوة والخلل اللغوي فيها بدقة.', 'Learn to analyse literary and media texts and pinpoint their strengths and language weaknesses precisely.') },
-    { icon: <Zap size={22} strokeWidth={1.8} color={GOLD_INK} />,               title: tr('البلاغة والأسلوب والرشاقة اللغوية', 'Rhetoric, style and fluency'),            text: tr('الأسلوب العربي وفنون رشاقة النص، والبلاغة الوظيفية في التحرير اللغوي المعاصر لرفع مستوى الكتابة.', 'Arabic style, the craft of a nimble text, and practical rhetoric in modern editing to raise the level of your writing.') },
+    { icon: <BookOpen size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('النحو والصرف في الكتابة والتحدث', 'Grammar in writing and speech'),          text: tr('توظيف قواعد النحو والصرف بسلاسة في الكتابة والتحدث بثقة كاملة — من القاعدة إلى التطبيق الفوري.', 'Apply grammar and morphology smoothly in writing and speech with full confidence — from the rule to instant practice.') },
+    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('التحرير والتدقيق المعاصر', 'Modern editing and proofreading'),              text: tr('امتلاك أدوات تحرير النصوص ومراجعتها وتدقيقها بمعايير معاصرة مع القدرة على رصد الأخطاء وتصحيحها.', 'Gain the tools to edit, review and proofread texts to modern standards, spotting and fixing errors.') },
+    { icon: <Star size={22} strokeWidth={1.8} color={ACCENT_INK} />,              title: tr('تجنّب الأخطاء الإعلامية الشائعة', 'Avoid common media mistakes'),             text: tr('تجنب الأخطاء الإملائية والأسلوبية الشائعة في الإعلام والمنصات الرقمية والتحدث بلغة سليمة ومهنية.', 'Avoid the spelling and style mistakes common in media and on digital platforms, and speak in correct, professional Arabic.') },
+    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('نصوص عربية رصينة ومتماسكة', 'Solid, coherent Arabic texts'),                 text: tr('إنتاج نصوص عربية سليمة ومتماسكة بأسلوب رصين يجمع الفصاحة والإيجاز — يناسب الإعلام والمحتوى الرقمي.', 'Write correct, coherent Arabic in a measured style that is both eloquent and concise — right for media and digital content.') },
+    { icon: <Briefcase size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('تحليل النصوص وتشخيص الخلل اللغوي', 'Text analysis and diagnosing language issues'), text: tr('تطوير القدرة على تحليل النصوص الأدبية والإعلامية واكتشاف مواطن القوة والخلل اللغوي فيها بدقة.', 'Learn to analyse literary and media texts and pinpoint their strengths and language weaknesses precisely.') },
+    { icon: <Zap size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('البلاغة والأسلوب والرشاقة اللغوية', 'Rhetoric, style and fluency'),            text: tr('الأسلوب العربي وفنون رشاقة النص، والبلاغة الوظيفية في التحرير اللغوي المعاصر لرفع مستوى الكتابة.', 'Arabic style, the craft of a nimble text, and practical rhetoric in modern editing to raise the level of your writing.') },
   ],
 
   outcomes: [
-    { icon: <FileText size={22} strokeWidth={1.8} color={GOLD_INK} />, title: tr('نص عربي محرَّر جاهز للنشر', 'An edited Arabic text ready to publish'),      text: tr('مشروعك الختامي: نص إعلامي أو أدبي تحرّره وتدقّقه بنفسك، وتراجعه المدرّبة معك سطراً سطراً.', 'Your final project: a media or literary text you edit and proofread yourself, reviewed with the trainer line by line.') },
-    { icon: <Library size={22} strokeWidth={1.8} color={GOLD_INK} />,  title: tr('حقيبة مرجعية للقواعد والإملاء', 'A grammar and spelling reference kit'), text: tr('ملخّص عملي لقواعد النحو والإملاء والترقيم الأكثر استخداماً، ترجع إليه في عملك اليومي.', 'A practical summary of the most-used grammar, spelling and punctuation rules to keep at hand in your daily work.') },
-    { icon: <Award size={22} strokeWidth={1.8} color={GOLD_INK} />,    title: tr('شهادة إتمام', 'Certificate of completion'),                                  text: tr('شهادة إتمام من كاسيت أكاديمي بالشراكة مع تطبيق وجيز.', 'A certificate of completion from Kaseet Academy in partnership with the Wajeez app.') },
+    { icon: <FileText size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('نص عربي محرَّر جاهز للنشر', 'An edited Arabic text ready to publish'),      text: tr('مشروعك الختامي: نص إعلامي أو أدبي تحرّره وتدقّقه بنفسك، وتراجعه المدرّبة معك سطراً سطراً.', 'Your final project: a media or literary text you edit and proofread yourself, reviewed with the trainer line by line.') },
+    { icon: <Library size={22} strokeWidth={1.8} color={ACCENT_INK} />,  title: tr('حقيبة مرجعية للقواعد والإملاء', 'A grammar and spelling reference kit'), text: tr('ملخّص عملي لقواعد النحو والإملاء والترقيم الأكثر استخداماً، ترجع إليه في عملك اليومي.', 'A practical summary of the most-used grammar, spelling and punctuation rules to keep at hand in your daily work.') },
+    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,    title: tr('شهادة إتمام', 'Certificate of completion'),                                  text: tr('شهادة إتمام من كاسيت أكاديمي بالشراكة مع تطبيق وجيز.', 'A certificate of completion from Kaseet Academy in partnership with the Wajeez app.') },
   ],
 
   graduationProject: {
@@ -106,7 +107,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   curriculumModes: [
     {
       key: 'live',
-      label: tr('مباشر تفاعلي (Online LIVE)', 'Live online'),
+      label: tr('أونلاين مباشر', 'Live online'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [

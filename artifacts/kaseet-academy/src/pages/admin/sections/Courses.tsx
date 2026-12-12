@@ -323,7 +323,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
           </div>
 
           <div className="ka-mode-section">
-            <h4>نمط الأونلاين (مباشر تفاعلي) <StatusBadge tone="gold">اختياري</StatusBadge></h4>
+            <h4>نمط الأونلاين المباشر <StatusBadge tone="gold">اختياري</StatusBadge></h4>
             <div className="ka-checkbox-row">
               <input type="checkbox" id="liveEnabled" checked={form.liveEnabled} onChange={e => setForm(f => ({ ...f, liveEnabled: e.target.checked }))} />
               <label htmlFor="liveEnabled">هذه الدورة تُقدَّم مباشرةً تفاعلياً (أونلاين)</label>

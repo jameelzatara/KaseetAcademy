@@ -34,7 +34,7 @@ export function VoiceProfile({ voice: v, inList, player, onClose, onToggleList, 
       <div className="vb-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={v.name}>
         <div className="vb-mh">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-            <span className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "var(--vb-gold-tx)", fontWeight: 700 }}>VOICE PROFILE</span>
+            <span className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "var(--vb-acc-tx)", fontWeight: 700 }}>VOICE PROFILE</span>
             <button className="vb-x" onClick={onClose} aria-label={tr("إغلاق", "Close")} data-testid="button-close-profile"><IconClose /></button>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>

@@ -28,6 +28,12 @@ export const DM    = '#475569';
 
 const GOLD_T   = 'var(--k-gold-text)';
 const ONLINE   = 'var(--kh-online, #67e8f9)';          // cyan accent (darker teal in light)
+/* Kaseet palette: gold is for call-to-action buttons; accents use teal (default) and honey (in-person). */
+const TEAL     = 'var(--k-teal)';
+const TEAL_T   = 'var(--k-teal-t)';
+const HONEY    = 'var(--k-honey)';
+const HONEY_T  = 'var(--k-honey-t)';
+const mix      = (c: string, p: number) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
 const SUNK     = (a: number) => `var(--kh-sunk, rgba(0,0,0,${a}))`;
 
 /**
@@ -74,8 +80,8 @@ export function GoldDot() {
   return (
     <span style={{
       display: 'inline-block', width: 8, height: 8,
-      borderRadius: '50%', background: GOLD,
-      boxShadow: '0 0 6px rgba(255,193,7,0.60)',
+      borderRadius: '50%', background: TEAL,
+      boxShadow: `0 0 6px ${mix(TEAL, 60)}`,
       flexShrink: 0, marginTop: 4,
     }} />
   );
@@ -84,7 +90,7 @@ export function GoldDot() {
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-      <div style={{ width: 4, height: 28, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
+      <div style={{ width: 4, height: 28, background: TEAL, borderRadius: 4, flexShrink: 0 }} />
       <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(20px,2.4vw,26px)', color: OFF, margin: 0 }}>
         {children}
       </h2>
@@ -95,7 +101,7 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
 export function LightSectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-      <div style={{ width: 4, height: 28, background: GOLD, borderRadius: 4, flexShrink: 0 }} />
+      <div style={{ width: 4, height: 28, background: TEAL, borderRadius: 4, flexShrink: 0 }} />
       <h2 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(20px,2.4vw,26px)', color: DH, margin: 0 }}>
         {children}
       </h2>
@@ -112,7 +118,7 @@ export function AdvisorMini({ name, role, photo, href }: {
       <div style={{ position: 'relative', flexShrink: 0 }}>
         <img src={photo} alt={name} style={{
           width: 52, height: 52, borderRadius: '50%', objectFit: 'cover',
-          objectPosition: 'center top', border: '2px solid rgba(255,193,7,0.35)',
+          objectPosition: 'center top', border: `2px solid ${mix(TEAL, 45)}`,
         }} />
         <span style={{
           position: 'absolute', bottom: 2, right: 2,
@@ -143,8 +149,8 @@ export function CompactBatchRow({ batch, accent, waHref }: {
 }) {
   const { tr } = useLang();
   const isGold     = accent === GOLD;
-  const accentRgb  = isGold ? '255,193,7' : '103,232,249';
-  const accentText = isGold ? GOLD_T : accent;
+  const tint       = isGold ? HONEY : accent;   // gold stays on the button only
+  const accentText = isGold ? HONEY_T : accent;
   const isActive   = batch.status === 'active';
   const capacity   = (batch.registeredCount ?? 0) + (batch.availableSeats ?? 0);
   const fillPct    = capacity > 0
@@ -158,8 +164,8 @@ export function CompactBatchRow({ batch, accent, waHref }: {
   return (
     <div style={{
       display: 'flex', alignItems: 'stretch',
-      background: `rgba(${accentRgb},0.04)`,
-      border: `1px solid rgba(${accentRgb},0.14)`,
+      background: mix(tint, 4),
+      border: `1px solid ${mix(tint, 16)}`,
       borderRadius: 14, overflow: 'hidden',
     }}>
       {/* Date badge */}
@@ -223,7 +229,7 @@ export function CompactBatchRow({ batch, accent, waHref }: {
             </span>
           </div>
           <div style={{ height: 4, borderRadius: 99, background: 'rgb(var(--k-w) / 0.10)', overflow: 'hidden' }}>
-            <div style={{ height: '100%', borderRadius: 99, width: `${fillPct}%`, background: isActive ? '#4ade80' : accent }} />
+            <div style={{ height: '100%', borderRadius: 99, width: `${fillPct}%`, background: isActive ? '#4ade80' : tint }} />
           </div>
         </div>
         {isActive ? (
@@ -270,8 +276,8 @@ export function TrackCard2({
   const { tr, isEn } = useLang();
   const isInperson = variant === 'inperson';
   const accent     = isInperson ? GOLD : ONLINE;
-  const accentText = isInperson ? GOLD_T : ONLINE;
-  const accentRgb  = isInperson ? '255,193,7' : '103,232,249';
+  const accentText = isInperson ? HONEY_T : ONLINE;
+  const tint       = isInperson ? HONEY : ONLINE;   // gold stays on the booking button only
   const total      = activeBatches.length + upcomingBatches.length;
   const cardBg     = isInperson
     ? 'var(--kh-inperson-bg, linear-gradient(160deg,#1A1205 0%,#141008 55%,#100E0E 100%))'
@@ -281,15 +287,15 @@ export function TrackCard2({
 
   return (
     <div style={{
-      borderRadius: 22, overflow: 'hidden',
-      border: `1px solid ${expanded ? `rgba(${accentRgb},0.52)` : 'rgb(var(--k-w) / 0.09)'}`,
+      borderRadius: 'var(--k-radius)', overflow: 'hidden',
+      border: `1px solid ${expanded ? mix(tint, 52) : 'var(--k-card-line)'}`,
       boxShadow: expanded
-        ? `0 0 0 1px rgba(${accentRgb},0.10),0 24px 56px rgb(var(--k-shadow) / 0.40)`
+        ? `0 0 0 1px ${mix(tint, 10)},0 24px 56px rgb(var(--k-shadow) / 0.40)`
         : '0 8px 28px rgb(var(--k-shadow) / 0.28)',
       transition: 'border-color 0.3s,box-shadow 0.3s',
     }}>
       <style>{HELPERS_LIGHT_CSS}</style>
-      <div style={{ height: 3, background: `linear-gradient(90deg,transparent 0%,rgba(${accentRgb},0.85) 50%,transparent 100%)` }} />
+      <div style={{ height: 3, background: `linear-gradient(90deg,transparent 0%,${mix(tint, 85)} 50%,transparent 100%)` }} />
 
       <button onClick={onToggle} style={{
         width: '100%', border: 'none', cursor: 'pointer',
@@ -300,24 +306,24 @@ export function TrackCard2({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
-            background: `rgba(${accentRgb},0.12)`, border: `1px solid rgba(${accentRgb},0.28)`,
+            background: mix(tint, 12), border: `1px solid ${mix(tint, 38)}`,
             color: accentText, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 12, padding: '5px 14px',
           }}>
-            <span style={{ width: 5, height: 5, borderRadius: '50%', background: accent, display: 'inline-block' }} />
+            <span style={{ width: 5, height: 5, borderRadius: '50%', background: tint, display: 'inline-block' }} />
             {isInperson ? tr('الأعمق تأثيراً', 'Deepest impact') : tr('الأكثر مرونة', 'Most flexible')}
           </span>
           <div style={{
             width: 44, height: 44, borderRadius: 12,
-            background: `rgba(${accentRgb},0.10)`, border: `1px solid rgba(${accentRgb},0.20)`,
+            background: mix(tint, 12), border: `1px solid ${mix(tint, 30)}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            color: accent,
+            color: accentText,
           }}>
             {isInperson ? <MapPin size={21} color="currentColor" strokeWidth={2.2} /> : <Wifi size={21} color="currentColor" strokeWidth={2.2} />}
           </div>
         </div>
 
         <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(30px,3.8vw,40px)', color: 'var(--k-strong)', margin: '0 0 6px', lineHeight: 1.1 }}>
-          {isInperson ? tr('حضوري', 'In-person') : tr('مباشر تفاعلي (Online LIVE)', 'Live online')}
+          {isInperson ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online')}
         </h3>
         <div style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: accentText, marginBottom: 14 }}>
           {isInperson ? tr('تعلّم وجهاً لوجه', 'Learn face to face') : tr('تعلّم من أي مكان', 'Learn from anywhere')}
@@ -335,8 +341,8 @@ export function TrackCard2({
           </div>
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: expanded ? `rgba(${accentRgb},0.15)` : 'rgb(var(--k-w) / 0.07)',
-            border: `1px solid ${expanded ? `rgba(${accentRgb},0.35)` : 'rgb(var(--k-w) / 0.12)'}`,
+            background: expanded ? mix(tint, 15) : 'rgb(var(--k-w) / 0.07)',
+            border: `1px solid ${expanded ? mix(tint, 38) : 'rgb(var(--k-w) / 0.12)'}`,
             borderRadius: 99, padding: '6px 12px', transition: 'all 0.2s',
           }}>
             <span style={{ fontFamily: F, fontWeight: 700, fontSize: 12, color: expanded ? accentText : MUTED }}>
@@ -353,7 +359,7 @@ export function TrackCard2({
           background: isInperson
             ? 'var(--kh-inperson-panel, linear-gradient(180deg,#0E0A04 0%,#0a0804 100%))'
             : 'var(--kh-online-panel, linear-gradient(180deg,#050A14 0%,#060a12 100%))',
-          borderTop: `1px solid rgba(${accentRgb},0.15)`,
+          borderTop: `1px solid ${mix(tint, 15)}`,
           padding: 'clamp(16px,2.5vw,24px)',
         }}>
           {activeBatches.length > 0 && (
@@ -371,9 +377,9 @@ export function TrackCard2({
           {upcomingBatches.length > 0 && (
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <div style={{ width: 3, height: 14, background: accent, borderRadius: 4 }} />
+                <div style={{ width: 3, height: 14, background: tint, borderRadius: 4 }} />
                 <span style={{ fontFamily: F, fontWeight: 800, fontSize: 12.5, color: accentText }}>{tr('الدورات القادمة', 'Upcoming')}</span>
-                <span style={{ fontFamily: FP, fontSize: 11, fontWeight: 700, background: `rgba(${accentRgb},0.12)`, border: `1px solid rgba(${accentRgb},0.25)`, color: accentText, borderRadius: 999, padding: '2px 8px' }}>
+                <span style={{ fontFamily: FP, fontSize: 11, fontWeight: 700, background: mix(tint, 12), border: `1px solid ${mix(tint, 30)}`, color: accentText, borderRadius: 999, padding: '2px 8px' }}>
                   {upcomingBatches.length}
                 </span>
               </div>
@@ -384,7 +390,7 @@ export function TrackCard2({
           )}
 
           {/* Price + CTA */}
-          <div style={{ marginTop: 22, padding: '16px 18px', background: SUNK(0.32), borderRadius: 14, border: `1px solid rgba(${accentRgb},0.15)` }}>
+          <div style={{ marginTop: 22, padding: '16px 18px', background: SUNK(0.32), borderRadius: 14, border: `1px solid ${mix(tint, 15)}` }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
               <div>
                 <div style={{ fontFamily: F, fontSize: 11, color: MUTED, marginBottom: 3 }}>{tr('السعر بعد الخصم', 'Discounted price')}</div>
@@ -395,7 +401,7 @@ export function TrackCard2({
                   )}
                 </div>
               </div>
-              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: 'color-mix(in srgb, var(--k-gold-text) 65%, transparent)', background: 'rgba(255,193,7,0.08)', border: '1px solid rgba(255,193,7,0.15)', borderRadius: 8, padding: '5px 11px' }}>
+              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: HONEY_T, background: mix(HONEY, 10), border: `1px solid ${mix(HONEY, 30)}`, borderRadius: 8, padding: '5px 11px' }}>
                 {tr('بإمكانية التقسيط', 'Instalments available')}
               </span>
             </div>
@@ -430,11 +436,11 @@ export function PartnerBar({ open, onToggle }: { open: boolean; onToggle: () => 
         display: 'flex', alignItems: 'center', padding: '14px 20px', gap: 10, justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          <GraduationCap size={17} color={GOLD} strokeWidth={2} />
+          <GraduationCap size={17} color={TEAL} strokeWidth={2} />
           <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13.5, color: OFF }}>{tr('المؤسسات التعليمية الشريكة', 'Partner institutions')}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
-          <span style={{ fontFamily: F, fontWeight: 700, fontSize: 12, background: 'rgba(255,193,7,0.15)', border: '1px solid rgba(255,193,7,0.30)', color: GOLD_T, borderRadius: 999, padding: '3px 11px' }}>1</span>
+          <span style={{ fontFamily: F, fontWeight: 700, fontSize: 12, background: mix(TEAL, 14), border: `1px solid ${mix(TEAL, 38)}`, color: TEAL_T, borderRadius: 999, padding: '3px 11px' }}>1</span>
           <ChevronDown size={15} color="currentColor" strokeWidth={2.5} style={{ color: MUTED, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }} />
         </div>
       </button>

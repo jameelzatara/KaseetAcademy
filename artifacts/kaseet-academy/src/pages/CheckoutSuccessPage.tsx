@@ -23,7 +23,7 @@ const CREAM_CARD= '#FDFCF8';
 const INK       = '#18202F';
 const INK2      = '#4B5563';
 const GREEN     = '#16a34a';
-const GOLD      = '#E6A817';
+const TEAL      = '#17796B'; // --k-teal-t (this page is always on cream)
 const CREAM_LINE= 'rgba(24,32,47,.1)';
 const F         = 'var(--font-ar)';
 
@@ -142,7 +142,7 @@ export default function CheckoutSuccessPage() {
   }, [sessionId]);
 
   const courseName = order ? ((isEn ? COURSE_NAMES_EN[order.courseSlug] : COURSE_NAMES[order.courseSlug]) ?? order.courseSlug) : '';
-  const modeLabel  = order?.mode === 'onsite' ? tr('حضوري', 'In-person') : tr('مباشر تفاعلي', 'Live online');
+  const modeLabel  = order?.mode === 'onsite' ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online');
   // Online orders and the voice masterclass are priced in dollars.
   const isLive     = order?.mode === 'live' || (order != null && order.totalJOD === 0 && order.totalUSD > 0);
   const paidUSD    = order ? Number(order.chargedUsd ?? 0) : 0;
@@ -192,8 +192,8 @@ export default function CheckoutSuccessPage() {
 
         {/* ② PENDING — 20 s passed, reassurance (NEVER say "error") */}
         {stage === 'pending' && (
-          <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '36px 28px', textAlign: 'center' }}>
-            <Clock size={52} style={{ color: GOLD, marginBottom: 18 }} />
+          <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 24, padding: '36px 28px', textAlign: 'center' }}>
+            <Clock size={52} style={{ color: TEAL, marginBottom: 18 }} />
             <h2 style={{ fontWeight: 800, fontSize: 22, color: INK, margin: '0 0 14px' }}>
               {tr('تمّ استلام دفعك ✅', 'Payment received ✅')}
             </h2>
@@ -235,10 +235,10 @@ export default function CheckoutSuccessPage() {
         {stage === 'confirmed' && order && (
           <div>
             {/* Success header card */}
-            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 20, padding: '32px 28px', marginBottom: 16 }}>
+            <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 24, padding: '32px 28px', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
                 {needsReview
-                  ? <Clock size={44} style={{ color: GOLD, flexShrink: 0 }} />
+                  ? <Clock size={44} style={{ color: TEAL, flexShrink: 0 }} />
                   : <CheckCircle size={44} style={{ color: GREEN, flexShrink: 0 }} />}
                 <div>
                   <h2 style={{ margin: 0, fontWeight: 900, fontSize: 22, color: INK }}>
@@ -283,8 +283,8 @@ export default function CheckoutSuccessPage() {
             {/* Installment note */}
             {((!isLive && order.remainingJOD > 0) || (isLive && paidUSD > 0 && remainingUSD > 0)) && (
               <div style={{
-                background: 'rgba(255,193,7,.09)',
-                border: '1px solid rgba(255,193,7,.3)',
+                background: 'rgba(77,191,174,.10)',
+                border: '1px solid rgba(77,191,174,.38)',
                 borderRadius: 14, padding: '14px 18px', marginBottom: 16,
                 fontSize: 13.5, color: INK2,
               }}>

@@ -1,0 +1,131 @@
+/* ── Course cards as cinematic posters (home "دوراتنا المتميّزة") ──
+   The cover fills the card; title, trainer and price sit on a dark fade.
+   Text on the poster is always light, in both themes, because it sits on the photo. */
+
+.kcp {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 400px; border-radius: var(--k-radius);
+  background: #121A26; color: #fff; text-align: start;
+  box-shadow: 0 26px 54px -28px rgb(var(--k-shadow) / .75);
+  transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s;
+}
+html[data-theme='light'] .kcp { box-shadow: 0 22px 44px -26px rgba(27,43,75,.45); }
+.kcp::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: box-shadow .5s;
+}
+.kcp-cover { position: absolute; inset: 0; z-index: -2; }
+.kcp-cover img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 1.2s cubic-bezier(.22,1,.36,1), filter .6s;
+}
+.kcp-ph { position: absolute; inset: 0; display: grid; place-items: center; background: #1E2838; }
+.kcp-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,14,22,.35) 0%, rgba(10,14,22,0) 26%, rgba(10,14,22,.55) 52%, rgba(10,14,22,.97) 100%);
+}
+
+/* Glass chips on the photo */
+.kcp-top { position: absolute; top: 14px; inset-inline: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; z-index: 2; }
+.kcp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-ar); font-size: 11.5px; font-weight: 800; line-height: 1.3; color: #fff;
+  padding: 6px 11px; border-radius: 999px;
+  background: rgba(10,14,22,.5); border: 1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.kcp-chip--dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--a); box-shadow: 0 0 8px var(--a); }
+.kcp-chip--gold { color: #2C374B; background: #FFC107; border-color: #FFC107; box-shadow: 0 6px 16px rgba(255,193,7,.4); }
+
+.kcp-body { position: relative; z-index: 2; padding: 20px; }
+.kcp-who { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; font-family: var(--font-ar); font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.82); }
+.kcp-who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid var(--a); flex-shrink: 0; }
+.kcp-who small { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.6); }
+.kcp h3 { font-family: var(--font-ar); font-weight: 900; font-size: 19px; line-height: 1.4; margin: 0; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
+
+/* What you will leave with: slides up on hover (desktop) */
+.kcp-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s cubic-bezier(.22,1,.36,1); }
+.kcp-more > div { overflow: hidden; }
+.kcp-more ul { list-style: none; margin: 0; padding: 12px 0 2px; display: grid; gap: 7px; }
+.kcp-more li { display: flex; gap: 8px; font-family: var(--font-ar); font-size: 12.5px; font-weight: 500; line-height: 1.6; color: rgba(255,255,255,.88); }
+.kcp-more li svg { flex-shrink: 0; margin-top: 3px; color: var(--a); }
+
+.kcp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.14); }
+.kcp-dur { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-family: var(--font-ar); font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.62); }
+.kcp-go {
+  position: relative; z-index: 4; flex-shrink: 0;
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: #FFC107; color: #2C374B; box-shadow: 0 8px 20px rgba(255,193,7,.35);
+  transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+/* The whole poster is clickable; the link sits over it */
+.kcp-hit { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.kcp-hit:focus-visible { outline: 2px solid #FFC107; outline-offset: 3px; }
+/* Touch screens get the written button instead of the round arrow */
+.kcp-cta {
+  display: none; position: relative; z-index: 4; margin-top: 14px; text-align: center; text-decoration: none;
+  background: #FFC107; color: #2C374B; border-radius: 12px; padding: 12px 0; min-height: 44px;
+  font-family: var(--font-ar); font-weight: 800; font-size: 13.5px; box-shadow: 0 6px 18px rgba(255,193,7,.28);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kcp:hover { transform: translateY(-8px); box-shadow: 0 40px 70px -28px rgb(var(--k-shadow) / .85), 0 0 60px -22px var(--a); }
+  .kcp:hover::after { box-shadow: inset 0 0 0 1.5px var(--a); }
+  .kcp:hover .kcp-cover img { transform: scale(1.07); filter: saturate(1.1); }
+  .kcp:hover .kcp-more { grid-template-rows: 1fr; }
+  .kcp:hover .kcp-go { transform: rotate(var(--go-turn, -45deg)) scale(1.08); }
+}
+[dir='ltr'] .kcp { --go-turn: 45deg; }
+@media (hover: none), (pointer: coarse) {
+  .kcp-go { display: none; }
+  .kcp-cta { display: block; }
+}
+
+/* ── Featured course: the wide poster ── */
+.kcp--wide { min-height: 470px; justify-content: center; margin-bottom: 24px; }
+.kcp--wide .kcp-shade {
+  background:
+    linear-gradient(var(--wide-dir, 270deg), rgba(10,14,22,.96) 0%, rgba(10,14,22,.86) 34%, rgba(10,14,22,.35) 62%, rgba(10,14,22,.1) 100%),
+    linear-gradient(180deg, transparent 60%, rgba(10,14,22,.6) 100%);
+}
+[dir='ltr'] .kcp--wide { --wide-dir: 90deg; }
+.kcp--wide .kcp-body { max-width: 600px; padding: clamp(24px,3.4vw,44px); display: flex; flex-direction: column; gap: 12px; }
+.kcp--wide .kcp-top { justify-content: flex-end; top: 18px; inset-inline: 18px; }
+.kcp--wide h3 { font-size: clamp(24px,3.2vw,38px); line-height: 1.3; }
+.kcp-level { font-family: var(--font-ar); font-size: 13px; font-weight: 700; color: rgba(255,255,255,.65); }
+.kcp-desc { font-family: var(--font-ar); font-weight: 500; font-size: clamp(13.5px,1.45vw,15.5px); line-height: 1.9; color: rgba(255,255,255,.8); margin: 0; }
+.kcp-team { display: flex; align-items: center; gap: 11px; }
+.kcp-team .faces { display: inline-flex; flex-shrink: 0; }
+.kcp-team .faces img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid #121A26; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+.kcp-team .faces img + img { margin-inline-start: -14px; }
+.kcp-team b { display: block; font-family: var(--font-ar); font-size: 14.5px; font-weight: 700; color: #fff; }
+.kcp-team span { font-family: var(--font-ar); font-size: 12.5px; color: rgba(255,255,255,.62); }
+.kcp-modes { display: flex; flex-direction: column; gap: 8px; }
+.kcp-mode { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kcp-mode > span:first-child { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ar); font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.78); }
+.kcp-mode > span:first-child svg { color: var(--m); }
+.kcp-mode small { font-family: var(--font-ar); font-size: 12px; color: rgba(255,255,255,.55); }
+.kcp-wide-cta {
+  position: relative; z-index: 4; display: inline-block; white-space: nowrap; text-decoration: none;
+  background: #FFC107; color: #2C374B; border-radius: 12px; padding: 13px 30px;
+  font-family: var(--font-ar); font-weight: 800; font-size: 15px; box-shadow: 0 8px 22px rgba(255,193,7,.32);
+  transition: transform .2s;
+}
+.kcp-wide-cta:hover { transform: translateY(-2px); }
+.kcp--wide .kcp-foot { align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-top: 4px; padding-top: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .kcp--wide:hover { transform: translateY(-4px); }
+  .kcp--wide:hover .kcp-cover img { transform: scale(1.04); }
+}
+@media (max-width: 900px) {
+  .kcp--wide { min-height: 0; justify-content: flex-end; }
+  .kcp--wide .kcp-cover { bottom: auto; height: 300px; }
+  .kcp--wide .kcp-shade { background: linear-gradient(180deg, rgba(10,14,22,.15) 0%, rgba(10,14,22,.2) 140px, #121A26 300px); }
+  .kcp--wide .kcp-body { max-width: none; padding-top: 220px; }
+}
+@media (max-width: 560px) { .kcp { min-height: 380px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kcp, .kcp-cover img, .kcp-more, .kcp-go { transition: none; }
+}

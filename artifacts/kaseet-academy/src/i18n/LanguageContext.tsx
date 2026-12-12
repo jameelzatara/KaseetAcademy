@@ -60,10 +60,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     try { localStorage.setItem(LS_KEY, l); } catch { /* ignore */ }
-    // Drop a ?lang= override so the toggle wins on the next navigation.
+    // Keep the address in step with the language: English pages live at ?lang=en,
+    // so a link copied from the address bar opens in the language it was copied in.
     try {
       const u = new URL(window.location.href);
-      if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); window.history.replaceState(window.history.state, '', u.toString()); }
+      if (l === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang');
+      if (u.href !== window.location.href) window.history.replaceState(window.history.state, '', u.toString());
     } catch { /* ignore */ }
     setLangState(l);
   }, []);

@@ -64,7 +64,7 @@ function fmtDate(iso: string | null, en: boolean) {
 
 /* ── shared styles ─────────────────────────────────────────────── */
 const card: React.CSSProperties = {
-  background: 'var(--k-surface)', border: '1px solid rgb(var(--k-w) / 0.08)', borderRadius: 18,
+  background: 'var(--k-card)', border: '1px solid var(--k-card-line)', borderRadius: 'var(--k-radius)',
   boxShadow: '0 10px 30px rgb(var(--k-shadow) / 0.12)',
 };
 const label: React.CSSProperties = { fontFamily: 'var(--font-ar)', fontSize: 13, color: 'var(--k-mut)', fontWeight: 600 };
@@ -164,7 +164,7 @@ function Dashboard({ me, isEn, onLogout }: { me: Me; isEn: boolean; onLogout: ()
         <p style={{ fontFamily: 'var(--font-ar)', fontSize: 14, color: 'var(--k-lt)', margin: 0, flex: '1 1 220px' }}>
           {tr('عندك سؤال عن دورتك أو دفعتك؟ فريقنا على واتساب.', 'A question about your course or payment? Our team is on WhatsApp.')}
         </p>
-        <a href={`https://wa.me/${WA_HELP}`} target="_blank" rel="noopener noreferrer" style={{ fontFamily: 'var(--font-ar)', fontWeight: 800, fontSize: 14, color: 'var(--k-gold-text)', textDecoration: 'none' }}>
+        <a href={`https://wa.me/${WA_HELP}`} target="_blank" rel="noopener noreferrer" style={{ fontFamily: 'var(--font-ar)', fontWeight: 800, fontSize: 14, color: 'var(--k-teal-t)', textDecoration: 'none' }}>
           {tr('تواصل معنا', 'Contact us')}
         </a>
       </div>
@@ -199,7 +199,7 @@ function OrderCard({ o, isEn }: { o: Order; isEn: boolean }) {
     <article style={{ ...card, padding: '22px 22px 20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 11px', borderRadius: 999, background: 'rgba(255,193,7,.12)', border: '1px solid rgba(255,193,7,.3)', color: 'var(--k-gold-text)', fontFamily: 'var(--font-ar)', fontSize: 12, fontWeight: 700 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 11px', borderRadius: 999, background: 'color-mix(in srgb, var(--k-teal) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--k-teal) 38%, transparent)', color: 'var(--k-teal-t)', fontFamily: 'var(--font-ar)', fontSize: 12, fontWeight: 700 }}>
             {online ? <Wifi size={12} /> : <MapPin size={12} />} {online ? tr('أونلاين مباشر', 'Live online') : tr('حضوري', 'In person')}
           </span>
           <h3 style={{ fontFamily: 'var(--font-ar)', fontWeight: 900, fontSize: 19, color: 'var(--k-strong)', margin: '10px 0 0', lineHeight: 1.4 }}>{name}</h3>
@@ -221,13 +221,13 @@ function OrderCard({ o, isEn }: { o: Order; isEn: boolean }) {
       <div style={{ marginTop: 20, padding: '16px 16px 14px', borderRadius: 14, background: 'rgb(var(--k-w) / 0.035)', border: '1px solid rgb(var(--k-w) / 0.07)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <span style={{ fontFamily: 'var(--font-ar)', fontWeight: 800, fontSize: 14.5, color: 'var(--k-strong)' }}>{tr('الدفعات', 'Payments')}</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-ar)', fontSize: 12.5, fontWeight: 700, color: fullyPaid ? '#16A34A' : 'var(--k-gold-text)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-ar)', fontSize: 12.5, fontWeight: 700, color: fullyPaid ? '#16A34A' : 'var(--k-honey-t)' }}>
             {fullyPaid ? <CheckCircle2 size={14} /> : <CircleDashed size={14} />}
             {fullyPaid ? tr('مدفوع بالكامل', 'Paid in full') : tr(`متبقٍّ ${money(remaining, o.currency, false)}`, `${money(remaining, o.currency, true)} left to pay`)}
           </span>
         </div>
         <div style={{ height: 8, borderRadius: 99, background: 'rgb(var(--k-w) / 0.08)', overflow: 'hidden', margin: '12px 0 10px' }}>
-          <div style={{ width: `${pct}%`, height: '100%', background: GOLD, borderRadius: 99 }} />
+          <div style={{ width: `${pct}%`, height: '100%', background: 'var(--k-teal)', borderRadius: 99 }} />
         </div>
         <p style={{ fontFamily: 'var(--font-ar)', fontSize: 13, color: 'var(--k-lt)', margin: 0 }}>
           {tr(`دفعت ${money(paid, o.currency, false)} من ${money(total, o.currency, false)}`, `You've paid ${money(paid, o.currency, true)} of ${money(total, o.currency, true)}`)}
@@ -256,7 +256,7 @@ function OrderCard({ o, isEn }: { o: Order; isEn: boolean }) {
 function Fact({ icon, k, v }: { icon: React.ReactNode; k: string; v: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-      <span style={{ color: 'var(--k-gold-text)', marginTop: 2, flexShrink: 0 }}>{icon}</span>
+      <span style={{ color: 'var(--k-teal-t)', marginTop: 2, flexShrink: 0 }}>{icon}</span>
       <div>
         <div style={{ fontFamily: 'var(--font-ar)', fontSize: 12, color: 'var(--k-mut)', fontWeight: 600 }}>{k}</div>
         <div style={{ fontFamily: 'var(--font-ar)', fontSize: 14, color: 'var(--k-strong)', fontWeight: 700, marginTop: 2, lineHeight: 1.5 }}>{v}</div>

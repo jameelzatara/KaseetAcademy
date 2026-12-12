@@ -97,8 +97,29 @@ function removeManagedTags(html) {
   });
 }
 
+/** The English copy of a page is the same path with ?lang=en (the app reads it). */
+function englishUrl(path) {
+  return `${absoluteUrl(path)}?lang=en`;
+}
+
+/** Arabic page + English copy, so search engines show each searcher the right one. */
+function hreflangTags(page) {
+  if (!page.titleEn) return '';
+  return [
+    `<link rel="alternate" hreflang="ar" href="${esc(absoluteUrl(page.path))}" />`,
+    `<link rel="alternate" hreflang="en" href="${esc(englishUrl(page.path))}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${esc(absoluteUrl(page.path))}" />`,
+  ].join('\n    ');
+}
+
+/** Same page with its English title, description, URL and text direction. */
+function renderEnglish(template, page) {
+  const en = { ...page, title: page.titleEn, desc: page.descEn, h1: page.h1En, en: true };
+  return render(template.replace('<html lang="ar" dir="rtl"', '<html lang="en" dir="ltr"'), en);
+}
+
 function render(template, page, { post, articleBody } = {}) {
-  const url = absoluteUrl(page.path);
+  const url = page.en ? englishUrl(page.path) : absoluteUrl(page.path);
   const type = post ? 'article' : 'website';
   const schema = schemasFor(page, post);
   const tags = [
@@ -107,8 +128,8 @@ function render(template, page, { post, articleBody } = {}) {
     `<link rel="canonical" href="${esc(url)}" />`,
     '<meta name="robots" content="index,follow" />',
     `<meta property="og:type" content="${type}" />`,
-    `<meta property="og:site_name" content="كاسيت أكاديمي" />`,
-    '<meta property="og:locale" content="ar_JO" />',
+    `<meta property="og:site_name" content="${page.en ? 'Kaseet Academy' : 'كاسيت أكاديمي'}" />`,
+    `<meta property="og:locale" content="${page.en ? 'en_US' : 'ar_JO'}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.desc)}" />`,
@@ -120,13 +141,45 @@ function render(template, page, { post, articleBody } = {}) {
     `<meta name="twitter:description" content="${esc(page.desc)}" />`,
     `<meta name="twitter:image" content="${IMAGE}" />`,
     schema ? `<script type="application/ld+json">${jsonLd(schema)}</script>` : '',
+    hreflangTags(page),
     hintTags(page.path),
   ].filter(Boolean).join('\n    ');
-  let html = removeManagedTags(template).replace('</head>', `    ${tags}\n  </head>`);
-  if (articleBody) {
-    html = html.replace('</body>', `  <noscript><article lang="ar" dir="rtl"><h1>${esc(post.title)}</h1>${articleBody}</article></noscript>\n</body>`);
+  const html = removeManagedTags(template).replace('</head>', `    ${tags}\n  </head>`);
+  return html.replace('<div id="root"></div>', `<div id="root">${crawlerShell(page, post, articleBody)}</div>`);
+}
+
+/**
+ * Plain, readable content inside #root so search engines (and AI crawlers that
+ * do not run JavaScript) see each page's heading, summary and links. Visitors
+ * never see it: the branded loader covers the screen until React mounts, and
+ * createRoot() replaces it with the real page, which says the same things.
+ */
+function crawlerShell(page, post, articleBody) {
+  const en = Boolean(page.en);
+  const heading = post ? post.title : page.h1 || page.title.split(' | ')[0];
+  const nav = PAGES
+    .filter((p) => p.path !== page.path)
+    .map((p) => en && p.titleEn
+      ? `<li><a href="${p.path}?lang=en">${esc(p.titleEn.split(' | ')[0])}</a></li>`
+      : `<li><a href="${p.path}">${esc(p.title.split(' | ')[0])}</a></li>`)
+    .join('');
+  if (en) {
+    return `<div lang="en" dir="ltr" data-crawler-shell>`
+      + `<header><a href="/?lang=en">Kaseet Academy</a> · <a href="${page.path}" hreflang="ar" lang="ar">عربي</a></header>`
+      + `<main><h1>${esc(heading)}</h1><p>${esc(page.desc)}</p></main>`
+      + `<nav aria-label="Site pages"><ul>${nav}</ul></nav>`
+      + `<footer><p>Kaseet Academy, Amman, Jordan · info@kaseet.com · +962 7 9023 4483</p></footer>`
+      + `</div>`;
   }
-  return html;
+  const body = articleBody
+    ? `<article>${articleBody}</article>`
+    : `<p>${esc(page.desc)}</p>`;
+  return `<div lang="ar" dir="rtl" data-crawler-shell>`
+    + `<header><a href="/">كاسيت أكاديمي</a>${page.titleEn ? ` · <a href="${page.path}?lang=en" hreflang="en" lang="en">English</a>` : ''}</header>`
+    + `<main><h1>${esc(heading)}</h1>${post ? `<p>${esc(page.desc)}</p>` : ''}${body}</main>`
+    + `<nav aria-label="صفحات الموقع"><ul>${nav}</ul></nav>`
+    + `<footer><p>كاسيت أكاديمي، عمّان، الأردن · info@kaseet.com · +962 7 9023 4483</p></footer>`
+    + `</div>`;
 }
 
 // ── Per-route loading hints ─────────────────────────────────────────────
@@ -260,6 +313,7 @@ for (const page of PAGES) {
   const dir = outputDirectory(page.path);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), render(template, page));
+  if (page.titleEn) writeFileSync(join(dir, 'index.en.html'), renderEnglish(template, page));
   count += 1;
 }
 for (const post of posts) {
