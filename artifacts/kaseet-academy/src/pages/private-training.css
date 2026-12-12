@@ -111,6 +111,14 @@
 .pt-faq details[open] summary::after { transform: rotate(45deg); }
 .pt-faq p { margin: 0 0 22px; color: var(--k-lt); line-height: 1.9; }
 
+/* Medium widths: keep the text clear of the photo */
+@media (min-width: 861px) and (max-width: 1200px) {
+  .pt-hero-img { width: 48%; }
+  .pt-hero-in > * { max-width: 44vw; }
+  .pt-hero h1 { font-size: clamp(36px, 4.4vw, 52px); }
+  .pt-lead { font-size: 16.5px; }
+  .pt-mode + .pt-mode { padding-inline-start: 16px; }
+}
 @media (max-width: 960px) {
   .pt-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
