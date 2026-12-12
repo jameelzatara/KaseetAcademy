@@ -27,7 +27,7 @@ export const DH    = '#1e293b';
 export const DM    = '#475569';
 
 const GOLD_T   = 'var(--k-gold-text)';
-const ONLINE   = 'var(--kh-online, #67e8f9)';          // cyan accent (darker teal in light)
+const ONLINE   = 'var(--kh-online, #8FA8C8)';          // cyan accent (darker teal in light)
 /* Kaseet palette: gold is for call-to-action buttons; accents use teal (default) and honey (in-person). */
 const TEAL     = 'var(--k-teal)';
 const TEAL_T   = 'var(--k-teal-t)';

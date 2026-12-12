@@ -147,7 +147,8 @@ interface GCard {
   badge:      string;
   cover:      string;
   imgPos:     string;
-  instructor: { name: string; role: string; photo: string };
+  /** photo2: a second trainer shown beside the first (e.g. the advanced track). */
+  instructor: { name: string; role: string; photo: string; photo2?: string };
   price:      string;
   /** Numeric prices for the visitor's-currency hint (in-person JOD preferred). */
   priceJOD?:  number | null;
@@ -165,7 +166,7 @@ const GRID: GCard[] = [
     badge:    'حضوري وأونلاين مباشر',
     cover:    coverAdvancedVoiceover,
     imgPos:   'center 32%',
-    instructor: { name: 'أ. عمر الدرابكة', role: 'معلّق صوتي ومدرب أداء', photo: instructorOmar },
+    instructor: { name: 'أ. عمر الدرابكة · أ. يسار عبده', role: 'مدرّبا المسار المتقدّم', photo: instructorOmar, photo2: instructorYasar },
     price:    '250 د.أ · $350',
     priceJOD: 250,
     priceUSD: 350,
@@ -222,7 +223,7 @@ const GRID_EN: Record<string, GCardEn> = {
   'voiceover-advanced': {
     title:    'Voice-over · Advanced Track',
     badge:    'In person & Live online',
-    instructor: { name: 'Omar Al-Darabkeh', role: 'Voice-over artist & performance coach' },
+    instructor: { name: 'Omar Al-Darabkeh · Yasar Abdo', role: 'Advanced track trainers' },
     price:    '250 JOD · $350',
     duration: '16 hrs / 8 sessions',
     outcomes: [
@@ -299,6 +300,9 @@ function GridCard({ card, hidden, accent }: { card: GCard; hidden: boolean; acce
           <div className="kcp-who">
             {card.instructor.photo && (
               <HomeImage src={card.instructor.photo} alt={card.instructor.name} loading="lazy" decoding="async" />
+            )}
+            {card.instructor.photo2 && (
+              <HomeImage className="kcp-who2" src={card.instructor.photo2} alt="" loading="lazy" decoding="async" />
             )}
             <div>
               {card.instructor.name}
@@ -416,24 +420,6 @@ export default function CoursesSection() {
 
   return (
     <section id="courses" className="sec sec--courses section-block relative overflow-hidden">
-      {/* ── VU meter bar geometry (left edge) ── */}
-      <div className="geo" aria-hidden="true">
-        <svg viewBox="0 0 180 280" fill="none" xmlns="http://www.w3.org/2000/svg"
-          style={{position:'absolute',left:'1%',bottom:0,width:'7%',minWidth:52,height:'auto'}}>
-          {[
-            { h:140, x:0,   c:'rgba(77,191,174,.22)' },
-            { h:192, x:24,  c:'rgba(77,191,174,.18)' },
-            { h:100, x:48,  c:'rgba(77,191,174,.15)' },
-            { h:232, x:72,  c:'rgba(77,191,174,.22)' },
-            { h:162, x:96,  c:'rgba(77,191,174,.15)' },
-            { h:118, x:120, c:'rgba(238,139,110,.18)' },
-            { h:202, x:144, c:'rgba(238,139,110,.14)' },
-          ].map(({ h, x, c }, i) => (
-            <rect key={i} x={x} y={280 - h} width={18} height={h} rx={3} fill={c}/>
-          ))}
-        </svg>
-      </div>
-
       {/* subtle top glow */}
       <div className="absolute pointer-events-none" style={{
         top: -60, left: '50%', transform: 'translateX(-50%)',

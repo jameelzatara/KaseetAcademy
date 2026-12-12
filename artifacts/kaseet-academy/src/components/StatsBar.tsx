@@ -53,20 +53,19 @@ export default function StatsBar() {
     <div
       id="stats"
       ref={ref}
-      className="glass-panel w-full max-w-[950px] rounded-[15px] border border-[rgba(255,193,7,0.32)]  py-4 px-5 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-0"
-      style={{ opacity: 1, transform: 'none', boxShadow: isLight ? '0 8px 30px rgb(var(--k-shadow) / 0.12)' : '0 8px 30px rgba(10,14,22,0.45)' }}
+      className="kh-stats w-full max-w-[1180px] rounded-[22px] py-4 px-5 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-0"
+      style={{ opacity: 1, transform: 'none' }}
     >
       {/* Stats */}
       <div className="flex items-center justify-center gap-[clamp(16px,2.6vw,40px)] w-full md:w-auto order-2 md:order-1">
 
         {/* طالب درّبناهم */}
         <div className="flex flex-col items-center">
-          <div className="text-[color:var(--k-gold-text)] font-bold text-[clamp(18px,2.2vw,26px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
+          <div className="text-[color:var(--k-strong)] font-extrabold text-[clamp(20px,2.4vw,30px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
             {fmt(students)}<span>+</span>
           </div>
           <div className="text-[rgb(var(--k-fg)/0.72)] text-[12.5px] font-medium relative pb-1 mb-1">
             {tr('طالب درّبناهم', 'Students trained')}
-            <span className="absolute bottom-0 left-[12.5%] w-[75%] h-[2px] bg-[#FFC107] rounded-full" />
           </div>
         </div>
 
@@ -74,12 +73,11 @@ export default function StatsBar() {
 
         {/* دفعة تدريبية */}
         <div className="flex flex-col items-center">
-          <div className="text-[color:var(--k-gold-text)] font-bold text-[clamp(18px,2.2vw,26px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
+          <div className="text-[color:var(--k-strong)] font-extrabold text-[clamp(20px,2.4vw,30px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
             {fmt(courses)}<span>+</span>
           </div>
           <div className="text-[rgb(var(--k-fg)/0.72)] text-[12.5px] font-medium relative pb-1 mb-1">
             {tr('دفعة تدريبية', 'Training cohorts')}
-            <span className="absolute bottom-0 left-[12.5%] w-[75%] h-[2px] bg-[#FFC107] rounded-full" />
           </div>
         </div>
 
@@ -87,12 +85,11 @@ export default function StatsBar() {
 
         {/* ساعة تدريب */}
         <div className="flex flex-col items-center">
-          <div className="text-[color:var(--k-gold-text)] font-bold text-[clamp(18px,2.2vw,26px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
+          <div className="text-[color:var(--k-strong)] font-extrabold text-[clamp(20px,2.4vw,30px)] leading-none mb-1 flex items-center font-poppins" dir="ltr">
             {fmt(hours)}<span>+</span>
           </div>
           <div className="text-[rgb(var(--k-fg)/0.72)] text-[12.5px] font-medium relative pb-1 mb-1">
             {tr('ساعة تدريب', 'Training hours')}
-            <span className="absolute bottom-0 left-[12.5%] w-[75%] h-[2px] bg-[#FFC107] rounded-full" />
           </div>
         </div>
 
@@ -113,7 +110,7 @@ export default function StatsBar() {
           <div className="text-[color:var(--k-strong)] font-bold text-[14px] min-[360px]:text-[15px] leading-snug whitespace-nowrap">{tr('شريك أكاديمي لتطبيق وجيز', 'Academic partner of Wajeez')}</div>
           <div className="text-[rgb(var(--k-fg)/0.66)] text-[12.5px] leading-snug mt-0.5">{tr('شهادة معتمدة لكل خريج', 'Accredited certificate for every graduate')}</div>
           <div className="mt-2.5 pt-2.5 border-t border-[rgb(var(--k-w)/0.12)]">
-            <div className="text-[11px] font-semibold tracking-[0.02em] text-[color:var(--k-gold-text)] mb-1.5">{tr('موثوق إعلامياً', 'As seen in the media')}</div>
+            <div className="text-[11px] font-semibold tracking-[0.02em] text-[rgb(var(--k-fg)/0.6)] mb-1.5">{tr('موثوق إعلامياً', 'As seen in the media')}</div>
             {/* Full-size source (1040x110, 12 KB): stays crisp on high-density screens. */}
             <img
               src={mediaLogos}

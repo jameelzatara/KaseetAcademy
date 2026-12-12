@@ -1,0 +1,168 @@
+/* ── Masterclass stage: always a dark studio, in both themes ── */
+.kms {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: clamp(80px, 10vw, 110px) 20px clamp(90px, 11vw, 120px);
+  background: #0D131D; color: #fff;
+}
+.kms::before {
+  content: ""; position: absolute; inset: 0; z-index: -3;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(255,193,7,.07), transparent 70%),
+    radial-gradient(50% 60% at 100% 100%, transparent, transparent 70%),
+    radial-gradient(40% 40% at 0% 80%, rgba(242,179,80,.08), transparent 70%);
+}
+
+/* stage lights sweeping from the top */
+.kms-beam { position: absolute; top: -30%; width: 46%; height: 150%; z-index: -2; pointer-events: none; filter: blur(18px); opacity: .55; mix-blend-mode: screen; transform-origin: 50% 0; }
+.kms-b1 { left: 8%;  background: conic-gradient(from 168deg at 50% 0, transparent 0 0deg, rgba(255,193,7,.14) 8deg, transparent 22deg); }
+.kms-b2 { right: 8%; background: conic-gradient(from 170deg at 50% 0, transparent 0 0deg, rgba(255,193,7,.14) 8deg, transparent 22deg); }
+.kms.is-live .kms-b1 { animation: kms-sweep1 11s ease-in-out infinite alternate; }
+.kms.is-live .kms-b2 { animation: kms-sweep2 13s ease-in-out infinite alternate; }
+@keyframes kms-sweep1 { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes kms-sweep2 { from { transform: rotate(15deg); } to { transform: rotate(-13deg); } }
+
+.kms-dust { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.kms-dust i { position: absolute; border-radius: 50%; background: #fff; opacity: 0; }
+.kms.is-live .kms-dust i { animation: kms-float linear infinite; }
+@keyframes kms-float { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .5; } 85% { opacity: .35; } 100% { transform: translateY(-260px); opacity: 0; } }
+
+.kms-floor {
+  position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 90px; z-index: -1; opacity: .5; pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+
+.kms-wrap { position: relative; max-width: 1180px; margin: 0 auto; }
+.kms-head { text-align: center; margin-bottom: 46px; }
+.kms .kms-eyebrow { color: #FFC107; justify-content: center; margin-bottom: 16px; }
+.kms-head h2 { font-family: var(--font-ar); font-size: clamp(30px, 5vw, 56px); font-weight: 900; line-height: 1.2; margin: 0; color: #fff; }
+.kms-grad { background: var(--k-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kms-head p { font-family: var(--font-ar); margin: 16px auto 0; max-width: 620px; color: rgba(255,255,255,.68); font-size: clamp(15px, 1.8vw, 18px); line-height: 1.8; }
+
+/* ── two panels; the one you point at opens up ── */
+.kms-stage { display: flex; gap: 18px; height: 600px; }
+.kms-mc {
+  --a: #E0A526;
+  position: relative; flex: 1; min-width: 0; border-radius: 28px; overflow: hidden; isolation: isolate; cursor: pointer;
+  text-align: start; font-family: var(--font-ar);
+  transition: flex 1s cubic-bezier(.22,1,.36,1), box-shadow .8s;
+  box-shadow: 0 30px 70px -30px rgba(0,0,0,.8);
+}
+.kms-mc--media { --a: #8FA8C8; }
+.kms-mc.on { flex: 1.75; box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), 0 0 80px -30px var(--a); }
+
+.kms-mc img.kms-cv {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; display: block;
+  transform: scale(1.12); filter: saturate(.7) brightness(.8);
+  transition: filter 1s, transform 8s ease-out;
+}
+.kms-mc.on img.kms-cv { filter: saturate(1.05) brightness(1); transform: scale(1.02); }
+.kms-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8,12,20,.55) 0%, rgba(8,12,20,.05) 30%, rgba(8,12,20,.6) 58%, rgba(8,12,20,.97) 100%); }
+.kms-tint { position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, color-mix(in srgb, var(--a) 30%, transparent), transparent 50%); mix-blend-mode: soft-light; opacity: .9; }
+.kms-glow {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 40%), color-mix(in srgb, var(--a) 22%, transparent), transparent 60%);
+}
+.kms-mc:hover .kms-glow { opacity: 1; }
+
+/* turning palette border on the open panel */
+@property --kms-t { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.kms-mc::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 5;
+  background: conic-gradient(from var(--kms-t), transparent 0 40%, var(--a) 50%, #FFC107 58%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .6s;
+}
+.kms-mc.on::after { opacity: 1; animation: kms-turn 5s linear infinite; }
+@keyframes kms-turn { to { --kms-t: 360deg; } }
+
+/* top bar */
+.kms-bar { position: absolute; top: 22px; inset-inline: 22px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kms-sign {
+  display: inline-flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 2px;
+  padding: 7px 13px; border-radius: 8px; direction: ltr;
+  background: rgba(8,12,20,.55); border: 1px solid rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.kms-led { width: 8px; height: 8px; border-radius: 50%; background: var(--a); box-shadow: 0 0 10px var(--a); }
+.kms-mc.on .kms-led { animation: kms-blink 1.4s ease-in-out infinite; }
+@keyframes kms-blink { 50% { opacity: .25; } }
+.kms-onair { color: #10231F; background: var(--a); border-color: var(--a); transition: box-shadow .6s; }
+.kms-onair .kms-led { background: #10231F; box-shadow: none; }
+.kms-mc.on .kms-onair { box-shadow: 0 0 26px var(--a); }
+.kms-tc {
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 1px; direction: ltr;
+  color: rgba(255,255,255,.75); padding: 7px 11px; border-radius: 8px; background: rgba(8,12,20,.5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.kms-wave { display: flex; align-items: center; gap: 3px; height: 30px; padding: 0 12px; border-radius: 8px; background: rgba(8,12,20,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.kms-wave i { width: 3px; height: 20%; border-radius: 2px; background: var(--a); }
+/* camera viewfinder corners on the media panel */
+.kms-vf { position: absolute; inset: 72px 22px 58%; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.kms-mc.on .kms-vf { opacity: .55; }
+.kms-vf i { position: absolute; width: 26px; height: 26px; border: 0 solid #fff; }
+.kms-vf i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.kms-vf i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.kms-vf i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.kms-vf i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* body */
+.kms-body { position: absolute; inset-inline: 0; bottom: 0; padding: 30px 32px 32px; }
+.kms-big { display: flex; align-items: baseline; gap: 10px; line-height: 1; }
+.kms-big b {
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: clamp(64px, 8vw, 104px); letter-spacing: -3px; direction: ltr;
+  background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--a) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.kms-big span { font-size: 20px; font-weight: 800; color: rgba(255,255,255,.75); }
+.kms-mc h3 { font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; line-height: 1.3; margin: 8px 0 0; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.5); }
+.kms-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .9s cubic-bezier(.22,1,.36,1), opacity .5s; }
+.kms-mc.on .kms-reveal { grid-template-rows: 1fr; opacity: 1; transition-delay: .15s; }
+.kms-reveal > div { overflow: hidden; }
+.kms-desc { color: rgba(255,255,255,.8); font-size: 16px; line-height: 1.85; max-width: 520px; margin: 12px 0 0; }
+
+/* the journey: one dot per station, lighting up one by one */
+.kms-journey { margin-top: 22px; }
+.kms-lbl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.65); margin-bottom: 10px; }
+.kms-lbl b { color: #fff; }
+.kms-track { position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px; }
+.kms-track::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255,255,255,.15); border-radius: 2px; }
+.kms-fill { position: absolute; inset-inline-start: 0; top: 50%; height: 2px; margin-top: -1px; width: 0; border-radius: 2px; background: linear-gradient(var(--fill-dir, 90deg), var(--a), #FFC107); box-shadow: 0 0 12px var(--a); }
+[dir='rtl'] .kms-fill { --fill-dir: 270deg; }
+.kms-mc.on .kms-fill { animation: kms-fill 2.6s cubic-bezier(.4,0,.2,1) .35s forwards; }
+@keyframes kms-fill { to { width: 100%; } }
+.kms-track i { position: relative; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: #1A2230; border: 2px solid rgba(255,255,255,.3); }
+.kms-mc.on .kms-track i { animation: kms-lit .3s forwards; animation-delay: calc(.35s + var(--i) * .21s); }
+@keyframes kms-lit { to { background: var(--a); border-color: #fff; box-shadow: 0 0 10px var(--a); } }
+
+.kms-cta {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 14px 26px; border-radius: 14px;
+  background: #FFC107; color: #2C374B; font-weight: 800; font-size: 15.5px; text-decoration: none;
+  box-shadow: 0 10px 26px rgba(255,193,7,.32); transition: transform .25s;
+}
+.kms-cta:hover { transform: translateY(-2px); }
+.kms-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* closed-panel hint */
+.kms-hint { margin-top: 10px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6); display: flex; align-items: center; gap: 8px; }
+.kms-hint::before { content: ""; width: 22px; height: 1px; background: var(--a); }
+.kms-mc.on .kms-hint { display: none; }
+
+/* phones and tablets: both panels stacked and open, stations already lit */
+@media (max-width: 860px) {
+  .kms { padding-inline: 16px; }
+  .kms-stage { flex-direction: column; height: auto; }
+  .kms-mc, .kms-mc.on { flex: none; min-height: 560px; }
+  .kms-body { position: relative; padding: 240px 22px 24px; }
+  .kms-reveal, .kms-mc.on .kms-reveal { grid-template-rows: 1fr; opacity: 1; }
+  .kms-hint { display: none; }
+  .kms-mc img.kms-cv { transform: none; filter: none; }
+  .kms-fill { width: 100%; }
+  .kms-track i { background: var(--a); border-color: #fff; }
+  .kms-mc::after { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kms *, .kms *::after { animation: none !important; transition: none !important; }
+  .kms-mc.on .kms-fill { width: 100%; }
+  .kms-mc.on .kms-track i { background: var(--a); border-color: #fff; }
+}

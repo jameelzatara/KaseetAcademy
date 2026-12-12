@@ -53,24 +53,6 @@ export default function Home() {
 
   return (
     <>
-      {/* ── Global ambient light orbs (fixed behind all content) ── */}
-      <div className="home-memory-orbs" aria-hidden="true" style={{
-        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden',
-      }}>
-        {/* Gold orb — upper-right quadrant */}
-        <div style={{
-          position: 'absolute', top: '-8%', right: '-6%',
-          width: 960, height: 960, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,193,7,0.05) 0%, transparent 68%)',
-        }} />
-        {/* Blue orb — lower-left quadrant */}
-        <div style={{
-          position: 'absolute', bottom: '8%', left: '-6%',
-          width: 860, height: 860, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(67,145,255,0.05) 0%, transparent 68%)',
-        }} />
-      </div>
-
       {/* ── Page content — z-index above global layers ── */}
       <HomeMediaContext.Provider value={true}>
       <main className="w-full home-memory" style={{ position: 'relative', zIndex: 1 }}>

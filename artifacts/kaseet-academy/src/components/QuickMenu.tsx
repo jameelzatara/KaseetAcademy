@@ -27,7 +27,7 @@ const NAV: Item[] = [
   { href: '/masterclass-voice', ar: 'ماستركلاس التعليق والأداء الصوتي', en: 'Voice-over Masterclass', icon: <Mic2 size={18} /> },
   { href: '/masterclass-elam',  ar: 'ماستركلاس الإعلام',           en: 'Media Masterclass',        icon: <Clapperboard size={18} /> },
   { href: '/trainers',          ar: 'المدرّبون',                   en: 'Trainers',                 icon: <Users size={18} /> },
-  { href: '/voices',            ar: 'بنك الأصوات',                 en: 'Voice bank',               icon: <Headphones size={18} /> },
+  { href: '/student-work',      ar: 'أعمال طلاب كاسيت',            en: 'Kaseet student work',               icon: <Headphones size={18} /> },
   { href: '/events',            ar: 'الفعاليات',                   en: 'Events',                   icon: <CalendarDays size={18} /> },
   { href: '/blog',              ar: 'المدوّنة',                    en: 'Blog',                     icon: <BookOpen size={18} /> },
 ];

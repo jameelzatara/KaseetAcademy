@@ -39,7 +39,7 @@ const SECTIONS: Section[] = [
   { key: 'subscribers', label: 'الطلاب',         sub: 'قاعدة بيانات الطلاب',              icon: Users,           adminOnly: true,  component: Subscribers },
   { key: 'consultants', label: 'الفريق والحسابات',  sub: 'حسابات الفريق والأداء والإحالات',                 icon: Handshake,                          component: Consultants },
   { key: 'voice',       label: 'التقييمات الصوتية', sub: 'طلبات «سمّعنا صوتك»',              icon: Mic,                                component: VoiceEvals },
-  { key: 'graduation',  label: 'بنك الأصوات',   sub: 'إدارة الأصوات والتسجيلات',        icon: AudioLines,      roles: ['admin', 'sound_engineer'], component: () => <Redirect to="/voices/admin" /> },
+  { key: 'graduation',  label: 'أعمال الطلاب',   sub: 'إدارة أصوات الطلاب وتسجيلاتهم',        icon: AudioLines,      roles: ['admin', 'sound_engineer'], component: () => <Redirect to="/student-work/admin" /> },
   { key: 'instagram',   label: 'عملاء إنستغرام',    sub: 'متابعة العملاء المحتملين',         icon: Instagram,       adminOnly: true,  component: InstagramLeads },
   { key: 'settings',    label: 'الإعدادات',          sub: 'الحسابات وسجلّ البريد',            icon: SettingsIcon,    adminOnly: true,  component: Settings },
 ];

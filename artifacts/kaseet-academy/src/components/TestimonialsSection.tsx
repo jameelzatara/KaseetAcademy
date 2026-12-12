@@ -321,13 +321,13 @@ export default function TestimonialsSection() {
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none"
           style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 100, display: 'block' }}>
           <path d="M0 100 Q720 20 1440 100" stroke="rgba(242,179,80,.14)" strokeWidth="1.5" fill="none"/>
-          <path d="M0 100 Q720 50 1440 100" stroke="rgba(77,191,174,.10)" strokeWidth="1" fill="none"/>
+          <path d="M0 100 Q720 50 1440 100" stroke="rgba(143,168,200,.10)" strokeWidth="1" fill="none"/>
         </svg>
         {/* Scattered dots */}
         <svg viewBox="0 0 1440 600" preserveAspectRatio="none"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.4 }}>
           {[80,200,360,520,680,820,980,1120,1300].map((x, i) => (
-            <circle key={i} cx={x} cy={[80,160,60,200,120,70,180,100,140][i]} r="2" fill={i % 3 === 0 ? "rgba(238,139,110,.4)" : i % 3 === 1 ? "rgba(77,191,174,.4)" : "rgba(242,179,80,.4)"}/>
+            <circle key={i} cx={x} cy={[80,160,60,200,120,70,180,100,140][i]} r="2" fill={i % 3 === 0 ? "rgba(224,165,38,.4)" : i % 3 === 1 ? "rgba(143,168,200,.4)" : "rgba(242,179,80,.4)"}/>
           ))}
         </svg>
       </div>

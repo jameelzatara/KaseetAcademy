@@ -31,7 +31,7 @@ export default function ConsultationSection() {
           {Array.from({length:22}).map((_, i) => (
             <line key={i}
               x1={0} y1={i * 18} x2={280} y2={i * 18}
-              stroke={i % 4 === 0 ? 'rgba(74,130,196,.22)' : 'rgba(74,130,196,.09)'}
+              stroke={i % 4 === 0 ? 'rgb(var(--k-w) / .07)' : 'rgb(var(--k-w) / .03)'}
               strokeWidth={i % 4 === 0 ? 1.2 : 0.7}/>
           ))}
         </svg>

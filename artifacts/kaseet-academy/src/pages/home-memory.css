@@ -12,3 +12,44 @@
     filter: none !important;
   }
 }
+
+/* ── Home rhythm: one spacing for every section, and bands that alternate
+      between the site navy and the deeper top-bar navy, joined by soft fades. ── */
+.home-memory { --hm-gap: clamp(72px, 9vw, 120px); --hm-fade: 140px; }
+.home-memory #student-feedback,
+.home-memory section#courses,
+.home-memory #student-reels,
+.home-memory #testimonials > section,
+.home-memory #consultant,
+.home-memory #faq { padding-top: var(--hm-gap) !important; padding-bottom: var(--hm-gap) !important; }
+
+/* Deeper bands: courses, testimonials, FAQ */
+.home-memory #courses,
+.home-memory #testimonials,
+.home-memory #faq {
+  background: linear-gradient(180deg, transparent 0, var(--k-bg) var(--hm-fade), var(--k-bg) calc(100% - var(--hm-fade)), transparent 100%);
+}
+/* Students' stage sits on the site navy between two deeper bands (dark theme);
+   in both themes its edges melt into the page instead of ending in a hard line */
+html:not([data-theme='light']) .home-memory .kgs { --bg: var(--k-page); }
+.home-memory .kgs {
+  padding-top: calc(var(--hm-gap) + 40px) !important; padding-bottom: calc(var(--hm-gap) + 40px) !important;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent 100%);
+          mask: linear-gradient(180deg, transparent 0, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent 100%);
+}
+
+/* Masterclass studio: its dark stage melts in at the top and bottom */
+.home-memory .kms {
+  padding-top: calc(var(--hm-gap) + 40px) !important; padding-bottom: calc(var(--hm-gap) + 40px) !important;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent 100%);
+          mask: linear-gradient(180deg, transparent 0, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent 100%);
+}
+
+/* Phones keep the hero's reel ribbon moving: one cheap transform */
+@media (max-width: 767px) {
+  .home-memory .kh-ribbon-track { animation: kh-left 90s linear infinite !important; }
+  [dir='rtl'] .home-memory .kh-ribbon-track { animation-name: kh-right !important; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .home-memory .kh-ribbon-track { animation: none !important; }
+}

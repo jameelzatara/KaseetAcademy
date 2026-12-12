@@ -29,7 +29,7 @@ const INK2       = '#56617A';
 const CANVAS     = 'var(--k-bg)';
 const SUNK       = 'var(--ka-sunk, rgba(0,0,0,.18))';
 const GOLD       = '#FFC107';                              // call-to-action buttons only
-const TEAL       = '#1E7A85';
+const TEAL       = '#3E5A80';
 const F          = 'var(--font-ar)';
 const FP         = "'Poppins', sans-serif";
 const OFF        = 'rgb(var(--k-fg) / 0.92)';
@@ -37,7 +37,7 @@ const MUTED      = 'rgb(var(--k-fg) / 0.58)';
 const CREAM_LINE = 'rgba(24,32,47,.10)';
 const WAJIZ_GREEN = '#009688';
 const ONSITE_BG  = 'linear-gradient(135deg,color-mix(in srgb, var(--k-honey) 16%, transparent) 0%,color-mix(in srgb, var(--k-honey) 7%, transparent) 100%)';
-const ONLINE_BG  = 'linear-gradient(135deg,rgba(30,122,133,.13) 0%,rgba(0,150,136,.07) 100%)';
+const ONLINE_BG  = 'linear-gradient(135deg,rgba(62,90,128,.13) 0%,rgba(62,90,128,.07) 100%)';
 
 /* ── Kaseet palette ──
    Page accent (teal / coral / honey) is set once on .ka-course-page; CohortsSection used on its
@@ -45,7 +45,7 @@ const ONLINE_BG  = 'linear-gradient(135deg,rgba(30,122,133,.13) 0%,rgba(0,150,13
    *_INK = accent dark enough for text on the cream sections, which stay light in both themes. */
 const ACC        = 'var(--ka-acc, var(--k-teal))';
 const ACC_T      = 'var(--ka-acc-t, var(--k-teal-t))';
-const ACC_INK    = 'var(--ka-acc-ink, #17796B)';
+const ACC_INK    = 'var(--ka-acc-ink, #3E5A80)';
 const accMix     = (p: number) => `color-mix(in srgb, ${ACC} ${p}%, transparent)`;
 const HONEY      = 'var(--k-honey)';
 const HONEY_INK  = '#9A6410';
@@ -53,8 +53,8 @@ const honeyMix   = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, tran
 
 export type CourseAccent = 'teal' | 'coral' | 'honey';
 const ACCENT_VARS: Record<CourseAccent, React.CSSProperties> = {
-  teal:  { ['--ka-acc' as string]: 'var(--k-teal)',  ['--ka-acc-t' as string]: 'var(--k-teal-t)',  ['--ka-acc-ink' as string]: '#17796B' },
-  coral: { ['--ka-acc' as string]: 'var(--k-coral)', ['--ka-acc-t' as string]: 'var(--k-coral-t)', ['--ka-acc-ink' as string]: '#B5532F' },
+  teal:  { ['--ka-acc' as string]: 'var(--k-teal)',  ['--ka-acc-t' as string]: 'var(--k-teal-t)',  ['--ka-acc-ink' as string]: '#3E5A80' },
+  coral: { ['--ka-acc' as string]: 'var(--k-coral)', ['--ka-acc-t' as string]: 'var(--k-coral-t)', ['--ka-acc-ink' as string]: '#8A6200' },
   honey: { ['--ka-acc' as string]: 'var(--k-honey)', ['--ka-acc-t' as string]: 'var(--k-honey-t)', ['--ka-acc-ink' as string]: '#9A6410' },
 };
 
@@ -67,13 +67,13 @@ const WRAP: React.CSSProperties = {
 const KA_THEME_CSS = `
   :root, html[data-theme='dark'] {
     --ka-card: #22303F; --ka-card-hi: #2B3B4E; --ka-panel: #1A2533; --ka-sunk: rgba(0,0,0,.18);
-    --ka-teal-text: #8FE5E4; --ka-gold-soft: #FFE29A;
+    --ka-teal-text: #C9D6E8; --ka-gold-soft: #FFE29A;
     --ka-grad-h: #F8F5ED; --ka-grad-p: #B8C2CF;
     --ka-panel-line: transparent; --ka-panel-shadow: 0 16px 48px rgba(24,32,47,.22);
   }
   html[data-theme='light'] {
     --ka-card: #FFFFFF; --ka-card-hi: #FFFFFF; --ka-panel: #FFFFFF; --ka-sunk: rgba(27,43,75,.05);
-    --ka-teal-text: #1E7A85; --ka-gold-soft: #8A6200;
+    --ka-teal-text: #3E5A80; --ka-gold-soft: #8A6200;
     --ka-grad-h: #18202F; --ka-grad-p: #3B4860;
     --ka-panel-line: rgba(24,32,47,.10); --ka-panel-shadow: 0 12px 34px rgba(24,32,47,.08);
   }
@@ -326,7 +326,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
   const isOnline = c.mode !== 'onsite';
   const btnBg    = accentStyle === 'teal' ? TEAL : GOLD;
   const btnColor = accentStyle === 'teal' ? '#fff' : INK;
-  const btnShadow = accentStyle === 'teal' ? '0 4px 16px rgba(30,122,133,.35)' : '0 4px 16px rgba(255,193,7,.35)';
+  const btnShadow = accentStyle === 'teal' ? '0 4px 16px rgba(62,90,128,.35)' : '0 4px 16px rgba(255,193,7,.35)';
 
   const dayNum = new Date(c.start).getDate().toString();
   const monthMap: Record<string, string> = {
@@ -353,7 +353,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
             <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: OFF }}>{tr('الدفعة', 'Cohort')} #{c.id}</span>
             {isOpen && <span style={{ background: accMix(14), border: `1px solid ${accMix(38)}`, color: ACC_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('تبدأ قريباً', 'Starting soon')}</span>}
-            {c.level === 'advanced' && <span style={{ background: 'rgba(30,122,133,.16)', border: '1px solid rgba(30,122,133,.38)', color: 'var(--ka-teal-text, #8FE5E4)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('متقدم', 'Advanced')}</span>}
+            {c.level === 'advanced' && <span style={{ background: 'rgba(62,90,128,.16)', border: '1px solid rgba(62,90,128,.38)', color: 'var(--ka-teal-text, #C9D6E8)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{tr('متقدم', 'Advanced')}</span>}
             {trackLabel && <span style={{ background: honeyMix(10), border: `1px solid ${honeyMix(30)}`, color: 'var(--k-honey-t)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px' }}>{trackLabel}</span>}
             {isRunning && <span style={{ background: 'rgb(var(--k-w) / .08)', border: '1px solid rgb(var(--k-w) / .14)', color: 'rgb(var(--k-fg) / .55)', borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlayCircle size={11} strokeWidth={1.8} /> {tr('جارية الآن', 'In progress')}</span>}
             {isOpen && !soldOut && <span style={{ background: accMix(10), color: ACC_T, borderRadius: 999, fontFamily: F, fontWeight: 700, fontSize: 11, padding: '2px 10px', border: `1px solid ${accMix(28)}` }}>{tr('متاح التسجيل', 'Enrolment open')}</span>}
@@ -931,8 +931,8 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
   const [tab, setTab] = useState(curriculumModes[0].key);
   const current = curriculumModes.find(m => m.key === tab) ?? curriculumModes[0];
   const accentCol  = current.accentStyle === 'teal' ? TEAL : HONEY_INK;
-  const accentBg   = current.accentStyle === 'teal' ? 'rgba(30,122,133,.11)' : honeyMix(14);
-  const accentBord = current.accentStyle === 'teal' ? 'rgba(30,122,133,.28)' : honeyMix(40);
+  const accentBg   = current.accentStyle === 'teal' ? 'rgba(62,90,128,.11)' : honeyMix(14);
+  const accentBord = current.accentStyle === 'teal' ? 'rgba(62,90,128,.28)' : honeyMix(40);
 
   return (
     <section className="ka-curriculum" style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
@@ -1006,7 +1006,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
 
         {/* Grad note */}
         {current.gradNote && (
-          <div style={{ background: 'rgba(30,122,133,.08)', border: '1px solid rgba(30,122,133,.28)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ background: 'rgba(62,90,128,.08)', border: '1px solid rgba(62,90,128,.28)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             <GraduationCap size={15} strokeWidth={1.8} color={TEAL} style={{ flexShrink: 0, marginTop: 2 }} />
             <p style={{ fontFamily: F, fontSize: 13, color: TEAL, fontWeight: 700, margin: 0, lineHeight: 1.7 }}>{current.gradNote}</p>
           </div>
@@ -1022,7 +1022,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
 function BadgeChip({ badge }: { badge: { label: string; type: BadgeType } }) {
   const styles: Record<BadgeType, React.CSSProperties> = {
     achieve: { background: honeyMix(16), color: HONEY_INK, border: `1px solid ${honeyMix(40)}` },
-    cert:    { background: 'rgba(30,122,133,.10)', color: TEAL,    border: '1px solid rgba(30,122,133,.22)' },
+    cert:    { background: 'rgba(62,90,128,.10)', color: TEAL,    border: '1px solid rgba(62,90,128,.22)' },
     qual:    { background: 'rgba(24,32,47,.07)',   color: INK2,    border: `1px solid ${CREAM_LINE}` },
   };
   const Icon = badge.type === 'achieve' ? Award : badge.type === 'cert' ? ShieldCheck : GraduationCap;
@@ -1144,7 +1144,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                   <span style={{ color: ACC_INK }}>{icon}</span>{label}
                 </span>
               ))}
-              <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(0,150,136,.10)', border: '1px solid rgba(0,150,136,.32)', borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: WAJIZ_GREEN, textDecoration: 'none' }}>
+              <a href="https://wajeez.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(62,90,128,.10)', border: '1px solid rgba(62,90,128,.32)', borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: WAJIZ_GREEN, textDecoration: 'none' }}>
                 <Award size={16} strokeWidth={1.8} />{tr('شهادة معتمدة من وجيز', 'Wajeez-accredited certificate')}
               </a>
             </div>
@@ -1157,13 +1157,13 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
                 const cardBg = active ? (isGold ? ONSITE_BG : ONLINE_BG) : 'rgba(24,32,47,.03)';
                 const cardBorder = active
-                  ? (isGold ? HONEY : 'rgba(30,122,133,.60)')
-                  : (isGold ? honeyMix(30) : 'rgba(30,122,133,.24)');
+                  ? (isGold ? HONEY : 'rgba(62,90,128,.60)')
+                  : (isGold ? honeyMix(30) : 'rgba(62,90,128,.24)');
                 const priceColor = active ? (isGold ? GOLD : TEAL) : INK2;
-                const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(30,122,133,.14)');
+                const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(62,90,128,.14)');
                 const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? HONEY_INK : TEAL);
                 const labelColor = active ? (isGold ? HONEY_INK : TEAL) : INK;
-                const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(30,122,133,.16)') : 'none';
+                const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(62,90,128,.16)') : 'none';
                 const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key], isEn) : m.platform);
 
                 return (
@@ -1199,8 +1199,8 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 {brochures.map(({ href, style: s }, idx) => {
                   const isGold = (s ?? 'gold') === 'gold';
                   const accent = isGold ? HONEY_INK : TEAL;
-                  const bg     = isGold ? honeyMix(12) : 'rgba(30,122,133,.10)';
-                  const border = isGold ? honeyMix(42) : 'rgba(30,122,133,.35)';
+                  const bg     = isGold ? honeyMix(12) : 'rgba(62,90,128,.10)';
+                  const border = isGold ? honeyMix(42) : 'rgba(62,90,128,.35)';
                   // Always label as "كتيّب"; if dual-brochure page distinguish by style
                   const displayLabel = brochures.length === 1
                     ? tr('تحميل الكتيّب', 'Download brochure')
@@ -1317,7 +1317,7 @@ function GraduationBlock() {
           <div className="k-eyebrow" style={{ marginBottom: 10 }}>{tr('ما بعد الدورة', 'After the course')}</div>
           <h2 style={{ color: 'var(--ka-grad-h, #F8F5ED)', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>{tr('اسمع أين وصل من سبقوك', 'Hear where past students got to')}</h2>
           <p style={{ color: 'var(--ka-grad-p, #B8C2CF)', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>{tr('تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.', 'Graduation projects straight out of the Kaseet studio, voiced by students from earlier cohorts.')}</p>
-          <Link href="/graduation-projects" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: '#1A2533', fontWeight: 800, textDecoration: 'none', fontFamily: F }}>{tr('استمع إلى مشاريع التخرّج', 'Listen to graduation projects')}</Link>
+          <Link href="/student-work" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: '#1A2533', fontWeight: 800, textDecoration: 'none', fontFamily: F }}>{tr('استمع إلى مشاريع التخرّج', 'Listen to graduation projects')}</Link>
         </div>
         <div aria-hidden="true" style={{ flex: '0 1 340px', height: 200, display: 'flex', alignItems: 'center', gap: 10 }}>
           {pills.map((p, i) => (

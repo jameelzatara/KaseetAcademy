@@ -31,7 +31,7 @@ interface ApiCourseDetail {
 const CREAM = '#F4EFE4';
 const INK = '#18202F';
 const INK2 = '#56617A';
-const ACCENT_INK = '#17796B';   // page accent (teal) as text on the always-light cream hero
+const ACCENT_INK = '#3E5A80';   // page accent (teal) as text on the always-light cream hero
 const HONEY = 'var(--k-honey)';
 const HONEY_INK = '#9A6410';
 const tealMix = (p: number) => `color-mix(in srgb, var(--k-teal) ${p}%, transparent)`;
@@ -40,9 +40,9 @@ const CREAM_LINE = 'rgba(24,32,47,.10)';
 const F = 'var(--font-ar)';
 const FP = "'Poppins', sans-serif";
 const GOLD = '#FFC107';
-const TEAL = '#1E7A85';
+const TEAL = '#3E5A80';
 const ONSITE_BG = `linear-gradient(135deg,${honeyMix(16)} 0%,${honeyMix(7)} 100%)`;
-const ONLINE_BG = 'linear-gradient(135deg,rgba(30,122,133,.13) 0%,rgba(0,150,136,.07) 100%)';
+const ONLINE_BG = 'linear-gradient(135deg,rgba(62,90,128,.13) 0%,rgba(62,90,128,.07) 100%)';
 
 const WRAP: React.CSSProperties = {
   maxWidth: 1180, margin: '0 auto',
@@ -196,13 +196,13 @@ export default function GenericCoursePage() {
                     const ModeIcon = m.icon === 'map-pin' ? MapPin : m.icon === 'wifi' ? Wifi : Video;
                     const cardBg = active ? (isGold ? ONSITE_BG : ONLINE_BG) : 'rgba(24,32,47,.03)';
                     const cardBorder = active
-                      ? (isGold ? HONEY : 'rgba(30,122,133,.60)')
-                      : (isGold ? honeyMix(30) : 'rgba(30,122,133,.24)');
+                      ? (isGold ? HONEY : 'rgba(62,90,128,.60)')
+                      : (isGold ? honeyMix(30) : 'rgba(62,90,128,.24)');
                     const priceColor = active ? (isGold ? GOLD : TEAL) : INK2;
-                    const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(30,122,133,.14)');
+                    const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(62,90,128,.14)');
                     const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? HONEY_INK : TEAL);
                     const labelColor = active ? (isGold ? HONEY_INK : TEAL) : INK;
-                    const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(30,122,133,.16)') : 'none';
+                    const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(62,90,128,.16)') : 'none';
 
                     return (
                       <button key={m.key} role="radio" aria-checked={active}

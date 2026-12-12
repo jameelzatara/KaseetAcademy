@@ -81,9 +81,12 @@ function Router() {
         <Route path="/admin"                    component={AdminDashboard} />
 
         {/* Community & Resources */}
-        <Route path="/voices/admin"            component={VoiceAdminPage} />
-        <Route path="/voices"                  component={VoicesPage} />
-        <Route path="/graduation-projects/*?"  component={() => <Redirect to="/voices" />} />
+        <Route path="/student-work/admin"      component={VoiceAdminPage} />
+        <Route path="/student-work"            component={VoicesPage} />
+        {/* The page used to be called the voice bank, at /voices. */}
+        <Route path="/voices/admin"            component={() => <Redirect to="/student-work/admin" />} />
+        <Route path="/voices"                  component={() => <Redirect to="/student-work" />} />
+        <Route path="/graduation-projects/*?"  component={() => <Redirect to="/student-work" />} />
         <Route path="/events"                   component={EventsPage} />
         <Route path="/trainers/:slug"           component={TrainerDetailPage} />
         <Route path="/trainers"                 component={TrainersPage} />
@@ -117,10 +120,10 @@ function Router() {
   );
 }
 
-/** Hide the public site navbar on the full-screen admin dashboard. */
+/** Hide the public site navbar on the full-screen admin pages (incl. /student-work/admin). */
 function ChromeAwareNavbar() {
   const [location] = useLocation();
-  if (location.startsWith('/admin') || location === '/voices' || location.startsWith('/voices/')) return null;
+  if (location.startsWith('/admin') || location.startsWith('/student-work/')) return null;
   return <Navbar />;
 }
 

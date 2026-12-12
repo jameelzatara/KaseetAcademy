@@ -1,8 +1,8 @@
 /* Scoped from public/voice-test.html — every rule lives under .vt. */
 .vt{--canvas:var(--k-bg);--card:var(--k-card);--card-hi:var(--k-card-hi);--card-line:var(--k-card-line);
   --cream:#F4EFE4;--cream-card:#FFF;--cream-line:rgba(24,32,47,.10);--ink:#18202F;--ink-2:#56617A;
-  --gold:#FFC107;--acc:var(--k-coral);--acc-ink:#B5532F;--acc-soft:color-mix(in srgb,var(--k-coral) 10%,transparent);--acc-line:color-mix(in srgb,var(--k-coral) 38%,transparent);
-  --teal:#1E7A85;--teal-line:rgba(30,122,133,.48);--red:#C2453C;--green:#1F9D57;
+  --gold:#FFC107;--acc:var(--k-coral);--acc-ink:#8A6200;--acc-soft:color-mix(in srgb,var(--k-coral) 10%,transparent);--acc-line:color-mix(in srgb,var(--k-coral) 38%,transparent);
+  --teal:#3E5A80;--teal-line:rgba(62,90,128,.48);--red:#C2453C;--green:#1F9D57;
   --t1:var(--k-strong);--t2:#C7D1DF;--t3:#9DA9BB;--t4:#7B879B;--gold-tx:#FFC107;--acc-tx:var(--k-coral-t);
   --line-1:rgb(var(--k-w) / .10);--line-2:rgb(var(--k-w) / .16);
   --font:'GE SS Two','Tajawal','Poppins',system-ui,sans-serif;
@@ -70,7 +70,7 @@
 .vt .cap{display:inline-flex;align-items:center;gap:9px;margin-top:20px;background:color-mix(in srgb,var(--k-coral) 10%,transparent);border:1px solid var(--acc-line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;color:var(--acc-tx)}
 .vt .cap .ci{width:15px;height:15px;display:block}
 .vt .cap .ci svg{width:15px;height:15px}
-.vt .wj-chip{display:inline-flex;align-items:center;gap:12px;margin-top:20px;background:rgba(30,122,133,.20);border:1px solid var(--teal-line);border-radius:14px;padding:10px;padding-inline:15px 12px;backdrop-filter:blur(3px)}
+.vt .wj-chip{display:inline-flex;align-items:center;gap:12px;margin-top:20px;background:rgba(62,90,128,.20);border:1px solid var(--teal-line);border-radius:14px;padding:10px;padding-inline:15px 12px;backdrop-filter:blur(3px)}
 .vt .wj-chip .tile{flex:0 0 auto;width:38px;height:38px;border-radius:9px;background:#fff;display:grid;place-content:center;padding:5px}
 .vt .wj-chip .tile img{width:100%;height:100%;object-fit:contain;display:block}
 .vt .wj-chip .c1{font-size:13px;font-weight:700;display:block;line-height:1.5}

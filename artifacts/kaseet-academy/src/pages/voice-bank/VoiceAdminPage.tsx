@@ -73,7 +73,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
           <div className="vb-brand"><img src={LOGO} alt="كاسيت" style={{ height: 40 }} /><span>لوحة التحكم</span></div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <a href={`${import.meta.env.BASE_URL}#graduation-projects`} target="_blank" rel="noreferrer" className="vb-pill" data-testid="link-home-projects">معاينة القسم في الرئيسية</a>
-            <a href="/voices" target="_blank" rel="noreferrer" className="vb-pill" data-testid="link-public">عرض صفحة الأصوات <span>←</span></a>
+            <a href="/student-work" target="_blank" rel="noreferrer" className="vb-pill" data-testid="link-public">عرض صفحة أعمال الطلاب <span>←</span></a>
             <button className="vb-pill" onClick={logout} data-testid="button-logout">خروج</button>
           </div>
         </div>
@@ -82,7 +82,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       <div className="vba-wrap vba-pad" style={{ padding: "36px 28px 0" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div>
-            <div className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "#FFC107", fontWeight: 700 }}>VOICE BANK</div>
+            <div className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "#FFC107", fontWeight: 700 }}>STUDENT WORK</div>
             <h1 style={{ margin: "6px 0 0", fontSize: 36, fontWeight: 900, lineHeight: 1.2 }}>الأصوات <span className="pop" style={{ fontSize: 20, fontWeight: 600, color: "#8C97AB" }} data-testid="text-total">{voices.length}</span></h1>
           </div>
           <button className="vb-cta" onClick={() => { setServerError(""); setEditing({ voice: null }); }} style={{ fontSize: 16, padding: "14px 26px", gap: 10 }} data-testid="button-add-voice"><IconPlus />إضافة صوت</button>

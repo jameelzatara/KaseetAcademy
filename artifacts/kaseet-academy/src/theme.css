@@ -83,18 +83,19 @@ html[data-theme='light'] img[src*='kaseet-logo'] {
   filter: drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 0 0.6px rgba(24,32,47,.9)) drop-shadow(0 1px 2px rgba(24,32,47,.25));
 }
 
-/* ── Kaseet palette (2026-12): gold stays the brand; three companions carry the sections ──
-   coral = dubbing / characters, teal = narration / courses, honey = studio / masterclasses.
+/* ── Kaseet palette (2026-12): navy and gold, as in the home hero ──
+   The old companion names stay so nothing breaks: "coral" is now a deep gold,
+   "teal" a soft navy blue, honey is unchanged.
    *-t = the same colour dark enough to be text on the light theme. */
 :root, html[data-theme='dark'] {
-  --k-coral: #EE8B6E; --k-teal: #4DBFAE; --k-honey: #F2B350; --k-cream: #F4EDE4;
-  --k-coral-t: #EE8B6E; --k-teal-t: #4DBFAE; --k-honey-t: #F2B350;
+  --k-coral: #E0A526; --k-teal: #8FA8C8; --k-honey: #F2B350; --k-cream: #F4EDE4;
+  --k-coral-t: #E0A526; --k-teal-t: #8FA8C8; --k-honey-t: #F2B350;
   --k-card: #212E41; --k-card-hi: #273650; --k-card-line: rgb(255 255 255 / .09);
-  --k-grad: linear-gradient(90deg, #FFC107, #F2B350 45%, #EE8B6E);
+  --k-grad: linear-gradient(90deg, #FFC107, #FFD45E 55%, #F2B350);
   --k-radius: 24px;
 }
 html[data-theme='light'] {
-  --k-coral-t: #B5532F; --k-teal-t: #17796B; --k-honey-t: #9A6410;
+  --k-coral-t: #8A6200; --k-teal-t: #3E5A80; --k-honey-t: #9A6410;
   --k-card: #FFFFFF; --k-card-hi: #FFFDF8; --k-card-line: rgb(27 43 75 / .10);
-  --k-grad: linear-gradient(90deg, #B07800, #C9771E 45%, #C2573A);
+  --k-grad: linear-gradient(90deg, #B98300, #A87214 55%, #9A6410);
 }

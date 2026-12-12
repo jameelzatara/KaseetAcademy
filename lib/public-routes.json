@@ -1,12 +1,12 @@
 [
   {
-    "path": "/voices",
-    "title": "بنك أصوات كاسيت",
-    "desc": "استمع إلى أصوات خريجي كاسيت، اختر الصوت المناسب لمشروعك واطلب تسجيلاً احترافياً.",
+    "path": "/student-work",
+    "title": "أعمال طلاب كاسيت",
+    "desc": "استمع إلى أصوات طلاب كاسيت وخرّيجيها وأعمالهم، اختر الصوت المناسب لمشروعك واطلب تسجيلاً احترافياً.",
     "changefreq": "weekly",
     "priority": 0.8,
-    "titleEn": "Kaseet Voice Bank",
-    "descEn": "Listen to Kaseet graduates, pick the right voice for your project and order a professional recording."
+    "titleEn": "Kaseet Student Work",
+    "descEn": "Listen to the voices and work of Kaseet students and graduates, pick the right voice for your project and order a professional recording."
   },
   {
     "path": "/",

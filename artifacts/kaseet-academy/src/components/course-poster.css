@@ -41,7 +41,8 @@ html[data-theme='light'] .kcp { box-shadow: 0 22px 44px -26px rgba(27,43,75,.45)
 .kcp-body { position: relative; z-index: 2; padding: 20px; }
 .kcp-who { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; font-family: var(--font-ar); font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.82); }
 .kcp-who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid var(--a); flex-shrink: 0; }
-.kcp-who small { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.6); }
+.kcp-who img.kcp-who2 { margin-inline-start: -18px; }
+.kcp-who small { display: block; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6); }
 .kcp h3 { font-family: var(--font-ar); font-weight: 900; font-size: 19px; line-height: 1.4; margin: 0; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
 
 /* What you will leave with: slides up on hover (desktop) */

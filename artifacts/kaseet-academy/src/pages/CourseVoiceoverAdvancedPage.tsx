@@ -10,7 +10,7 @@ import yasarImg from '@assets/optimized/auto/المدربة_يسار_عبده_17
 import omarImg from '@assets/trainer-omar_1785428945248.jpg';
 import heroCover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 
-const ACCENT_INK = '#17796B'; // page accent (teal) as text on the always-light cream sections
+const ACCENT_INK = '#3E5A80'; // page accent (teal) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 

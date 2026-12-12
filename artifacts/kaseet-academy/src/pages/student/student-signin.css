@@ -19,8 +19,8 @@
   flex-direction: column;
   color: #FCFBFB;
   background:
-    radial-gradient(120% 80% at 85% 0%, rgba(77,191,174,.20), transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, rgba(103,232,249,.10), transparent 60%),
+    radial-gradient(120% 80% at 85% 0%, rgba(143,168,200,.20), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(143,168,200,.10), transparent 60%),
     linear-gradient(160deg, #1F2C40 0%, #141C29 55%, #0F1620 100%);
 }
 .ssi-brand::before { /* fine grid, like the rest of the site */
@@ -36,7 +36,7 @@
 .ssi-kicker { align-self: flex-start; margin-top: 40px; }
 .ssi-brand .ssi-kicker { color: #FFC107; }
 .ssi-h { font: 900 clamp(28px, 3.2vw, 40px)/1.2 var(--font-ar); margin: 16px 0 12px; letter-spacing: -.01em; }
-.ssi-h em { font-style: normal; background: linear-gradient(90deg, #FFC107, #F2B350 45%, #EE8B6E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ssi-h em { font-style: normal; background: linear-gradient(90deg, #FFC107, #F2B350 45%, #E0A526); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ssi-sub { font: 400 15px/1.85 var(--font-ar); color: rgba(252,251,251,.72); margin: 0; max-width: 40ch; }
 
 .ssi-feats { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 12px; }
@@ -45,12 +45,12 @@
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
   font: 700 14px var(--font-ar); color: #FCFBFB;
 }
-.ssi-feats li span.ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(77,191,174,.14); color: #4DBFAE; flex-shrink: 0; }
+.ssi-feats li span.ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(143,168,200,.14); color: #8FA8C8; flex-shrink: 0; }
 .ssi-feats li small { display: block; font: 500 12.5px var(--font-ar); color: rgba(252,251,251,.58); margin-top: 2px; }
-.ssi-feats li .soon { margin-inline-start: auto; font: 700 10.5px var(--font-ar); color: #67E8F9; background: rgba(103,232,249,.1); border: 1px solid rgba(103,232,249,.25); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.ssi-feats li .soon { margin-inline-start: auto; font: 700 10.5px var(--font-ar); color: #8FA8C8; background: rgba(143,168,200,.1); border: 1px solid rgba(143,168,200,.25); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 
 .ssi-wave { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: auto; padding-top: 28px; }
-.ssi-wave b { flex: 1; max-width: 5px; border-radius: 3px; background: linear-gradient(to top, rgba(77,191,174,.25), #4DBFAE); animation: ssi-bar 1.6s ease-in-out infinite; transform-origin: bottom; }
+.ssi-wave b { flex: 1; max-width: 5px; border-radius: 3px; background: linear-gradient(to top, rgba(143,168,200,.25), #8FA8C8); animation: ssi-bar 1.6s ease-in-out infinite; transform-origin: bottom; }
 .ssi-trust { display: flex; align-items: center; gap: 8px; margin-top: 14px; font: 600 12.5px var(--font-ar); color: rgba(252,251,251,.6); }
 
 /* ── Form side ── */

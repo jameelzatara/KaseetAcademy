@@ -4,31 +4,8 @@
 ══════════════════════════════════════════════════════════════ */
 
 /* ── Section atmospheres: soft palette auroras instead of all-gold glows ── */
-.sec--courses::before {
-  background:
-    radial-gradient(ellipse 55% 45% at 85% 8%,  color-mix(in srgb, var(--k-teal) 13%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 8% 70%,  color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 70%);
-}
-.sec--tracks::before {
-  background:
-    radial-gradient(ellipse 50% 45% at 10% 20%, color-mix(in srgb, var(--k-coral) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 45% at 90% 85%, color-mix(in srgb, var(--k-honey) 10%, transparent), transparent 70%);
-}
-.sec--reviews::before {
-  background:
-    radial-gradient(ellipse 50% 45% at 85% 12%, color-mix(in srgb, var(--k-honey) 11%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 12% 88%, color-mix(in srgb, var(--k-teal) 10%, transparent), transparent 70%);
-}
-.sec--advisor::before {
-  background:
-    radial-gradient(ellipse 45% 55% at 85% 55%, color-mix(in srgb, var(--k-teal) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 12% 20%, color-mix(in srgb, var(--k-coral) 9%, transparent), transparent 70%);
-}
-.sec--faq::before {
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--k-honey) 9%, transparent), transparent 72%),
-    radial-gradient(ellipse 40% 40% at 92% 90%, color-mix(in srgb, var(--k-teal) 8%, transparent), transparent 70%);
-}
+.sec--courses::before, .sec--tracks::before, .sec--reviews::before,
+.sec--advisor::before, .sec--faq::before { background: none; }
 
 /* A dot grid that fades out toward the edges: gives each section depth without noise. */
 .sec--courses::after, .sec--tracks::after, .sec--reviews::after, .sec--advisor::after, .sec--faq::after {
@@ -46,7 +23,7 @@ html[data-theme='light'] .sec--faq::after { background-image: radial-gradient(rg
 .sec + .sec { border-top: 0; }
 .sec + .sec > .geo::before, .sec--reviews > .geo::before {
   content: ""; position: absolute; top: 0; left: 50%; width: min(720px, 80%); height: 1px; transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-teal) 45%, transparent), color-mix(in srgb, var(--k-honey) 55%, transparent), color-mix(in srgb, var(--k-coral) 45%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,193,7,.45), transparent);
   opacity: .5;
 }
 
@@ -88,10 +65,9 @@ html[data-theme='light'] .sec--faq::after { background-image: radial-gradient(rg
 }
 .course-featured > .k-ring {
   position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 5;
-  background: conic-gradient(from var(--k-turn), #FFC107, var(--k-honey), var(--k-coral), var(--k-teal), #FFC107);
+  background: linear-gradient(135deg, rgba(255,193,7,.8), rgba(242,179,80,.2) 50%, rgba(255,193,7,.8));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: k-turn 8s linear infinite;
 }
 @keyframes k-turn { to { --k-turn: 360deg; } }
 
@@ -111,7 +87,7 @@ html[data-theme='light'] .sec--faq::after { background-image: radial-gradient(rg
 .k-footer { position: relative; }
 .k-footer::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--k-teal), var(--k-honey), var(--k-coral), transparent); opacity: .45;
+  background: linear-gradient(90deg, transparent, rgba(255,193,7,.6), transparent); opacity: .45;
 }
 
 @media (prefers-reduced-motion: reduce) { .course-featured > .k-ring { animation: none; } }

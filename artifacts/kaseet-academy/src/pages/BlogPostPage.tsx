@@ -49,7 +49,7 @@ function GeneratedCover({ slug, title, category }: { slug: string; title: string
   const catGrad: Record<string, string> = {
     'البداية':  'radial-gradient(ellipse 80% 74% at 28% 18%,color-mix(in srgb,var(--k-honey) 26%,transparent),transparent 72%)',
     'المهارة':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(74,130,196,.26),transparent 72%)',
-    'التقنية':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(30,122,133,.26),transparent 72%)',
+    'التقنية':  'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(62,90,128,.26),transparent 72%)',
     'السوق':    'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(107,91,168,.26),transparent 72%)',
     'قصص':      'radial-gradient(ellipse 80% 74% at 28% 18%,rgba(31,157,87,.22),transparent 72%)',
   };

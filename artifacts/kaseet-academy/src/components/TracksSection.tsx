@@ -279,7 +279,7 @@ export default function TracksSection() {
                 cx={col * 48 + (row % 2) * 24 + 10}
                 cy={row * 44 + 10}
                 r={6}
-                fill={`rgba(30,122,133,${0.12 + ((row + col) % 3) * 0.05})`}
+                fill={`rgba(62,90,128,${0.12 + ((row + col) % 3) * 0.05})`}
               />
             ))
           )}

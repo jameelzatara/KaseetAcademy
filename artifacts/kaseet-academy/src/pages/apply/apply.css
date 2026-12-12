@@ -8,7 +8,7 @@
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
     radial-gradient(60% 60% at 85% 10%, color-mix(in srgb, var(--k-teal) 13%, transparent), transparent 60%),
-    radial-gradient(50% 50% at 0% 90%, rgba(103,232,249,.07), transparent 60%);
+    radial-gradient(50% 50% at 0% 90%, rgba(143,168,200,.07), transparent 60%);
 }
 .ap-hero-grid { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
 .ap-crumb { margin-bottom: 22px; }

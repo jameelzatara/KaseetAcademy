@@ -13,32 +13,87 @@ type Reel = { code: string; kind: [string, string]; title: [string, string]; who
 
 export type { Reel };
 export const GRAD_REELS: Reel[] = [
-  { code: 'DgNaXVexYiq', kind: ['وثائقي', 'Documentary'], title: ['العلاج الوهمي وقوّة التفكير', 'The placebo effect'], who: ['خرّيجة كاسيت', 'Kaseet graduate'], course: ['التعليق الصوتي والسرد الوثائقي', 'Voice-over & documentary narration'], dur: 58 },
-  { code: 'Dd1WEShsjsk', kind: ['دوبلاج', 'Dubbing'], title: ['ميريدا من فيلم Brave', 'Merida from Brave'], who: ['خرّيجة كاسيت', 'Kaseet graduate'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 65 },
-  { code: 'DdhJcsdMdP1', kind: ['دوبلاج', 'Dubbing'], title: ['الدكتور فاسيلييه', 'Dr. Facilier'], who: ['خرّيج كاسيت', 'Kaseet graduate'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 33 },
+  { code: 'DgNaXVexYiq', kind: ['وثائقي', 'Documentary'], title: ['العلاج الوهمي وقوّة التفكير', 'The placebo effect'], who: ['دينا', 'Dina'], course: ['التعليق الصوتي والسرد الوثائقي', 'Voice-over & documentary narration'], dur: 58 },
+  { code: 'Dd1WEShsjsk', kind: ['دوبلاج', 'Dubbing'], title: ['ميريدا من فيلم Brave', 'Merida from Brave'], who: ['ماسة', 'Masa'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 65 },
+  { code: 'DdhJcsdMdP1', kind: ['دوبلاج', 'Dubbing'], title: ['الدكتور فاسيلييه', 'Dr. Facilier'], who: ['جو', 'Jo'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 33 },
   { code: 'DdHWVsVMiVQ', kind: ['رد آلي IVR', 'IVR'], title: ['أول مشروع احترافي بعد الدورة', 'First pro job after the course'], who: ['خرّيجة كاسيت', 'Kaseet graduate'], course: ['أساسيات التعليق والأداء الصوتي', 'Voice-over basics'], dur: 43 },
-  { code: 'DcRLdaKs8Mt', kind: ['دوبلاج', 'Dubbing'], title: ['بو وتاي لونغ بصوت واحد', 'Po and Tai Lung, one voice'], who: ['طالب في كاسيت', 'Kaseet student'], course: ['أساسيات التعليق الصوتي والدوبلاج', 'Voice-over & dubbing basics'], dur: 43 },
-  { code: 'De7AYHDsL3f', kind: ['وثائقي', 'Documentary'], title: ['حكاية المدينة التي لا تشبه غيرها', 'The city like no other'], who: ['من أعمال كاسيت', 'A Kaseet production'], course: ['التعليق الصوتي والسرد الوثائقي', 'Voice-over & documentary narration'], dur: 54 },
-  { code: 'DcT0yX9sCJ6', kind: ['مشروع تخرّج', 'Graduation project'], title: ['جزء من مشروع تخرّج', 'From a graduation project'], who: ['خرّيجة كاسيت', 'Kaseet graduate'], course: ['التدريب العملي في كاسيت', 'Hands-on training at Kaseet'], dur: 24 },
-  { code: 'Dbi48v6siBd', kind: ['دوبلاج', 'Dubbing'], title: ['زوتوبيا دخلت كاسيت', 'Zootopia comes to Kaseet'], who: ['طلاب كاسيت', 'Kaseet students'], course: ['الدورة التأسيسية', 'Foundation course'], dur: 51 },
-  { code: 'DctrOQ3suLM', kind: ['من التدريب', 'Training'], title: ['هيك بتتمرّن طالباتنا', 'Inside a training session'], who: ['طالبات كاسيت', 'Kaseet students'], course: ['أساسيات التعليق والأداء الصوتي', 'Voice-over basics'], dur: 51 },
-  { code: 'DbtAkLoMExP', kind: ['دوبلاج', 'Dubbing'], title: ['مشهد حواري بصوتين', 'A two-voice scene'], who: ['طلاب كاسيت', 'Kaseet students'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 83 },
+  { code: 'DcRLdaKs8Mt', kind: ['دوبلاج', 'Dubbing'], title: ['بو وتاي لونغ بصوت واحد', 'Po and Tai Lung, one voice'], who: ['فراس', 'Firas'], course: ['أساسيات التعليق الصوتي والدوبلاج', 'Voice-over & dubbing basics'], dur: 43 },
+  { code: 'De7AYHDsL3f', kind: ['وثائقي', 'Documentary'], title: ['حكاية المدينة التي لا تشبه غيرها', 'The city like no other'], who: ['رولا ربابعة', 'Rula Rababaa'], course: ['التعليق الصوتي والسرد الوثائقي', 'Voice-over & documentary narration'], dur: 54 },
+  { code: 'DcT0yX9sCJ6', kind: ['مشروع تخرّج', 'Graduation project'], title: ['جزء من مشروع تخرّج', 'From a graduation project'], who: ['ميريانا', 'Meriana'], course: ['التدريب العملي في كاسيت', 'Hands-on training at Kaseet'], dur: 24 },
+  { code: 'Dbi48v6siBd', kind: ['دوبلاج', 'Dubbing'], title: ['زوتوبيا دخلت كاسيت', 'Zootopia comes to Kaseet'], who: ['ماسة وفراس', 'Masa & Firas'], course: ['الدورة التأسيسية', 'Foundation course'], dur: 51 },
+  { code: 'DctrOQ3suLM', kind: ['من التدريب', 'Training'], title: ['هيك بتتمرّن طالباتنا', 'Inside a training session'], who: ['لجين ولين', 'Lujain & Leen'], course: ['أساسيات التعليق والأداء الصوتي', 'Voice-over basics'], dur: 51 },
+  { code: 'DbtAkLoMExP', kind: ['دوبلاج', 'Dubbing'], title: ['مشهد حواري بصوتين', 'A two-voice scene'], who: ['إسماعيل وعبيدة', 'Ismail & Obaida'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 83 },
   { code: 'DdwlEM-M3HC', kind: ['تعليق صوتي', 'Voice-over'], title: ['«سمعنا صوتك»: نص بيروت', '"Let us hear you": Beirut'], who: ['استوديو كاسيت', 'Kaseet studio'], course: ['تحدّي التعليق الصوتي', 'Voice-over challenge'], dur: 36 },
-  { code: 'DbbH9cls_gv', kind: ['دوبلاج', 'Dubbing'], title: ['شخصيتان من «أرض الخيول»', 'Two characters, one voice'], who: ['طالبة في كاسيت', 'Kaseet student'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 65 },
-  { code: 'DclKUuys8iQ', kind: ['تلاوة', 'Recitation'], title: ['تلاوة في يوم الجمعة', 'A Friday recitation'], who: ['طالب في كاسيت', 'Kaseet student'], course: ['تسجيل وهندسة استوديو كاسيت', 'Recorded at Kaseet studio'], dur: 75 },
+  { code: 'DbbH9cls_gv', kind: ['دوبلاج', 'Dubbing'], title: ['شخصيتان من «أرض الخيول»', 'Two characters, one voice'], who: ['سالي أبو عودة', 'Sally Abu Odeh'], course: ['الدوبلاج والتمثيل الصوتي', 'Dubbing & voice acting'], dur: 65 },
+  { code: 'DclKUuys8iQ', kind: ['تلاوة', 'Recitation'], title: ['تلاوة في يوم الجمعة', 'A Friday recitation'], who: ['عبيدة الزيتاوي', 'Obaida Al-Zaytawi'], course: ['تسجيل وهندسة استوديو كاسيت', 'Recorded at Kaseet studio'], dur: 75 },
 ];
 
-// Covers live in public/img/grad-reels/<code>.webp (480×853, from each reel's Instagram thumbnail).
+// More student reels, first added to the hero wall. Titles and names are the ones written on each
+// reel's own Instagram cover; where a cover named no one, the reel keeps a plain label.
+const K: Record<'dub' | 'doc' | 'vo', [string, string]> = {
+  dub: ['دوبلاج', 'Dubbing'], doc: ['وثائقي', 'Documentary'], vo: ['تعليق صوتي', 'Voice-over'],
+};
+const STUDENTS: [string, string] = ['طلاب كاسيت', 'Kaseet students'];
+const x = (code: string, kind: [string, string], title: [string, string], who: [string, string] = STUDENTS): Reel =>
+  ({ code, kind, title, who, course: ['', ''], dur: 0 });
+const EXTRA_REELS: Reel[] = [
+  x('Dgnc7sNus9P', K.vo, ['القدس زهرة المدائن', 'Jerusalem, flower of cities'], ['عبد الرحمن الطرمان', 'Abdulrahman Al-Tarman']),
+  x('DNkyALXsQ23', K.dub, ['أداء رائع', 'A great performance'], ['دانا وليال', 'Dana & Layal']),
+  x('DdzFJposYUX', K.vo, ['أداء إعلاني احترافي', 'A professional ad read'], ['جُمانة', 'Jumana']),
+  x('DdWbIenMr-a', K.doc, ['تعليق وثائقي', 'Documentary narration'], ['ألمى الحلبي', 'Alma Al-Halabi']),
+  x('DcWbZASsNck', K.doc, ['قرش الحوت', 'The whale shark'], ['مريم', 'Maryam']),
+  x('DZKlKYsM2Ym', K.dub, ['دوبلاج السنافر', 'Dubbing The Smurfs']),
+  x('DXT3R--jIm6', K.dub, ['كاسبر الشبح اللطيف', 'Casper the friendly ghost'], ['لميس سيف', 'Lamees Saif']),
+  x('DXBzcm9DLm-', K.dub, ['شركة المرعبين المحدودة', 'Monsters, Inc.'], ['علاء', 'Alaa']),
+  x('DVyzBTYjIVx', K.dub, ['دوبلاج كرتون', 'Cartoon dubbing'], ['دانا', 'Dana']),
+  x('DTspacrjLwB', K.vo, ['بين السطور… تروي الحكاية', 'Between the lines, a story'], ['أمل', 'Amal']),
+  x('DQ3sOoQDPD3', K.dub, ['من مشاريع طلاب كاسيت', 'A Kaseet student project']),
+  x('DPLroHujLoc', K.dub, ['دوبلاج أماني', "Amani's dubbing"], ['أماني', 'Amani']),
+  x('DOla7Q8DFck', K.dub, ['من مشاريع طلاب كاسيت', 'A Kaseet student project'], ['تميمة ومنى', 'Tamima & Muna']),
+  x('DWlZzYmjDJp', K.vo, ['مقاطعة ChatGPT · تقرير إخباري', 'Quitting ChatGPT: a news report']),
+  x('DW04mgIDP6v', K.dub, ['ريبونزل مسكت فلين رايدر متلبّس', 'Rapunzel catches Flynn Rider']),
+  x('DWvrH7_jH_G', K.doc, ['كنوز مصر القديمة', 'Treasures of ancient Egypt']),
+  x('DQmcaCCDHbW', K.dub, ['من مشاريع طلاب كاسيت', 'A Kaseet student project']),
+  x('DN5th1WDCW8', K.dub, ['إبداع منى', "Muna's work"], ['منى', 'Muna']),
+];
+/** Every reel the hero shows: the titled ones first, then the extra ones. */
+export const HERO_REELS: Reel[] = [...GRAD_REELS, ...EXTRA_REELS];
+
+// Graduation projects from the voice masterclass (the same 11 reels as its page), in their own group.
+const MC_COURSE: [string, string] = ['ماستركلاس التعليق والأداء الصوتي', 'Voice-over & Voice Performance Masterclass'];
+const mc = (code: string, title: [string, string], who: [string, string] = ['خرّيجو الماستركلاس', 'Masterclass graduates']): Reel =>
+  ({ code, kind: ['ماستركلاس', 'Masterclass'], title, who, course: MC_COURSE, dur: 0 });
+const MASTERCLASS_REELS: Reel[] = [
+  mc('DaQgWU2sONj', ['متى رح تدفع فواتيرك؟ · رد آلي', 'When will you pay your bills? (IVR)']),
+  mc('DW04mgIDP6v', ['ريبونزل مسكت فلين رايدر متلبّس', 'Rapunzel catches Flynn Rider']),
+  mc('DWvrH7_jH_G', ['كنوز مصر القديمة · فيلم وثائقي', 'Treasures of ancient Egypt (documentary)']),
+  mc('DWeE1BQjHuZ', ['صوتك بسوى فلوس!', 'Your voice is worth money!']),
+  mc('DU8dkRSjHAY', ['نزلت الملائكة من السماء لتستمع إلى تلاوته', 'The angels came down to hear his recitation']),
+  mc('DUlTk-LDDmy', ['تصوير مفصّل لأحداث الرواية', 'A detailed telling of the novel'], ['تميمة', 'Tamima']),
+  mc('DQmcaCCDHbW', ['من مشاريع طلاب كاسيت', 'A Kaseet student project']),
+  mc('DN5th1WDCW8', ['إبداع منى', "Muna's work"], ['منى', 'Muna']),
+  mc('DSUxFDODBOM', ['شرعنا أخيراً', 'We finally started']),
+  mc('DWlZzYmjDJp', ['مقاطعة ChatGPT · تقرير إخباري', 'Quitting ChatGPT: a news report']),
+  mc('DYUo0GOMKuR', ['نسيت نفسها ودخلت عالم الشخصية', 'Lost herself in the character'], ['ماسة', 'Masa']),
+];
+const MASTERCLASS_CODES = MASTERCLASS_REELS.map((r) => r.code);
+/** Every reel the home stage shows: the titled ones first (the hero links to them by index), then the masterclass ones, then the rest of the hero wall. */
+export const STAGE_REELS: Reel[] = [...GRAD_REELS, ...MASTERCLASS_REELS, ...EXTRA_REELS.filter((r) => !MASTERCLASS_CODES.includes(r.code))];
+
+// Covers live in public/img/grad-reels/<code>.webp (960×1706: each reel's Instagram thumbnail, upscaled).
+// Labels used when a reel's cover named no one; the stage card shows a "voiced by" line only for real names.
+const NO_NAME = new Set(['خرّيجة كاسيت', 'استوديو كاسيت', 'طلاب كاسيت', 'خرّيجو الماستركلاس']);
+export const hasName = (r: Reel) => !NO_NAME.has(r.who[0]);
 export const cover = (code: string) => `/img/grad-reels/${code}.webp`;
 
 /* One palette built around Kaseet navy + gold: each kind of work has its own accent.
    Dubbing = coral, narration and voice-over = teal, studio and training = honey. */
-export const REEL_PALETTE = { coral: '#EE8B6E', teal: '#4DBFAE', honey: '#F2B350' } as const;
-export type ReelGroup = 'dub' | 'tell' | 'studio';
+export const REEL_PALETTE = { coral: '#E0A526', teal: '#8FA8C8', honey: '#F2B350', gold: '#FFC107' } as const;
+export type ReelGroup = 'dub' | 'tell' | 'studio' | 'mc';
 export const reelGroup = (r: Reel): ReelGroup =>
-  r.kind[0] === 'دوبلاج' ? 'dub' : ['وثائقي', 'تعليق صوتي', 'رد آلي IVR'].includes(r.kind[0]) ? 'tell' : 'studio';
+  r.kind[0] === 'ماستركلاس' ? 'mc' : r.kind[0] === 'دوبلاج' ? 'dub' : ['وثائقي', 'تعليق صوتي', 'رد آلي IVR'].includes(r.kind[0]) ? 'tell' : 'studio';
 export const reelAccent = (r: Reel) =>
-  ({ dub: REEL_PALETTE.coral, tell: REEL_PALETTE.teal, studio: REEL_PALETTE.honey })[reelGroup(r)];
+  ({ dub: REEL_PALETTE.coral, tell: REEL_PALETTE.teal, studio: REEL_PALETTE.honey, mc: REEL_PALETTE.gold })[reelGroup(r)];
 export const igEmbed = (code: string) => `https://www.instagram.com/p/${code}/embed/`;
 const igUrl = (code: string) => `https://www.instagram.com/p/${code}/`;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -70,12 +125,12 @@ function Screen({ reel, label }: { reel: Reel; label: string }) {
   );
 }
 
-export function Player({ start, onClose }: { start: number; onClose: () => void }) {
+export function Player({ start, onClose, list = GRAD_REELS }: { start: number; onClose: () => void; list?: Reel[] }) {
   const { tr, isEn, dir } = useLang();
   const [i, setI] = useState(start);
-  const n = GRAD_REELS.length;
-  const r = GRAD_REELS[i];
-  const nx = GRAD_REELS[(i + 1) % n];
+  const n = list.length;
+  const r = list[i];
+  const nx = list[(i + 1) % n];
   const L = (p: [string, string]) => (isEn ? p[1] : p[0]);
   const go = useCallback((d: number) => setI((k) => (k + d + n) % n), [n]);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -116,7 +171,7 @@ export function Player({ start, onClose }: { start: number; onClose: () => void 
         <button type="button" className="kgv-nav" onClick={() => go(-1)} aria-label={tr('السابق', 'Previous')} data-testid="button-player-prev"><Chev left={dir !== 'rtl'} /></button>
 
         <div className="kgv-stage">
-          <div className="kgv-segs" aria-hidden="true">{GRAD_REELS.map((_, k) => <span key={k} className={k < i ? 'done' : k === i ? 'on' : ''} />)}</div>
+          <div className="kgv-segs" aria-hidden="true">{list.map((_, k) => <span key={k} className={k < i ? 'done' : k === i ? 'on' : ''} />)}</div>
           <Screen reel={r} label={L(r.title)} />
         </div>
 
@@ -127,16 +182,18 @@ export function Player({ start, onClose }: { start: number; onClose: () => void 
           </div>
           <h3 className="kgv-info-title">{L(r.title)}</h3>
           <div className="kgv-info-who">{L(r.who)}</div>
-          <dl className="kgv-info-meta">
-            <div><dt>{tr('الدورة', 'Course')}</dt><dd>{L(r.course)}</dd></div>
-            <div><dt>{tr('المدة', 'Length')}</dt><dd dir="ltr">{fmt(r.dur)}</dd></div>
-          </dl>
+          {r.dur > 0 && (
+            <dl className="kgv-info-meta">
+              <div><dt>{tr('الدورة', 'Course')}</dt><dd>{L(r.course)}</dd></div>
+              <div><dt>{tr('المدة', 'Length')}</dt><dd dir="ltr">{fmt(r.dur)}</dd></div>
+            </dl>
+          )}
           <a className="kgv-ig" href={igUrl(r.code)} target="_blank" rel="noreferrer" data-testid="link-player-instagram"><Ig /> {tr('شاهده على إنستغرام', 'Watch on Instagram')}</a>
           <div className="kgv-next">
             <span>{tr('التالي', 'Up next')}</span>
             <button type="button" onClick={() => go(1)} data-testid="button-player-upnext">
               <img src={cover(nx.code)} alt="" />
-              <span><b>{L(nx.title)}</b><i>{L(nx.kind)} · <span dir="ltr">{fmt(nx.dur)}</span></i></span>
+              <span><b>{L(nx.title)}</b><i>{L(nx.kind)}{nx.dur > 0 && <> · <span dir="ltr">{fmt(nx.dur)}</span></>}</i></span>
             </button>
           </div>
         </aside>

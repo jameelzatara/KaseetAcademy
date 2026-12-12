@@ -1,15 +1,15 @@
 /* Closing call to action before the footer */
 .kcc{padding:clamp(40px,7vw,90px) 20px}
 .kcc-card{position:relative;max-width:1080px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(22px,5vw,64px);border-radius:28px;text-align:center;overflow:hidden;
-  background:radial-gradient(60% 100% at 15% 0%,rgba(77,191,174,.16),transparent 65%),radial-gradient(60% 100% at 85% 0%,rgba(238,139,110,.16),transparent 65%),radial-gradient(70% 120% at 50% 0%,rgba(255,193,7,.12),transparent 70%),var(--k-card);
+  background:radial-gradient(60% 100% at 15% 0%,rgba(143,168,200,.16),transparent 65%),radial-gradient(60% 100% at 85% 0%,rgba(224,165,38,.16),transparent 65%),radial-gradient(70% 120% at 50% 0%,rgba(255,193,7,.12),transparent 70%),var(--k-card);
   border:1px solid var(--k-card-line);box-shadow:0 30px 70px -30px rgba(0,0,0,.5)}
 /* a slowly turning palette ring, like the featured course */
 .kcc-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--k-turn),#FFC107,var(--k-honey),var(--k-coral),var(--k-teal),#FFC107);
+  background:conic-gradient(from var(--k-turn),#FFC107,var(--k-honey),#FFC107);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:k-turn 10s linear infinite;opacity:.8}
 .kcc-wave{position:absolute;inset-inline:0;bottom:0;height:70px;display:flex;align-items:flex-end;justify-content:center;gap:6px;opacity:.22;pointer-events:none}
 .kcc-wave i{width:5px;height:20%;border-radius:4px 4px 0 0;background:var(--k-honey);animation:kcc-eq 1.6s ease-in-out infinite alternate}
-.kcc-wave i:nth-child(3n){height:55%;background:var(--k-teal)}.kcc-wave i:nth-child(4n){background:var(--k-coral)}
+.kcc-wave i:nth-child(3n){height:55%}
 .kcc-wave i:nth-child(3n+0){height:55%}.kcc-wave i:nth-child(4n+1){height:80%}.kcc-wave i:nth-child(5n+2){height:38%}
 @keyframes kcc-eq{to{transform:scaleY(.35)}}
 .kcc-wave i{transform-origin:bottom}
@@ -23,6 +23,6 @@
 .kcc-ghost{background:rgb(var(--k-w) / .06);border:1px solid rgb(var(--k-w) / .22);color:rgb(var(--k-fg))}
 .kcc-ghost svg{color:#25D366}
 .kcc-ghost:hover{border-color:#25D366;background:rgb(var(--k-w) / .1)}
-html[data-theme='light'] .kcc-card{background:radial-gradient(60% 100% at 15% 0%,rgba(77,191,174,.14),transparent 65%),radial-gradient(60% 100% at 85% 0%,rgba(238,139,110,.14),transparent 65%),#FFFDF7;box-shadow:0 30px 60px -34px rgba(20,30,40,.35)}
+html[data-theme='light'] .kcc-card{background:radial-gradient(60% 100% at 15% 0%,rgba(143,168,200,.14),transparent 65%),radial-gradient(60% 100% at 85% 0%,rgba(224,165,38,.14),transparent 65%),#FFFDF7;box-shadow:0 30px 60px -34px rgba(20,30,40,.35)}
 @media (prefers-reduced-motion:reduce){.kcc-wave i,.kcc-card::before{animation:none}}
 @media (max-width:767px){.kcc-wave i{animation:none}}

@@ -129,7 +129,7 @@ export default function StudentSignIn({ onDone }: { onDone: () => void }) {
         <div className="ssi-wave" aria-hidden="true">
           {BARS.map((h, i) => <b key={i} style={{ height: `${h * 100}%`, animationDelay: `${(i % 8) * 0.12}s` }} />)}
         </div>
-        <div className="ssi-trust"><ShieldCheck size={15} color="#4DBFAE" />{tr('دخول آمن برمز لمرة واحدة، بدون كلمة سر.', 'Secure one-time code. No password to remember.')}</div>
+        <div className="ssi-trust"><ShieldCheck size={15} color="#8FA8C8" />{tr('دخول آمن برمز لمرة واحدة، بدون كلمة سر.', 'Secure one-time code. No password to remember.')}</div>
       </aside>
 
       {/* ── Form ── */}

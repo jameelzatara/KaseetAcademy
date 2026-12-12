@@ -31,7 +31,7 @@ export function AdminLogin({ onDone }: { onDone: () => void }) {
       <form className="vba-login" onSubmit={submit}>
         <img src={LOGO} alt="كاسيت" style={{ height: 40, width: "auto", alignSelf: "flex-start" }} />
         <div>
-          <div className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "#FFC107", fontWeight: 700 }}>VOICE BANK</div>
+          <div className="pop" style={{ fontSize: 12, letterSpacing: ".22em", color: "#FFC107", fontWeight: 700 }}>STUDENT WORK</div>
           <h1 style={{ margin: "6px 0 0", fontSize: 28, fontWeight: 900 }}>دخول مهندس الصوت</h1>
           <p style={{ margin: "8px 0 0", fontSize: 14, color: "#AAB5C7", lineHeight: 1.7 }}>اكتب كلمة سر المهندس. إن كان لديك حساب في كاسيت، أضف بريدك أيضاً.</p>
         </div>

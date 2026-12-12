@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLang } from '@/i18n/LanguageContext';
-import { GRAD_REELS, cover, igEmbed, reelAccent, reelGroup, type Reel, type ReelGroup } from './ReelPlayer';
+import { STAGE_REELS as GRAD_REELS, cover, hasName, igEmbed, reelAccent, reelGroup, type Reel, type ReelGroup } from './ReelPlayer';
 import './grad-stage.css';
 
 /*
@@ -20,6 +20,7 @@ const GROUPS: { id: Group; name: [string, string] }[] = [
   { id: 'dub', name: ['شخصيات نطقت بصوتهم', 'Characters in their voices'] },
   { id: 'tell', name: ['حكايات تُروى', 'Stories told'] },
   { id: 'studio', name: ['من قلب الاستوديو', 'Inside the studio'] },
+  { id: 'mc', name: ['خرّيجو الماستركلاس', 'Masterclass graduates'] },
 ];
 
 const I = {
@@ -41,8 +42,8 @@ const FLOAT_ICONS = [
   <Fill key="st" d="star" />,
 ];
 const BURST: { d: keyof typeof I; c: string }[] = [
-  { d: 'heart', c: '#EE8B6E' }, { d: 'star', c: '#FFC107' }, { d: 'like', c: '#4DBFAE' }, { d: 'heart', c: '#F2B350' },
-  { d: 'note', c: '#EE8B6E' }, { d: 'heart', c: '#FFC107' }, { d: 'star', c: '#4DBFAE' }, { d: 'heart', c: '#EE8B6E' },
+  { d: 'heart', c: '#E0A526' }, { d: 'star', c: '#FFC107' }, { d: 'like', c: '#8FA8C8' }, { d: 'heart', c: '#F2B350' },
+  { d: 'note', c: '#E0A526' }, { d: 'heart', c: '#FFC107' }, { d: 'star', c: '#8FA8C8' }, { d: 'heart', c: '#E0A526' },
 ];
 
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -90,8 +91,8 @@ function VoiceWave() {
     <svg ref={ref} className="kgs-wave" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="kgs-wave-g" x1="0" x2="1">
-          <stop offset="0" style={{ stopColor: '#4DBFAE' }} stopOpacity="0" />
-          <stop offset=".3" style={{ stopColor: '#4DBFAE' }} />
+          <stop offset="0" style={{ stopColor: '#8FA8C8' }} stopOpacity="0" />
+          <stop offset=".3" style={{ stopColor: '#8FA8C8' }} />
           <stop offset=".5" style={{ stopColor: 'var(--acc)' }} />
           <stop offset=".7" style={{ stopColor: '#FFC107' }} />
           <stop offset="1" style={{ stopColor: '#FFC107' }} stopOpacity="0" />
@@ -258,6 +259,10 @@ export default function GradStage() {
           )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' ', el] : [el]), [])}
         </h2>
         <p className="kgs-sub">{tr('كانوا يتردّدون أمام الميكروفون، واليوم يملؤون الشاشة. كل عمل هنا حكاية طالب نحبّه ونفخر به.', 'They used to freeze in front of the microphone. Now they fill the screen. Every piece here is the story of a student we love and are proud of.')}</p>
+        <a href="/student-work" className="kgs-go" data-testid="link-student-work">
+          {tr('اسمع أصواتهم واطلبها لمشروعك', 'Hear their voices and book one')}
+          <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+        </a>
         <VoiceWave />
       </div>
 
@@ -295,10 +300,21 @@ export default function GradStage() {
               {on && <div className="kgs-prog" key={`${group}-${cur}`}><i /></div>}
               <div className="kgs-glare" />
               <span className="kgs-kind">{L(r.kind)}</span>
-              <span className="kgs-dur">{fmt(r.dur)}</span>
+              {r.dur > 0 && <span className="kgs-dur">{fmt(r.dur)}</span>}
+              {!isPlaying && (
+                <div className="kgs-ov" aria-hidden="true">
+                  <i className="ln" />
+                  <b>{L(r.title)}</b>
+                  {hasName(r) && <span className="by">
+                    <svg viewBox="0 0 16 12" width="16" height="12"><path d="M1 6v0M4 3v6M7 1v10M10 4v4M13 2v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                    {tr('بصوت ', 'Voiced by ')}{L(r.who)}
+                  </span>}
+                  <small>{tr('من أعمال طلاب كاسيت', 'Kaseet student work')} · KASEET</small>
+                </div>
+              )}
               {on && !isPlaying && (
                 <button type="button" className="kgs-play" onClick={(e) => { e.stopPropagation(); onCard(p); }} aria-label={tr(`شاهد: ${L(r.title)}`, `Watch: ${L(r.title)}`)}>
-                  <span className="pi"><Fill d="play" s={22} /></span><span>{tr('شاهد', 'Watch')}</span><span className="pd">{fmt(r.dur)}</span>
+                  <span className="pi"><Fill d="play" s={22} /></span><span>{tr('شاهد', 'Watch')}</span>{r.dur > 0 && <span className="pd">{fmt(r.dur)}</span>}
                 </button>
               )}
               {isPlaying && <>

@@ -108,7 +108,7 @@ export default function BlogIndexPage() {
 .gc::before{content:"";position:absolute;inset:0;z-index:1}
 .gc[data-cat="البداية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,color-mix(in srgb,var(--k-honey) 22%,transparent),transparent 72%)}
 .gc[data-cat="المهارة"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(74,130,196,.24),transparent 72%)}
-.gc[data-cat="التقنية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(30,122,133,.24),transparent 72%)}
+.gc[data-cat="التقنية"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(62,90,128,.24),transparent 72%)}
 .gc[data-cat="السوق"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(107,91,168,.24),transparent 72%)}
 .gc[data-cat="قصص"]::before{background:radial-gradient(ellipse 82% 74% at 28% 18%,rgba(31,157,87,.20),transparent 72%)}
 .gc-pat{position:absolute;inset:0;width:100%;height:100%;z-index:0}

@@ -15,7 +15,7 @@ import heroCover from '@assets/optimized/presenter-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import ayaImg    from '@assets/optimized/auto/اية_القماز_1785619557679.webp';
 
-const ACCENT_INK = '#B5532F'; // page accent (coral) as text on the always-light cream sections
+const ACCENT_INK = '#8A6200'; // page accent (coral) as text on the always-light cream sections
 
 type Tr = ReturnType<typeof useLang>['tr'];
 

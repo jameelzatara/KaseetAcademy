@@ -22,6 +22,10 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/courses/masar-elami": "/masterclass-elam",
   // Same course as /courses/voiceover — one page per course.
   "/courses/voiceover-basics": "/courses/voiceover",
+  // The voice bank became "Kaseet student work".
+  "/voices": "/student-work",
+  "/voices/admin": "/student-work/admin",
+  "/graduation-projects": "/student-work",
 };
 
 function defaultRoot(): string {

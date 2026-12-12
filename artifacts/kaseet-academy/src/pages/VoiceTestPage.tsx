@@ -199,7 +199,7 @@ export default function VoiceTestPage() {
     cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r;
     const cx = cv.getContext('2d'); if (!cx) return;
     cx.clearRect(0, 0, cv.width, cv.height);
-    cx.strokeStyle = 'rgba(238,139,110,.30)'; cx.lineWidth = 2;
+    cx.strokeStyle = 'rgba(224,165,38,.30)'; cx.lineWidth = 2;
     cx.beginPath(); cx.moveTo(0, cv.height / 2); cx.lineTo(cv.width, cv.height / 2); cx.stroke();
   };
   useEffect(() => { if (step === 2 && !recording) idleWave(); }, [step, recording]);
@@ -261,7 +261,7 @@ export default function VoiceTestPage() {
       const n = 64, bw = cv.width / n;
       for (let i = 0; i < n; i++) {
         const v = data[Math.floor((i * bins) / n)] / 255, h = Math.max(2, v * cv.height * 0.86);
-        cx.fillStyle = `rgba(238,139,110,${(0.32 + v * 0.68).toFixed(2)})`;
+        cx.fillStyle = `rgba(224,165,38,${(0.32 + v * 0.68).toFixed(2)})`;
         cx.fillRect(i * bw + bw * 0.22, (cv.height - h) / 2, bw * 0.56, h);
       }
     };

@@ -1,17 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useListVoices, type Voice } from "@workspace/api-client-react";
-import { Sun, Moon } from "lucide-react";
 import { useLang } from "@/i18n/LanguageContext";
-import { useTheme } from "@/theme/ThemeContext";
+import SiteFooter from "@/components/SiteFooter";
+import { Player, STAGE_REELS, cover as reelCover, hasName } from "@/components/ReelPlayer";
 import "./voice-bank.css";
-import { Cover, IconChevron, IconHeart, IconPause, IconPlay, IconSearch, IconShare } from "./icons";
-import { HERO, LOGO, PER_PAGE, SHARE_BASE, fmt, isNew, mediaUrl, rec, sortVoices, sortedSamples, tv, wa } from "./shared";
+import "./student-work.css";
+import { IconHeart, IconPause, IconPlay, IconSearch } from "./icons";
+import { SHARE_BASE, fmt, isNew, mediaUrl, sortVoices, sortedSamples, tv, wa } from "./shared";
 import { useAudioPlayer, clickRatio } from "./useAudioPlayer";
 import { VoiceProfile } from "./VoiceProfile";
 
 const LS_KEY = "kaseet-voice-shortlist";
 /** Filter sentinel (never shown as-is). */
 const ALL = "الكل";
+/** Voices shown before "show more". */
+const STEP = 12;
+/** Voices that take turns in the hero, in this order. */
+const HERO_IDS = [6, 8, 3, 4]; // محمد صفوت، عبدالله الهدار، دينا يغنم، ليلاس جروان
+/** Use tiles: stored category → photo + label. Only categories that have recordings show. */
+const USES: { key: string; img: string; ar: string; en: string }[] = [
+  { key: "إعلاني", img: "ad", ar: "إعلانات", en: "Advertising" },
+  { key: "وثائقي", img: "doc", ar: "وثائقيات", en: "Documentaries" },
+  { key: "رد آلي", img: "ivr", ar: "رد آلي IVR", en: "IVR / phone systems" },
+  { key: "كتب صوتية", img: "book", ar: "كتب صوتية", en: "Audiobooks" },
+  { key: "إخباري", img: "news", ar: "أخبار وتقارير", en: "News & reports" },
+  { key: "دوبلاج", img: "dub", ar: "دوبلاج", en: "Dubbing" },
+  { key: "بودكاست", img: "pod", ar: "بودكاست", en: "Podcasting" },
+];
+/** Photos for voices that have none yet (staff can replace them from the admin page). */
+const STUDIO = [1, 2, 3, 4].map((n) => `/voices-assets/covers/studio-${n}.webp`);
+const COVER_BY_ID: Record<number, string> = { 16: "/voices-assets/covers/sally-abu-odeh.webp" };
+const coverOf = (v: Voice) => mediaUrl(v.coverUrl) || COVER_BY_ID[v.id] || STUDIO[v.id % STUDIO.length];
+const firstSample = (v: Voice, cat?: string) => sortedSamples(v).find((s) => s.audioUrl && (!cat || s.category === cat));
+const catsOf = (v: Voice) => [...new Set(sortedSamples(v).map((s) => s.category).filter(Boolean))] as string[];
+const BAR_H = Array.from({ length: 48 }, (_, i) => 30 + Math.round(70 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.45))));
+const REELS = STAGE_REELS.filter(hasName).slice(0, 6);
 
 function readList(): number[] {
   try {
@@ -24,23 +47,17 @@ const hashId = () => {
   return m ? Number(m[1]) : null;
 };
 
-function Chips({ label, value, opts, onPick, allLabel }: { label?: string; value: string; opts: string[]; onPick: (v: string) => void; allLabel?: string }) {
-  const { tr, isEn } = useLang();
+/** Decorative waveform; fills with gold as the recording plays. Click to seek when active. */
+function Wave({ n, progress, onSeek }: { n: number; progress: number; onSeek?: (r: number) => void }) {
   return (
-    <>
-      {label && <span className="lbl">{label}</span>}
-      {[ALL, ...opts].map((o) => (
-        <button key={o} className={"vb-chip" + (value === o ? " on" : "")} onClick={() => onPick(o)} data-testid={`chip-${o}`}>
-          {o === ALL ? (allLabel || tr("الكل", "All")) : tv(o, isEn)}
-        </button>
-      ))}
-    </>
+    <div className="sw-wave" dir="ltr" onClick={onSeek ? (e) => { e.stopPropagation(); onSeek(clickRatio(e)); } : undefined} aria-hidden="true">
+      {BAR_H.slice(0, n).map((h, i) => <i key={i} style={{ height: h + "%" }} className={i / n < progress ? "f" : undefined} />)}
+    </div>
   );
 }
 
 export default function VoicesPage() {
-  const { tr, isEn, lang, dir, setLang } = useLang();
-  const { isLight, toggle: toggleTheme } = useTheme();
+  const { tr, isEn, lang, dir } = useLang();
   const { data, isLoading, isError, refetch } = useListVoices();
   const voices = useMemo(() => (data?.voices ?? []).filter((v) => v.published !== false), [data]);
   const { st, toggle, playPause, seek } = useAudioPlayer();
@@ -49,16 +66,18 @@ export default function VoicesPage() {
   const WA_CUSTOM = wa(tr("مرحباً، أبحث عن صوت مخصّص لمشروعي. المواصفات: ", "Hi, I'm looking for a custom voice for my project. Details: "));
   const voiceTitle = (name: string) => tr("صوت " + name + " — كاسيت", name + "'s voice — Kaseet");
   const playErr = tr("تعذّر تشغيل التسجيل.", "Couldn't play this recording.");
+  const genderLabel = (g: string) => (g === "ذكر" ? tr("صوت رجالي", "Male voice") : g === "أنثى" ? tr("صوت نسائي", "Female voice") : tv(g, isEn));
 
   const [q, setQ] = useState("");
   const [use, setUse] = useState(ALL);
   const [gender, setGender] = useState(ALL);
-  const [age, setAge] = useState(ALL);
   const [dialect, setDialect] = useState(ALL);
-  const [page, setPage] = useState(0);
+  const [limit, setLimit] = useState(STEP);
   const [profileId, setProfileId] = useState<number | null>(hashId);
   const [list, setList] = useState<number[]>(readList);
   const [toast, setToast] = useState<string | null>(null);
+  const [reel, setReel] = useState<number | null>(null);
+  const [heroI, setHeroI] = useState(0);
   const toastT = useRef<number | undefined>(undefined);
 
   const barRef = useRef<HTMLDivElement>(null);
@@ -71,7 +90,7 @@ export default function VoicesPage() {
     return () => { document.body.classList.remove("vb-body"); ro?.disconnect(); };
   }, []);
   useEffect(() => {
-    document.title = isEn ? "Kaseet Voice bank — listen and pick your project's voice" : "بنك أصوات كاسيت — اسمع واختر صوت مشروعك";
+    document.title = isEn ? "Kaseet student work — listen and pick your project's voice" : "أعمال طلاب كاسيت — اسمع واختر صوت مشروعك";
   }, [isEn]);
   useEffect(() => { localStorage.setItem(LS_KEY, JSON.stringify(list)); }, [list]);
   useEffect(() => {
@@ -99,191 +118,295 @@ export default function VoicesPage() {
   function closeProfile() { setProfileId(null); if (location.hash.startsWith("#voice-")) history.replaceState(null, "", location.pathname + location.search); }
   const toggleList = (id: number) => setList((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
 
-  const opts = useMemo(() => {
-    const uniq = (a: string[]) => [...new Set(a.map((x) => x?.trim()).filter(Boolean))];
-    return {
-      uses: uniq(voices.flatMap((v) => [v.type, ...v.samples.map((s) => s.category)])),
-      genders: uniq(voices.map((v) => v.gender)),
-      ages: uniq(voices.map((v) => v.age)),
-      dialects: uniq(voices.map((v) => v.dialect)),
-    };
-  }, [voices]);
-
-  const filtered = useMemo(() => {
-    const query = q.trim();
-    const ql = query.toLowerCase();
-    return sortVoices(voices.filter((v) =>
-      (!query || v.name.includes(query) || v.name.toLowerCase().includes(ql)) &&
-      (use === ALL || v.type === use || v.samples.some((s) => s.category === use)) &&
-      (gender === ALL || v.gender === gender) &&
-      (age === ALL || v.age === age) &&
-      (dialect === ALL || v.dialect === dialect)));
-  }, [voices, q, use, gender, age, dialect]);
-
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const cur = Math.min(page, pageCount - 1);
-  const shown = filtered.slice(cur * PER_PAGE, (cur + 1) * PER_PAGE);
-  const goPage = (p: number) => {
-    setPage(Math.max(0, Math.min(pageCount - 1, p)));
-    const el = document.getElementById("voices");
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 20, behavior: "smooth" });
-  };
-  const pick = (set: (v: string) => void) => (v: string) => { set(v); setPage(0); };
-
   const byId = useMemo(() => new Map(voices.map((v) => [v.id, v])), [voices]);
-  const profile = profileId != null ? byId.get(profileId) : undefined;
   const [activeVoiceId, activeSampleId] = st.key ? st.key.split(":").map(Number) : [null, null];
   const activeVoice = activeVoiceId != null ? byId.get(activeVoiceId) : undefined;
   const activeSample = activeVoice?.samples.find((s) => s.id === activeSampleId);
   const curDur = st.duration ?? (activeSample?.duration || null);
+  const progress = curDur ? Math.min(1, st.time / curDur) : 0;
 
   const playSample = useCallback((v: Voice, sid: number, src: string, d: number) => toggle(`${v.id}:${sid}`, src, d), [toggle]);
-  const quickPlay = (v: Voice) => {
-    if (activeVoiceId === v.id && activeSample) { playPause(); return; }
-    const s = sortedSamples(v).find((x) => x.audioUrl);
+  /** Play a voice (optionally a category); pressing the same thing again pauses. */
+  const play = (v: Voice, cat?: string) => {
+    if (activeVoiceId === v.id && activeSample && (!cat || activeSample.category === cat)) { playPause(); return; }
+    const s = firstSample(v, cat);
     if (s) playSample(v, s.id ?? 0, mediaUrl(s.audioUrl), s.duration);
   };
+  const isPlaying = (v: Voice, cat?: string) => st.playing && activeVoiceId === v.id && (!cat || activeSample?.category === cat);
+
+  const opts = useMemo(() => {
+    const uniq = (a: (string | null | undefined)[]) => [...new Set(a.map((x) => x?.trim()).filter(Boolean))] as string[];
+    return { genders: uniq(voices.map((v) => v.gender)), dialects: uniq(voices.map((v) => v.dialect)) };
+  }, [voices]);
+  const uses = useMemo(() => USES.map((u) => {
+    const withIt = voices.filter((v) => v.samples.some((s) => s.category === u.key && s.audioUrl));
+    return { ...u, count: withIt.length, example: sortVoices(withIt)[0] };
+  }).filter((u) => u.count > 0), [voices]);
+  const recCount = useMemo(() => voices.reduce((n, v) => n + v.samples.filter((s) => s.audioUrl).length, 0), [voices]);
+
+  const filtered = useMemo(() => {
+    const query = q.trim();
+    const ql = query.toLowerCase();
+    const rank = (v: Voice) => { const i = HERO_IDS.indexOf(v.id); return i < 0 ? HERO_IDS.length : i; };
+    return sortVoices(voices.filter((v) =>
+      (!query || v.name.includes(query) || v.name.toLowerCase().includes(ql)) &&
+      (use === ALL || v.type === use || v.samples.some((s) => s.category === use)) &&
+      (gender === ALL || v.gender === gender) &&
+      (dialect === ALL || v.dialect === dialect))).sort((a, b) => rank(a) - rank(b));
+  }, [voices, q, use, gender, dialect]);
+  const shown = filtered.slice(0, limit);
+  const pick = (set: (v: string) => void) => (v: string) => { set(v); setLimit(STEP); };
+  const pickUse = (k: string) => {
+    setUse((u) => (u === k ? ALL : k)); setLimit(STEP);
+    const el = document.getElementById("voices");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" });
+  };
+
+  // Hero: the chosen voices take turns, unless one of them is playing.
+  const heroVoices = useMemo(() => HERO_IDS.map((id) => byId.get(id)).filter(Boolean) as Voice[], [byId]);
+  const heroBusy = st.playing && heroVoices.some((v) => v.id === activeVoiceId);
+  useEffect(() => {
+    if (heroVoices.length < 2 || heroBusy) return;
+    const t = window.setInterval(() => setHeroI((i) => (i + 1) % heroVoices.length), 4500);
+    return () => window.clearInterval(t);
+  }, [heroVoices.length, heroBusy]);
+  const hv = heroVoices[heroI % Math.max(1, heroVoices.length)];
+  const hs = hv && (sortedSamples(hv).find((s) => s.audioUrl && s.category) || firstSample(hv));
+
   const names = list.map((i) => byId.get(i)?.name).filter(Boolean) as string[];
   const waList = wa(names.length
     ? tr("مرحباً، أرغب بعرض سعر للأصوات التالية: " + names.join("، ") + ".", "Hi, I'd like a quote for these voices: " + names.join(", ") + ".")
     : tr("مرحباً، أبحث عن صوت لمشروعي.", "Hi, I'm looking for a voice for my project."));
+  const profile = profileId != null ? byId.get(profileId) : undefined;
+  const L = (p: [string, string]) => (isEn ? p[1] : p[0]);
+
+  const Seg = ({ value, opts: o, onPick, allLabel, label }: { value: string; opts: string[]; onPick: (v: string) => void; allLabel: string; label?: (v: string) => string }) => (
+    <div className="sw-seg">
+      {[ALL, ...o].map((x) => (
+        <button key={x} className={value === x ? "on" : undefined} onClick={() => onPick(x)} data-testid={`chip-${x}`}>
+          {x === ALL ? allLabel : label ? label(x) : tv(x, isEn)}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="vb" dir={dir} lang={lang} style={{ ["--vb-bar-h" as string]: barH + "px" }}>
-      <div style={{ position: "relative", overflow: "hidden" }}>
-        <div className="vb-wrap vb-top">
-          <div className="vb-brand">
-            <a href="/" aria-label={tr("كاسيت", "Kaseet")} data-testid="link-home"><img src={LOGO} alt={tr("كاسيت", "Kaseet")} /></a>
-            <span>{tr("بنك الأصوات", "Voice bank")}</span>
+    <div className="vb sw" dir={dir} lang={lang} style={{ ["--vb-bar-h" as string]: barH + "px" }}>
+      {/* ── Hero ── */}
+      <section className="sw-hero">
+        <div className="sw-wrap sw-hero-g">
+          <div>
+            <span className="sw-eb">{tr("أعمال طلاب كاسيت", "Kaseet student work")}</span>
+            <h1>{tr(<>بدأوا طلاباً عندنا…<br /><em>واليوم صاروا صوت مشروعك.</em></>, <>They started as our students…<br /><em>now they can be your project's voice.</em></>)}</h1>
+            <p className="sw-lead">{tr(
+              "طلاب كاسيت وخرّيجوها، بأصواتهم الحقيقية وتسجيلاتهم من استوديو كاسيت. اسمع، قارن، واختر الصوت الذي يشبه مشروعك، ونرتّب لك التسجيل كاملاً.",
+              "Kaseet students and graduates, in their real voices, recorded at the Kaseet studio. Listen, compare and pick the voice that fits your project, and we'll arrange the whole recording.",
+            )}</p>
+            <div className="sw-btns">
+              <a href="#voices" className="sw-btn g" data-testid="link-listen">{tr("اسمع الأصوات", "Hear the voices")} <span>{arrow}</span></a>
+              <a href={WA_CUSTOM} target="_blank" rel="noreferrer" className="sw-btn o" data-testid="link-custom-hero">{tr("صف لنا الصوت الذي تبحث عنه", "Describe the voice you need")}</a>
+            </div>
+            {voices.length > 0 && (
+              <div className="sw-stats">
+                <div><b className="pop">{voices.length}</b><span>{tr("صوتاً مدرّباً", "trained voices")}</span></div>
+                <div><b className="pop">{recCount}</b><span>{tr("تسجيلاً تسمعه الآن", "recordings to hear now")}</span></div>
+                <div><b className="pop">{uses.length}</b><span>{tr("مجالات استخدام", "kinds of work")}</span></div>
+              </div>
+            )}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <button className="vb-tgl" onClick={() => setLang(isEn ? "ar" : "en")} aria-label={isEn ? "التبديل إلى العربية" : "Switch to English"}
-              title={isEn ? "العربية" : "English"} lang={isEn ? "ar" : "en"} data-testid="button-lang">
-              <span style={{ fontFamily: isEn ? "'Tajawal',sans-serif" : "'Poppins',sans-serif", fontWeight: 700, fontSize: isEn ? 15 : 12.5, lineHeight: 1 }}>{isEn ? "ع" : "EN"}</span>
-            </button>
-            <button className="vb-tgl" onClick={toggleTheme} aria-label={isLight ? tr("الوضع الغامق", "Dark mode") : tr("الوضع الفاتح", "Light mode")}
-              title={isLight ? tr("الوضع الغامق", "Dark mode") : tr("الوضع الفاتح", "Light mode")} data-testid="button-theme">
-              {isLight ? <Moon size={17} strokeWidth={2.2} /> : <Sun size={17} strokeWidth={2.2} />}
-            </button>
-            <button className="vb-pill vb-share-page" onClick={() => share(tr("بنك أصوات كاسيت", "Kaseet Voice bank"))} aria-label={tr("مشاركة الصفحة", "Share this page")} data-testid="button-share-page"><IconShare /><span>{tr("مشاركة", "Share")}</span></button>
-            <a href={WA_GENERAL} target="_blank" rel="noreferrer" className="vb-cta" data-testid="link-contact">{tr("تواصل معنا", "Contact us")}</a>
+          <div className="sw-hv">
+            {hv && hs ? (
+              <>
+                <div className="sw-rot">
+                  {heroVoices.map((v, i) => <div key={v.id} className={"sl" + (v === hv ? " on" : "")}><img src={coverOf(v)} alt={i === heroI ? v.name : ""} /></div>)}
+                  <div className="cap">
+                    <span>{tr("صوت مختار من خرّيجي كاسيت", "A featured Kaseet graduate")}</span>
+                    <b><button onClick={() => openProfile(hv.id)} data-testid="link-hero-voice">{hv.name}</button></b>
+                    <small>{[genderLabel(hv.gender), tv(hv.dialect, isEn), ...catsOf(hv).slice(0, 3).map((c) => tv(c, isEn))].filter(Boolean).join(" · ")}</small>
+                  </div>
+                </div>
+                <div className="sw-np">
+                  <button className="sw-pb" onClick={() => play(hv)} aria-label={tr("تشغيل", "Play")} data-testid="button-hero-play">
+                    {isPlaying(hv) ? <IconPause size={18} /> : <IconPlay size={18} />}
+                  </button>
+                  <div className="meta">
+                    <b>{hv.gender === "أنثى" ? tr("اسمع عيّنة من صوتها", "Hear a sample of her voice") : tr("اسمع عيّنة من صوته", "Hear a sample of his voice")}</b>
+                    <small>{tv(hs.category, isEn) || hs.title} · <span className="pop" dir="ltr">{fmt(hs.duration)}</span></small>
+                    <Wave n={46} progress={activeVoiceId === hv.id ? progress : 0} onSeek={activeVoiceId === hv.id ? seek : undefined} />
+                  </div>
+                </div>
+                <div className="sw-dots">
+                  {heroVoices.map((v, i) => <button key={v.id} className={v === hv ? "on" : undefined} onClick={() => setHeroI(i)} aria-label={v.name} />)}
+                </div>
+              </>
+            ) : <div className="sw-rot sw-skel" />}
           </div>
         </div>
-        <div className="vb-wrap vb-hero">
-          <div className="vb-hero-txt" style={{ textAlign: "start" }}>
-            <div className="k-eyebrow vb-kicker">KASEET · VOICE BANK</div>
-            <h1>{tr(
-              <>اسمع الأصوات.<br />اختر <span className="k-grad-text">صوت</span> مشروعك.<br />استلم تسجيلاً جاهزاً.</>,
-              <>Hear the voices.<br />Pick your project's <span className="k-grad-text">voice</span>.<br />Get a finished recording.</>,
-            )}</h1>
-            <p className="vb-mob-p">{tr("أصوات حقيقية من خرّيجي كاسيت لمشروعك.", "Real voices from Kaseet graduates for your project.")}</p>
-            <p className="vb-desk-p">{tr("أصوات مدرّبة من خرّيجي كاسيت، لإعلاناتك ووثائقياتك والبودكاست والرد الآلي. صوت بشري حقيقي وراء كلّ تسجيل.", "Trained voices from Kaseet graduates for your ads, documentaries, podcasts and phone systems. A real human voice behind every recording.")}</p>
-            <div className="vb-hero-btns">
-              <a href="#voices" className="vb-big" data-testid="link-listen">{tr("استمع للأصوات", "Listen to the voices")} <span>{arrow}</span></a>
-              <a href={WA_CUSTOM} target="_blank" rel="noreferrer" className="vb-big-o vb-hide-m" data-testid="link-custom-hero">{tr("اطلب صوتاً مخصّصاً", "Request a custom voice")}</a>
+      </section>
+
+      {/* ── Uses ── */}
+      {uses.length > 0 && (
+        <section className="sw-sec sw-uses-sec">
+          <div className="sw-wrap">
+            <div className="sw-sh"><div><span className="sw-eb">{tr("ابدأ من مشروعك", "Start from your project")}</span><h2>{tr("ماذا تسجّل؟", "What are you recording?")}</h2><p>{tr("اختر نوع العمل، ونعرض لك الأصوات التي سجّلت فيه.", "Pick the kind of work and we'll show you the voices that have recorded it.")}</p></div></div>
+            <div className="sw-uses">
+              {uses.map((u, i) => {
+                const pl = !!u.example && isPlaying(u.example, u.key);
+                return (
+                  <div key={u.key} className={"sw-use" + (use === u.key ? " on" : "") + (pl ? " pl" : "")} role="button" tabIndex={0}
+                    onClick={() => pickUse(u.key)} onKeyDown={(e) => { if (e.key === "Enter") pickUse(u.key); }} data-testid={`use-${u.img}`}>
+                    <img src={`/voices-assets/uses/${u.img}.webp`} alt="" loading="lazy" />
+                    <div className="in">
+                      <span className="k pop">0{i + 1}</span>
+                      <b>{isEn ? u.en : u.ar}</b>
+                      <small>{tr(u.count + " صوتاً يسجّل فيه", u.count + (u.count === 1 ? " voice" : " voices"))}</small>
+                      {u.example && (
+                        <button className="ex" onClick={(e) => { e.stopPropagation(); play(u.example!, u.key); }} data-testid={`button-use-example-${u.img}`}>
+                          <i>{pl ? <IconPause size={14} /> : <IconPlay size={14} />}</i>
+                          <span>{tr("اسمع مثالاً", "Hear an example")}<em> · {u.example.name}</em></span>
+                          <span className="eq"><u /><u /><u /><u /></span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div className="vb-hero-img" style={{ position: "relative" }}><img src={HERO} alt={tr("أصوات خرّيجي كاسيت", "Voices of Kaseet graduates")} /></div>
+        </section>
+      )}
+
+      {/* ── Filters ── */}
+      <div id="voices" className="sw-fbar">
+        <div className="sw-wrap">
+          <label className="sw-srch">
+            <IconSearch />
+            <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={tr("ابحث باسم الصوت", "Search by name")} aria-label={tr("ابحث باسم الصوت", "Search by name")} data-testid="input-search" />
+          </label>
+          {opts.genders.length > 1 && <Seg value={gender} opts={opts.genders} onPick={pick(setGender)} allLabel={tr("الكل", "All")} label={(g) => g === "ذكر" ? tr("رجالي", "Male") : g === "أنثى" ? tr("نسائي", "Female") : tv(g, isEn)} />}
+          {opts.dialects.length > 1 && <Seg value={dialect} opts={opts.dialects} onPick={pick(setDialect)} allLabel={tr("كل اللهجات", "All dialects")} />}
+          {use !== ALL && (
+            <button className="sw-clear" onClick={() => setUse(ALL)} data-testid="button-clear-use">
+              {(() => { const u = USES.find((x) => x.key === use); return u ? (isEn ? u.en : u.ar) : tv(use, isEn); })()} <span aria-hidden="true">×</span>
+            </button>
+          )}
+          <span className="sw-cnt" data-testid="text-result-count">{tr(filtered.length + " صوتاً", filtered.length + (filtered.length === 1 ? " voice" : " voices"))}</span>
         </div>
       </div>
 
-      <div id="voices" className="vb-wrap vb-filters">
-        <div className="vb-search">
-          <IconSearch />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder={tr("ابحث باسم المعلّق", "Search by voice artist's name")} aria-label={tr("ابحث باسم المعلّق", "Search by voice artist's name")} data-testid="input-search" />
-        </div>
-        {opts.uses.length > 0 && <div className="vb-chiprow vb-scroll"><Chips label={tr("الاستخدام", "Use")} value={use} opts={opts.uses} onPick={pick(setUse)} /></div>}
-        {(opts.genders.length > 0 || opts.dialects.length > 0 || opts.ages.length > 0) && (
-          <div className="vb-chiprow vb-scroll">
-            <span className="lbl">{tr("الصوت", "Voice")}</span>
-            {opts.genders.length > 0 && <Chips value={gender} opts={opts.genders} onPick={pick(setGender)} />}
-            {opts.ages.length > 0 && <><span className="vb-sep" /><Chips value={age} opts={opts.ages} onPick={pick(setAge)} allLabel={tr("كل الأعمار", "All ages")} /></>}
-            {opts.dialects.length > 0 && <><span className="vb-sep" /><Chips value={dialect} opts={opts.dialects} onPick={pick(setDialect)} allLabel={tr("كل اللهجات", "All dialects")} /></>}
+      {/* ── Voices ── */}
+      <section className="sw-sec sw-list">
+        <div className="sw-wrap">
+          <div className="sw-grid">
+            {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="sw-card sw-skel" />)}
+            {shown.map((v) => {
+              const on = activeVoiceId === v.id;
+              const inList = list.includes(v.id);
+              const s0 = firstSample(v);
+              const dur = on && activeSample ? curDur : s0?.duration;
+              const meta = [genderLabel(v.gender), v.age, tv(v.dialect, isEn), v.tones.join(isEn ? ", " : "، ")].filter(Boolean).join(" · ");
+              return (
+                <article key={v.id} className={"sw-card" + (on ? " on" : "")} data-testid={`card-voice-${v.id}`}>
+                  <button className="sw-ph" onClick={() => openProfile(v.id)} aria-label={tr("ملف " + v.name, v.name + "'s profile")}>
+                    <img src={coverOf(v)} alt="" loading="lazy" />
+                  </button>
+                  <div className="sw-cb">
+                    <div className="sw-top">
+                      <div className="sw-nm">
+                        <h3>
+                          <button onClick={() => openProfile(v.id)} data-testid={`link-voice-${v.id}`}>{v.name}</button>
+                          {v.featured && <span className="sw-feat">{tr("مختار", "Featured")}</span>}
+                          {isNew(v) && <span className="sw-feat n">{tr("جديد", "New")}</span>}
+                        </h3>
+                        {meta && <div className="sw-meta">{meta}</div>}
+                      </div>
+                      <button className={"sw-heart" + (inList ? " in" : "")} onClick={() => toggleList(v.id)} aria-label={inList ? tr("أزل من القائمة", "Remove from list") : tr("أضف للقائمة", "Add to list")} data-testid={`button-list-${v.id}`}>
+                        <IconHeart filled={inList} color={inList ? "#1F2838" : undefined} />
+                      </button>
+                    </div>
+                    <div className="sw-pl">
+                      <button className="sw-pb" disabled={!s0} onClick={() => play(v)} aria-label={tr("تشغيل", "Play")} data-testid={`button-play-${v.id}`}>
+                        {on && st.playing ? <IconPause size={16} /> : <IconPlay size={16} />}
+                      </button>
+                      <Wave n={40} progress={on ? progress : 0} onSeek={on ? seek : undefined} />
+                      <small className="pop" dir="ltr">{on && st.error ? "!" : dur ? fmt(dur) : ""}</small>
+                    </div>
+                    <div className="sw-tags">
+                      {catsOf(v).map((c) => (
+                        <button key={c} className={"sw-tag" + (on && activeSample?.category === c ? " on" : "")} onClick={() => play(v, c)} data-testid={`button-cat-${v.id}-${c}`}>{tv(c, isEn)}</button>
+                      ))}
+                    </div>
+                    <div className="sw-ft">
+                      <a className="sw-btn g" target="_blank" rel="noreferrer" data-testid={`link-order-${v.id}`} href={wa(tr(
+                        "مرحباً، أرغب بطلب صوت " + v.name + " لمشروعي.",
+                        "Hi, I'd like to book " + v.name + "'s voice for my project.",
+                      ))}>{tr("اطلب هذا الصوت", "Book this voice")}</a>
+                      <button className={"sw-btn o" + (inList ? " in" : "")} onClick={() => toggleList(v.id)}>{inList ? tr("في قائمتك", "In your list") : tr("أضف للقائمة", "Add to list")}</button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        )}
-        <div className="vb-count"><b data-testid="text-result-count">{filtered.length}</b> {tr("صوت مطابق", filtered.length === 1 ? "matching voice" : "matching voices")}</div>
-      </div>
-
-      <div className="vb-wrap vb-list">
-        <div className="vb-grid vb-head">
-          <span /><span>{tr("الصوت", "Voice")}</span><span className="vb-wide">{tr("الاستخدام", "Use")}</span><span className="vb-wide">{tr("التسجيلات", "Recordings")}</span><span />
-        </div>
-        <div className="vb-rows">
-          {isLoading && Array.from({ length: 5 }, (_, i) => <div key={i} className="vb-skel" />)}
           {isError && (
             <div className="vb-empty">{tr("تعذّر تحميل الأصوات.", "Couldn't load the voices.")} <button className="vb-pill" style={{ marginInlineStart: 8 }} onClick={() => refetch()} data-testid="button-retry">{tr("إعادة المحاولة", "Try again")}</button></div>
           )}
-          {shown.map((v) => {
-            const on = activeVoiceId === v.id;
-            const inList = list.includes(v.id);
-            const count = rec(v.samples.length, isEn);
-            const meta = [tv(v.gender, isEn), v.age, tv(v.dialect, isEn), v.tones.join(isEn ? ", " : "، ")].filter(Boolean).join(" · ");
-            const metaMobile = [tv(v.type, isEn), tv(v.dialect, isEn), count].filter(Boolean).join(" · ");
-            const hasAudio = v.samples.some((s) => s.audioUrl);
-            const typeLabel = tv(v.type, isEn);
-            return (
-              <div key={v.id} className={"vb-grid vb-row" + (on ? " on" : "")} onClick={() => openProfile(v.id)} data-testid={`row-voice-${v.id}`}>
-                <button className={"vb-play" + (on ? " on" : "")} disabled={!hasAudio} onClick={(e) => { e.stopPropagation(); quickPlay(v); }} aria-label={tr("تشغيل", "Play")} data-testid={`button-play-${v.id}`}>
-                  {on && st.playing ? <IconPause /> : <IconPlay />}
-                </button>
-                <div className="vb-who">
-                  <Cover src={mediaUrl(v.coverUrl)} name={v.name} />
-                  <div style={{ minWidth: 0 }}>
-                    <div className="vb-name"><span>{v.name}</span>{isNew(v) && <span className="vb-new">{tr("جديد", "New")}</span>}</div>
-                    <div className="vb-meta vb-wide" style={{ display: undefined }}>{meta || count}</div>
-                    <div className="vb-meta vb-mob">{metaMobile}</div>
-                  </div>
-                </div>
-                <span className="vb-type vb-wide">{typeLabel || "—"}</span>
-                <span className="vb-time vb-wide" dir="ltr">{count}</span>
-                <div className="vb-acts">
-                  <button className="vb-circ vb-share" onClick={(e) => { e.stopPropagation(); share(voiceTitle(v.name), "voice-" + v.id); }} aria-label={tr("مشاركة الصوت", "Share this voice")} data-testid={`button-share-${v.id}`}><IconShare /></button>
-                  <button className={"vb-circ" + (inList ? " in" : "")} onClick={(e) => { e.stopPropagation(); toggleList(v.id); }} aria-label={inList ? tr("أزل من القائمة", "Remove from list") : tr("أضف للقائمة", "Add to list")} data-testid={`button-list-${v.id}`}><IconHeart filled={inList} /></button>
-                  <a href={wa(tr(
-                      "مرحباً، أرغب بطلب صوت " + v.name + (v.type ? " (" + v.type + ")" : "") + " لمشروعي.",
-                      "Hi, I'd like to book " + v.name + "'s voice" + (typeLabel ? " (" + typeLabel + ")" : "") + " for my project.",
-                    ))} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="vb-ask vb-hide-m" data-testid={`link-order-${v.id}`}>{tr("اطلب", "Book")} <span>{arrow}</span></a>
-                </div>
-              </div>
-            );
-          })}
+          {!isLoading && !isError && filtered.length === 0 && (
+            <div className="vb-empty">{tr("لا يوجد صوت مطابق. جرّب تخفيف الفلاتر، أو ", "No matching voices. Try loosening the filters, or ")}<a href={WA_CUSTOM} target="_blank" rel="noreferrer">{tr("اطلب صوتاً مخصّصاً", "request a custom voice")}</a>.</div>
+          )}
+          {filtered.length > limit && (
+            <div className="sw-more"><button className="sw-btn o" onClick={() => setLimit((n) => n + STEP)} data-testid="button-more">{tr("عرض المزيد من الأصوات", "Show more voices")} ({filtered.length - limit})</button></div>
+          )}
         </div>
-        {pageCount > 1 && (
-          <div className="vb-pages">
-            <button className="vb-circ" style={{ opacity: cur === 0 ? 0.35 : 1 }} onClick={() => goPage(cur - 1)} aria-label={tr("الصفحة السابقة", "Previous page")} data-testid="button-prev-page"><IconChevron dir={isEn ? "l" : "r"} /></button>
-            {Array.from({ length: pageCount }, (_, p) => (
-              <button key={p} className={"vb-pg" + (p === cur ? " on" : "")} onClick={() => goPage(p)} data-testid={`button-page-${p + 1}`}>{p + 1}</button>
+      </section>
+
+      {/* ── Student videos ── */}
+      <section className="sw-sec sw-reels-sec">
+        <div className="sw-wrap">
+          <div className="sw-sh">
+            <div><span className="sw-eb">{tr("من مقاعد الدورة… إلى الميكروفون", "From the classroom… to the mic")}</span><h2>{tr("شاهد أعمالهم", "Watch their work")}</h2><p>{tr("مشاهد دوبلاج ووثائقيات وإعلانات صنعها طلابنا خلال الدورات.", "Dubbing scenes, documentaries and ads our students made during their courses.")}</p></div>
+            <a className="sw-btn o s" href="/#student-reels">{tr("كل الفيديوهات", "All videos")} <span>{arrow}</span></a>
+          </div>
+          <div className="sw-reels">
+            {REELS.map((r, i) => (
+              <button key={r.code} className="sw-rl" onClick={() => setReel(i)} data-testid={`button-reel-${r.code}`}>
+                <img src={reelCover(r.code)} alt="" loading="lazy" />
+                <span className="pb"><IconPlay size={16} /></span>
+                <span className="t">{L(r.title)}<small>{tr("بصوت ", "Voiced by ")}{L(r.who)}</small></span>
+              </button>
             ))}
-            <button className="vb-circ" style={{ opacity: cur === pageCount - 1 ? 0.35 : 1 }} onClick={() => goPage(cur + 1)} aria-label={tr("الصفحة التالية", "Next page")} data-testid="button-next-page"><IconChevron dir={isEn ? "r" : "l"} /></button>
           </div>
-        )}
-        {!isLoading && !isError && shown.length === 0 && (
-          <div className="vb-empty">{tr("لا يوجد صوت مطابق. جرّب تخفيف الفلاتر، أو ", "No matching voices. Try loosening the filters, or ")}<a href={WA_CUSTOM} target="_blank" rel="noreferrer">{tr("اطلب صوتاً مخصّصاً", "request a custom voice")}</a>.</div>
-        )}
-      </div>
+        </div>
+      </section>
 
-      <div className="vb-wrap vb-custom">
-        <div>
-          <div style={{ maxWidth: 620 }}>
-            <h3>{tr("لم تجد الصوت المناسب؟", "Didn't find the right voice?")}</h3>
-            <p>{tr("صف لنا الصوت الذي تبحث عنه، ونرشّح لك أصواتاً من خرّيجينا غير المعروضين هنا.", "Describe the voice you're after and we'll suggest graduates who aren't listed here.")}</p>
+      {/* ── How we work ── */}
+      <section className="sw-sec">
+        <div className="sw-wrap">
+          <div className="sw-sh"><div><span className="sw-eb">{tr("كيف نعمل معك", "How we work with you")}</span><h2>{tr("ثلاث خطوات… وتستلم تسجيلك", "Three steps to your recording")}</h2></div></div>
+          <div className="sw-steps">
+            {[
+              ["01", tr("اختر الصوت وأرسل النص", "Pick the voice and send the script"), tr("أضف الأصوات التي أعجبتك إلى قائمتك، وأرسل لنا النص والمدّة ومكان النشر.", "Add the voices you liked to your list, and send us the script, length and where it will run.")],
+              ["02", tr("نرسل لك عرض السعر", "We send you a quote"), tr("نؤكّد توفّر الصوت، ونتّفق معك على السعر وموعد التسليم.", "We confirm the voice is available and agree the price and delivery date with you.")],
+              ["03", tr("تستلم تسجيلاً جاهزاً", "You get a finished recording"), tr("تسجيل في استوديو كاسيت، بإشراف مدرّب ومهندس صوت.", "Recorded at the Kaseet studio, supervised by a coach and a sound engineer.")],
+            ].map(([n, t, p]) => (
+              <div key={n} className="sw-st"><span className="n pop">{n}</span><b>{t}</b><p>{p}</p></div>
+            ))}
           </div>
-          <a href={WA_CUSTOM} target="_blank" rel="noreferrer" data-testid="link-custom">{tr("اطلب صوتاً مخصّصاً", "Request a custom voice")} <span>{arrow}</span></a>
         </div>
-      </div>
+      </section>
 
-      <div className="vb-wrap vb-how">
-        <h2>{tr("كيف نعمل معك", "How we work with you")}</h2>
-        <div className="vb-how-g">
-          {[
-            ["01", tr("ترسل نصّك واختيارك", "Send your script and pick"), tr("الصوت أو الأصوات التي أعجبتك، مع النص والمدّة ومكان النشر.", "The voice or voices you liked, plus the script, length and where it will run.")],
-            ["02", tr("نرسل لك عرض السعر", "We send you a quote"), tr("نؤكّد توفّر الصوت، ونتّفق معك على السعر وموعد التسليم.", "We confirm the voice is available and agree the price and delivery date with you.")],
-            ["03", tr("تستلم تسجيلاً جاهزاً", "You get a finished recording"), tr("تسجيل في استوديو كاسيت، بإشراف مدرّب ومهندس صوت.", "Recorded at the Kaseet studio, supervised by a coach and a sound engineer.")],
-          ].map(([n, t, p]) => (
-            <div key={n} className="vb-card"><div className="n">{n}</div><div className="t">{t}</div><p>{p}</p></div>
-          ))}
+      <section className="sw-sec sw-band-sec">
+        <div className="sw-wrap">
+          <div className="sw-band">
+            <div><h2>{tr("لم تجد الصوت المناسب؟", "Didn't find the right voice?")}</h2><p>{tr("صف لنا الصوت الذي تبحث عنه، ونرشّح لك أصواتاً من خرّيجينا غير المعروضين هنا.", "Describe the voice you're after and we'll suggest graduates who aren't listed here.")}</p></div>
+            <a href={WA_CUSTOM} target="_blank" rel="noreferrer" className="sw-btn n" data-testid="link-custom">{tr("اطلب صوتاً مخصّصاً", "Request a custom voice")} <span>{arrow}</span></a>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <SiteFooter />
+
+      {reel != null && <Player start={reel} list={REELS} onClose={() => setReel(null)} />}
 
       {profile && (
         <VoiceProfile
@@ -316,7 +439,7 @@ export default function VoicesPage() {
                     <span className="pop" style={{ fontSize: 12, color: "var(--vb-t3)", flexShrink: 0 }} dir="ltr">{fmt(st.time)} / {fmt(curDur)}</span>
                   </div>
                   <div className="vb-prog" onClick={(e) => seek(clickRatio(e))} data-testid="bar-progress">
-                    <div style={{ width: curDur ? Math.min(100, (st.time / curDur) * 100).toFixed(2) + "%" : "0%" }} />
+                    <div style={{ width: (progress * 100).toFixed(2) + "%" }} />
                   </div>
                 </div>
               </>
@@ -325,8 +448,9 @@ export default function VoicesPage() {
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <a href={WA_GENERAL} target="_blank" rel="noreferrer" className="sw-wa" data-testid="link-contact">{tr("تواصل معنا", "Contact us")}</a>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 700, color: "var(--vb-t1b)" }}>
-              <IconHeart filled color="#EE8B6E" />
+              <IconHeart filled color="#E0A526" />
               <span className="vb-listlbl">{tr("قائمتك:", "Your list:")}</span> <span className="pop" style={{ color: "var(--vb-fg)" }} data-testid="text-list-count">{list.length}</span>
             </div>
             <a href={waList} target="_blank" rel="noreferrer" className={"vb-quote" + (list.length ? " on" : "")} data-testid="link-quote">{tr("اطلب عرض سعر", "Request a quote")} <span>{arrow}</span></a>

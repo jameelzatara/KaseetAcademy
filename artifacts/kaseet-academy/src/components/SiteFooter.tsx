@@ -72,6 +72,7 @@ const NAV_LINKS: NavLink[] = [
   { label: 'ماستركلاس الإعلام',                     en: 'Media Masterclass',                       href: '/masterclass-elam',  internal: true },
   { label: 'ماستركلاس التعليق والأداء الصوتي',      en: 'Voice-over & Voice Performance Masterclass', href: '/masterclass-voice', internal: true },
   { label: 'المدرّبون',                              en: 'Trainers',                                href: '/trainers',          internal: true },
+  { label: 'أعمال طلاب كاسيت',                      en: 'Kaseet student work',                     href: '/student-work',      internal: true },
   { label: 'الأحداث',                               en: 'Events',                                  href: '/events',            internal: true },
   { label: 'المدوّنة والأدلة',                      en: 'Blog & guides',                           href: '/blog',              internal: true },
   { label: 'الاستشارة المجانية',                    en: 'Free consultation',                       href: '/#consultant',       internal: false },
@@ -252,7 +253,7 @@ export default function SiteFooter() {
                     {tr('السبت – الخميس', 'Saturday – Thursday')}<br/>
                     {tr('10:00 صباحاً – 8:00 مساءً', '10:00 AM – 8:00 PM')}<br/>
                     <span style={{ color: 'var(--ft-t4)' }}>{tr('الجمعة مغلق', 'Closed on Friday')}</span><br/>
-                    <span style={{ fontSize: 10.5, color: 'var(--ft-t5)', display: 'block', marginTop: 3 }}>
+                    <span style={{ fontSize: 12, color: 'var(--ft-t5)', display: 'block', marginTop: 3 }}>
                       {tr('جلسات الدورات تُعقد وفق جدول كلّ دفعة، وقد تشمل الجمعة.', 'Course sessions follow each cohort’s schedule and may include Fridays.')}
                     </span>
                   </p>
@@ -389,7 +390,7 @@ export default function SiteFooter() {
                   {isEn ? l.en : l.label}
                 </Link>
               ))}
-              <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: 10.5, color: 'rgb(var(--k-w) / 0.18)', direction: 'ltr' }}>
+              <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: 12, color: 'rgb(var(--k-w) / 0.18)', direction: 'ltr' }}>
                 kaseet.com
               </span>
             </div>
