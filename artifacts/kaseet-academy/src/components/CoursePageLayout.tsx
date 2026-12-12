@@ -41,7 +41,7 @@ const ONLINE_BG  = 'linear-gradient(135deg,rgba(62,90,128,.13) 0%,rgba(62,90,128
 
 /* ── Kaseet palette ──
    Page accent (teal / coral / honey) is set once on .ka-course-page; CohortsSection used on its
-   own (GenericCoursePage) falls back to teal. The in-person mode reads as honey, live online as teal.
+   own (GenericCoursePage) falls back to teal. The in-person mode reads as honey, live remote as teal.
    *_INK = accent dark enough for text on the cream sections, which stay light in both themes. */
 const ACC        = 'var(--ka-acc, var(--k-teal))';
 const ACC_T      = 'var(--ka-acc-t, var(--k-teal-t))';
@@ -286,7 +286,7 @@ function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings, tr:
   return {
     ...mode,
     price: price == null ? mode.price : String(price),
-    badgeSeats: capacity == null ? mode.badgeSeats : tr(`${capacity} مقاعد ${isOnsite ? 'حضوري' : 'أونلاين'}`, `${capacity} ${isOnsite ? 'in-person' : 'online'} seats`),
+    badgeSeats: capacity == null ? mode.badgeSeats : tr(`${capacity} مقاعد ${isOnsite ? 'حضوري' : 'عن بُعد'}`, `${capacity} ${isOnsite ? 'in-person' : 'online'} seats`),
     badgeMeetings: sessions == null ? mode.badgeMeetings : tr(`${sessions} محاضرات`, `${sessions} sessions`),
     badgeHours: hours == null ? mode.badgeHours : tr(`${hours} ساعة`, `${hours} hours`),
   };
@@ -443,7 +443,7 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
             {advisors.slice(0, 2).map((advisor, index) => (
               <a key={advisor.name} href={advisor.href} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? INK : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
-                {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online')}
+                {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('مباشر عن بُعد', 'Live remote')}
               </a>
             ))}
           </div>
@@ -1204,7 +1204,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                   // Always label as "كتيّب"; if dual-brochure page distinguish by style
                   const displayLabel = brochures.length === 1
                     ? tr('تحميل الكتيّب', 'Download brochure')
-                    : isGold ? tr('كتيّب الحضوري', 'In-person brochure') : tr('كتيّب الأونلاين', 'Online brochure');
+                    : isGold ? tr('كتيّب الحضوري', 'In-person brochure') : tr('كتيّب المباشر عن بُعد', 'Live remote brochure');
                   return (
                     <a key={idx} href={href} download style={{ flex: 1, minWidth: 140, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: bg, border: `1.5px solid ${border}`, borderRadius: 12, padding: '10px 16px', fontFamily: F, fontWeight: 700, fontSize: 13, color: accent, textDecoration: 'none', transition: 'filter .18s, transform .18s' }}
                       onMouseEnter={e => Object.assign(e.currentTarget.style, { filter:'brightness(1.08)', transform:'translateY(-1px)' })}

@@ -14,6 +14,8 @@ import { useLang } from '@/i18n/LanguageContext';
 /* ── JSON-LD — Educational organization and local business ── */
 const jsonLd = (isEn: boolean) => ({
   '@context': 'https://schema.org',
+  // Same @id as the home page's LocalBusiness (prerender.mjs), so search engines see one business.
+  '@id': 'https://kaseet.com/#localbusiness',
   '@type': ['EducationalOrganization', 'LocalBusiness'],
   name: isEn ? 'Kaseet Academy' : 'كاسيت أكاديمي',
   alternateName: isEn ? 'كاسيت أكاديمي' : 'Kaseet Academy',
@@ -141,7 +143,7 @@ export default function SiteFooter() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <HomeImage src={logoImg} alt={tr('كاسيت أكاديمي', 'Kaseet Academy')} width={58} style={{ width: 58, height: 'auto', objectFit: 'contain' }}/>
               <p style={{ fontFamily: F, fontSize: 13.5, color: T2, lineHeight: 1.85, margin: 0, maxWidth: 260 }}>
-                {tr('تدريب عملي في الأداء الصوتي والتعليق والبودكاست والإعلام المرئي، في عمّان وأونلاين.', 'Hands-on training in voice performance, voice-over, podcasting and on-screen media, in Amman and live online.')}
+                {tr('تدريب عملي في الأداء الصوتي والتعليق والبودكاست والإعلام المرئي، في عمّان ومباشرةً عن بُعد.', 'Hands-on training in voice performance, voice-over, podcasting and on-screen media, in Amman and live remote.')}
               </p>
 
               {/* Social icons */}

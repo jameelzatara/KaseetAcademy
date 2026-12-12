@@ -30,7 +30,7 @@ const YEARS: Opt[] = [
 ];
 const FORMAT: Opt[] = [
   { value: 'حضوري في الاستوديو', en: 'In person at the studio' },
-  { value: 'مباشر أونلاين', en: 'Live online' },
+  { value: 'مباشر عن بُعد', en: 'Live remote' },
   { value: 'كلاهما', en: 'Both' },
 ];
 const AVAIL: Opt[] = [
@@ -112,7 +112,7 @@ export default function ApplyTrainerPage() {
         facts={[
           { b: '+5,000', s: tr('طالب درّبناهم', 'students trained') },
           { b: '+700', s: tr('دفعة تدريبية', 'cohorts') },
-          { b: tr('حضوري وأونلاين', 'In person & online'), s: tr('تختار ما يناسبك', 'you choose') },
+          { b: tr('في عمّان ومباشرةً عن بُعد', 'In person & live remote'), s: tr('تختار ما يناسبك', 'you choose') },
         ]}
       />
 
@@ -121,7 +121,7 @@ export default function ApplyTrainerPage() {
         sub={tr('تركيزك على التدريب، والباقي علينا.', 'You focus on teaching; we handle the rest.')}
         items={[
           { icon: <Users size={20} />, h: tr('طلاب جاهزون', 'Students ready to learn'), p: tr('نسوّق للدورة ونسجّل الطلاب ونتابع الدفعات، فتصلك مجموعة جاهزة.', 'We market the course, enrol the students and handle payments, so you meet a ready group.') },
-          { icon: <Building2 size={20} />, h: tr('استوديو مجهّز', 'A fully equipped studio'), p: tr('كابينة تسجيل وميكروفونات ومهندس صوت في عمّان، ومنصّة للبث المباشر أونلاين.', 'A recording booth, microphones and a sound engineer in Amman, plus a platform for live online classes.') },
+          { icon: <Building2 size={20} />, h: tr('استوديو مجهّز', 'A fully equipped studio'), p: tr('كابينة تسجيل وميكروفونات ومهندس صوت في عمّان، ومنصّة للبث المباشر عن بُعد.', 'A recording booth, microphones and a sound engineer in Amman, plus a platform for live remote classes.') },
           { icon: <Wand2 size={20} />, h: tr('منهج نبنيه معاً', 'A curriculum we build together'), p: tr('نساعدك في تحويل خبرتك إلى محاور وتمارين ومشاريع تخرّج واضحة.', 'We help turn your experience into clear sessions, exercises and graduation projects.') },
         ]}
       />

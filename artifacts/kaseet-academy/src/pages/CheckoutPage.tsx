@@ -521,7 +521,7 @@ export default function CheckoutPage() {
           {/* ── Order summary ───────────────────────────── */}
           <aside className="co-summary" aria-label={tr('ملخّص الطلب', 'Order summary')}>
             <div className="co-sum">
-              <span className="co-chip">{isLive ? <Video size={13} /> : <MapPin size={13} />} {isLive ? tr('أونلاين مباشر', 'Live online · interactive') : tr('حضوري في استوديو كاسيت', 'In-person at Kaseet Studio')}</span>
+              <span className="co-chip">{isLive ? <Video size={13} /> : <MapPin size={13} />} {isLive ? tr('مباشر عن بُعد', 'Live remote') : tr('حضوري في استوديو كاسيت', 'In-person at Kaseet Studio')}</span>
               <h2>{courseName}</h2>
               <ul className="co-meta">
                 <li><CalendarDays size={16} /> {tr('تبدأ', 'Starts')} {startLabel} · {cohort.days}</li>

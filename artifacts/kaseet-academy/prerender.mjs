@@ -9,6 +9,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { marked } from 'marked';
+import { build as viteBuild } from 'vite';
+import { pathToFileURL } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist/public');
@@ -17,6 +19,36 @@ const ROUTES_FILE = join(__dirname, '../../lib/public-routes.json');
 const BASE = 'https://kaseet.com';
 const IMAGE = `${BASE}/og-image.jpg`;
 const ORGANIZATION_ID = `${BASE}/#organization`;
+// Kaseet's official profiles (same list as the footer's structured data).
+const SAME_AS = ['https://www.instagram.com/kaseetmedia/', 'https://www.facebook.com/kaseetmedia', 'https://jo.linkedin.com/company/kaseetmedia', 'https://www.youtube.com/@Kaseetmedia'];
+
+// ── Full page content in the HTML ─────────────────────────────────────────
+// Each public page is rendered with React at build time (src/entry-ssr.tsx) and
+// the result goes inside #root, so search engines and AI crawlers that do not
+// run JavaScript read the whole page, not just a title and a sentence. The SSR
+// bundle uses the same asset names as the browser build, so image URLs match.
+const SSR_DIR = join(__dirname, 'dist/ssr');
+await viteBuild({
+  configFile: join(__dirname, 'vite.config.ts'),
+  logLevel: 'warn',
+  build: { ssr: 'src/entry-ssr.tsx', outDir: SSR_DIR, emptyOutDir: true, copyPublicDir: false, manifest: false, ssrManifest: false },
+});
+const { renderPage, lastErrors } = await import(pathToFileURL(join(SSR_DIR, 'entry-ssr.js')).href);
+
+/** React's own <link rel=preload> hints would fetch every image up front; the route hints below decide preloads. */
+async function pageHtml(path, lang) {
+  try {
+    const html = (await renderPage(path, lang)).replace(/<link rel="preload"[^>]*>/g, '');
+    const key = lang === 'en' ? path + '?lang=en' : path;
+    if (lastErrors.has(key)) { console.warn(`⚠️  ${key}: part of the page could not be prerendered: ${String(lastErrors.get(key)[0]).split('\n')[0]}`); }
+    // Too little text means the render failed; fall back to the simple crawler shell.
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    return text.length > 400 && /<h1[\s>]/.test(html) ? html : null;
+  } catch (error) {
+    console.warn(`⚠️  ${path} (${lang}): prerender failed, using the crawler shell: ${error.message}`);
+    return null;
+  }
+}
 
 const PAGES = JSON.parse(readFileSync(ROUTES_FILE, 'utf8'))
   .filter((route) => route.prerender !== false);
@@ -64,8 +96,8 @@ function schemasFor(page, post) {
     return {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'كاسيت أكاديمي', url: BASE, logo: IMAGE, image: IMAGE },
-        { '@type': 'LocalBusiness', '@id': `${BASE}/#localbusiness`, name: 'كاسيت أكاديمي', url: BASE, image: IMAGE, description: page.desc, address: { '@type': 'PostalAddress', addressLocality: 'عمّان', addressCountry: 'JO' }, parentOrganization: { '@id': ORGANIZATION_ID } },
+        { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'كاسيت أكاديمي', alternateName: 'Kaseet Academy', url: BASE, logo: IMAGE, image: IMAGE, email: 'info@kaseet.com', telephone: '+962790234483', sameAs: SAME_AS },
+        { '@type': 'LocalBusiness', '@id': `${BASE}/#localbusiness`, name: 'كاسيت أكاديمي', url: BASE, image: IMAGE, description: page.desc, telephone: '+962790234483', email: 'info@kaseet.com', sameAs: SAME_AS, address: { '@type': 'PostalAddress', addressLocality: 'عمّان', addressCountry: 'JO' }, parentOrganization: { '@id': ORGANIZATION_ID } },
       ],
     };
   }
@@ -113,12 +145,12 @@ function hreflangTags(page) {
 }
 
 /** Same page with its English title, description, URL and text direction. */
-function renderEnglish(template, page) {
+function renderEnglish(template, page, appHtml) {
   const en = { ...page, title: page.titleEn, desc: page.descEn, h1: page.h1En, en: true };
-  return render(template.replace('<html lang="ar" dir="rtl"', '<html lang="en" dir="ltr"'), en);
+  return render(template.replace('<html lang="ar" dir="rtl"', '<html lang="en" dir="ltr"'), en, { appHtml });
 }
 
-function render(template, page, { post, articleBody } = {}) {
+function render(template, page, { post, articleBody, appHtml } = {}) {
   const url = page.en ? englishUrl(page.path) : absoluteUrl(page.path);
   const type = post ? 'article' : 'website';
   const schema = schemasFor(page, post);
@@ -145,6 +177,10 @@ function render(template, page, { post, articleBody } = {}) {
     hintTags(page.path),
   ].filter(Boolean).join('\n    ');
   const html = removeManagedTags(template).replace('</head>', `    ${tags}\n  </head>`);
+  if (appHtml) {
+    // data-ssr: the page is readable before the app starts, so the loader steps aside once CSS is in.
+    return html.replace(/<html\b/, '<html data-ssr').replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
+  }
   return html.replace('<div id="root"></div>', `<div id="root">${crawlerShell(page, post, articleBody)}</div>`);
 }
 
@@ -214,6 +250,7 @@ const ROUTE_HINTS = {
   '/voice-test': { module: 'src/pages/VoiceTestPage.tsx', image: 'voice-hero-1400' },
   '/student-work': { module: 'src/pages/voice-bank/PublicEntry.tsx' },
   '/events': { module: 'src/pages/EventsPage.tsx' },
+  '/private-training': { module: 'src/pages/PrivateTrainingPage.tsx' },
   '/trainers': { module: 'src/pages/TrainersPage.tsx' },
   '/blog': { module: 'src/pages/BlogIndexPage.tsx' },
   '/privacy-policy': { module: 'src/pages/PrivacyPolicyPage.tsx' },
@@ -258,10 +295,46 @@ function homeHeroPreload() {
   return `<link rel="preload" as="image" href="${match[1]}" imagesrcset="${esc(match[2])}" imagesizes="${sizes}" fetchpriority="high" />`;
 }
 
+/** CSS the route needs (its own chunk, static imports and lazy parts), minus the entry's. */
+const entryCss = new Set();
+(function collectEntryCss(key, seen = new Set()) {
+  const chunk = manifest[key];
+  if (!chunk || seen.has(key)) return;
+  seen.add(key);
+  (chunk.css || []).forEach((c) => entryCss.add(c));
+  (chunk.imports || []).forEach((k) => collectEntryCss(k, seen));
+})(ENTRY_KEY);
+function routeCss(moduleKey) {
+  const css = new Set();
+  const seen = new Set();
+  // Static imports all the way down; lazy imports only of the page module itself
+  // (following every lazy import would reach the whole app, admin included).
+  (function walk(key, isRoot) {
+    const chunk = manifest[key];
+    if (!chunk || seen.has(key)) return;
+    seen.add(key);
+    (chunk.css || []).forEach((c) => { if (!entryCss.has(c)) css.add(c); });
+    (chunk.imports || []).forEach((k) => walk(k, false));
+    if (isRoot) (chunk.dynamicImports || []).forEach((k) => walk(k, false));
+  })(moduleKey, true);
+  return [...css];
+}
+/** Which source module draws a path (for its CSS), including pages without load hints. */
+function cssModuleFor(path) {
+  if (path === '/') return 'src/components/HomeSecondaryContent.tsx';
+  if (path.startsWith('/blog/')) return 'src/pages/BlogPostPage.tsx';
+  if (path.startsWith('/trainers/')) return 'src/pages/TrainerDetailPage.tsx';
+  return ROUTE_HINTS[path]?.module;
+}
+
 function hintTags(path) {
-  const hint = ROUTE_HINTS[path];
-  if (!hint) return '';
   const tags = [];
+  // Prerendered content is shown before the app runs, so its styles must be there
+  // from the first paint (render-blocking on purpose; Vite won't load them twice).
+  const cssModule = cssModuleFor(path);
+  if (cssModule) for (const file of routeCss(cssModule)) tags.push(`<link rel="stylesheet" href="/${file}" />`);
+  const hint = ROUTE_HINTS[path];
+  if (!hint) return tags.join('\n    ');
   if (hint.image === 'home-hero') {
     tags.push(homeHeroPreload());
   } else if (hint.image) {
@@ -284,7 +357,7 @@ function outputDirectory(path) {
 
 function clearPreviousPrerenders() {
   // Delete only directories this generator owns, including legacy stale routes.
-  for (const dir of ['blog', 'courses', 'trainers', 'events', 'privacy-policy', 'terms', 'refund-policy', 'masterclass-elam', 'masterclass-voice', 'masterclass-khataba', 'masar-elami', 'masar-soti', 'masar-khataba']) {
+  for (const dir of ['blog', 'courses', 'trainers', 'events', 'private-training', 'privacy-policy', 'terms', 'refund-policy', 'masterclass-elam', 'masterclass-voice', 'masterclass-khataba', 'masar-elami', 'masar-soti', 'masar-khataba']) {
     rmSync(join(DIST, dir), { recursive: true, force: true });
   }
 }
@@ -309,22 +382,29 @@ clearPreviousPrerenders();
 writeFileSync(join(DIST, 'spa.html'), template);
 
 let count = 0;
+let ssrCount = 0;
 for (const page of PAGES) {
   const dir = outputDirectory(page.path);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), render(template, page));
-  if (page.titleEn) writeFileSync(join(dir, 'index.en.html'), renderEnglish(template, page));
+  const appHtml = await pageHtml(page.path, 'ar');
+  if (appHtml) ssrCount += 1;
+  writeFileSync(join(dir, 'index.html'), render(template, page, { appHtml }));
+  if (page.titleEn) writeFileSync(join(dir, 'index.en.html'), renderEnglish(template, page, await pageHtml(page.path, 'en')));
   count += 1;
 }
 for (const post of posts) {
   const page = { path: `/blog/${post.slug}`, title: `${post.title} | مدوّنة كاسيت`, desc: post.desc };
   const dir = outputDirectory(page.path);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), render(template, page, { post, articleBody: marked.parse(post.content) }));
+  const appHtml = await pageHtml(page.path, 'ar');
+  if (appHtml) ssrCount += 1;
+  writeFileSync(join(dir, 'index.html'), render(template, page, { post, articleBody: marked.parse(post.content), appHtml }));
   count += 1;
 }
 
-// The manifest is a build artifact only; don't publish it.
+// The manifest is a build artifact only; don't publish it. The SSR bundle is build-only too.
 rmSync(join(DIST, '.vite'), { recursive: true, force: true });
+rmSync(SSR_DIR, { recursive: true, force: true });
 
-console.log(`✅ Prerendered ${count} public routes (including root index) → dist/public/`);
+console.log(`✅ Prerendered ${count} public routes (including root index) → dist/public/ — ${ssrCount} with full page content`);
+process.exit(0);

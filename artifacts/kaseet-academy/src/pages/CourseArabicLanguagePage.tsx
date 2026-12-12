@@ -36,7 +36,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   modes: [
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
@@ -48,8 +48,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       brochure: { href: '/brochures/arabic-language.pdf', label: tr('تحميل البروشور', 'Download brochure'), style: 'gold' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (أونلاين مباشر)',
-        "Hello, I'd like to ask about the Arabic Language Mastery & the Art of Editing course (Live online)",
+        'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (مباشر عن بُعد)',
+        "Hello, I'd like to ask about the Arabic Language Mastery & the Art of Editing course (Live remote)",
       ),
       accentStyle: 'teal',
     },
@@ -71,7 +71,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ),
 
   advisors: [
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر عن بُعد', 'Enrolment advisor · Live remote'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
@@ -107,7 +107,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   curriculumModes: [
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [
@@ -148,8 +148,8 @@ export default function CourseArabicLanguagePage() {
   usePageMeta({
     title: tr('تمكين اللغة العربية وفنون التحرير اللغوي', 'Arabic Language Mastery & the Art of Editing'),
     description: tr(
-      'دورة أونلاين مباشرة مع رنا العزام. إتقان النحو والصرف والإملاء وفنون التحرير. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
-      'A live online course with Rana Al-Azzam. Master Arabic grammar, morphology, spelling and editing. Wajeez-accredited certificate — Kaseet Academy.',
+      'دورة مباشرة عن بُعد مع رنا العزام. إتقان النحو والصرف والإملاء وفنون التحرير. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
+      'A live remote course with Rana Al-Azzam. Master Arabic grammar, morphology, spelling and editing. Wajeez-accredited certificate — Kaseet Academy.',
     ),
   });
   const config = useMemo(() => buildConfig(tr), [tr]);

@@ -13,8 +13,8 @@ const FAQS: FAQItem[] = [
     defaultOpen: true,
   },
   {
-    q: 'ما الفرق بين الحضوري والأونلاين المباشر؟',
-    a: 'الدورات الحضورية تُعقد في استوديو كاسيت بعمّان وتتيح تدريباً ميدانياً على معدات تسجيل احترافية، أمام الميكروفون فعلياً. أما الأونلاين المباشر فيُبثّ تفاعلياً بجدول أسبوعي ثابت ويتيح لك الانضمام من أي مكان في العالم مع تفاعل حي مع المدرب ومجموعة دراسية متقاربة. كلا الشكلين يمنحان شهادة رسمية.',
+    q: 'ما الفرق بين الحضوري في عمّان والمباشر عن بُعد؟',
+    a: 'الدورات الحضورية تُعقد في استوديو كاسيت بعمّان وتتيح تدريباً ميدانياً على معدات تسجيل احترافية، أمام الميكروفون فعلياً. أما المباشر عن بُعد فيُبثّ تفاعلياً بجدول أسبوعي ثابت ويتيح لك الانضمام من أي مكان في العالم مع تفاعل حي مع المدرب ومجموعة دراسية متقاربة. كلا الشكلين يمنحان شهادة رسمية.',
   },
   {
     q: 'أنا مبتدئ تماماً — من أين أبدأ؟',
@@ -34,11 +34,11 @@ const FAQS: FAQItem[] = [
   },
   {
     q: 'ماذا لو فاتتني جلسة؟',
-    a: 'الأونلاين المباشر: الجلسات مسجلة ومتاحة عبر المنصة.\nالحضوري: فريق كاسيت يوضح خيارات التعويض المتاحة.',
+    a: 'عن بُعد: الجلسات مباشرة، وإذا فاتتك جلسة تجد تسجيلها على المنصة.\nالحضوري: فريق كاسيت يوضح خيارات التعويض المتاحة.',
   },
   {
     q: 'هل أستطيع الدراسة من خارج الأردن؟',
-    a: 'نعم، برامج الأونلاين المباشر متاحة عالمياً من أي مكان.',
+    a: 'نعم، البرامج المباشرة عن بُعد متاحة عالمياً من أي مكان.',
   },
 ];
 
@@ -49,8 +49,8 @@ const FAQS_EN: FAQItem[] = [
     defaultOpen: true,
   },
   {
-    q: 'What’s the difference between in-person and live online?',
-    a: 'In-person courses take place at Kaseet Studio in Amman, with hands-on training on professional recording equipment, at a real microphone. Live online courses are streamed interactively on a fixed weekly schedule, so you can join from anywhere in the world with live interaction with your trainer and a small study group. Both formats lead to an official certificate.',
+    q: 'What’s the difference between in-person and live remote?',
+    a: 'In-person courses take place at Kaseet Studio in Amman, with hands-on training on professional recording equipment, at a real microphone. Live remote courses are streamed interactively on a fixed weekly schedule, so you can join from anywhere in the world with live interaction with your trainer and a small study group. Both formats lead to an official certificate.',
   },
   {
     q: 'I’m a complete beginner. Where do I start?',
@@ -70,11 +70,11 @@ const FAQS_EN: FAQItem[] = [
   },
   {
     q: 'What if I miss a session?',
-    a: 'Live online: sessions are recorded and available on the platform.\nIn person: the Kaseet team will explain the make-up options available.',
+    a: 'Live remote: sessions are live, and if you miss one, its recording is on the platform.\nIn person: the Kaseet team will explain the make-up options available.',
   },
   {
     q: 'Can I study from outside Jordan?',
-    a: 'Yes. Our live online programmes are open to everyone, wherever you are.',
+    a: 'Yes. Our live remote programmes are open to everyone, wherever you are.',
   },
 ];
 

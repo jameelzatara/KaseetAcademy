@@ -21,11 +21,11 @@ type Tr = ReturnType<typeof useLang>['tr'];
 const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   courseSlug: 'voiceover',
   accent: 'teal',
-  title: tr('دورة التعليق والأداء الصوتي — أونلاين مباشر', 'Voice-over & Voice Performance — Live online'),
-  categoryBadge: tr('التعليق الصوتي — أونلاين', 'Voice-over — online'),
+  title: tr('دورة التعليق والأداء الصوتي — مباشر عن بُعد', 'Voice-over & Voice Performance — Live remote'),
+  categoryBadge: tr('التعليق الصوتي — مباشر عن بُعد', 'Voice-over — live remote'),
   description: tr(
     'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي: من تجهيز الاستوديو المنزلي إلى إنتاج ديمو صوتي احترافي جاهز لسوق العمل.',
-    'A hands-on voice-over programme delivered as live, interactive online sessions: from setting up your home studio to producing a professional, market-ready voice demo.',
+    'A hands-on voice-over programme delivered as live, interactive remote sessions: from setting up your home studio to producing a professional, market-ready voice demo.',
   ),
   heroImage: heroCover,
   heroImagePosition: 'top center',
@@ -35,7 +35,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   modes: [
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
@@ -44,11 +44,11 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       badgeSeats: tr('13 مقعداً', '13 seats'),
       badgeMeetings: tr('6 محاضرات', '6 sessions'),
       badgeHours: tr('12 ساعة تدريبية', '12 training hours'),
-      brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور الأونلاين', 'Online brochure'), style: 'teal' },
+      brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور المباشر عن بُعد', 'Live remote brochure'), style: 'teal' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في التسجيل في دورة التعليق والأداء الصوتي (أونلاين مباشر)',
-        "Hello, I'd like to enrol in the Voice-over & Voice Performance course (Live online)",
+        'السلام عليكم، أرغب في التسجيل في دورة التعليق والأداء الصوتي (مباشر عن بُعد)',
+        "Hello, I'd like to enrol in the Voice-over & Voice Performance course (Live remote)",
       ),
       accentStyle: 'teal',
     },
@@ -59,10 +59,10 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     { img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam') },
   ],
 
-  shareTitle: tr('دورة التعليق والأداء الصوتي (أونلاين مباشر) — كاسيت أكاديمي', 'Voice-over & Voice Performance (Live online) — Kaseet Academy'),
+  shareTitle: tr('دورة التعليق والأداء الصوتي (مباشر عن بُعد) — كاسيت أكاديمي', 'Voice-over & Voice Performance (Live remote) — Kaseet Academy'),
   shareDescription: tr(
     'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي مع عمر الدرابكة ورنا العزام',
-    'A hands-on voice-over programme in live online sessions with Omar Al-Darabkeh and Rana Al-Azzam',
+    'A hands-on voice-over programme in live remote sessions with Omar Al-Darabkeh and Rana Al-Azzam',
   ),
 
   programDescription: tr(
@@ -71,7 +71,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ),
 
   advisors: [
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر عن بُعد', 'Enrolment advisor · Live remote'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
@@ -107,7 +107,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   curriculumModes: [
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [
@@ -160,10 +160,10 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 export default function CourseVoiceoverLivePage() {
   const { tr } = useLang();
   usePageMeta({
-    title: tr('دورة التعليق والأداء الصوتي — أونلاين مباشر', 'Voice-over & Voice Performance — Live online'),
+    title: tr('دورة التعليق والأداء الصوتي — مباشر عن بُعد', 'Voice-over & Voice Performance — Live remote'),
     description: tr(
       'البرنامج التطبيقي لتعليق الصوت عبر بث مباشر تفاعلي مع عمر الدرابكة ورنا العزام. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
-      'A hands-on voice-over programme in live online sessions with Omar Al-Darabkeh and Rana Al-Azzam. Wajeez-accredited certificate — Kaseet Academy.',
+      'A hands-on voice-over programme in live remote sessions with Omar Al-Darabkeh and Rana Al-Azzam. Wajeez-accredited certificate — Kaseet Academy.',
     ),
   });
   const config = useMemo(() => buildConfig(tr), [tr]);

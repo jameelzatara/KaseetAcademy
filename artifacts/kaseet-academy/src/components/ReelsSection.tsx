@@ -121,8 +121,8 @@ export default function ReelsSection({
   const [cur,     setCur]     = useState(0);
   const [paused,  setPaused]  = useState(false);
   const [nearby, setNearby] = useState(false);
-  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
-  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
+  const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   const [loadedReels, setLoadedReels] = useState<Set<number>>(() => new Set());
   // Instagram's player is >1 MB of third-party code. Show the cover + play
   // button until the visitor taps one; after that, the center reel mounts its

@@ -486,7 +486,7 @@ function OrderSummary({
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
             {isOnsite ? <MapPin size={11} {...ic(accentT)} strokeWidth={2.5} /> : <Wifi size={11} {...ic(accentT)} strokeWidth={2.5} />}
             <span style={{ fontFamily: F, fontSize: 12, color: accentT, fontWeight: 700 }}>
-              {isOnsite ? tr('حضوري · استوديو كاسيت', 'In-person · Kaseet Studio') : tr('أونلاين مباشر', 'Live online · interactive')}
+              {isOnsite ? tr('حضوري · استوديو كاسيت', 'In-person · Kaseet Studio') : tr('مباشر عن بُعد', 'Live remote')}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3 }}>
@@ -1072,9 +1072,9 @@ export default function PaymentModal({
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                         <Wifi size={13} {...ic(form.mode === 'live' ? CYN : MUT)} strokeWidth={2.2} />
-                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>{tr('أونلاين مباشر', 'Live online')}</span>
+                        <span style={{ fontFamily: F, fontSize: 14.5, fontWeight: 800, color: form.mode === 'live' ? OFF : LT }}>{tr('مباشر عن بُعد', 'Live remote')}</span>
                       </div>
-                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('أونلاين مباشر من أي مكان', 'Join from anywhere')} · {modeOpen('live') ? startLabel(cohorts?.live?.startAr ?? cohortStartArProp, cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
+                      <div style={{ fontFamily: F, fontSize: 11.5, color: MUT, marginTop: 2 }}>{tr('مباشر عن بُعد من أي مكان', 'Join from anywhere')} · {modeOpen('live') ? startLabel(cohorts?.live?.startAr ?? cohortStartArProp, cohorts ? cohorts.live?.startISO : cohortStartISOLiveProp) : tr('الموعد القادم يُعلن قريباً', 'Next date announced soon')}</div>
                       <div slot="price" style={{ fontFamily: FP, fontSize: 20, fontWeight: 700, color: form.mode === 'live' ? CYN : LT, lineHeight: 1 }}>${priceUSD}<span style={{ fontFamily: F, fontSize: 11, color: MUT, display: 'block' }}>USD</span></div>
                     </ModeCard>
                   </div>

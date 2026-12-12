@@ -16,7 +16,7 @@ export default function ClosingCta() {
         <h2 id="kcc-title">
           {tr(<>الميكروفون جاهز. <span>ينقصه صوتك.</span></>, <>The microphone is ready. <span>It just needs your voice.</span></>)}
         </h2>
-        <p>{tr('حضورياً في عمّان أو أونلاين مباشر، مع مدرّبين يسمعونك جملةً جملة، وشهادة معتمدة من وجيز.', 'In person in Amman or live online, with trainers who hear you line by line, and a certificate accredited by Wajeez.')}</p>
+        <p>{tr('حضورياً في عمّان أو مباشرةً عن بُعد، مع مدرّبين يسمعونك جملةً جملة، وشهادة معتمدة من وجيز.', 'In person in Amman or live remote, with trainers who hear you line by line, and a certificate accredited by Wajeez.')}</p>
         <div className="kcc-ctas">
           <button type="button" className="kcc-primary" onClick={toCourses} data-testid="button-closing-courses">
             {tr('اختر دورتك', 'Choose your course')} {isEn ? <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" /> : <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />}

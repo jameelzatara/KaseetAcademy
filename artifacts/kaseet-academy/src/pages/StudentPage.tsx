@@ -29,7 +29,7 @@ type Me = { email: string; firstName: string | null; orders: Order[] };
 /* English names for known courses (the database stores Arabic names only). */
 const COURSE_EN: Record<string, string> = {
   'voiceover': 'Voice-over & Voice Performance Fundamentals',
-  'voiceover-live': 'Voice-over Fundamentals — Live online',
+  'voiceover-live': 'Voice-over Fundamentals — Live remote',
   'voiceover-advanced': 'Advanced Voice-over',
   'presenter': 'Professional Presenting & Digital Media',
   'arabic-language': 'Arabic Language for Media',
@@ -193,14 +193,14 @@ function OrderCard({ o, isEn }: { o: Order; isEn: boolean }) {
   const c = o.cohort;
   const name = isEn ? (COURSE_EN[o.courseSlug] ?? o.courseNameAr ?? o.courseSlug) : (o.courseNameAr ?? o.courseSlug);
   const online = o.mode === 'live';
-  const platform = c?.platform ? (isEn ? (c.platform.includes('كاسيت') ? 'Kaseet Studio, Amman' : online ? 'Live online' : c.platform) : c.platform) : null;
+  const platform = c?.platform ? (isEn ? (c.platform.includes('كاسيت') ? 'Kaseet Studio, Amman' : online ? 'Live remote' : c.platform) : c.platform) : null;
 
   return (
     <article style={{ ...card, padding: '22px 22px 20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 11px', borderRadius: 999, background: 'color-mix(in srgb, var(--k-teal) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--k-teal) 38%, transparent)', color: 'var(--k-teal-t)', fontFamily: 'var(--font-ar)', fontSize: 12, fontWeight: 700 }}>
-            {online ? <Wifi size={12} /> : <MapPin size={12} />} {online ? tr('أونلاين مباشر', 'Live online') : tr('حضوري', 'In person')}
+            {online ? <Wifi size={12} /> : <MapPin size={12} />} {online ? tr('مباشر عن بُعد', 'Live remote') : tr('حضوري', 'In person')}
           </span>
           <h3 style={{ fontFamily: 'var(--font-ar)', fontWeight: 900, fontSize: 19, color: 'var(--k-strong)', margin: '10px 0 0', lineHeight: 1.4 }}>{name}</h3>
         </div>

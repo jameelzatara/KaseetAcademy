@@ -290,8 +290,8 @@ const FAQS: Bi<{ q: string; a: string }[]> = {
       a:'Stations 01–09 teach you to execute: presenting, writing, reporting and producing. Station 10 works on a different level and teaches you to manage — an organisation, a team, a plan and a media identity.' },
     { q:'I’ve already taken one of your courses — does it count?',
       a:'Yes. If you’ve completed The Professional Presenter course with us, its fee is deducted from the track price and you won’t repeat it, since it is Station 01. Message Yaqout on WhatsApp to review your record.' },
-    { q:'What’s the difference between in-person and live online?',
-      a:'The curriculum, trainers and standard are the same in both. The difference is the learning environment: in person, you train and get filmed in Kaseet’s production studio with instant feedback. Live online, you train from wherever you are in live sessions with your trainer, and the recordings are saved for you.' },
+    { q:'What’s the difference between in-person and live remote?',
+      a:'The curriculum, trainers and standard are the same in both. The difference is the learning environment: in person, you train and get filmed in Kaseet’s production studio with instant feedback. Live remote, you train from wherever you are in live sessions with your trainer, and the recordings are saved for you.' },
     { q:'Who accredits the certificate?',
       a:'The certificate is issued by Kaseet Academy and accredited by the Wajeez app, the largest audio and podcast library in the Middle East.' },
     { q:'Is payment secure? Can I pay in instalments?',
@@ -510,7 +510,7 @@ export default function MasarElamiPage() {
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'rgb(var(--k-w) / .04)', border: `1px solid ${CBR}`, padding: '10px 13px', borderRadius: 11, fontFamily: F, fontSize: 13, color: LT }}>
                   <MapPin size={14} color={AC} strokeWidth={2} style={{ flexShrink: 0 }} />
-                  {tr('حضوري في الاستوديو أو أونلاين مباشر', 'In the studio or live online')}
+                  {tr('حضوري في الاستوديو أو مباشر عن بُعد', 'In the studio or live remote')}
                 </span>
               </div>
 
@@ -882,7 +882,7 @@ export default function MasarElamiPage() {
                     <Wifi size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
-                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('أونلاين مباشر', 'Live online')}</div>
+                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('مباشر عن بُعد', 'Live remote')}</div>
                     <div style={{ fontFamily: F, fontSize: 12, color: MUT, marginTop: 2 }}>{tr('من أي مكان في العالم العربي', 'From anywhere in the Arab world')}</div>
                   </div>
                 </div>
@@ -989,7 +989,7 @@ export default function MasarElamiPage() {
               return (
                 <button key={mode} onClick={() => setCheckoutMode(mode)}
                   style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? AC : CBR}`, background:sel ? AS : 'transparent', color:sel ? ACT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
-                  {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر أونلاين', 'Live online')}</>}
+                  {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر عن بُعد', 'Live remote')}</>}
                 </button>
               );
             })}
@@ -1020,7 +1020,7 @@ export default function MasarElamiPage() {
               '8 filmed media projects',
               'Certificate accredited by the Wajeez app',
               'A finished media film in your portfolio',
-              'Live interactive online sessions',
+              'Live interactive remote sessions',
             ]) : (checkoutMode === 'onsite' ? [
               '10 محطات تدريبية متسلسلة',
               '8 مشاريع إعلامية مصوَّرة',
@@ -1032,7 +1032,7 @@ export default function MasarElamiPage() {
               '8 مشاريع إعلامية مصوَّرة',
               'شهادة معتمدة من تطبيق وجيز',
               'فيلم إعلامي مكتمل في محفظتك',
-              'جلسات تفاعلية مباشرة أونلاين',
+              'جلسات تفاعلية مباشرة عن بُعد',
             ])).map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgb(var(--k-w) / .03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
                 <CheckCircle2 size={15} color={AC} strokeWidth={2.5} />
@@ -1061,7 +1061,7 @@ export default function MasarElamiPage() {
             ) : (
               <a href={checkoutMode === 'onsite'
                   ? waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام الحضوري', 'Hello, I’d like to register my interest in the next in-person cohort of the Media Masterclass'))
-                  : waLink(WA_PHONE_LIVE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام أونلاين', 'Hello, I’d like to register my interest in the next online cohort of the Media Masterclass'))}
+                  : waLink(WA_PHONE_LIVE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس الإعلام المباشر عن بُعد', 'Hello, I’d like to register my interest in the next online cohort of the Media Masterclass'))}
                 target="_blank" rel="noopener noreferrer"
                 style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
                 {tr('الحجز يُفتح قريباً — سجّل اهتمامك', 'Booking opens soon — register your interest')}
@@ -1101,7 +1101,7 @@ export default function MasarElamiPage() {
           <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginBottom: 28 }}>
             {[
               { mode: 'onsite' as const, label: tr('الحضوري', 'In-person'), img: advisorAya,    name: tr('آية القماز', 'Aya Al-Qammaz') },
-              { mode: 'live'   as const, label: tr('المباشر', 'Live online'), img: advisorYaqout, name: tr('ياقوت خشاشنة', 'Yaqout Al-Khashashneh') },
+              { mode: 'live'   as const, label: tr('المباشر', 'Live remote'), img: advisorYaqout, name: tr('ياقوت خشاشنة', 'Yaqout Al-Khashashneh') },
             ].map(({ mode, label, img, name }) => (
               <button key={mode} onClick={() => setCheckoutMode(mode)} style={{
                 display: 'flex', alignItems: 'center', gap: 9,
@@ -1125,9 +1125,9 @@ export default function MasarElamiPage() {
                   msg: tr('أهلاً 👋 أنا آية، مستشارة ماستركلاس الإعلام الحضوري. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
                           'Hi 👋 I’m Aya, advisor for the in-person Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
                   link: WA_AYA_LINK }
-              : { name: tr('ياقوت خشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live online track advisor'), img: advisorYaqout,
+              : { name: tr('ياقوت خشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live remote track advisor'), img: advisorYaqout,
                   msg: tr('أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس الإعلام المباشر. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
-                          'Hi 👋 I’m Yaqout, advisor for the live online Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
+                          'Hi 👋 I’m Yaqout, advisor for the live remote Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
                   link: WA_CONSULT };
             return (
               <div style={{ maxWidth: 480, marginInline: 'auto', borderRadius: 20, overflow: 'hidden', boxShadow: `0 24px 64px ${sink(.55)}, 0 0 0 1px rgb(var(--k-w) / 0.07)`, border: '1px solid rgb(var(--k-w) / 0.08)' }}>

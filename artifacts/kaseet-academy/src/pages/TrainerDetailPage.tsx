@@ -30,7 +30,7 @@ const FP    = "'Poppins', sans-serif";
 
 const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
   'voiceover':         { ar: 'أساسيات التعليق والأداء الصوتي', en: 'Voice-over & Voice Performance Fundamentals' },
-  'voiceover-live':    { ar: 'أساسيات التعليق — أونلاين مباشر',  en: 'Voice-over Fundamentals — Live online' },
+  'voiceover-live':    { ar: 'أساسيات التعليق — مباشر عن بُعد',  en: 'Voice-over Fundamentals — Live remote' },
   'presenter':         { ar: 'المذيع المحترف',                 en: 'The Professional Presenter' },
   'arabic-language':   { ar: 'اللغة العربية للمذيعين',         en: 'Arabic Language for Presenters' },
   'public-speaking':   { ar: 'فن الخطابة والتأثير',            en: 'Public Speaking & Influence' },

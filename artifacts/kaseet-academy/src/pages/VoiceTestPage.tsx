@@ -593,7 +593,7 @@ export default function VoiceTestPage() {
                 <div className="tok">
                   <span className="tk">{tr('كود خصمك', 'Your discount code')}</span>
                   <div className="tcode" dir="ltr">{code}</div>
-                  <p className="tval"><b>{discount}</b> {tr('(حضوري أو أونلاين)', '(in-person or live online)')}</p>
+                  <p className="tval"><b>{discount}</b> {tr('(حضوري أو مباشر عن بُعد)', '(in-person or live remote)')}</p>
                   <p className="texp">{tr('يتفعّل مع وصول تقريرك ويبقى صالحاً 7 أيام · لاستخدام واحد · غير قابل للتحويل', 'Activates when your report arrives and stays valid for 7 days · single use · non-transferable')}</p>
                   <div className="tok-row">
                     <button type="button" className="mini-btn" onClick={copyCode}>{copied ? <><Check size={14} /> {tr('تمّ النسخ', 'Copied')}</> : <><Copy size={14} /> {tr('نسخ الكود', 'Copy code')}</>}</button>
@@ -616,8 +616,8 @@ export default function VoiceTestPage() {
                 <div className="sblock"><h4>{tr('قراءة مبدئية لمجالك', 'A first take on your field')}</h4><p dangerouslySetInnerHTML={{ __html: pick(READS[cat], lang) }} /></div>
                 <div className="sblock rec-t"><h4>{tr('أين تستخدم خصمك', 'Where to use your discount')}</h4>
                   <p>{tr(
-                    <><b style={{ color: 'var(--t1)' }}>دورة أساسيات التعليق والأداء الصوتي</b>: مخارج الحروف، التنفّس، التلوين، وبناء ملفّك الصوتي، حضورياً في عمّان أو أونلاين مباشرة.</>,
-                    <><b style={{ color: 'var(--t1)' }}>Voice-over & Voice performance Basics</b>: articulation, breathing, vocal colour and building your voice portfolio — in person in Amman or live online.</>,
+                    <><b style={{ color: 'var(--t1)' }}>دورة أساسيات التعليق والأداء الصوتي</b>: مخارج الحروف، التنفّس، التلوين، وبناء ملفّك الصوتي، حضورياً في عمّان أو مباشرةً عن بُعد.</>,
+                    <><b style={{ color: 'var(--t1)' }}>Voice-over & Voice performance Basics</b>: articulation, breathing, vocal colour and building your voice portfolio — in person in Amman or live remote.</>,
                   )}</p>
                   <p className="meta">{tr('عند الدفع اكتب كودك في خانة «عندك كود خصم؟» فيُخصم 20% من سعر الدورة.', 'At checkout, enter your code in the “Have a discount code?” box and 20% comes off the course price.')}</p></div>
 
@@ -690,8 +690,8 @@ export default function VoiceTestPage() {
               <div className="a">{tr('مجاني بالكامل، ولا نطلب بطاقة ولا التزاماً. والسبب مباشر: معظم من يفكّر في التعليق الصوتي لا يعرف إن كان صوته يصلح، فيؤجّل القرار سنوات. نحن نُزيل هذا السؤال أوّلاً، ومن يجد صوته صالحاً يعرف أين يتدرّب.', "Completely free — no card, no commitment. The reason is simple: most people thinking about voice-over don't know whether their voice is right for it, so they put off the decision for years. We answer that question first, and those whose voice fits know where to train.")}</div></details>
             <details className="q"><summary>{tr('ما كود الخصم؟ وكيف أستخدمه؟', 'What is the discount code and how do I use it?')}</summary>
               <div className="a">{tr(
-                <>كود باسمك يظهر على الشاشة فور إرسال عيّنتك، ويمنحك <b>خصم 20% على دورة أساسيات التعليق الصوتي</b>، حضورياً أو أونلاين. يتفعّل عند وصول تقريرك ويبقى صالحاً سبعة أيام، لاستخدام واحد، وغير قابل للتحويل. تكتبه في خانة «عندك كود خصم؟» في صفحة الدفع.</>,
-                <>A personal code that appears on screen as soon as you send your sample, giving you <b>20% off the Voice-over Basics course</b>, in person or live online. It activates when your report arrives and stays valid for seven days — single use, non-transferable. Enter it in the “Have a discount code?” box at checkout.</>,
+                <>كود باسمك يظهر على الشاشة فور إرسال عيّنتك، ويمنحك <b>خصم 20% على دورة أساسيات التعليق الصوتي</b>، حضورياً أو مباشرةً عن بُعد. يتفعّل عند وصول تقريرك ويبقى صالحاً سبعة أيام، لاستخدام واحد، وغير قابل للتحويل. تكتبه في خانة «عندك كود خصم؟» في صفحة الدفع.</>,
+                <>A personal code that appears on screen as soon as you send your sample, giving you <b>20% off the Voice-over Basics course</b>, in person or live remote. It activates when your report arrives and stays valid for seven days — single use, non-transferable. Enter it in the “Have a discount code?” box at checkout.</>,
               )}</div></details>
             <details className="q"><summary>{tr('لا أملك ميكروفون احترافي، هل يؤثّر ذلك على التقييم؟', "I don't have a professional mic. Will that affect the evaluation?")}</summary>
               <div className="a">{tr('لا. نُقيّم خامة صوتك لا جودة معدّاتك، ومقيّمونا يميّزون بين ضجيج التسجيل وخصائص الصوت. سجّل بهاتفك في غرفة هادئة، وهذا كافٍ.', 'No. We evaluate your voice, not your equipment, and our evaluators can tell recording noise from the qualities of your voice. Record on your phone in a quiet room — that’s enough.')}</div></details>

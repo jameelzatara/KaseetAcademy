@@ -323,7 +323,7 @@ export function TrackCard2({
         </div>
 
         <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(30px,3.8vw,40px)', color: 'var(--k-strong)', margin: '0 0 6px', lineHeight: 1.1 }}>
-          {isInperson ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online')}
+          {isInperson ? tr('حضوري', 'In-person') : tr('مباشر عن بُعد', 'Live remote')}
         </h3>
         <div style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: accentText, marginBottom: 14 }}>
           {isInperson ? tr('تعلّم وجهاً لوجه', 'Learn face to face') : tr('تعلّم من أي مكان', 'Learn from anywhere')}

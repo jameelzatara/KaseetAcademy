@@ -233,7 +233,7 @@ const PHASE_BANDS: Record<'onsite' | 'live', { from: number; to: number; label: 
     { from:10, to:12, label:{ ar:'المرحلة الثالثة', en:'Phase 3' }, sub:{ ar:'الاحتراف والسوق · 4 ساعات', en:'Going pro · 4 hours' },     note:{ ar:'', en:'' }, color: B3 },
   ],
   live: [
-    { from:0,  to:2,  label:{ ar:'المرحلة الأولى',  en:'Phase 1' }, sub:{ ar:'التأسيس · 12 ساعة', en:'Foundations · 12 hours' },             note:{ ar:'= دورة الأساسيات أونلاين', en:'= the live online basics course' }, color: B1 },
+    { from:0,  to:2,  label:{ ar:'المرحلة الأولى',  en:'Phase 1' }, sub:{ ar:'التأسيس · 12 ساعة', en:'Foundations · 12 hours' },             note:{ ar:'= دورة الأساسيات المباشرة عن بُعد', en:'= the live remote basics course' }, color: B1 },
     { from:2,  to:10, label:{ ar:'المرحلة الثانية', en:'Phase 2' }, sub:{ ar:'التقنية والتخصّصات · 25 ساعة', en:'Tech & specialisms · 25 hours' }, note:{ ar:'', en:'' }, color: B2 },
     { from:10, to:12, label:{ ar:'المرحلة الثالثة', en:'Phase 3' }, sub:{ ar:'الاحتراف والسوق · 4 ساعات', en:'Going pro · 4 hours' },         note:{ ar:'', en:'' }, color: B3 },
   ],
@@ -308,12 +308,12 @@ const FAQS = [
     a:'نعم، الماستركلاس مصمَّم ليبدأ من الصفر. المحطتان الأولى والثانية (الأساسيات واللغة العربية) تضعانك على أرضية صلبة قبل الدخول في التخصّصات. الشرط الوحيد: صوت سليم واستعداد للتدريب.' },
   { q:'هل يمكنني اختيار بعض المحطات فقط؟',
     a:'لا، والقرار مقصود. المعلّق الذي يعيش من صوته في السوق العربي لا يعتمد على تخصّص واحد: الإعلانات موسمية، والكتب الصوتية طويلة الأمد، والتسجيلات المؤسسية ثابتة. ومعرفتك بها جميعاً تحمي دخلك من خمود قطاع بعينه.' },
-  { q:'ما الفرق بين الحضوري والأونلاين المباشر؟',
+  { q:'ما الفرق بين الحضوري في عمّان والمباشر عن بُعد؟',
     a:'المنهج والمدرّبون ومستوى التدريب واحد في الحالتين. الفرق في بيئة التعلّم: في الحضوري تسجّل داخل استوديو كاسيت بميكروفون كوندنسر وغرفة معالَجة صوتياً مع تصحيح فوري. وفي المباشر التفاعلي تتدرّب من موقعك عبر جلسات مباشرة حيّة مع المدرّب، وتُحفظ لك تسجيلات الجلسات للمراجعة.' },
   { q:'هل أحتاج استوديو ومعدّات خاصة؟',
-    a:'لا في الحضوري، إذ تُسجّل في استوديو كاسيت. وفي الأونلاين المباشر، المحطة الثالثة مخصّصة لتعليمك تجهيز مساحة تسجيل مقبولة بأقلّ تكلفة. أمّا مشروع التخرّج فيُهندَس بيد مهندس الصوت في الحالتين.' },
-  { q:'هل التسجيلات متاحة في الأونلاين المباشر؟',
-    a:'نعم، تسجيلات الجلسات متاحة للمراجعة في مسار الأونلاين المباشر. تعود إليها متى شئت طوال فترة الماستركلاس.' },
+    a:'لا في الحضوري، إذ تُسجّل في استوديو كاسيت. وفي المسار المباشر عن بُعد، المحطة الثالثة مخصّصة لتعليمك تجهيز مساحة تسجيل مقبولة بأقلّ تكلفة. أمّا مشروع التخرّج فيُهندَس بيد مهندس الصوت في الحالتين.' },
+  { q:'هل التسجيلات متاحة في المسار المباشر عن بُعد؟',
+    a:'نعم، تسجيلات الجلسات متاحة للمراجعة في المسار المباشر عن بُعد. تعود إليها متى شئت طوال فترة الماستركلاس.' },
   { q:'هل التقسيط متاح؟',
     a:'نعم، التقسيط متاح. تُثبَّت مقعدك بالدفعة الأولى، وتُوزَّع باقي الدفعات على مراحل الماستركلاس. للتفاصيل تحدّث مع ياقوت مباشرة.' },
   { q:'هل أستطيع دراسة بعض الدورات أولًا ثم الالتحاق بالماستركلاس؟',
@@ -334,12 +334,12 @@ const FAQS_EN: typeof FAQS = [
     a:'Yes. The Masterclass is designed to start from zero. Stations one and two (fundamentals and Arabic language) give you solid ground before you move on to the specialisms. The only requirement: a healthy voice and a willingness to train.' },
   { q:'Can I pick only some of the stations?',
     a:'No, and that is deliberate. A voice artist who earns a living in the Arab market cannot rely on a single specialism: commercials are seasonal, audiobooks are long-term, and corporate work is steady. Knowing all of them protects your income when one sector goes quiet.' },
-  { q:'What is the difference between in-person and live online?',
-    a:'The curriculum, the trainers and the level of training are the same in both. The difference is the learning environment: in person, you record inside the Kaseet studio with a condenser microphone and an acoustically treated room, with instant correction. Live online, you train from wherever you are in live sessions with the trainer, and the session recordings are kept for you to review.' },
+  { q:'What is the difference between in-person and live remote?',
+    a:'The curriculum, the trainers and the level of training are the same in both. The difference is the learning environment: in person, you record inside the Kaseet studio with a condenser microphone and an acoustically treated room, with instant correction. Live remote, you train from wherever you are in live sessions with the trainer, and the session recordings are kept for you to review.' },
   { q:'Do I need my own studio and equipment?',
-    a:'Not for in-person, since you record in the Kaseet studio. For live online, station three is dedicated to showing you how to set up a decent recording space on a small budget. Either way, your graduation project is engineered by a sound engineer.' },
-  { q:'Are recordings available in live online?',
-    a:'Yes. Session recordings are available for review on the live online track, and you can go back to them whenever you like for the length of the Masterclass.' },
+    a:'Not for in-person, since you record in the Kaseet studio. For live remote, station three is dedicated to showing you how to set up a decent recording space on a small budget. Either way, your graduation project is engineered by a sound engineer.' },
+  { q:'Are recordings available in live remote?',
+    a:'Yes. Session recordings are available for review on the live remote track, and you can go back to them whenever you like for the length of the Masterclass.' },
   { q:'Can I pay in instalments?',
     a:'Yes. You secure your seat with the first payment, and the remaining payments are spread across the stages of the Masterclass. For details, talk to Yaqout directly.' },
   { q:'Can I take some courses first and join the Masterclass later?',
@@ -497,8 +497,8 @@ export default function MasarSotiPage() {
   usePageMeta({
     title: tr('ماستركلاس التعليق والأداء الصوتي', 'Voice-over & Voice Performance Masterclass'),
     description: tr(
-      'ماستركلاس 44 ساعة مع مشروع تخرّج في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري وأونلاين مباشر. شهادة معتمدة من وجيز.',
-      'A 44-hour Masterclass in professional voice-over and voice performance, with a graduation project. 12 training stations and 13 voice pieces. In-person or live online. Certificate accredited by Wajeez.',
+      'ماستركلاس 44 ساعة مع مشروع تخرّج في التعليق والأداء الصوتي الاحترافي. 12 محطة تدريبية و13 مخرجاً صوتياً. حضوري في عمّان أو مباشر عن بُعد. شهادة معتمدة من وجيز.',
+      'A 44-hour Masterclass in professional voice-over and voice performance, with a graduation project. 12 training stations and 13 voice pieces. In-person or live remote. Certificate accredited by Wajeez.',
     ),
   });
 
@@ -616,10 +616,10 @@ export default function MasarSotiPage() {
                   <b style={{ fontFamily:FP, fontSize:19, color:ACT, fontWeight:900, lineHeight:1 }}>13</b> {tr('مخرجاً صوتياً (ألبوم التخرج)', 'voice pieces (your graduation album)')}
                 </span>
 
-                {/* حضوري / أونلاين */}
+                {/* حضوري / عن بُعد */}
                 <span style={{ display:'inline-flex', alignItems:'center', gap:9, background:'rgb(var(--k-w) / .04)', border:`1px solid ${CBR}`, padding:'10px 13px', borderRadius:11, fontFamily:F, fontSize:13, color:LT }}>
                   <MapPin size={14} color={AC} strokeWidth={2} style={{ flexShrink:0 }} />
-                  {tr('حضوري في الاستوديو أو أونلاين مباشر', 'In-person in the studio or live online')}
+                  {tr('حضوري في الاستوديو أو مباشر عن بُعد', 'In-person in the studio or live remote')}
                 </span>
 
               </div>
@@ -820,7 +820,7 @@ export default function MasarSotiPage() {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', maxWidth: 900, margin: '0 auto 18px' }}>
             <div role="tablist" aria-label={tr('أسلوب الدراسة', 'Study format')} style={{ display: 'inline-flex', gap: 4, background: CARD, border: `1px solid ${CBR}`, borderRadius: 999, padding: 4 }}>
-              {([['onsite', tr('حضوري · 44 ساعة', 'In-person · 44 hours')], ['live', tr('أونلاين · 44 ساعة', 'Online · 44 hours')]] as const).map(([m, label]) => (
+              {([['onsite', tr('حضوري · 44 ساعة', 'In-person · 44 hours')], ['live', tr('عن بُعد · 44 ساعة', 'From home · 44 hours')]] as const).map(([m, label]) => (
                 <button key={m} role="tab" aria-selected={checkoutMode === m} onClick={() => setCheckoutMode(m)}
                   style={{ fontFamily: F, fontSize: 13, fontWeight: 800, padding: '8px 16px', borderRadius: 999, border: 'none', cursor: 'pointer',
                     background: checkoutMode === m ? AC : 'transparent', color: checkoutMode === m ? '#1A1206' : MUT }}>
@@ -838,8 +838,8 @@ export default function MasarSotiPage() {
             {checkoutMode === 'onsite'
               ? tr(<>16 ساعة أساسيات حضورية + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: ACT }}>44 ساعة</strong></>,
                    <>16 h in-person basics + 25 h Masterclass + 3 h graduation project = <strong style={{ color: ACT }}>44 hours</strong></>)
-              : tr(<>12 ساعة أساسيات أونلاين + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: ACT }}>44 ساعة</strong></>,
-                   <>12 h online basics + 29 h Masterclass + 3 h graduation project = <strong style={{ color: ACT }}>44 hours</strong></>)}
+              : tr(<>12 ساعة أساسيات مباشرة عن بُعد + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = <strong style={{ color: ACT }}>44 ساعة</strong></>,
+                   <>12 h live remote basics + 29 h Masterclass + 3 h graduation project = <strong style={{ color: ACT }}>44 hours</strong></>)}
           </p>
           {bands.map((band, p) => {
             const phaseOpen = openPhases.includes(p);
@@ -983,7 +983,7 @@ export default function MasarSotiPage() {
                     <Wifi size={18} color="#1A1206" strokeWidth={2.2} />
                   </div>
                   <div>
-                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('أونلاين مباشر', 'Live online')}</div>
+                    <div style={{ fontFamily: F, fontWeight: 800, fontSize: 15.5, color: OFF }}>{tr('مباشر عن بُعد', 'Live remote')}</div>
                     <div style={{ fontFamily: F, fontSize: 12, color: MUT, marginTop: 2 }}>{tr('من أي مكان في العالم العربي', 'From anywhere in the Arab world')}</div>
                   </div>
                 </div>
@@ -1102,7 +1102,7 @@ export default function MasarSotiPage() {
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
                 <strong style={{ color: OFF }}>{tr('جديد على التعليق الصوتي؟', 'New to voice-over?')}</strong> {tr('تبدأ بـ', 'You start with the ')}{checkoutMode === 'onsite'
                   ? <a href="/courses/voiceover" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات الحضورية', 'in-person basics course')}</a>
-                  : <a href="/courses/voiceover-live" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات أونلاين', 'live online basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
+                  : <a href="/courses/voiceover-live" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات المباشرة عن بُعد', 'live remote basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
                 <strong style={{ color: ACT }}>{checkoutMode === 'onsite'
                   ? tr('16 ساعة أساسيات + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '16 h basics + 25 h Masterclass + 3 h graduation project = 44 hours')
                   : tr('12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '12 h basics + 29 h Masterclass + 3 h graduation project = 44 hours')}</strong>.
@@ -1117,7 +1117,7 @@ export default function MasarSotiPage() {
               return (
                 <button key={mode} onClick={() => setCheckoutMode(mode)}
                   style={{ fontFamily:F, fontWeight:700, fontSize:15, padding:'12px 28px', borderRadius:12, border:`2px solid ${sel ? AC : CBR}`, background:sel ? AS : 'transparent', color:sel ? ACT : MUT, cursor:'pointer', display:'flex', alignItems:'center', gap:8 }}>
-                  {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر أونلاين', 'Live online')}</>}
+                  {mode === 'onsite' ? <><MapPin size={15} /> {tr('حضوري', 'In-person')}</> : <><Wifi size={15} /> {tr('مباشر عن بُعد', 'Live remote')}</>}
                 </button>
               );
             })}
@@ -1142,7 +1142,7 @@ export default function MasarSotiPage() {
               tr('13 تسجيلاً احترافياً بصوتك', '13 professional recordings in your voice'),
               tr('شهادة معتمدة من كاسيت وتطبيق وجيز', 'Certificate accredited by Kaseet and the Wajeez app'),
               tr('ديمو صوتي احترافي منتَج بالكامل', 'A fully produced professional demo'),
-              checkoutMode === 'onsite' ? tr('حضوري في استوديو كاسيت بعمّان', 'In-person at the Kaseet studio in Amman') : tr('أونلاين مباشر من أي مكان', 'Live online from anywhere'),
+              checkoutMode === 'onsite' ? tr('حضوري في استوديو كاسيت بعمّان', 'In-person at the Kaseet studio in Amman') : tr('مباشر عن بُعد من أي مكان', 'Live remote, from anywhere'),
             ].map((feat, i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgb(var(--k-w) / .03)', border:`1px solid ${CBR}`, borderRadius:10, padding:'10px 14px', marginBottom:8 }}>
                 <CheckCircle2 size={15} color={AC} strokeWidth={2.5} />
@@ -1178,7 +1178,7 @@ export default function MasarSotiPage() {
             ) : (
               <a href={checkoutMode === 'onsite'
                 ? waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق الحضوري', 'Hello, I’d like to register my interest in the next in-person cohort of the Voice-over Masterclass'))
-                : waLink(WA_PHONE_ONLINE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق أونلاين', 'Hello, I’d like to register my interest in the next live online cohort of the Voice-over Masterclass'))}
+                : waLink(WA_PHONE_ONLINE, tr('مرحباً، أودّ تسجيل اهتمامي بالدفعة القادمة من ماستركلاس التعليق المباشر عن بُعد', 'Hello, I’d like to register my interest in the next live remote cohort of the Voice-over Masterclass'))}
                 target="_blank" rel="noopener noreferrer"
                 style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, textDecoration:'none', marginBottom:14 }}>
                 {tr('الحجز يُفتح قريباً — سجّل اهتمامك', 'Booking opens soon – register your interest')}
@@ -1215,7 +1215,7 @@ export default function MasarSotiPage() {
           <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginBottom: 28 }}>
             {[
               { mode: 'onsite' as const, label: tr('الحضوري', 'In-person'), img: advisorAyaImg,  name: tr('آية القماز', 'Aya Al-Qammaz') },
-              { mode: 'live'   as const, label: tr('المباشر', 'Live online'), img: advisorImg,     name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh') },
+              { mode: 'live'   as const, label: tr('المباشر', 'Live remote'), img: advisorImg,     name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh') },
             ].map(({ mode, label, img, name }) => (
               <button key={mode} onClick={() => setCheckoutMode(mode)} style={{
                 display: 'flex', alignItems: 'center', gap: 9,
@@ -1237,8 +1237,8 @@ export default function MasarSotiPage() {
               ? { name: tr('آية القماز', 'Aya Al-Qammaz'), role: tr('مستشارة المسار الحضوري', 'In-person track advisor'), img: advisorAyaImg,
                   msg: tr('أهلاً 👋 أنا آية، مستشارة ماستركلاس التعليق الحضوري. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi 👋 I’m Aya, advisor for the in-person Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
                   link: waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ حجز استشارة مجانية عن ماستركلاس التعليق الحضوري', 'Hello, I’d like to book a free consultation about the in-person Voice-over Masterclass')) }
-              : { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live online track advisor'), img: advisorImg,
-                  msg: tr('أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi 👋 I’m Yaqout, advisor for the live online Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
+              : { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live remote track advisor'), img: advisorImg,
+                  msg: tr('أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi 👋 I’m Yaqout, advisor for the live remote Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
                   link: WA_CONSULT };
             return (
               <div style={{ maxWidth: 480, marginInline: 'auto', borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 64px rgb(var(--k-shadow) / .55), 0 0 0 1px rgb(var(--k-w) / 0.07)', border: '1px solid rgb(var(--k-w) / 0.08)' }}>

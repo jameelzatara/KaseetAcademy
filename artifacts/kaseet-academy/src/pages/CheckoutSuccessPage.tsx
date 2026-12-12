@@ -142,7 +142,7 @@ export default function CheckoutSuccessPage() {
   }, [sessionId]);
 
   const courseName = order ? ((isEn ? COURSE_NAMES_EN[order.courseSlug] : COURSE_NAMES[order.courseSlug]) ?? order.courseSlug) : '';
-  const modeLabel  = order?.mode === 'onsite' ? tr('حضوري', 'In-person') : tr('أونلاين مباشر', 'Live online');
+  const modeLabel  = order?.mode === 'onsite' ? tr('حضوري', 'In-person') : tr('مباشر عن بُعد', 'Live remote');
   // Online orders and the voice masterclass are priced in dollars.
   const isLive     = order?.mode === 'live' || (order != null && order.totalJOD === 0 && order.totalUSD > 0);
   const paidUSD    = order ? Number(order.chargedUsd ?? 0) : 0;

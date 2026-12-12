@@ -38,6 +38,7 @@ const GenericCoursePage        = lazy(() => import('@/pages/GenericCoursePage'))
 const VoicesPage              = lazy(() => import('@/pages/voice-bank/PublicEntry'));
 const VoiceAdminPage          = lazy(() => import('@/pages/voice-bank/AdminEntry'));
 const NotFoundPage             = lazy(() => import('@/pages/not-found'));
+const PrivateTrainingPage      = lazy(() => import('@/pages/PrivateTrainingPage'));
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function Router() {
@@ -87,6 +88,7 @@ function Router() {
         <Route path="/voices/admin"            component={() => <Redirect to="/student-work/admin" />} />
         <Route path="/voices"                  component={() => <Redirect to="/student-work" />} />
         <Route path="/graduation-projects/*?"  component={() => <Redirect to="/student-work" />} />
+        <Route path="/private-training"         component={PrivateTrainingPage} />
         <Route path="/events"                   component={EventsPage} />
         <Route path="/trainers/:slug"           component={TrainerDetailPage} />
         <Route path="/trainers"                 component={TrainersPage} />

@@ -112,17 +112,17 @@ export default function GenericCoursePage() {
   if (course.liveEnabled) {
     modes.push({
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: course.livePriceUSD?.toString() ?? '',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: course.liveCapacity ? tr(`${course.liveCapacity} مقعد أونلاين`, `${course.liveCapacity} online seats`) : undefined,
+      badgeSeats: course.liveCapacity ? tr(`${course.liveCapacity} مقعد عن بُعد`, `${course.liveCapacity} live remote seats`) : undefined,
       badgeMeetings: course.liveSessions ? tr(`${course.liveSessions} محاضرات`, `${course.liveSessions} sessions`) : undefined,
       badgeHours: course.liveHours ? tr(`${course.liveHours} ساعة`, `${course.liveHours} hours`) : undefined,
       waPhone: '962771052222',
-      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (أونلاين مباشر)`, `Hello, I’d like to enrol in the ${course.nameAr} course (live online)`),
+      waMessage: tr(`السلام عليكم، أرغب في التسجيل في دورة ${course.nameAr} (مباشر عن بُعد)`, `Hello, I’d like to enrol in the ${course.nameAr} course (live remote)`),
       accentStyle: 'teal',
     });
   }

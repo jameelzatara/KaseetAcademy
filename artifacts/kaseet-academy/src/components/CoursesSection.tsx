@@ -6,7 +6,6 @@ import { Link } from 'wouter';
 import { useLang } from '@/i18n/LanguageContext';
 import './course-poster.css';
 
-import coverYasar       from '@assets/optimized/voiceover-cover-900.webp';
 import instructorYasar  from '@assets/optimized/auto/course_01_instructor_1785428932171.webp';
 import coverOmar        from '@assets/optimized/course-omar-cover-1200.webp';
 import instructorOmar   from '@assets/trainer-omar_1785692015818.jpg';
@@ -73,16 +72,16 @@ function useLiveCourses() {
   return courses;
 }
 
-/** "حضوري في عمّان · أونلاين مباشر" style pill, computed from mode availability. */
+/** "حضوري في عمّان · مباشر عن بُعد" style pill, computed from mode availability. */
 function modeBadge(c: Pick<ApiCourse, 'onsiteEnabled' | 'liveEnabled'>, joined: boolean, isEn = false): string {
   if (isEn) {
-    if (c.onsiteEnabled && c.liveEnabled) return joined ? 'In person in Amman · and Live online' : 'In person & Live online';
-    if (c.liveEnabled) return 'Live online';
+    if (c.onsiteEnabled && c.liveEnabled) return joined ? 'In person in Amman · or live remote' : 'In Amman or live remote';
+    if (c.liveEnabled) return 'Live remote';
     if (c.onsiteEnabled) return 'In person in Amman';
     return '';
   }
-  if (c.onsiteEnabled && c.liveEnabled) return joined ? 'حضوري في عمّان · أونلاين مباشر' : 'حضوري وأونلاين مباشر';
-  if (c.liveEnabled) return 'أونلاين مباشر';
+  if (c.onsiteEnabled && c.liveEnabled) return joined ? 'حضوري في عمّان · مباشر عن بُعد' : 'حضوري في عمّان أو مباشر عن بُعد';
+  if (c.liveEnabled) return 'مباشر عن بُعد';
   if (c.onsiteEnabled) return 'حضوري في عمّان';
   return '';
 }
@@ -108,10 +107,10 @@ function durationLine(c: ApiCourse, isEn = false): string {
 const FEATURED = {
   slug:        'voiceover',
   searchData:  'أساسيات التعليق والأداء الصوتي يسار عبده حضوري عمان المرحلة التأسيسية voice over',
-  type:        'حضوري في عمّان (استوديو كاسيت) · أونلاين مباشر',
+  type:        'حضوري في عمّان (استوديو كاسيت) · مباشر عن بُعد',
   level:       'المرحلة التأسيسية',
   title:       'أساسيات التعليق والأداء الصوتي',
-  desc:        'منهج متكامل لبناء أداء صوتي احترافي من الصفر — من ضبط مخارج الحروف والتحكم بالتنفس والطبقات الصوتية، إلى بناء ملفك الصوتي الجاهز لسوق العمل. متوفّرة حضورياً في عمّان وأونلاين مباشر.',
+  desc:        'منهج متكامل لبناء أداء صوتي احترافي من الصفر — من ضبط مخارج الحروف والتحكم بالتنفس والطبقات الصوتية، إلى بناء ملفك الصوتي الجاهز لسوق العمل. متوفّرة حضورياً في عمّان أو مباشرةً عن بُعد.',
   trainers: [
     { photo: instructorYasar, name: 'يسار عبده' },
     { photo: instructorRana,  name: 'رنا العزام' },
@@ -120,16 +119,17 @@ const FEATURED = {
   trainerLine: 'يسار عبده · رنا العزام · عمر الدرابكة',
   onsiteDuration: '16 ساعة (8 لقاءات)',
   liveDuration:   '12 ساعة (6 لقاءات)',
-  cover:   coverYasar,
-  imgPos:  'center 25%',
+  // Landscape crop of the full-resolution group photo (the old portrait copy was stretched and blurry).
+  cover:   '/img/courses/voiceover-featured-1800.webp',
+  imgPos:  'center 40%',
 };
 
 /* English copy for the featured card (same slug) */
 const FEATURED_EN = {
-  type:        'In person in Amman (Kaseet Studio) · and Live online',
+  type:        'In person in Amman (Kaseet Studio) · or live remote',
   level:       'Foundation stage',
   title:       'Voice-over & Voice Performance Fundamentals',
-  desc:        'A complete programme for building a professional voice from scratch: from articulation, breath control and vocal range to a voice portfolio that is ready for the market. Available in person in Amman and live online.',
+  desc:        'A complete programme for building a professional voice from scratch: from articulation, breath control and vocal range to a voice portfolio that is ready for the market. Available in person in Amman and live remote.',
   trainers: [
     { photo: instructorYasar, name: 'Yasar Abdo' },
     { photo: instructorRana,  name: 'Rana Al-Azzam' },
@@ -163,7 +163,7 @@ const GRID: GCard[] = [
   {
     slug:     'voiceover-advanced',
     title:    'التعليق الصوتي · المسار المتقدّم',
-    badge:    'حضوري وأونلاين مباشر',
+    badge:    'حضوري في عمّان أو مباشر عن بُعد',
     cover:    coverAdvancedVoiceover,
     imgPos:   'center 32%',
     instructor: { name: 'أ. عمر الدرابكة · أ. يسار عبده', role: 'مدرّبا المسار المتقدّم', photo: instructorOmar, photo2: instructorYasar },
@@ -200,7 +200,7 @@ const GRID: GCard[] = [
   {
     slug:     'arabic-language',
     title:    'تمكين اللغة العربية وفنون التحرير اللغوي',
-    badge:    'أونلاين مباشر',
+    badge:    'مباشر عن بُعد',
     cover:    coverRana,
     imgPos:   'center 42%',
     instructor: { name: 'أ. رنا محمد العزام', role: 'إعلامية ومختصة تحرير لغوي', photo: instructorRana },
@@ -222,7 +222,7 @@ type GCardEn = Pick<GCard, 'title' | 'badge' | 'price' | 'duration' | 'outcomes'
 const GRID_EN: Record<string, GCardEn> = {
   'voiceover-advanced': {
     title:    'Voice-over · Advanced Track',
-    badge:    'In person & Live online',
+    badge:    'In Amman or live remote',
     instructor: { name: 'Omar Al-Darabkeh · Yasar Abdo', role: 'Advanced track trainers' },
     price:    '250 JOD · $350',
     duration: '16 hrs / 8 sessions',
@@ -246,7 +246,7 @@ const GRID_EN: Record<string, GCardEn> = {
   },
   'arabic-language': {
     title:    'Arabic Language Mastery & Language Editing',
-    badge:    'Live online',
+    badge:    'Live remote',
     instructor: { name: 'Rana Mohammad Al-Azzam', role: 'Broadcaster & language editor' },
     price:    '$150',
     duration: '12 hrs / 6 sessions',
@@ -449,7 +449,7 @@ export default function CoursesSection() {
             color: 'rgb(var(--k-fg) / 0.72)',
             marginTop: 14, maxWidth: 660, marginInlineStart: 0, lineHeight: 1.8,
           }}>
-            {tr('في عمّان أو أونلاين مباشرة، بمجموعات صغيرة تضمن لك وقتاً حقيقياً أمام الميكروفون.', 'In Amman or live online, in small groups that give you real time at the microphone.')}
+            {tr('في عمّان أو مباشرةً عن بُعد، بمجموعات صغيرة تضمن لك وقتاً حقيقياً أمام الميكروفون.', 'In Amman or live remote, in small groups that give you real time at the microphone.')}
           </p>
 
         </header>
@@ -460,6 +460,7 @@ export default function CoursesSection() {
           <div className="kcp-cover">
             {featured.cover ? (
               <HomeImage src={featured.cover} alt={featured.title} loading="lazy" decoding="async"
+                {...(featured.cover === FEATURED.cover ? { srcSet: '/img/courses/voiceover-featured-1100.webp 1100w, /img/courses/voiceover-featured-1800.webp 1800w', sizes: '(max-width: 767px) 100vw, 1100px' } : {})}
                 style={{ objectPosition: featured.imgPos ?? 'center top' }} />
             ) : (
               <div className="kcp-ph" aria-hidden="true"><BookOpen size={64} color={GOLD} opacity={0.28} /></div>
@@ -511,7 +512,7 @@ export default function CoursesSection() {
                 )}
                 {featured.liveEnabled && featured.livePrice != null && (
                   <div className="kcp-mode" style={{ ['--m' as string]: 'var(--k-teal)' }}>
-                    <span><Wifi size={14} />{tr('أونلاين مباشر', 'Live online')}</span>
+                    <span><Wifi size={14} />{tr('مباشر عن بُعد', 'Live remote')}</span>
                     {featured.liveDuration && <small>{featured.liveDuration}</small>}
                     <SwitchingPrice
                       usd={featured.livePrice}
@@ -544,6 +545,23 @@ export default function CoursesSection() {
           ))}
 
         </div>
+
+        {/* ── Private training: any course, one to one, on the student's time ── */}
+        <Link href="/private-training" className="kcp-private">
+          <img className="kcp-private-img" src="/img/courses/private-training-700.webp"
+            srcSet="/img/courses/private-training-700.webp 700w, /img/courses/private-training-1125.webp 1125w"
+            sizes="(max-width: 767px) 100vw, 560px" alt="" loading="lazy" decoding="async" />
+          <div className="kcp-private-txt">
+            <span className="kcp-private-eye">{tr('تدريب خاص · واحد لواحد', 'Private training · one to one')}</span>
+            <h3>{tr(<>مدرّبٌ لك وحدك…<br /><em>وعلى وقتك.</em></>, <>A trainer just for you…<br /><em>on your time.</em></>)}</h3>
+            <p>{tr('أيّ دورة من دوراتنا، مع المدرّب الذي تختاره، وفي المواعيد التي تناسبك.', 'Any of our courses, with the trainer you choose, at the times that suit you.')}</p>
+            <p className="kcp-private-price">
+              <span>{tr('حضوري في عمّان', 'In person in Amman')}</span>
+              <span><i className="kcp-live" aria-hidden="true" />{tr('مباشر عن بُعد', 'Live remote')}</span>
+            </p>
+            <span className="kcp-private-go">{tr('اكتشف التدريب الخاص', 'Explore private training')}{isEn ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}</span>
+          </div>
+        </Link>
 
         {/* ── Not sure which course? → free advice on WhatsApp (there is no all-courses page) ── */}
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>

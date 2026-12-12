@@ -125,7 +125,7 @@ export default function HeroSection() {
 
       <div id="main" className="kh-in">
         <div className="kh-txt">
-          <div className="kh-chip"><i />{tr('حضوري أو عن بُعد', 'In person or online')}</div>
+          <div className="kh-chip"><i />{tr('حضوري في عمّان أو مباشر عن بُعد', 'In Amman or live remote')}</div>
           <h1 className="kh-h1">
             <span className="kh-l1">{tr('اخفض صوت العالم…', 'Turn the world down…')}</span>
             <span className="kh-l2">{tr('وارفع صوت الكاسيت', 'and turn the Kaseet up')}</span>

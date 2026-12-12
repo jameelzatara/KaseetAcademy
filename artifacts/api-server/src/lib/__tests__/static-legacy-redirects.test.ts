@@ -57,9 +57,25 @@ describe("static site URLs", () => {
     expect(arabic.text).toContain("<title>home</title>");
   });
 
-  it("still serves the SPA shell for routes without a prerendered copy", async () => {
-    const res = await request(app).get("/some/client-route");
+  it("still serves the SPA shell for app routes without a prerendered copy", async () => {
+    const res = await request(app).get("/student");
     expect(res.status).toBe(200);
     expect(res.text).toContain("<title>home</title>");
+  });
+
+  it("answers unknown paths with the app shell and HTTP 404", async () => {
+    const res = await request(app).get("/no-such-page");
+    expect(res.status).toBe(404);
+    expect(res.headers["x-robots-tag"]).toBe("noindex");
+    expect(res.text).toContain("<title>home</title>");
+    expect((await request(app).get("/blog/no-such-post")).status).toBe(404);
+    expect((await request(app).get("/trainers/no-such-trainer")).status).toBe(404);
+  });
+
+  it("keeps HTTP 200 for app routes that have no prerendered page", async () => {
+    for (const path of ["/student", "/checkout", "/checkout/success", "/admin", "/admin/orders", "/student-work/admin", "/apply/trainer", "/courses/new-course-from-admin", "/sign-in"]) {
+      const res = await request(app).get(path);
+      expect(res.status, path).toBe(200);
+    }
   });
 });

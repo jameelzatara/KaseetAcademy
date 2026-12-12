@@ -19,6 +19,9 @@ export type Bi<T = string> = { ar: T; en: T };
 const LS_KEY = 'kaseet-lang';
 
 export function readInitialLang(): Lang {
+  // Build-time prerender (src/entry-ssr.tsx) sets the language of the copy it is writing.
+  const ssr = (globalThis as { __KASEET_SSR_LANG__?: Lang }).__KASEET_SSR_LANG__;
+  if (ssr) return ssr;
   try {
     const q = new URLSearchParams(window.location.search).get('lang');
     if (q === 'en' || q === 'ar') return q;

@@ -63,8 +63,8 @@ export default function RefundPolicyPage() {
         </p>
         <p style={S.p}>
           {tr(
-            'الخلاصة: يمكنك استرداد ما دفعته كاملاً — بما فيه العربون — إذا طلبت الإلغاء قبل بدء الدورة. بعد بدء الدورة لا يوجد استرداد نقدي. تنطبق هذه السياسة على جميع الدورات والماستركلاسات، حضورياً وأونلاين.',
-            'In short: you can get back everything you paid — including the deposit — if you request cancellation before the course starts. Once the course has started, there is no cash refund. This policy applies to all courses and Masterclasses, in-person and live online.',
+            'الخلاصة: يمكنك استرداد ما دفعته كاملاً — بما فيه العربون — إذا طلبت الإلغاء قبل بدء الدورة. بعد بدء الدورة لا يوجد استرداد نقدي. تنطبق هذه السياسة على جميع الدورات والماستركلاسات، حضورياً ومباشرةً عن بُعد.',
+            'In short: you can get back everything you paid — including the deposit — if you request cancellation before the course starts. Once the course has started, there is no cash refund. This policy applies to all courses and Masterclasses, in-person and live remote.',
           )}
         </p>
         <div style={rule} />

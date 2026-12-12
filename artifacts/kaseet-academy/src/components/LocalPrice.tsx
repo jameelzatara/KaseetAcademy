@@ -31,7 +31,7 @@ export default function LocalPrice({ jod, usd, style, hideFor }: {
   if (!local || hideFor?.includes(currency)) return null;
   return (
     <span
-      title={tr('سعر تقريبي بعملتك. الدفع يتم بالدينار الأردني للحضوري أو بالدولار للأونلاين.', 'Approximate price in your currency. In-person courses are paid in JOD, live online courses in USD.')}
+      title={tr('سعر تقريبي بعملتك. الدفع يتم بالدينار الأردني للحضوري أو بالدولار للمباشر عن بُعد.', 'Approximate price in your currency. In-person courses are paid in JOD, live remote courses in USD.')}
       style={{ fontFamily: 'var(--font-ar)', fontSize: 12.5, fontWeight: 600, color: 'inherit', opacity: 0.8, whiteSpace: 'nowrap', ...style }}
     >
       ≈ {local}

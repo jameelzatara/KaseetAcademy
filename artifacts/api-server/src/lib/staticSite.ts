@@ -28,6 +28,22 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/graduation-projects": "/student-work",
 };
 
+/**
+ * Routes the React app answers that have no prerendered page (sign-in, checkout,
+ * admin, forms, redirects, course pages created from the admin). Anything else
+ * without a prerendered page is unknown: it still gets the app shell, which shows
+ * the "not found" page, but with HTTP 404 so search engines drop it instead of
+ * indexing a copy of the home page.
+ */
+const APP_ROUTES: RegExp[] = [
+  /^\/student$/, /^\/sign-(in|up)(\/.*)?$/,
+  /^\/checkout(\/success)?$/, /^\/admin(\/.*)?$/, /^\/student-work\/admin$/,
+  /^\/apply\/(voice-talent|trainer)$/,
+  /^\/(masar-(elami|soti|khataba)|kaseet-academy(\/.*)?|graduation-projects(\/.*)?)$/,
+  /^\/courses\/[a-z0-9-]+$/,
+];
+export const isAppRoute = (path: string) => APP_ROUTES.some((re) => re.test(path));
+
 function defaultRoot(): string {
   // dist/index.mjs → artifacts/api-server/dist → artifacts/kaseet-academy/dist/public
   const here = dirname(fileURLToPath(import.meta.url));
@@ -116,6 +132,9 @@ export function mountStaticSite(app: Express): void {
     // Missing chunks must fail, not return an HTML SPA shell.
     if (extname(req.path)) { res.sendStatus(404); return; }
     res.setHeader("Cache-Control", "no-cache");
+    const clean = req.path === "/" ? "/" : req.path.replace(/\/+$/, "");
+    // Unknown page: 404 plus noindex, so search engines never list it.
+    if (!isAppRoute(clean)) res.status(404).setHeader("X-Robots-Tag", "noindex");
     res.sendFile(resolve(root, shell), { cacheControl: false }, (err) => { if (err) next(err); });
   });
 

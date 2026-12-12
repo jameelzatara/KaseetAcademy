@@ -10,7 +10,8 @@ import './home-memory.css';
 const HomeSecondaryContent = lazy(() => import('@/components/HomeSecondaryContent'));
 
 function DeferredHomeSecondaryContent() {
-  const [ready, setReady] = useState(() => ['#student-projects', '#graduation-projects'].includes(window.location.hash));
+  // At build time (no window) render everything, so the prerendered page carries the full home content.
+  const [ready, setReady] = useState(() => typeof window === 'undefined' || ['#student-projects', '#graduation-projects'].includes(window.location.hash));
 
   useEffect(() => {
     const load = () => setReady(true);

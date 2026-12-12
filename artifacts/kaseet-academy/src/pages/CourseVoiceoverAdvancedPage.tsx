@@ -66,7 +66,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
       },
       {
         key: 'live',
-        label: tr('أونلاين مباشر', 'Live online'),
+        label: tr('مباشر عن بُعد', 'Live remote'),
         icon: 'wifi',
         platform: 'Google Meet',
         price: '350',
@@ -77,8 +77,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
         badgeHours: tr('16 ساعة', '16 hours'),
         waPhone: '962771052222',
         waMessage: tr(
-          'السلام عليكم، أرغب في التسجيل في دورة التعليق الصوتي · المسار المتقدّم (أونلاين مباشر)',
-          "Hello, I'd like to enrol in the Voice-over · Advanced Track course (Live online)",
+          'السلام عليكم، أرغب في التسجيل في دورة التعليق الصوتي · المسار المتقدّم (مباشر عن بُعد)',
+          "Hello, I'd like to enrol in the Voice-over · Advanced Track course (Live remote)",
         ),
         accentStyle: 'teal',
       },
@@ -108,7 +108,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     ),
     advisors: [
       { name: tr('آية القماز', 'Aya Al-Qammaz'), role: tr('مستشارة التسجيل · حضوري', 'Enrolment advisor · In-person'), img: ayaImg, href: 'https://wa.me/962790234483' },
-      { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+      { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر عن بُعد', 'Enrolment advisor · Live remote'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
     ],
     goals: [
       { icon: <SlidersHorizontal size={20} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('تحكّم كامل في الأداء', 'Full control of your performance'), text: tr('تنتقل بين النبرات والأحاسيس بقرارٍ واعٍ لا بالمصادفة، وتكرّر الأداء نفسه بثبات عند الإعادة.', 'Switch tones and emotions by deliberate choice, not by chance, and repeat the same read reliably on every take.') },
@@ -141,7 +141,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     },
     curriculumModes: [
       { key: 'onsite', label: tr('حضوري', 'In-person'), icon: 'map-pin', accentStyle: 'gold', lectures, note: trackNote },
-      { key: 'live', label: tr('أونلاين مباشر', 'Live online'), icon: 'wifi', accentStyle: 'teal', lectures, note: trackNote },
+      { key: 'live', label: tr('مباشر عن بُعد', 'Live remote'), icon: 'wifi', accentStyle: 'teal', lectures, note: trackNote },
     ],
     trainers: [
       {

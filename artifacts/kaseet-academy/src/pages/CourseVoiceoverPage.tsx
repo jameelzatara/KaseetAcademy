@@ -63,20 +63,20 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     },
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       platform: 'Google Meet',
       price: '150',
       currency: '$',
       cohortFilter: 'live',
-      badgeSeats: tr('10 مقاعد أونلاين', '10 online seats'),
+      badgeSeats: tr('10 مقاعد عن بُعد', '10 live remote seats'),
       badgeMeetings: tr('6 محاضرات', '6 sessions'),
       badgeHours: tr('12 ساعة', '12 hours'),
-      brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور الأونلاين', 'Online brochure'), style: 'teal' },
+      brochure: { href: '/brochures/voiceover-online.pdf', label: tr('بروشور المباشر عن بُعد', 'Live remote brochure'), style: 'teal' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في التسجيل في دورة أساسيات التعليق والأداء الصوتي (أونلاين مباشر)',
-        "Hello, I'd like to enrol in the Voice-over & Voice Performance Fundamentals course (Live online)",
+        'السلام عليكم، أرغب في التسجيل في دورة أساسيات التعليق والأداء الصوتي (مباشر عن بُعد)',
+        "Hello, I'd like to enrol in the Voice-over & Voice Performance Fundamentals course (Live remote)",
       ),
       accentStyle: 'teal',
     },
@@ -102,7 +102,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   advisors: [
     { name: tr('آية القماز', 'Aya Al-Qammaz'),          role: tr('مستشارة التسجيل · حضوري', 'Enrolment advisor · In-person'),        img: ayaImg,    href: 'https://wa.me/962790234483' },
-    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · أونلاين مباشر', 'Enrolment advisor · Live online'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
+    { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة التسجيل · مباشر عن بُعد', 'Enrolment advisor · Live remote'), img: yaqoutImg, href: 'https://wa.me/962771052222' },
   ],
 
   goals: [
@@ -158,7 +158,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     },
     {
       key: 'live',
-      label: tr('أونلاين مباشر', 'Live online'),
+      label: tr('مباشر عن بُعد', 'Live remote'),
       icon: 'wifi',
       accentStyle: 'teal',
       lectures: [
@@ -174,7 +174,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
         'Hands-on practice starts early and runs throughout — once your voice and studio basics are in place, you work on a range of scripts and voice-over styles, improving with every session.',
       ),
       gradNote: tr(
-        'مشروع التخرّج: 3 جلسات إنتاج مباشرة مع مهندس الصوت، لتنفيذ تطبيقات صوتية حقيقية وإخراج ملفات جاهزة للاستخدام المهني — تمامًا كما في التدريب الحضوري، ولكن أونلاين.',
+        'مشروع التخرّج: 3 جلسات إنتاج مباشرة مع مهندس الصوت، لتنفيذ تطبيقات صوتية حقيقية وإخراج ملفات جاهزة للاستخدام المهني — تمامًا كما في التدريب الحضوري، ولكن عن بُعد.',
         'Graduation project: 3 live production sessions with a sound engineer to record real work and deliver files ready for professional use — just like the in-person course, but remote.',
       ),
     },
