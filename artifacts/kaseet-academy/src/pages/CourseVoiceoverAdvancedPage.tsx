@@ -8,9 +8,10 @@ import ayaImg from '@assets/optimized/auto/اية_القماز_1786367975413.web
 import yaqoutImg from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1786367971950.webp';
 import yasarImg from '@assets/optimized/auto/المدربة_يسار_عبده_1785855126478.webp';
 import omarImg from '@assets/trainer-omar_1785428945248.jpg';
+import ranaImg from '@assets/optimized/trainer-rana-900.webp';
 import heroCover from '@assets/optimized/voiceover-advanced-cover-1080.webp';
 
-const ACCENT_INK = '#3E5A80'; // page accent (teal) as text on the always-light cream sections
+const ACCENT_INK = 'var(--ka-teal-text, #3E5A80)'; // page accent (teal) as text, follows the theme
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -25,8 +26,58 @@ const buildLectures = (tr: Tr) => [
   { title: tr('بناء الديمو ريل', 'Building your demo reel'), desc: tr('تختار مقاطعك الأقوى وتبني تتابعاً احترافياً يقدّمك للعملاء والوكالات.', 'Pick your strongest clips and sequence them professionally to pitch yourself to clients and agencies.') },
 ];
 
+/* Online (live remote) content, from the "Advanced Tracks — Online" brochure. The in-person mode keeps the content above. */
+const buildLiveLectures = (tr: Tr) => [
+  { title: tr('الكتب الصوتية والسرد الروائي', 'Audiobooks and fiction narration'), desc: tr('النَّفَس الطويل والتحمّل، بناء الشخصيات، السرد الروائي وغير الروائي.', 'Breath and stamina for long reads, building characters, fiction and non-fiction narration.') },
+  { title: tr('التعليق الوثائقي والسرد الثقافي', 'Documentary and cultural narration'), desc: tr('نبرة الحياد الموثوق، التعليق المتزامن على الصورة، السرد التاريخي والثقافي.', 'A trusted neutral tone, narrating to picture, historical and cultural storytelling.') },
+  { title: tr('قراءة الأخبار والتقديم الإخباري', 'News reading and presenting'), desc: tr('نبرة الحياد والمصداقية، القراءة بالثانية، العاجل والقراءة الفورية.', 'A neutral, credible tone, reading to the second, breaking news and sight reading.') },
+  { title: tr('الرد الآلي والإعلانات', 'IVR and commercials'), desc: tr('نبرة البيع والإقناع، إعلان 15 و30 ثانية بالضبط، وضوح قوائم الرد الآلي (IVR).', 'A persuasive sales tone, spots of exactly 15 and 30 seconds, clear IVR menus.') },
+  { title: tr('الدوبلاج والأداء التمثيلي', 'Dubbing and acting'), desc: tr('المزامنة مع الشفاه (Lip Sync)، تقمّص الشخصيات، أصوات الكرتون.', 'Lip sync, getting into character, cartoon voices.') },
+  { title: tr('ماستر كلاس: المعلّق الشامل', 'Masterclass: the all-round voice artist'), desc: tr('اللقاء 1: أدوات المعلّق الشامل وكيف تنتقل بين الألوان. اللقاءات 2–11: لقاءان لكل لون. اللقاء 12: جلسة إنتاج عيّنتك الشاملة بالألوان الخمسة.', 'Session 1: the all-round toolkit and moving between styles. Sessions 2–11: two per style. Session 12: producing your showreel across all five styles.') },
+];
+
+const buildLiveContent = (tr: Tr): NonNullable<CoursePageLayoutProps['modeContent']>[string] => ({
+  programDescription: tr(
+    'مبروك… أنهيت الأساسيات. صوتك صار أنظف، وأذنك صارت أدقّ. الخطوة التالية أن تختار: لوناً تتعمّق فيه وتتخصّص… أو الألوان كلها في برنامج واحد، الماستر كلاس. فالسوق لا يشتري صوتاً جميلاً فقط، بل يشتري أداءً متقناً. التدريب مباشر عبر Google Meet، في مجموعة صغيرة، لأن التصحيح على صوتك يحتاج عدداً محدوداً في كل دفعة.',
+    'Congratulations… you have finished the basics. Your voice is cleaner and your ear sharper. The next step is to choose: one style to go deep and specialise in… or all of them in one programme, the masterclass. The market doesn\'t buy a nice voice alone; it buys skilled performance. Training is live on Google Meet in a small group, because correcting your voice needs a limited number in each cohort.',
+  ),
+  tracks: {
+    title: tr('أيّ مسار يناسبك؟', 'Which track is yours?'),
+    subtitle: tr('السؤال الذي تجيب عنه بـ«نعم» بلا تردّد… غالباً هو مسارك.', 'The question you answer "yes" to without hesitating… is probably your track.'),
+    intro: tr('محتار بين مسارين؟ تجربة الأداء المجانية تحسمها: يسمعك المدرّب، ويرشّح لك المسار الأقرب لصوتك. وإن أردت أن تعمل في الألوان كلها… فالماستر كلاس صُمّم لك.', 'Torn between two? The free audition settles it: the trainer listens and recommends the track closest to your voice. And if you want to work in every style… the masterclass is built for you.'),
+    items: [
+      { slug: 'audiobooks', title: tr('الكتب الصوتية والسرد الروائي', 'Audiobooks and fiction narration'), description: tr('تستمتع بقراءة القصص بصوت عالٍ، ولا تملّ من النصوص الطويلة؟', 'Love reading stories aloud and never tire of long texts?'), hours: tr('16 ساعة + 3 جلسات فردية · $350', '16 hours + 3 one-to-one sessions · $350'), status: 'available' },
+      { slug: 'documentary', title: tr('التعليق الوثائقي والسرد الثقافي', 'Documentary and cultural narration'), description: tr('تشدّك الأفلام الوثائقية والتاريخ، وتحب الصوت الهادئ الواثق؟', 'Drawn to documentaries and history, and to a calm, confident voice?'), hours: tr('16 ساعة + 3 جلسات فردية · $350', '16 hours + 3 one-to-one sessions · $350'), status: 'available' },
+      { slug: 'news', title: tr('قراءة الأخبار والتقديم الإخباري', 'News reading and presenting'), description: tr('تحب الدقة واللغة السليمة، ولا يربكك ضغط الوقت؟', 'Love precision and correct language, and stay calm under time pressure?'), hours: tr('16 ساعة + 3 جلسات فردية · $350', '16 hours + 3 one-to-one sessions · $350'), status: 'available' },
+      { slug: 'ivr-ads', title: tr('الرد الآلي والإعلانات', 'IVR and commercials'), description: tr('تحب الإقناع والسرعة، وتفكّر في العمل مع الشركات؟', 'Love persuasion and pace, and want to work with companies?'), hours: tr('16 ساعة + جلسة إنتاج · $350', '16 hours + a production session · $350'), status: 'available' },
+      { slug: 'dubbing', title: tr('الدوبلاج والأداء التمثيلي', 'Dubbing and acting'), description: tr('تحب التمثيل وتقمّص الشخصيات، وتتابع الكرتون والمسلسلات المدبلجة؟', 'Love acting and playing characters, and watch dubbed cartoons and series?'), hours: tr('المواعيد تُعلن قريباً', 'Dates announced soon'), status: 'soon' },
+      { slug: 'masterclass', title: tr('ماستر كلاس: المعلّق الشامل', 'Masterclass: the all-round voice artist'), description: tr('ألوان التعليق الصوتي الخمسة في برنامج واحد… لتقبل أي مشروع يصلك.', 'All five voice-over styles in one programme… so you can take on any project.'), hours: tr('12 لقاءً · 24 ساعة · $500 · التقسيط متاح', '12 sessions · 24 hours · $500 · instalments available'), status: 'available' },
+    ],
+  },
+  outcomes: [
+    { n: '01', title: tr('عمق في لون واحد', 'Depth in one style'), text: tr('16 ساعة تدريبية مباشرة في لونك، مع 3 جلسات فردية مع المدرّب.', '16 live training hours in your style, plus 3 one-to-one sessions with the trainer.') },
+    { n: '02', title: tr('تصحيح على صوتك أنت', 'Corrections on your own voice'), text: tr('مجموعة صغيرة، لأن التصحيح على صوتك يحتاج عدداً محدوداً في كل دفعة.', 'A small group, because correcting your voice needs a limited number in each cohort.') },
+    { n: '03', title: tr('تجربة أداء مجانية قبل التسجيل', 'A free audition before you enrol'), text: tr('تقرأ نصاً قصيراً أونلاين، دون رسوم ودون التزام.', 'You read a short text online, free and with no commitment.') },
+    { n: '★', title: tr('شهادة معتمدة من تطبيق وجيز', 'Certificate accredited by the Wajeez app'), text: tr('لكل المسارات المتقدمة والماستر كلاس.', 'For every advanced track and the masterclass.') },
+  ],
+  graduationProject: {
+    title: tr('مشروع التخرّج · عمل كامل بلون مسارك', 'Graduation project · a complete piece in your style'),
+    intro: tr('كل مسار ينتهي بعمل حقيقي تقدّمه لأي عميل:', 'Every track ends with a real piece you can show any client:'),
+    sessions: [
+      { num: '01', title: tr('الكتب الصوتية', 'Audiobooks'), body: tr('فصل كامل منتَج بمواصفات المنصات الصوتية.', 'A full chapter produced to audio-platform specs.') },
+      { num: '02', title: tr('الوثائقي', 'Documentary'), body: tr('عمل وثائقي متكامل، منتَج ومهندَس.', 'A complete documentary piece, produced and engineered.') },
+      { num: '03', title: tr('الأخبار', 'News'), body: tr('نشرة أخبار كاملة من خمس دقائق بجودة البث.', 'A full five-minute bulletin at broadcast quality.') },
+      { num: '04', title: tr('الرد الآلي والإعلانات', 'IVR and commercials'), body: tr('حقيبة تجارية: إعلان + قائمة رد آلي + رسالة مؤسسية.', 'A commercial pack: an ad + an IVR menu + a corporate message.') },
+      { num: '05', title: tr('الدوبلاج', 'Dubbing'), body: tr('مشهد مدبلج كامل بالمزامنة مع الصورة.', 'A full dubbed scene synced to picture.') },
+      { num: '★', title: tr('الماستر كلاس', 'Masterclass'), body: tr('عيّنة احترافية شاملة (Showreel) تضم الألوان الخمسة.', 'A professional showreel covering all five styles.') },
+    ],
+    finalOutput: tr('ومع كل برنامج: شهادة معتمدة من تطبيق وجيز.', 'And with every programme: a certificate accredited by the Wajeez app.'),
+  },
+});
+
 const buildConfig = (tr: Tr): CoursePageLayoutProps => {
   const lectures = buildLectures(tr);
+  const liveLectures = buildLiveLectures(tr);
   const trackNote = tr('تتركّز المحاور التدريبية ومشروع التخرّج في المسار الذي تختاره.', 'The training modules and graduation project focus on the track you choose.');
   return {
     courseSlug: 'voiceover-advanced',
@@ -76,6 +127,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
         badgeMeetings: tr('8 محاضرات', '8 sessions'),
         badgeHours: tr('16 ساعة', '16 hours'),
         waPhone: '962771052222',
+        brochure: { href: '/brochures/voiceover-advanced-online.pdf', label: tr('كتيّب المسارات أونلاين', 'Online tracks brochure'), style: 'teal' },
         waMessage: tr(
           'السلام عليكم، أرغب في التسجيل في دورة التعليق الصوتي · المسار المتقدّم (مباشر عن بُعد)',
           "Hello, I'd like to enrol in the Voice-over · Advanced Track course (Live remote)",
@@ -125,8 +177,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     ],
     graduationProject: {
       intro: tr(
-        'بعد إتمام المحاضرات، تدخل الاستوديو لإنتاج مشروع تخرّج كامل <strong style="color:#18202F">في المسار الذي اخترته — لا واجباً دراسياً، بل قطعة حقيقية بجودة النشر تُقدَّم للعملاء والوكالات.</strong>',
-        'Once the sessions are done, you go into the studio to produce a complete graduation project <strong style="color:#18202F">in your chosen track — not homework, but a real, release-quality piece you can pitch to clients and agencies.</strong>',
+        'بعد إتمام المحاضرات، تدخل الاستوديو لإنتاج مشروع تخرّج كامل <strong style="color:var(--ka-ink,#18202F)">في المسار الذي اخترته — لا واجباً دراسياً، بل قطعة حقيقية بجودة النشر تُقدَّم للعملاء والوكالات.</strong>',
+        'Once the sessions are done, you go into the studio to produce a complete graduation project <strong style="color:var(--ka-ink,#18202F)">in your chosen track — not homework, but a real, release-quality piece you can pitch to clients and agencies.</strong>',
       ),
       sessions: [
         { num: '01', title: tr('تجهيز المادّة وبناء السيناريو', 'Preparing material and building the script'), body: tr('تختار مشروع مسارك وتبني السيناريو والمعالجة مع المدرّب.', 'You choose your track project and build the script and treatment with your trainer.') },
@@ -141,8 +193,14 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
     },
     curriculumModes: [
       { key: 'onsite', label: tr('حضوري', 'In-person'), icon: 'map-pin', accentStyle: 'gold', lectures, note: trackNote },
-      { key: 'live', label: tr('مباشر عن بُعد', 'Live remote'), icon: 'wifi', accentStyle: 'teal', lectures, note: trackNote },
+      { key: 'live', label: tr('مباشر عن بُعد', 'Live remote'), icon: 'wifi', accentStyle: 'teal', lectures: liveLectures, note: tr('تختار مساراً واحداً وتتعمّق فيه 16 ساعة، أو الماستر كلاس وتمرّ على الألوان الخمسة في 24 ساعة.', 'Pick one track and go deep for 16 hours, or take the masterclass and cover all five styles in 24 hours.') },
     ],
+    modeContent: {
+      live: {
+        ...buildLiveContent(tr),
+        trainers: [] as NonNullable<CoursePageLayoutProps['trainers']>, // filled below
+      },
+    },
     trainers: [
       {
         img: omarImg, name: tr('عمر الدرابكة', 'Omar Al-Darabkeh'), title: tr('معلّق صوتي محترف، ومدرّب أداء وإلقاء خطابي', 'Professional voice artist, performance and public speaking coach'),
@@ -173,6 +231,23 @@ export default function CourseVoiceoverAdvancedPage() {
       'Advanced voice-over tracks for voice artists who want to master their performance and produce a professional graduation project — Kaseet Academy.',
     ),
   });
-  const config = useMemo(() => buildConfig(tr), [tr]);
+  const config = useMemo(() => {
+    const c = buildConfig(tr);
+    const [omar, yasar] = c.trainers;
+    const rana = {
+      img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam'), title: tr('إعلامية ومدرّبة أداء ومختصّة بالتحرير اللغوي', 'Broadcaster, performance coach and language editor'),
+      bio: tr(
+        'معدّة ومقدّمة برامج فضائية وإذاعية وبودكاست معتمدة. تنقّلت بين كبرى المؤسسات الإعلامية مثل قناة رؤيا الفضائية وقناة صاد وإذاعة حياة FM، وعملت لسنوات محرّرة ومدقّقة لغوية في مجمع اللغة العربية ومذيعة في إذاعة المجمع. قدّمت برامج تدريبية متخصصة لطلبة الإعلام في جامعة البترا ولمؤسسات حكومية كبرى، وحازت على جائزة أفضل إنتاج إعلاني حول المرأة العربية.',
+        'An accredited producer and presenter of TV, radio and podcast programmes. She has worked with Roya TV, Saad TV and Hayat FM, and spent years as an editor and proofreader at the Arabic Language Academy and a presenter on its radio. She has trained media students at the University of Petra and major government bodies, and won an award for best advertising production on Arab women.',
+      ),
+      badges: [
+        { label: tr('قنوات فضائية وإذاعات', 'TV and radio'), type: 'qual' as const },
+        { label: tr('جوائز إعلامية', 'Media awards'), type: 'achieve' as const },
+        { label: tr('بكالوريوس لغة عربية — اليرموك', 'BA Arabic — Yarmouk University'), type: 'qual' as const },
+      ],
+    };
+    c.modeContent!.live.trainers = [yasar, rana, omar];
+    return c;
+  }, [tr]);
   return <CoursePageLayout {...config} />;
 }

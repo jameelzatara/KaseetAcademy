@@ -14,7 +14,7 @@ import omarImg   from '@assets/trainer-omar_1785428945248.jpg';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
-const ACCENT_INK = '#3E5A80'; // page accent (teal) as text on the always-light cream sections
+const ACCENT_INK = 'var(--ka-teal-text, #3E5A80)'; // page accent (teal) as text, follows the theme
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -91,8 +91,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   graduationProject: {
     intro: tr(
-      'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:#18202F">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
-      'After the sessions, you move into production: <strong style="color:#18202F">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
+      'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:var(--ka-ink,#18202F)">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
+      'After the sessions, you move into production: <strong style="color:var(--ka-ink,#18202F)">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
     ),
     sessions: [
       { num: '1', title: tr('مرحلة التحضير والتسجيل', 'Preparation and recording'), body: tr('تُطبّق كل ما تعلّمته من أداء صوتي وتقنيات تسجيل وتسجّل نصوصك في بيئتك المنزلية المُجهّزة.', 'You apply everything you learned about performance and recording technique and record your scripts in your own set-up.') },

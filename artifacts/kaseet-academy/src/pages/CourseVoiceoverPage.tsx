@@ -18,7 +18,7 @@ import rana      from '@assets/optimized/trainer-rana-900.webp';
 import omar      from '@assets/trainer-omar_1785428945248.jpg';
 import heroCover from '@assets/optimized/voiceover-cover-900.webp';
 
-const ACCENT_INK = '#3E5A80'; // page accent (teal) as text on the always-light cream sections
+const ACCENT_INK = 'var(--ka-teal-text, #3E5A80)'; // page accent (teal) as text, follows the theme
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -131,8 +131,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       graduationProject: {
         title: tr('مشروع التخرّج · ديمو صوتي من استوديوك المنزلي', 'Graduation project · a voice demo from your home studio'),
         intro: tr(
-          'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:#18202F">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
-          'After the sessions, you move into production: <strong style="color:#18202F">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
+          'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:var(--ka-ink,#18202F)">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
+          'After the sessions, you move into production: <strong style="color:var(--ka-ink,#18202F)">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
         ),
         sessions: [
           { num: '1', title: tr('مرحلة التحضير والتسجيل', 'Preparation and recording'), body: tr('تُطبّق كل ما تعلّمته من أداء صوتي وتقنيات تسجيل، وتسجّل نصوصك في بيئتك المنزلية المُجهّزة.', 'You apply everything you learned about performance and recording technique and record your scripts in your own set-up.') },
@@ -148,8 +148,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   graduationProject: {
     intro: tr(
-      'بعد إتمام محاضرات الدورة، تبدأ مرحلة الإنتاج الفعلي: <strong style="color:#18202F">تحجز الاستوديو ثلاث جلسات، كلّ جلسة ساعة واحدة، بإشراف مهندس الصوت.</strong>',
-      'Once the sessions are done, real production begins: <strong style="color:#18202F">you book the studio for three one-hour sessions, supervised by a sound engineer.</strong>',
+      'بعد إتمام محاضرات الدورة، تبدأ مرحلة الإنتاج الفعلي: <strong style="color:var(--ka-ink,#18202F)">تحجز الاستوديو ثلاث جلسات، كلّ جلسة ساعة واحدة، بإشراف مهندس الصوت.</strong>',
+      'Once the sessions are done, real production begins: <strong style="color:var(--ka-ink,#18202F)">you book the studio for three one-hour sessions, supervised by a sound engineer.</strong>',
     ),
     sessions: [
       { num: '1+2', title: tr('الجلسة الأولى والثانية — التمرين على نصوصك', 'Sessions 1 & 2 — rehearsing your scripts'), body: tr('تتمرّن على المايك في بيئة تسجيل حقيقية، ويُصحَّح أداؤك جملةً بجملة، عبر ألوان التعليق التي درستها: الإعلان، والوثائقي، والسرد، والرد الآلي.', 'You practise on the mic in a real recording environment, with your delivery corrected line by line across the styles you studied: commercials, documentary, narration and IVR.') },
@@ -269,5 +269,18 @@ export default function CourseVoiceoverPage() {
       ...(m.key === 'live'   && pricing?.livePriceUSD  != null && { price: String(pricing.livePriceUSD) }),
     })),
   };
-  return <CoursePageLayout {...dynamicConfig} />;
+  return <CoursePageLayout {...dynamicConfig} inClass={IN_CLASS} />;
 }
+
+/* Two real moments from the course's studio sessions with Yasar (Kaseet Instagram, co-posted with her). */
+const IN_CLASS: NonNullable<CoursePageLayoutProps['inClass']> = {
+  title: ['هيك شكل المحاضرة… من داخل الاستوديو.', 'This is what a lesson looks like… from inside the studio.'],
+  text: ['مش شرح على لوح. تمارين حقيقية على المايك مع المدرّبة يسار عبده: مخارج الحروف، والتنقّل بين طبقات الأداء.', 'Not a whiteboard lecture. Real drills at the mic with trainer Yasar Abdo: articulation, and moving between performance layers.'],
+  tag: ['من تدريبات دورة التعليق الصوتي', 'From the voice-over course drills'],
+  reels: [
+    { label: ['جملة وحدة بطبقتين: دوبلاج ثم وثائقي', 'One line, two layers: dubbing, then documentary'],
+      reel: { code: 'Dg0p-qdI1H3', kind: ['تحدٍّ بالاستوديو', 'Studio challenge'], title: ['جملة وحدة بطبقتين', 'One line, two layers'], who: ['طالبة في كاسيت', 'Kaseet student'], course: ['أساسيات التعليق الصوتي · مجموعة 530', 'Voice-over basics · group 530'], dur: 0 } },
+    { label: ['مخارج الحروف… حتى مع السرعة', 'Clear articulation… even at speed'],
+      reel: { code: 'DePvDGSMrro', kind: ['تمرين دوبلاج', 'Dubbing drill'], title: ['أهمية مخارج الحروف حتى مع السرعة', 'Articulation, even at speed'], who: ['طالبات في كاسيت', 'Kaseet students'], course: ['دورة التعليق الصوتي', 'Voice-over course'], dur: 0 } },
+  ],
+};

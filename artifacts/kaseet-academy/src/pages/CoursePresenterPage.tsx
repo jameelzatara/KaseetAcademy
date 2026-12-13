@@ -15,7 +15,7 @@ import heroCover from '@assets/optimized/presenter-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import ayaImg    from '@assets/optimized/auto/اية_القماز_1785619557679.webp';
 
-const ACCENT_INK = '#8A6200'; // page accent (coral) as text on the always-light cream sections
+const ACCENT_INK = 'var(--ka-acc-ink, #8A6200)'; // page accent (coral) as text, follows the theme
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -91,8 +91,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   graduationProject: {
     intro: tr(
-      'في الجلسة الثامنة يُنتج كل متدرّب تقريراً ميدانياً متكاملاً بإشراف مباشر من المدربة: <strong style="color:#18202F">من التحرير والبحث والتحقق، إلى التقديم أمام الكاميرا وتقييم اللجنة.</strong>',
-      'In the eighth session, every trainee produces a complete field report under the trainer\'s direct supervision: <strong style="color:#18202F">from writing, research and fact-checking to presenting on camera and a panel assessment.</strong>',
+      'في الجلسة الثامنة يُنتج كل متدرّب تقريراً ميدانياً متكاملاً بإشراف مباشر من المدربة: <strong style="color:var(--ka-ink,#18202F)">من التحرير والبحث والتحقق، إلى التقديم أمام الكاميرا وتقييم اللجنة.</strong>',
+      'In the eighth session, every trainee produces a complete field report under the trainer\'s direct supervision: <strong style="color:var(--ka-ink,#18202F)">from writing, research and fact-checking to presenting on camera and a panel assessment.</strong>',
     ),
     sessions: [
       { num: '1', title: tr('مرحلة التحرير والبحث', 'Writing and research'),         body: tr('تحرير الموضوع وجمع المعلومات وتوثيقها وفق المعايير الصحفية المعتمدة في غرف الأخبار.', 'Writing the story and gathering and documenting information to established newsroom standards.') },

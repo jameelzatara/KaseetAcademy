@@ -55,13 +55,15 @@ export default function HeroSection() {
   const showWall = useMedia('(min-width: 981px)');
   const showRibbon = useMedia('(max-width: 980px)');
 
-  // The rotating word: desktop only, and only while the hero is on screen.
+  // The rotating word: phones and desktop, only while the hero is on screen. It only moves
+  // opacity/transform, so it costs nothing on phones; slower there so it reads calmly.
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const phone = window.matchMedia('(max-width: 767px)').matches;
     const id = window.setInterval(() => {
       if (document.hidden || window.scrollY > window.innerHeight) return;
       setWordIndex((p) => (p + 1) % rotatingWords.length);
-    }, 2500);
+    }, phone ? 3000 : 2500);
     return () => window.clearInterval(id);
   }, []);
 

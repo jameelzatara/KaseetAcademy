@@ -82,7 +82,7 @@ function Meter({ kind, on, live }: { kind: MC['key']; on: boolean; live: boolean
       if (kind === 'voice' && bars.current) {
         [...bars.current.children].forEach((b, i) => {
           const v = on ? Math.abs(Math.sin(t * 3.2 + i * 0.7) * Math.cos(t * 1.3 + i * 0.31)) * 0.85 + 0.12 : 0.18;
-          (b as HTMLElement).style.height = `${v * 100}%`;
+          (b as HTMLElement).style.transform = `scaleY(${v})`;
         });
       }
       if (kind === 'media' && tc.current) {

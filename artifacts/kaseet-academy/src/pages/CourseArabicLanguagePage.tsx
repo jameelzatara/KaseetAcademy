@@ -15,7 +15,7 @@ import heroCover from '@assets/optimized/arabic-language-cover-900.webp';
 import ranaImg   from '@assets/optimized/trainer-rana-900.webp';
 import yaqoutImg from '@assets/optimized/yaqout-400.webp';
 
-const ACCENT_INK = '#9A6410'; // page accent (honey) as text on the always-light cream sections
+const ACCENT_INK = 'var(--ka-honey-ink, #9A6410)'; // page accent (honey) as text, follows the theme
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -91,8 +91,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   graduationProject: {
     intro: tr(
-      'في الجلسة الأخيرة يُنتج كل متدرّب مشروعه الختامي بإشراف مباشر من المدربة: <strong style="color:#18202F">تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع النهائي.</strong>',
-      'In the final session, every trainee produces their final project under the trainer\'s direct supervision: <strong style="color:#18202F">editing media, literary and academic texts with instant correction — and producing the final project.</strong>',
+      'في الجلسة الأخيرة يُنتج كل متدرّب مشروعه الختامي بإشراف مباشر من المدربة: <strong style="color:var(--ka-ink,#18202F)">تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع النهائي.</strong>',
+      'In the final session, every trainee produces their final project under the trainer\'s direct supervision: <strong style="color:var(--ka-ink,#18202F)">editing media, literary and academic texts with instant correction — and producing the final project.</strong>',
     ),
     sessions: [
       { num: '1', title: tr('التحرير والمراجعة اللغوية', 'Editing and language review'), body: tr('تطبيق شامل لمهارات التحرير والتدقيق على نصوص متنوعة مع تصويب فوري من المدربة.', 'Applying editing and proofreading skills across varied texts, with instant correction from the trainer.') },

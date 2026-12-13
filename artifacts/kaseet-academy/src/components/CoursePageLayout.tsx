@@ -22,10 +22,15 @@ import { useLang } from '@/i18n/LanguageContext';
 type Tr = ReturnType<typeof useLang>['tr'];
 
 /* ── Design tokens ──────────────────────────────────────────── */
-const CREAM      = '#F4EFE4';
-const CREAM_CARD = '#FFFFFF';
-const INK        = '#18202F';
-const INK2       = '#56617A';
+/* Content sections follow the site theme: dark in dark mode, cream in light mode (values in KA_THEME_CSS). */
+const CREAM      = 'var(--ka-cream)';
+const CREAM_CARD = 'var(--ka-ccard)';
+const INK        = 'var(--ka-ink)';
+const INK2       = 'var(--ka-ink2)';
+const CHIP       = 'var(--ka-chip)';
+const TEAL_TEXT  = 'var(--ka-teal-text)';                // teal as text: light in dark mode, deep in light mode
+const OK_TEXT    = 'var(--ka-ok)';
+const ON_GOLD    = '#18202F';                              // text on gold/honey buttons, both themes
 /* Dark "action" panels (cohorts, advisors, graduation) — themed below; cards use var(--k-card) */
 const CANVAS     = 'var(--k-bg)';
 const SUNK       = 'var(--ka-sunk, rgba(0,0,0,.18))';
@@ -35,7 +40,7 @@ const F          = 'var(--font-ar)';
 const FP         = "'Poppins', sans-serif";
 const OFF        = 'rgb(var(--k-fg) / 0.92)';
 const MUTED      = 'rgb(var(--k-fg) / 0.58)';
-const CREAM_LINE = 'rgba(24,32,47,.10)';
+const CREAM_LINE = 'var(--ka-cline)';
 const WAJIZ_GREEN = '#009688';
 const ONSITE_BG  = 'linear-gradient(135deg,color-mix(in srgb, var(--k-honey) 16%, transparent) 0%,color-mix(in srgb, var(--k-honey) 7%, transparent) 100%)';
 const ONLINE_BG  = 'linear-gradient(135deg,rgba(62,90,128,.13) 0%,rgba(62,90,128,.07) 100%)';
@@ -43,20 +48,20 @@ const ONLINE_BG  = 'linear-gradient(135deg,rgba(62,90,128,.13) 0%,rgba(62,90,128
 /* ── Kaseet palette ──
    Page accent (teal / coral / honey) is set once on .ka-course-page; CohortsSection used on its
    own (GenericCoursePage) falls back to teal. The in-person mode reads as honey, live remote as teal.
-   *_INK = accent dark enough for text on the cream sections, which stay light in both themes. */
+   *_INK = accent readable as text on the content sections (bright in dark mode, deep in light mode). */
 const ACC        = 'var(--ka-acc, var(--k-teal))';
 const ACC_T      = 'var(--ka-acc-t, var(--k-teal-t))';
 const ACC_INK    = 'var(--ka-acc-ink, #3E5A80)';
 const accMix     = (p: number) => `color-mix(in srgb, ${ACC} ${p}%, transparent)`;
 const HONEY      = 'var(--k-honey)';
-const HONEY_INK  = '#9A6410';
+const HONEY_INK  = 'var(--ka-honey-ink)';
 const honeyMix   = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
 
 export type CourseAccent = 'teal' | 'coral' | 'honey';
 const ACCENT_VARS: Record<CourseAccent, React.CSSProperties> = {
-  teal:  { ['--ka-acc' as string]: 'var(--k-teal)',  ['--ka-acc-t' as string]: 'var(--k-teal-t)',  ['--ka-acc-ink' as string]: '#3E5A80' },
-  coral: { ['--ka-acc' as string]: 'var(--k-coral)', ['--ka-acc-t' as string]: 'var(--k-coral-t)', ['--ka-acc-ink' as string]: '#8A6200' },
-  honey: { ['--ka-acc' as string]: 'var(--k-honey)', ['--ka-acc-t' as string]: 'var(--k-honey-t)', ['--ka-acc-ink' as string]: '#9A6410' },
+  teal:  { ['--ka-acc' as string]: 'var(--k-teal)',  ['--ka-acc-t' as string]: 'var(--k-teal-t)',  ['--ka-acc-ink-l' as string]: '#3E5A80' },
+  coral: { ['--ka-acc' as string]: 'var(--k-coral)', ['--ka-acc-t' as string]: 'var(--k-coral-t)', ['--ka-acc-ink-l' as string]: '#8A6200' },
+  honey: { ['--ka-acc' as string]: 'var(--k-honey)', ['--ka-acc-t' as string]: 'var(--k-honey-t)', ['--ka-acc-ink-l' as string]: '#9A6410' },
 };
 
 const WRAP: React.CSSProperties = {
@@ -71,13 +76,19 @@ const KA_THEME_CSS = `
     --ka-teal-text: #C9D6E8; --ka-gold-soft: #FFE29A;
     --ka-grad-h: #F8F5ED; --ka-grad-p: #B8C2CF;
     --ka-panel-line: transparent; --ka-panel-shadow: 0 16px 48px rgba(24,32,47,.22);
+    --ka-cream: #1A2533; --ka-ccard: #212E41; --ka-ink: #F8F5ED; --ka-ink2: #B8C2CF;
+    --ka-cline: rgba(255,255,255,.09); --ka-chip: rgba(255,255,255,.07); --ka-honey-ink: var(--k-honey); --ka-on-honey: #18202F; --ka-ok: #4ADE80;
   }
+  :root .ka-course-page, html[data-theme='dark'] .ka-course-page { --ka-acc-ink: var(--ka-acc); }
   html[data-theme='light'] {
     --ka-card: #FFFFFF; --ka-card-hi: #FFFFFF; --ka-panel: #FFFFFF; --ka-sunk: rgba(27,43,75,.05);
     --ka-teal-text: #3E5A80; --ka-gold-soft: #8A6200;
     --ka-grad-h: #18202F; --ka-grad-p: #3B4860;
     --ka-panel-line: rgba(24,32,47,.10); --ka-panel-shadow: 0 12px 34px rgba(24,32,47,.08);
+    --ka-cream: #F4EFE4; --ka-ccard: #FFFFFF; --ka-ink: #18202F; --ka-ink2: #56617A;
+    --ka-cline: rgba(24,32,47,.10); --ka-chip: rgba(24,32,47,.07); --ka-honey-ink: #9A6410; --ka-on-honey: #FFFFFF; --ka-ok: #15803D;
   }
+  html[data-theme='light'] .ka-course-page { --ka-acc-ink: var(--ka-acc-ink-l); }
 `;
 
 /** "دفعة واحدة متاحة" / "دفعتان متاحتان" / "3 دفعات متاحة" / "11 دفعة متاحة". */
@@ -217,7 +228,16 @@ export interface TrainerConfig {
   badges: { label: string; type: BadgeType }[];
 }
 
+/** A real moment from a lesson, shown after the curriculum (plays from Instagram). */
+export interface InClassConfig {
+  reels: { reel: Reel; label: [string, string] }[];
+  title: [string, string];
+  text: [string, string];
+  tag: [string, string];
+}
+
 export interface CoursePageLayoutProps {
+  inClass?: InClassConfig;
   courseSlug: string;
   /** Page accent colour from the Kaseet palette (default teal). */
   accent?: CourseAccent;
@@ -252,7 +272,14 @@ export interface CoursePageLayoutProps {
   };
   curriculumModes: CurriculumModeConfig[];
   /** Per-mode replacements (e.g. live students record their demo at home), keyed by mode key. */
-  modeContent?: Record<string, { outcomes?: OutcomeConfig[]; graduationProject?: CoursePageLayoutProps['graduationProject'] }>;
+  modeContent?: Record<string, {
+    outcomes?: OutcomeConfig[];
+    graduationProject?: CoursePageLayoutProps['graduationProject'];
+    programDescription?: string;
+    goals?: GoalConfig[];
+    tracks?: CoursePageLayoutProps['tracks'];
+    trainers?: TrainerConfig[];
+  }>;
   tracks?: {
     title: string;
     subtitle: string;
@@ -330,7 +357,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
   const canRegister = isOpen && !soldOut;
   const isOnline = c.mode !== 'onsite';
   const btnBg    = accentStyle === 'teal' ? TEAL : GOLD;
-  const btnColor = accentStyle === 'teal' ? '#fff' : INK;
+  const btnColor = accentStyle === 'teal' ? '#fff' : ON_GOLD;
   const btnShadow = accentStyle === 'teal' ? '0 4px 16px rgba(62,90,128,.35)' : '0 4px 16px rgba(255,193,7,.35)';
 
   const dayNum = new Date(c.start).getDate().toString();
@@ -435,7 +462,7 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
           <p style={{ fontFamily: F, fontSize: 13.5, color: embedded ? 'rgb(var(--k-fg) / .78)' : INK2, lineHeight: 1.75, margin: '0 0 14px' }}>{admission.body}</p>
           <div className="ka-admission-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
             <div style={{ background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.24)', borderRadius: 11, padding: '11px 14px' }}>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: '#15803d', margin: '0 0 4px' }}>✓ {admission.acceptedLabel}</h3>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: '13px', color: OK_TEXT, margin: '0 0 4px' }}>✓ {admission.acceptedLabel}</h3>
               <p style={{ fontFamily: F, fontSize: '12px', color: embedded ? 'rgb(var(--k-fg) / .72)' : INK2, lineHeight: 1.6, margin: 0 }}>{admission.acceptedText}</p>
             </div>
             <div style={{ background: accMix(8), border: `1px solid ${accMix(28)}`, borderRadius: 11, padding: '11px 14px' }}>
@@ -447,7 +474,7 @@ function AdmissionSection({ admission, advisors, embedded = false }: {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {advisors.slice(0, 2).map((advisor, index) => (
               <a key={advisor.name} href={advisor.href} target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? INK : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 220px', background: index === 0 ? GOLD : TEAL, color: index === 0 ? ON_GOLD : '#fff', borderRadius: 9, padding: '8px 14px', fontFamily: F, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>
                 {tr('احجز تجربة أداء', 'Book an audition')} · {index === 0 ? tr('حضوري', 'In-person') : tr('مباشر عن بُعد', 'Live remote')}
               </a>
             ))}
@@ -732,7 +759,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
             <CalendarDays size={32} color="currentColor" strokeWidth={1.5} style={{ marginBottom: 12, color: MUTED }} />
             <p style={{ fontFamily: F, fontWeight: 700, fontSize: 15, color: OFF, margin: '0 0 6px' }}>{tr('الدفعات القادمة ستُعلَن قريباً', 'New cohorts will be announced soon')}</p>
             <p style={{ fontFamily: F, fontSize: 13, color: MUTED, margin: '0 0 20px' }}>{tr('سجّل اهتمامك الآن وسيتواصل معك الفريق فور فتح التسجيلات', "Register your interest now and our team will contact you as soon as enrolment opens")}</p>
-            <a href={waLink(activeMode.waPhone, activeMode.waMessage)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, color: INK, fontFamily: F, fontWeight: 800, fontSize: 14, padding: '10px 24px', borderRadius: 10, textDecoration: 'none' }}>
+            <a href={waLink(activeMode.waPhone, activeMode.waMessage)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GOLD, color: ON_GOLD, fontFamily: F, fontWeight: 800, fontSize: 14, padding: '10px 24px', borderRadius: 10, textDecoration: 'none' }}>
               <MessageCircle size={15} strokeWidth={1.8} /> {tr('أبلغني فور الإطلاق', 'Notify me at launch')}
             </a>
           </div>
@@ -959,7 +986,7 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel, activ
   const tab = followsPage ? activeKey! : ownTab;
   const setTab = (key: string) => { setOwnTab(key); if (followsPage) onModeChange?.(key); };
   const current = curriculumModes.find(m => m.key === tab) ?? curriculumModes[0];
-  const accentCol  = current.accentStyle === 'teal' ? TEAL : HONEY_INK;
+  const accentCol  = current.accentStyle === 'teal' ? TEAL_TEXT : HONEY_INK;
   const accentBg   = current.accentStyle === 'teal' ? 'rgba(62,90,128,.11)' : honeyMix(14);
   const accentBord = current.accentStyle === 'teal' ? 'rgba(62,90,128,.28)' : honeyMix(40);
 
@@ -998,13 +1025,14 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel, activ
 
         {/* Mode tabs — only if > 1 */}
         {curriculumModes.length > 1 && (
-          <div className="ka-curriculum-tabs" style={{ display: 'flex', gap: 8, marginBottom: 28, background: 'rgba(24,32,47,.07)', borderRadius: 14, padding: 4 }}>
+          <div className="ka-curriculum-tabs" style={{ display: 'flex', gap: 8, marginBottom: 28, background: CHIP, borderRadius: 14, padding: 4 }}>
             {curriculumModes.map(m => {
               const TabIcon = m.icon === 'map-pin' ? MapPin : Wifi;
               const active = tab === m.key;
               const activeBg = m.accentStyle === 'teal' ? TEAL : HONEY_INK;
+              const activeFg = m.accentStyle === 'teal' ? '#fff' : 'var(--ka-on-honey)';
               return (
-                <button key={m.key} onClick={() => setTab(m.key)} style={{ flex: 1, padding: '11px 0', borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 13.5, transition: '.18s', background: active ? activeBg : 'transparent', color: active ? '#fff' : INK2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <button key={m.key} onClick={() => setTab(m.key)} style={{ flex: 1, padding: '11px 0', borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: F, fontWeight: 700, fontSize: 13.5, transition: '.18s', background: active ? activeBg : 'transparent', color: active ? activeFg : INK2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                   <TabIcon size={14} strokeWidth={1.8} />{m.label}
                 </button>
               );
@@ -1036,8 +1064,8 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel, activ
         {/* Grad note */}
         {current.gradNote && (
           <div style={{ background: 'rgba(62,90,128,.08)', border: '1px solid rgba(62,90,128,.28)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <GraduationCap size={15} strokeWidth={1.8} color={TEAL} style={{ flexShrink: 0, marginTop: 2 }} />
-            <p style={{ fontFamily: F, fontSize: 13, color: TEAL, fontWeight: 700, margin: 0, lineHeight: 1.7 }}>{current.gradNote}</p>
+            <GraduationCap size={15} strokeWidth={1.8} color={TEAL_TEXT} style={{ flexShrink: 0, marginTop: 2 }} />
+            <p style={{ fontFamily: F, fontSize: 13, color: 'var(--ka-teal-text)', fontWeight: 700, margin: 0, lineHeight: 1.7 }}>{current.gradNote}</p>
           </div>
         )}
       </div>
@@ -1051,8 +1079,8 @@ function CurriculumSection({ curriculumModes, brochureHref, brochureLabel, activ
 function BadgeChip({ badge }: { badge: { label: string; type: BadgeType } }) {
   const styles: Record<BadgeType, React.CSSProperties> = {
     achieve: { background: honeyMix(16), color: HONEY_INK, border: `1px solid ${honeyMix(40)}` },
-    cert:    { background: 'rgba(62,90,128,.10)', color: TEAL,    border: '1px solid rgba(62,90,128,.22)' },
-    qual:    { background: 'rgba(24,32,47,.07)',   color: INK2,    border: `1px solid ${CREAM_LINE}` },
+    cert:    { background: 'rgba(62,90,128,.16)', color: 'var(--ka-teal-text)',    border: '1px solid rgba(62,90,128,.22)' },
+    qual:    { background: CHIP,   color: INK2,    border: `1px solid ${CREAM_LINE}` },
   };
   const Icon = badge.type === 'achieve' ? Award : badge.type === 'cert' ? ShieldCheck : GraduationCap;
   return (
@@ -1143,7 +1171,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
               { label: tr('الدورات', 'Courses'), href: '/#courses' },
               { label: title },
             ]}
-            theme="light"
+            theme="dark"
           />
         </div>
 
@@ -1161,7 +1189,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 {categoryBadge}
               </span>
               {levelBadge && (
-                <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: INK2, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '3px 12px' }}>
+                <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: INK2, background: CHIP, border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '3px 12px' }}>
                   {levelBadge}
                 </span>
               )}
@@ -1173,7 +1201,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
             {/* Fact badges + وجيز */}
             <div className="ka-hero-facts" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
               {badges.map(({ icon, label }) => (
-                <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: INK2 }}>
+                <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: CHIP, border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: INK2 }}>
                   <span style={{ color: ACC_INK }}>{icon}</span>{label}
                 </span>
               ))}
@@ -1192,10 +1220,10 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
                 const cardBorder = active
                   ? (isGold ? HONEY : 'rgba(62,90,128,.60)')
                   : (isGold ? honeyMix(30) : 'rgba(62,90,128,.24)');
-                const priceColor = active ? (isGold ? GOLD : TEAL) : INK2;
+                const priceColor = active ? (isGold ? GOLD : TEAL_TEXT) : INK2;
                 const iconBg = active ? (isGold ? HONEY : TEAL) : (isGold ? honeyMix(18) : 'rgba(62,90,128,.14)');
-                const iconColor = active ? (isGold ? INK : '#fff') : (isGold ? HONEY_INK : TEAL);
-                const labelColor = active ? (isGold ? HONEY_INK : TEAL) : INK;
+                const iconColor = active ? (isGold ? ON_GOLD : '#fff') : (isGold ? HONEY_INK : TEAL_TEXT);
+                const labelColor = active ? (isGold ? HONEY_INK : TEAL_TEXT) : INK;
                 const shadow = active ? (isGold ? `0 4px 18px ${honeyMix(30)}` : '0 4px 18px rgba(62,90,128,.16)') : 'none';
                 const subtitle = isSingle ? m.platform : (openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key], isEn) : m.platform);
 
@@ -1316,14 +1344,14 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
               <div key={track.title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${available ? accMix(40) : CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '20px 18px', boxShadow: '0 6px 22px rgba(24,32,47,.06)', opacity: available ? 1 : .72 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
                   <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 15, color: INK, margin: 0 }}>{track.title}</h3>
-                  <span style={{ flexShrink: 0, borderRadius: 999, padding: '3px 9px', fontFamily: F, fontWeight: 800, fontSize: 10.5, color: available ? '#15803d' : INK2, background: available ? 'rgba(34,197,94,.10)' : 'rgba(24,32,47,.07)', border: `1px solid ${available ? 'rgba(34,197,94,.25)' : CREAM_LINE}` }}>
+                  <span style={{ flexShrink: 0, borderRadius: 999, padding: '3px 9px', fontFamily: F, fontWeight: 800, fontSize: 10.5, color: available ? OK_TEXT : INK2, background: available ? 'rgba(34,197,94,.10)' : 'rgba(24,32,47,.07)', border: `1px solid ${available ? 'rgba(34,197,94,.25)' : CREAM_LINE}` }}>
                     {available ? tr('متاح الآن', 'Available now') : tr('قريباً', 'Coming soon')}
                   </span>
                 </div>
                 {track.description && <p style={{ fontFamily: F, fontSize: 12.5, color: INK2, lineHeight: 1.75, minHeight: 44, margin: '0 0 16px' }}>{track.description}</p>}
                 <div style={{ fontFamily: FP, fontSize: 12, fontWeight: 700, color: ACC_INK }}>{track.hours}</div>
                 {available && (
-                  <a href="#cohorts" style={{ display: 'inline-flex', marginTop: 14, fontFamily: F, fontWeight: 800, fontSize: 12.5, color: TEAL, textDecoration: 'none' }}>
+                  <a href="#cohorts" style={{ display: 'inline-flex', marginTop: 14, fontFamily: F, fontWeight: 800, fontSize: 12.5, color: 'var(--ka-teal-text)', textDecoration: 'none' }}>
                     {tr('عرض الدفعات ←', 'View cohorts →')}
                   </a>
                 )}
@@ -1370,6 +1398,35 @@ function GraduationBlock() {
         </div>
       </div>
       {open != null && <Player start={open} list={AFTER_REELS} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+/* From inside a lesson: one real studio moment, right after the curriculum. */
+function InClassBlock({ cfg }: { cfg: InClassConfig }) {
+  const { tr, isEn } = useLang();
+  const [open, setOpen] = useState<number | null>(null);
+  const L = (p: [string, string]) => (isEn ? p[1] : p[0]);
+  return (
+    <section className="ka-after ka-inclass" style={{ background: CANVAS, borderTop: `1px solid ${CREAM_LINE}` }}>
+      <div className="ka-after-in">
+        <div className="ka-after-head">
+          <div className="k-eyebrow" style={{ marginBottom: 10 }}>{tr('من جوّا المحاضرة', 'Inside a lesson')}</div>
+          <h2>{L(cfg.title)}</h2>
+          <p>{L(cfg.text)}</p>
+          <span className="ka-inclass-tag">{L(cfg.tag)}</span>
+        </div>
+        <div className="ka-inclass-reels">
+          {cfg.reels.map(({ reel, label }, i) => (
+            <button key={reel.code} type="button" className="ka-after-reel" onClick={() => setOpen(i)} aria-label={L(label)}>
+              <img src={reelCover(reel.code)} srcSet={coverSet(reel.code)} sizes="(max-width: 860px) 46vw, 230px" alt="" loading="lazy" decoding="async" />
+              <span className="ka-after-shade" aria-hidden="true" />
+              <span className="ka-inclass-cap"><b>{L(label)}</b><i><Play size={13} fill="currentColor" strokeWidth={0} />{tr('شاهد', 'Watch')}</i></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {open != null && <Player start={open} list={cfg.reels.map((x) => x.reel)} onClose={() => setOpen(null)} />}
     </section>
   );
 }
@@ -1586,6 +1643,13 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         .ka-voice-txt q { font-family: var(--font-ar); font-weight: 800; font-size: 16px; line-height: 1.5; color: rgb(var(--k-fg) / 0.92); quotes: '«' '»'; }
         .ka-voice-txt small { font-family: var(--font-ar); font-size: 12.5px; color: rgb(var(--k-fg) / 0.58); }
         .ka-after { padding: 72px 0; }
+        .ka-inclass .ka-after-in { grid-template-columns: minmax(260px, 1fr) minmax(0, 480px); }
+        .ka-inclass-reels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .ka-inclass-cap { position: absolute; inset-inline: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; font-family: var(--font-ar); color: #fff; text-align: start; }
+        .ka-inclass-cap b { font-size: 14px; font-weight: 800; line-height: 1.5; }
+        .ka-inclass-cap i { font-style: normal; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: #FFC107; color: #1A2533; font-weight: 800; font-size: 13px; }
+        .ka-inclass-tag { display: inline-flex; padding: 6px 14px; border-radius: 999px; font-family: var(--font-ar); font-size: 12.5px; font-weight: 700; color: var(--ka-grad-p, #B8C2CF); border: 1px solid var(--ka-cline); }
+                @media (max-width: 860px) { .ka-inclass .ka-after-in { grid-template-columns: 1fr; } }
         .ka-after-in { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 40px; align-items: center; }
         .ka-after-head { font-family: var(--font-ar); }
         .ka-after-head h2 { color: var(--ka-grad-h, #F8F5ED); font-size: clamp(26px,3.2vw,38px); font-weight: 900; line-height: 1.3; margin: 0 0 12px; }
@@ -1657,9 +1721,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         showAdvancedCohorts={showAdvancedCohorts}
       />
       <AboutSection
-        programDescription={props.programDescription}
+        programDescription={props.modeContent?.[heroMode]?.programDescription ?? props.programDescription}
         advisors={props.advisors}
-        goals={props.goals}
+        goals={props.modeContent?.[heroMode]?.goals ?? props.goals}
       />
       <OutcomesSection
         outcomes={props.modeContent?.[heroMode]?.outcomes ?? props.outcomes}
@@ -1673,8 +1737,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         brochureHref={singleBrochure?.href}
         brochureLabel={singleBrochure?.label}
       />
-      {props.tracks && <TracksSection tracks={props.tracks} />}
-      <TrainersSection trainers={props.trainers} />
+      {props.inClass && <InClassBlock cfg={props.inClass} />}
+      {(props.modeContent?.[heroMode]?.tracks ?? props.tracks) && <TracksSection tracks={(props.modeContent?.[heroMode]?.tracks ?? props.tracks)!} />}
+      <TrainersSection trainers={props.modeContent?.[heroMode]?.trainers ?? props.trainers} />
       <GraduationBlock />
       <SiteFooter />
 

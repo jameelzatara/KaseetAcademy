@@ -13,9 +13,11 @@
 }
 
 /* stage lights sweeping from the top */
-.kms-beam { position: absolute; top: -30%; width: 46%; height: 150%; z-index: -2; pointer-events: none; filter: blur(18px); opacity: .55; mix-blend-mode: screen; transform-origin: 50% 0; }
-.kms-b1 { left: 8%;  background: conic-gradient(from 168deg at 50% 0, transparent 0 0deg, rgba(255,193,7,.14) 8deg, transparent 22deg); }
-.kms-b2 { right: 8%; background: conic-gradient(from 170deg at 50% 0, transparent 0 0deg, rgba(255,193,7,.14) 8deg, transparent 22deg); }
+/* Light beams: soft gradient edges instead of blur + blend (those repainted the whole section on every scroll frame). */
+.kms-beam { position: absolute; top: -30%; width: 46%; height: 150%; z-index: -2; pointer-events: none; opacity: .6; transform-origin: 50% 0; will-change: transform; }
+.kms-b1 { left: 8%;  background: conic-gradient(from 168deg at 50% 0, transparent 0deg, rgba(255,193,7,.05) 3deg, rgba(255,193,7,.14) 8deg, rgba(255,193,7,.05) 15deg, transparent 22deg); }
+.kms-b2 { right: 8%; background: conic-gradient(from 170deg at 50% 0, transparent 0deg, rgba(255,193,7,.05) 3deg, rgba(255,193,7,.14) 8deg, rgba(255,193,7,.05) 15deg, transparent 22deg); }
+@media (max-width: 767px) { .kms-beam { display: none; } }
 .kms.is-live .kms-b1 { animation: kms-sweep1 11s ease-in-out infinite alternate; }
 .kms.is-live .kms-b2 { animation: kms-sweep2 13s ease-in-out infinite alternate; }
 @keyframes kms-sweep1 { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
@@ -58,7 +60,7 @@
 }
 .kms-mc.on img.kms-cv { filter: saturate(1.05) brightness(1); transform: scale(1.02); }
 .kms-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8,12,20,.55) 0%, rgba(8,12,20,.05) 30%, rgba(8,12,20,.6) 58%, rgba(8,12,20,.97) 100%); }
-.kms-tint { position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, color-mix(in srgb, var(--a) 30%, transparent), transparent 50%); mix-blend-mode: soft-light; opacity: .9; }
+.kms-tint { position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, color-mix(in srgb, var(--a) 30%, transparent), transparent 50%); opacity: .55; }
 .kms-glow {
   position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
   background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 40%), color-mix(in srgb, var(--a) 22%, transparent), transparent 60%);
@@ -74,7 +76,10 @@
   -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: 0; transition: opacity .6s;
 }
-.kms-mc.on::after { opacity: 1; animation: kms-turn 5s linear infinite; }
+.kms-mc.on::after { opacity: 1; }
+/* The turning border repaints the panel every frame: only while the section is on screen, and not on phones. */
+.kms.is-live .kms-mc.on::after { animation: kms-turn 5s linear infinite; }
+@media (max-width: 767px) { .kms.is-live .kms-mc.on::after { animation: none; } .kms-sign { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8,12,20,.8); } }
 @keyframes kms-turn { to { --kms-t: 360deg; } }
 
 /* top bar */
@@ -96,7 +101,8 @@
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .kms-wave { display: flex; align-items: center; gap: 3px; height: 30px; padding: 0 12px; border-radius: 8px; background: rgba(8,12,20,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.kms-wave i { width: 3px; height: 20%; border-radius: 2px; background: var(--a); }
+.kms-wave i { width: 3px; height: 100%; border-radius: 2px; background: var(--a); transform: scaleY(.2); will-change: transform; } /* animated with scaleY: no layout per frame */
+@media (max-width: 767px) { .kms-wave { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8,12,20,.8); } }
 /* camera viewfinder corners on the media panel */
 .kms-vf { position: absolute; inset: 72px 22px 58%; pointer-events: none; opacity: 0; transition: opacity .8s; }
 .kms-mc.on .kms-vf { opacity: .55; }
