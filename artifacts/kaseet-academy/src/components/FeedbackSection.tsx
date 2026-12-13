@@ -30,7 +30,7 @@ const ITEMS: Item[] = [
   { code: 'Dc1LJu-MOQl', img: img('Dc1LJu-MOQl', 'jpg'), who: STUDENT_F, story: ['قدراتي', 'My abilities'], tag: ['heart', HER], quote: ['ما كنت بتخيّل إنه عندي كل هاي القدرات', 'I never imagined I had all these abilities'], acc: P.coral },
   { code: 'Db8ogQhM9BT', img: img('Db8ogQhM9BT', 'jpg'), who: STUDENT_F, story: ['المكان', 'The place'], tag: ['heart', HER], quote: ['أنا كثير حبّيت المكان', 'I really loved the place'], acc: P.honey },
   { code: 'DW6yTEvDMgv', img: img('DW6yTEvDMgv'), who: ['كلمات طلابنا', 'Our students'], story: ['شكراً كاسيت', 'Thank you'], tag: ['heart', ['آراء طلابنا', 'Student voices']], title: ['«شكراً كاسيت»… بكلمات طلابنا', '“Thank you, Kaseet”… from our students'], acc: P.coral, group: true },
-  { code: 'DYcvgQesju9', img: img('DYcvgQesju9'), who: ['كلمات طلابنا', 'Our students'], story: ['رأيهم', 'Their words'], tag: ['heart', ['آراء طلابنا', 'Student voices']], title: ['رأي طلابنا… الذي نفخر به', 'What our students say, and we’re proud of it'], acc: P.teal, group: true },
+  { code: 'DYcvgQesju9', img: img('DYcvgQesju9'), who: ['كلمات طلابنا', 'Our students'], story: ['آراء طلابنا', 'Student voices'], tag: ['heart', ['آراء طلابنا', 'Student voices']], title: ['رأي طلابنا… الذي نفخر به', 'What our students say, and we’re proud of it'], acc: P.teal, group: true },
 ];
 
 const Icon = ({ k, s = 13 }: { k: Tag | 'play'; s?: number }) => {
@@ -147,7 +147,9 @@ export default function FeedbackSection() {
             </h3>
             <div className="go">
               <button type="button" className="kfb-btn" onClick={() => play()}><i><Icon k="play" s={16} /></i>{tr('شاهد التجربة', 'Watch the story')}</button>
-              <span className="kfb-seen">{tr('شاهدت', 'Watched')} <b>{seen.size}</b> {tr('من', 'of')} {n}</span>
+              <span className="kfb-seen">{seen.size === 0
+                ? <>{tr(<><b>{n}</b> قصص حقيقية</>, <><b>{n}</b> real stories</>)}</>
+                : <>{tr('شاهدت', 'Watched')} <b>{seen.size}</b> {tr('من', 'of')} {n}</>}</span>
             </div>
           </div>
         </div>

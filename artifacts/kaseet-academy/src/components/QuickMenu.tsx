@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation } from 'wouter';
 import {
-  X, UserRound, ArrowLeft, ArrowRight, Home, GraduationCap, Mic2, Clapperboard, Users, CalendarDays,
+  X, UserRound, ArrowLeft, ArrowRight, Home, GraduationCap, Mic2, Clapperboard, Users,
   BookOpen, AudioLines, UserCheck, Headphones, Sun, Moon, Languages, MessageCircle, ChevronDown,
 } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
@@ -29,7 +29,8 @@ const NAV: Item[] = [
   { href: '/masterclass-elam',  ar: 'ماستركلاس الإعلام',           en: 'Media Masterclass',        icon: <Clapperboard size={18} /> },
   { href: '/trainers',          ar: 'المدرّبون',                   en: 'Trainers',                 icon: <Users size={18} /> },
   { href: '/student-work',      ar: 'أعمال طلاب كاسيت',            en: 'Kaseet student work',               icon: <Headphones size={18} /> },
-  { href: '/events',            ar: 'الفعاليات',                   en: 'Events',                   icon: <CalendarDays size={18} /> },
+  // Hidden until there is an upcoming event (page stays at /events).
+  // { href: '/events', ar: 'الفعاليات', en: 'Events' },
   { href: '/blog',              ar: 'المدوّنة',                    en: 'Blog',                     icon: <BookOpen size={18} /> },
 ];
 

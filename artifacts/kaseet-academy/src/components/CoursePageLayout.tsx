@@ -751,7 +751,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
             <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: 'var(--k-card)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <PlayCircle size={16} color="currentColor" strokeWidth={1.8} style={{ color: 'rgb(var(--k-fg) / .55)' }} />
-                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(`${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
+                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(runCohorts.length === 1 ? 'دفعة واحدة جارية حالياً' : runCohorts.length === 2 ? 'دفعتان جاريتان حالياً' : runCohorts.length <= 10 ? `${runCohorts.length} دفعات جارية حالياً` : `${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
                 <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / .6)', fontWeight: 400 }}>{tr('— بدأت ولا يمكن الانضمام إليها', '— already started, closed to new students')}</span>
               </div>
               <ChevronDown size={16} color="currentColor" strokeWidth={2} style={{ color: MUTED, transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />

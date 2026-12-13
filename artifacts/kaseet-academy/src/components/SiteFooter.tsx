@@ -76,7 +76,8 @@ const NAV_LINKS: NavLink[] = [
   { label: 'ماستركلاس التعليق والأداء الصوتي',      en: 'Voice-over & Voice Performance Masterclass', href: '/masterclass-voice', internal: true },
   { label: 'المدرّبون',                              en: 'Trainers',                                href: '/trainers',          internal: true },
   { label: 'أعمال طلاب كاسيت',                      en: 'Kaseet student work',                     href: '/student-work',      internal: true },
-  { label: 'الأحداث',                               en: 'Events',                                  href: '/events',            internal: true },
+  // Events link hidden until there is an upcoming event (the page itself stays at /events).
+  // { label: 'الأحداث',                               en: 'Events',                                  href: '/events',            internal: true },
   { label: 'المدوّنة والأدلة',                      en: 'Blog & guides',                           href: '/blog',              internal: true },
   { label: 'الاستشارة المجانية',                    en: 'Free consultation',                       href: '/#consultant',       internal: false },
   { label: 'سمّعنا صوتك',                           en: 'Test your voice',                         href: '/voice-test', internal: true, gold: true },
