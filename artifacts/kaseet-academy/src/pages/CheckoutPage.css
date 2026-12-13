@@ -171,3 +171,38 @@ html[dir='ltr'] .co-discount .co-input { text-align: left; }
 .co-steps li[data-state="done"] + li::before { background: var(--co-green); }
 .co-steps li[data-state="current"] { color: var(--co-ink); }
 .co-steps li[data-state="current"] span { border-color: var(--co-ink); background: var(--co-ink); color: #fff; }
+
+/* dollar charge shown quietly beside the JOD price on the pay button */
+.co-pay-fx { font-weight: 600; font-size: .82em; opacity: .7; }
+
+/* Checkout has no site menu: start higher, slim bar with the logo */
+.co { padding-top: 18px; }
+.co-logo { display: inline-flex; flex-shrink: 0; }
+.co-logo img { height: 34px; width: auto; object-fit: contain; }
+.co-top .co-back { margin-inline-end: auto; }
+
+/* Loading skeleton */
+.co-sk { display: block; border-radius: 14px; background: linear-gradient(90deg, rgba(20,26,38,.06) 25%, rgba(20,26,38,.11) 50%, rgba(20,26,38,.06) 75%); background-size: 200% 100%; animation: co-sk 1.2s ease-in-out infinite; }
+.co-sk--gold { background: linear-gradient(90deg, rgba(255,193,7,.35) 25%, rgba(255,193,7,.6) 50%, rgba(255,193,7,.35) 75%); background-size: 200% 100%; }
+@keyframes co-sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .co-sk { animation: none; } }
+
+/* Google reviews under the pay button */
+.co-proof { display: block; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--co-bg); border: 1px solid var(--co-line); text-decoration: none; color: inherit; }
+.co-proof-top { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--co-ink2); }
+.co-proof-top b { font-family: 'Poppins', sans-serif; font-size: 14px; color: var(--co-ink); }
+.co-proof-stars { color: #F2B300; letter-spacing: 1px; font-size: 14px; }
+.co-proof-q { margin: 12px 0 0; display: flex; gap: 12px; align-items: flex-start; animation: co-proof-in .45s ease; }
+.co-proof-q > img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(242,179,0,.6); }
+.co-proof-faces { display: inline-flex; margin-inline-end: 4px; }
+.co-proof-faces img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 2px solid var(--co-bg); margin-inline-start: -7px; }
+.co-proof-faces img:first-child { margin-inline-start: 0; }
+.co-proof-q blockquote { margin: 0; font-size: 14px; line-height: 1.75; font-weight: 700; color: var(--co-ink); }
+.co-proof-q figcaption { margin-top: 4px; font-size: 12px; color: var(--co-ink3); }
+@keyframes co-proof-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .co-proof-q { animation: none; } }
+.co-proof-top { white-space: nowrap; flex-wrap: nowrap; font-size: 12.5px; }
+.co-proof-top > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.co-proof { padding: 14px 14px; }
+.co-proof-top { gap: 5px; }
+.co-proof-stars { letter-spacing: 0; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLang } from '@/i18n/LanguageContext';
-import { STAGE_REELS as GRAD_REELS, cover, hasName, igEmbed, reelAccent, reelGroup, type Reel, type ReelGroup } from './ReelPlayer';
+import { STAGE_REELS as GRAD_REELS, cover, coverSet, coverSmall, hasName, igEmbed, reelAccent, reelGroup, type Reel, type ReelGroup } from './ReelPlayer';
 import './grad-stage.css';
 
 /*
@@ -137,6 +137,15 @@ export default function GradStage() {
   const [dragging, setDragging] = useState(false);
   const [pops, setPops] = useState<{ id: number; d: keyof typeof I; c: string; x: number; delay: number }[]>([]);
   const secRef = useRef<HTMLElement>(null);
+  // The blurred backdrop is hidden on phones (CSS); don't build it there at all, to save phone memory.
+  const [ambOn, setAmbOn] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 700px)');
+    const upd = () => setAmbOn(mq.matches);
+    upd();
+    mq.addEventListener('change', upd);
+    return () => mq.removeEventListener('change', upd);
+  }, []);
   const stageRef = useRef<HTMLDivElement>(null);
   const drag0 = useRef<{ x: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
@@ -236,7 +245,7 @@ export default function GradStage() {
     <section ref={secRef} id="student-reels" className={`kgs${seen ? ' in' : ''}${running ? ' auto' : ''}`} dir={dir}
       style={{ '--acc': accent } as CSSProperties} aria-labelledby="kgs-title" data-testid="section-student-reels">
       <div className="kgs-amb" aria-hidden="true">
-        {GRAD_REELS.map((r, i) => <img key={r.code} src={cover(r.code)} alt="" loading="lazy" decoding="async" className={i === list[cur] ? 'on' : ''} />)}
+        {ambOn && GRAD_REELS.map((r, i) => <img key={r.code} src={coverSmall(r.code)} alt="" loading="lazy" decoding="async" className={i === list[cur] ? 'on' : ''} />)}
       </div>
       <div className="kgs-fx" aria-hidden="true">
         {Array.from({ length: wide ? 11 : 6 }, (_, i) => {
@@ -295,7 +304,7 @@ export default function GradStage() {
           return (
             <div key={r.code} className={`kgs-card${on ? ' on' : ''}${isPlaying ? ' playing' : ''}`} style={style}
               onClick={() => onCard(p)} role="group" aria-label={`${L(r.kind)}: ${L(r.title)}`} aria-hidden={a > 3 || undefined}>
-              <img src={cover(r.code)} alt="" loading={a < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+              <img src={cover(r.code)} srcSet={coverSet(r.code)} sizes="(max-width: 767px) 210px, 330px" alt="" loading={a < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
               <div className="kgs-sh" />
               {on && <div className="kgs-prog" key={`${group}-${cur}`}><i /></div>}
               <div className="kgs-glare" />

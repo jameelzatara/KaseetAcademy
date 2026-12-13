@@ -85,6 +85,10 @@ export const STAGE_REELS: Reel[] = [...GRAD_REELS, ...MASTERCLASS_REELS, ...EXTR
 const NO_NAME = new Set(['خرّيجة كاسيت', 'استوديو كاسيت', 'طلاب كاسيت', 'خرّيجو الماستركلاس']);
 export const hasName = (r: Reel) => !NO_NAME.has(r.who[0]);
 export const cover = (code: string) => `/img/grad-reels/${code}.webp`;
+// Smaller copies (360 and 640 wide) so small tiles don't hold full-size covers in phone memory.
+export const coverSmall = (code: string) => `/img/grad-reels/s360/${code}.webp`;
+export const coverSet = (code: string) =>
+  `/img/grad-reels/s360/${code}.webp 360w, /img/grad-reels/s640/${code}.webp 640w, ${cover(code)} 960w`;
 
 /* One palette built around Kaseet navy + gold: each kind of work has its own accent.
    Dubbing = coral, narration and voice-over = teal, studio and training = honey. */

@@ -120,6 +120,32 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
   ],
 
+  // Live remote: same demo and certificate, recorded from the student's home studio and reviewed by the trainer.
+  modeContent: {
+    live: {
+      outcomes: [
+        { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('ديمو صوتي احترافي، حتى لو أونلاين', 'A professional voice demo, even online'), text: tr('تسجّله من استوديوك المنزلي اللي بتجهّزه بالدورة، ومدرّبك يراجعه ويعطيك ملاحظات، وتطلع بملف صوتي (Voice Demo CV) يستعرض خامات صوتك في ألوان التعليق المختلفة.', 'You record it in the home studio you set up during the course, your trainer reviews it with feedback, and you leave with a Voice Demo CV showing your range across voice-over styles.') },
+        { icon: <AudioLines size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('استوديو منزلي جاهز', 'A home studio that works'), text: tr('تتعلّم تجهّز بيئة تسجيل احترافية في بيتك وتضبط إعداداتها، فتقدر تسجّل وتشتغل من مكانك.', 'You learn to set up and tune a professional recording space at home, so you can record and work from where you are.') },
+        { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'), text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
+      ],
+      graduationProject: {
+        title: tr('مشروع التخرّج · ديمو صوتي من استوديوك المنزلي', 'Graduation project · a voice demo from your home studio'),
+        intro: tr(
+          'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:#18202F">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
+          'After the sessions, you move into production: <strong style="color:#18202F">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
+        ),
+        sessions: [
+          { num: '1', title: tr('مرحلة التحضير والتسجيل', 'Preparation and recording'), body: tr('تُطبّق كل ما تعلّمته من أداء صوتي وتقنيات تسجيل، وتسجّل نصوصك في بيئتك المنزلية المُجهّزة.', 'You apply everything you learned about performance and recording technique and record your scripts in your own set-up.') },
+          { num: '2', title: tr('مرحلة المراجعة والتسليم', 'Review and delivery'), body: tr('يُراجع المدرب تسجيلك ويُقدّم تغذية راجعة مفصّلة، وتحصل على Voice Demo CV جاهز لسوق العمل.', 'Your trainer reviews your recording with detailed feedback, and you leave with a market-ready Voice Demo CV.') },
+        ],
+        finalOutput: tr(
+          'Voice Demo CV يمثّل هويتك الصوتية الاحترافية + شهادة معتمدة من وجيز وكاسيت.',
+          'A Voice Demo CV that captures your professional vocal identity + a certificate accredited by Wajeez and Kaseet.',
+        ),
+      },
+    },
+  },
+
   graduationProject: {
     intro: tr(
       'بعد إتمام محاضرات الدورة، تبدأ مرحلة الإنتاج الفعلي: <strong style="color:#18202F">تحجز الاستوديو ثلاث جلسات، كلّ جلسة ساعة واحدة، بإشراف مهندس الصوت.</strong>',

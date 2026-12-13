@@ -126,6 +126,8 @@ function Router() {
 function ChromeAwareNavbar() {
   const [location] = useLocation();
   if (location.startsWith('/admin') || location.startsWith('/student-work/')) return null;
+  // Checkout: nothing to wander off to while paying — the page has its own slim bar.
+  if (location === '/checkout') return null;
   return <Navbar />;
 }
 

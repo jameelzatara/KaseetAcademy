@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import HomeImage from './HomeImage';
-import { SwitchingPrice } from './LocalPrice';
 import { Clock, CheckCircle2, ArrowLeft, ArrowRight, Star, MapPin, Wifi, BookOpen } from 'lucide-react';
 import { Link } from 'wouter';
 import { useLang } from '@/i18n/LanguageContext';
 import './course-poster.css';
+import yaqoutImg from '@assets/optimized/auto/ياقوت_الخشاشنة_المستشارة_1786367971950.webp';
 
 import instructorYasar  from '@assets/optimized/auto/course_01_instructor_1785428932171.webp';
 import coverOmar        from '@assets/optimized/course-omar-cover-1200.webp';
@@ -324,13 +324,16 @@ function GridCard({ card, hidden, accent }: { card: GCard; hidden: boolean; acce
 
         <div className="kcp-foot">
           <div>
-            <SwitchingPrice
-              jod={card.priceJOD ?? null}
-              usd={card.priceUSD ?? null}
-              original={card.price}
-              mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 16, color: GOLD }}
-              subStyle={{ color: 'rgba(255,255,255,0.7)' }}
-            />
+            <span className="kcp-from">
+              {card.priceJOD != null || card.priceUSD != null ? (
+                <>
+                  {card.priceJOD != null && card.priceUSD != null && <small>{tr('حضوري', 'In person')}</small>}
+                  {card.priceJOD != null
+                    ? <b>{card.priceJOD} <small>{tr('د.أ', 'JOD')}</small></b>
+                    : <b><small>$</small>{card.priceUSD}</b>}
+                </>
+              ) : <b>{card.price}</b>}
+            </span>
             {card.duration && (
               <span className="kcp-dur" style={{ display: 'flex' }}><Clock size={13} />{card.duration}</span>
             )}
@@ -501,25 +504,13 @@ export default function CoursesSection() {
                 {featured.onsiteEnabled && featured.onsitePrice != null && (
                   <div className="kcp-mode" style={{ ['--m' as string]: 'var(--k-honey)' }}>
                     <span><MapPin size={14} />{tr('حضوري', 'In person')}</span>
-                    {featured.onsiteDuration && <small>{featured.onsiteDuration}</small>}
-                    <SwitchingPrice
-                      jod={featured.onsitePrice}
-                      original={<>{featured.onsitePrice} <small style={{ fontSize: 11, fontFamily: F }}>{tr('د.أ', 'JOD')}</small></>}
-                      mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}
-                      subStyle={{ color: 'rgba(255,255,255,0.7)' }}
-                    />
+                    <b className="kcp-mode-price">{featured.onsitePrice} <small>{tr('د.أ', 'JOD')}</small></b>
                   </div>
                 )}
                 {featured.liveEnabled && featured.livePrice != null && (
                   <div className="kcp-mode" style={{ ['--m' as string]: 'var(--k-teal)' }}>
                     <span><Wifi size={14} />{tr('مباشر عن بُعد', 'Live remote')}</span>
-                    {featured.liveDuration && <small>{featured.liveDuration}</small>}
-                    <SwitchingPrice
-                      usd={featured.livePrice}
-                      original={<>{featured.livePrice} <small style={{ fontSize: 11, fontFamily: F }}>$</small></>}
-                      mainStyle={{ fontFamily: FP, fontWeight: 800, fontSize: 15, color: GOLD }}
-                      subStyle={{ color: 'rgba(255,255,255,0.7)' }}
-                    />
+                    <b className="kcp-mode-price"><small>$</small>{featured.livePrice}</b>
                   </div>
                 )}
               </div>
@@ -563,31 +554,17 @@ export default function CoursesSection() {
           </div>
         </Link>
 
-        {/* ── Not sure which course? → free advice on WhatsApp (there is no all-courses page) ── */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>
-          <a
-            href={`https://wa.me/962771052222?text=${encodeURIComponent(tr('مرحباً، أحتاج مساعدة في اختيار الدورة المناسبة لي', 'Hello, I need help choosing the right course for me'))}`}
-            target="_blank" rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              fontFamily: F, fontWeight: 600, fontSize: 15.5,
-              height: 50, padding: '0 32px', borderRadius: 14,
-              color: 'rgb(var(--k-fg) / 0.62)',
-              background: 'transparent',
-              border: '1px solid rgb(var(--k-w) / 0.16)',
-              textDecoration: 'none',
-              transition: 'color .22s, border-color .22s, background .22s',
-            }}
-            onMouseEnter={e => Object.assign((e.currentTarget as HTMLAnchorElement).style, {
-              color: GOLD_T, borderColor: 'rgba(255,193,7,0.40)', background: 'rgb(var(--k-w) / 0.04)',
-            })}
-            onMouseLeave={e => Object.assign((e.currentTarget as HTMLAnchorElement).style, {
-              color: 'rgb(var(--k-fg) / 0.62)', borderColor: 'rgb(var(--k-w) / 0.16)', background: 'transparent',
-            })}
-          >
-            {tr('محتار أي دورة تناسبك؟ استشر ياقوت مجاناً', 'Not sure which course suits you? Ask Yaqoot for free')}
-          </a>
-        </div>
+        {/* ── Not sure which course? → a person, not a button: Yaqout on WhatsApp ── */}
+        <a className="kcp-ask"
+          href={`https://wa.me/962771052222?text=${encodeURIComponent(tr('مرحباً، أحتاج مساعدة في اختيار الدورة المناسبة لي', 'Hello, I need help choosing the right course for me'))}`}
+          target="_blank" rel="noopener noreferrer">
+          <img src={yaqoutImg} alt="" loading="lazy" decoding="async" />
+          <span className="kcp-ask-txt">
+            <b>{tr('محتار؟ ياقوت تعرف.', 'Not sure? Yaqout knows.')}</b>
+            <span>{tr('استشارة مجانية لتختار الدورة المناسبة لصوتك.', 'Free advice on the right course for your voice.')}</span>
+          </span>
+          <span className="kcp-ask-go">{tr('تحدّث مع ياقوت', 'Talk to Yaqout')}</span>
+        </a>
       </div>
 
       {/* scoped responsive + placeholder colour */}

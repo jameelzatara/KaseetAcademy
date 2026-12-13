@@ -3,7 +3,20 @@ import type { CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import StatsBar from './StatsBar';
-import { HERO_REELS, cover, Player } from './ReelPlayer';
+import { HERO_REELS, cover, coverSet, coverSmall, Player } from './ReelPlayer';
+
+/** Matches a media query after mount. Starts true so the first render matches the prerendered page. */
+function useMedia(query: string) {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const upd = () => setOn(mq.matches);
+    upd();
+    mq.addEventListener('change', upd);
+    return () => mq.removeEventListener('change', upd);
+  }, [query]);
+  return on;
+}
 import './hero.css';
 
 /*
@@ -37,6 +50,10 @@ export default function HeroSection() {
   const [offscreen, setOffscreen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const wallRef = useRef<HTMLDivElement>(null);
+  // Each screen size shows one set of reels; the others are not built at all (phone memory).
+  const showAmb = useMedia('(min-width: 1300px)');
+  const showWall = useMedia('(min-width: 981px)');
+  const showRibbon = useMedia('(max-width: 980px)');
 
   // The rotating word: desktop only, and only while the hero is on screen.
   useEffect(() => {
@@ -97,7 +114,7 @@ export default function HeroSection() {
     return (
       <button key={key} type="button" className="kh-tile" onClick={() => setOpen(i)}
         tabIndex={repeat ? -1 : 0} aria-hidden={repeat || undefined} aria-label={tr(`شاهد: ${L(r.title)}`, `Watch: ${L(r.title)}`)}>
-        <img src={cover(r.code)} alt="" loading="lazy" decoding="async" width={480} height={853} />
+        <img src={cover(r.code)} srcSet={coverSet(r.code)} sizes="(max-width: 980px) 118px, 240px" alt="" loading="lazy" decoding="async" width={480} height={853} />
         {r.dur > 0 && <span className="kh-kind">{L(r.kind)}</span>}
         <span className="kh-play"><Play s={14} /></span>
       </button>
@@ -111,17 +128,17 @@ export default function HeroSection() {
       <div className="kh-sky" aria-hidden="true" />
 
       {/* Wide screens: dim reels along the edges */}
-      <div className="kh-amb" aria-hidden="true">
+      {showAmb && <div className="kh-amb" aria-hidden="true">
         {AMB_COLS.map((col, c) => (
           <div key={c} className="kh-amb-col">
             <div className="kh-amb-track" style={{ '--d': `${80 + ((c * 13) % 40)}s` } as CSSProperties}>
               {[0, 1].map((copy) => col.map((i, j) => (
-                <div key={`${copy}-${j}`} className="kh-amb-tile"><img src={cover(HERO_REELS[i].code)} alt="" loading="lazy" decoding="async" /></div>
+                <div key={`${copy}-${j}`} className="kh-amb-tile"><img src={coverSmall(HERO_REELS[i].code)} alt="" loading="lazy" decoding="async" /></div>
               )))}
             </div>
           </div>
         ))}
-      </div>
+      </div>}
 
       <div id="main" className="kh-in">
         <div className="kh-txt">
@@ -150,14 +167,14 @@ export default function HeroSection() {
         </div>
 
         {/* Phones and tablets: one moving ribbon */}
-        <div className="kh-ribbon" role="region" aria-label={tr('مشاريع طلاب كاسيت', 'Kaseet student projects')}>
+        {showRibbon && <div className="kh-ribbon" role="region" aria-label={tr('مشاريع طلاب كاسيت', 'Kaseet student projects')}>
           <div className="kh-ribbon-track">
             {[0, 1].map((copy) => HERO_REELS.map((_, i) => tile(i, `r${copy}-${i}`, copy === 1)))}
           </div>
-        </div>
+        </div>}
 
         {/* Laptops and up: the wall */}
-        <div ref={wallRef} className="kh-wall" role="region" aria-label={tr('مشاريع طلاب كاسيت', 'Kaseet student projects')}>
+        {showWall && <div ref={wallRef} className="kh-wall" role="region" aria-label={tr('مشاريع طلاب كاسيت', 'Kaseet student projects')}>
           <div className="kh-glow" aria-hidden="true" />
           <div className="kh-cols">
             {WALL_COLS.map((col, c) => (
@@ -168,7 +185,7 @@ export default function HeroSection() {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         <button type="button" className="kh-pause" onClick={() => setPaused((p) => !p)}
           aria-label={paused ? tr('تشغيل الحركة', 'Play motion') : tr('إيقاف الحركة', 'Pause motion')} data-testid="button-wall-pause">

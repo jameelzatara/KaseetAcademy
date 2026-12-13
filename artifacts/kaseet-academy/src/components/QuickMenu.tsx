@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation } from 'wouter';
 import {
   X, UserRound, ArrowLeft, ArrowRight, Home, GraduationCap, Mic2, Clapperboard, Users, CalendarDays,
-  BookOpen, AudioLines, Headphones, Sun, Moon, Languages, MessageCircle, ChevronDown,
+  BookOpen, AudioLines, UserCheck, Headphones, Sun, Moon, Languages, MessageCircle, ChevronDown,
 } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { useTheme } from '@/theme/ThemeContext';
@@ -24,6 +24,7 @@ type Item = { href: string; ar: string; en: string; icon: React.ReactNode; hash?
 const NAV: Item[] = [
   { href: '/',                  ar: 'الرئيسية',                   en: 'Home',                     icon: <Home size={18} /> },
   { href: '/#courses',          ar: 'الدورات',                    en: 'Courses',                  icon: <GraduationCap size={18} />, hash: true },
+  { href: '/private-training',  ar: 'التدريب الخاص',               en: 'Private training',         icon: <UserCheck size={18} /> },
   { href: '/masterclass-voice', ar: 'ماستركلاس التعليق والأداء الصوتي', en: 'Voice-over Masterclass', icon: <Mic2 size={18} /> },
   { href: '/masterclass-elam',  ar: 'ماستركلاس الإعلام',           en: 'Media Masterclass',        icon: <Clapperboard size={18} /> },
   { href: '/trainers',          ar: 'المدرّبون',                   en: 'Trainers',                 icon: <Users size={18} /> },

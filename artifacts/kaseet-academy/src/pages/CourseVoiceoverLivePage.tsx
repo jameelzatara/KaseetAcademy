@@ -123,8 +123,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
         'Hands-on practice starts early and runs throughout — once your voice and studio basics are in place, real training begins on a range of scripts and voice-over styles.',
       ),
       gradNote: tr(
-        '+ مشروع التخرّج: ثلاث جلسات إنتاج مباشرة مع مهندس الصوت — داخل الاستوديو كما في النسخة الحضورية.',
-        '+ Graduation project: three live production sessions with a sound engineer — in the studio, just like the in-person version.',
+        '+ مشروع التخرّج: تسجّل Voice Demo CV من استوديوك المنزلي، ويراجعه المدرّب ويعطيك ملاحظات مفصّلة.',
+        '+ Graduation project: you record a Voice Demo CV in your home studio, and your trainer reviews it with detailed feedback.',
       ),
     },
   ],

@@ -71,6 +71,7 @@ const NAV_LINKS: NavLink[] = [
   { label: 'الرئيسية',                              en: 'Home',                                    href: '/',                  internal: true },
   { label: 'الدورات',                               en: 'Courses',                                 href: '/#courses',          internal: false },
   { label: 'دورة أساسيات التعليق الصوتي',           en: 'Voice-over Fundamentals course',          href: '/courses/voiceover', internal: true },
+  { label: 'التدريب الخاص',                         en: 'Private training',                        href: '/private-training',  internal: true },
   { label: 'ماستركلاس الإعلام',                     en: 'Media Masterclass',                       href: '/masterclass-elam',  internal: true },
   { label: 'ماستركلاس التعليق والأداء الصوتي',      en: 'Voice-over & Voice Performance Masterclass', href: '/masterclass-voice', internal: true },
   { label: 'المدرّبون',                              en: 'Trainers',                                href: '/trainers',          internal: true },

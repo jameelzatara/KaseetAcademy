@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { Info, ChevronRight, ChevronLeft, Lock, Check, ChevronDown, Tag, CheckCircle2, X, ShieldCheck, Loader2, Video, MapPin, CalendarDays, Clock, UserRound } from 'lucide-react';
-import KaseetLoader from '@/components/KaseetLoader';
+import logo from '@assets/optimized/kaseet-logo-160.webp';
 import LocalPrice from '@/components/LocalPrice';
 import './CheckoutPage.css';
 import { useCoursePricing } from '@/hooks/useCoursePricing';
 import { MASTERCLASS_PAGES, voiceMasterclassAmounts } from '@/lib/masterclassCheckout';
 import { useLang } from '@/i18n/LanguageContext';
+import { STATS } from '@/data/stats';
 
 // ─── Types ────────────────────────────────────────────────
 type Mode = 'onsite' | 'live';
@@ -223,7 +224,26 @@ export default function CheckoutPage() {
     : true; // unknown until loaded — let the loading gate handle it
 
   if (pricingLoading || cohortsLoading) return (
-    <main className="co"><div className="co-state" role="status" aria-label={tr('جارٍ التحميل', 'Loading')}><KaseetLoader width={110} /></div></main>
+    <main className="co" aria-busy="true">
+      <div className="co-wrap" role="status" aria-label={tr('جارٍ تجهيز الحجز', 'Preparing your booking')}>
+        <div className="co-top">
+          <span className="co-sk" style={{ width: 120, height: 34 }} />
+          <span className="co-secure"><ShieldCheck size={15} /> {tr('دفع آمن ومشفّر', 'Secure, encrypted payment')}</span>
+        </div>
+        <header className="co-head">
+          <h1>{tr('إتمام الحجز', 'Complete your booking')}</h1>
+          <p>{tr('لحظة… نجهّز مقعدك.', 'One moment… getting your seat ready.')}</p>
+        </header>
+        <div className="co-grid">
+          <div className="co-card">
+            <span className="co-sk" style={{ height: 96 }} />
+            <span className="co-sk" style={{ height: 52, marginTop: 14 }} />
+            <span className="co-sk" style={{ height: 52, marginTop: 14 }} />
+            <span className="co-sk co-sk--gold" style={{ height: 56, marginTop: 22 }} />
+          </div>
+        </div>
+      </div>
+    </main>
   );
 
   if (cohortsError || !cohort || !cohortBookable || !apiPricing || !modeAvailable || (courseSlug === 'voiceover-advanced' && !trackParam)) return (
@@ -373,6 +393,10 @@ export default function CheckoutPage() {
   const JD = tr('د.أ', 'JOD');
   const dueTodayLabel = usd ? `$${nowUSD}` : `${nowJOD} ${JD}`;
   const payAmount = <bdi dir="ltr">${nowUSD}</bdi>;
+  // On the button: the price the student saw (JOD), with the dollar charge beside it.
+  const btnAmount = showFxNotice
+    ? <><bdi>{nowJOD} {JD}</bdi> <span className="co-pay-fx">(≈ <bdi dir="ltr">${nowUSD}</bdi>)</span></>
+    : payAmount;
   const totalBefore = usd ? totalUSD : totalJOD;
   const totalAfter = vm ? (plan === 'full' ? vm.full : vmList) : usd ? effectiveTotalUSD : effectiveTotalJOD;
   const saved = (discountCode || vm) && totalBefore !== totalAfter ? totalBefore - totalAfter : 0;
@@ -400,6 +424,7 @@ export default function CheckoutPage() {
     <main className="co">
       <div className="co-wrap">
         <div className="co-top">
+          <a href="/" className="co-logo" aria-label={tr('كاسيت أكاديمي — الرئيسية', 'Kaseet Academy home')}><img src={logo} alt="" width={64} height={34} /></a>
           <button type="button" className="co-back" onClick={() => navigate(backHref)}>
             {isEn ? <ChevronLeft size={18} /> : <ChevronRight size={18} />} {tr('العودة للدورة', 'Back to course')}
           </button>
@@ -502,8 +527,8 @@ export default function CheckoutPage() {
                 {loading
                   ? <><Loader2 size={20} className="co-spin" /> {tr('جارٍ فتح صفحة الدفع…', 'Opening the payment page…')}</>
                   : <><Lock size={18} strokeWidth={2.6} /> {isDeposit
-                      ? tr(<>احجز مقعدك وادفع {payAmount}</>, <>Book your seat and pay {payAmount}</>)
-                      : tr(<>ادفع {payAmount} بأمان</>, <>Pay {payAmount} securely</>)}</>}
+                      ? tr(<>احجز مقعدك وادفع {btnAmount}</>, <>Book your seat and pay {btnAmount}</>)
+                      : tr(<>ادفع {btnAmount} بأمان</>, <>Pay {btnAmount} securely</>)}</>}
               </button>
               <div className="co-methods" aria-label={tr('طرق الدفع المتاحة', 'Accepted payment methods')}>
                 <span className="co-method">Apple Pay</span>
@@ -516,6 +541,7 @@ export default function CheckoutPage() {
                 {showFxNotice && <><br />{tr(<>يُحصَّل المبلغ بالدولار ({payAmount}) وقد يضيف بنكك 2–3% عمولة تحويل.</>, <>You’re charged in US dollars ({payAmount}); your bank may add a 2–3% conversion fee.</>)}</>}
               </p>
             </div>
+            <StudentProof live={isLive} />
           </form>
 
           {/* ── Order summary ───────────────────────────── */}
@@ -618,5 +644,51 @@ function PhoneField({ dialCode, localPhone, invalid, onDialChange, onLocalChange
       </div>
       <p className="co-hint">{tr('بدون الصفر الأوّل. نتواصل معك على هذا الرقم بخصوص الدورة.', 'Without the leading zero. We’ll contact you on this number about the course.')}</p>
     </div>
+  );
+}
+
+
+/* What students wrote on Google Maps (Kaseet Studio listing), with the profile photo from their own review
+   (saved in /img/testimonials/checkout; different people from the home-page reviews). Shortened with an ellipsis, never reworded. */
+const PROOF = [
+  { name: 'غفران حاتم', img: '/img/testimonials/checkout/ghufran.webp', online: true, ar: 'من أجمل المشاركات الاونلاين الي عملتها الصراحة… وأكيد ماراح تكون المشاركة الأخيرة.' },
+  { name: 'طلال أبو جيب', img: '/img/testimonials/checkout/talal.webp', ar: 'افضل كورس عملته للأمانة وبكل صراحة وشفافية.' },
+  { name: 'أمين نوفل', img: '/img/testimonials/checkout/ameen.webp', ar: 'تجربة ممتازة اكتشفت معهم مهارة مميزة بالتعليق الصوتي.' },
+  { name: 'زهراء تحسين', img: '/img/testimonials/checkout/zahraa.webp', ar: 'كانت تجربة رائعة و غنية… تجمع بين الخبرة العملية و المعلومات المهمة.' },
+  { name: 'ولاء ناصر', img: '/img/testimonials/checkout/walaa.webp', ar: 'دورة التعليق الصوتي، كانت مميزة جداً ومفيدة جداً.. استفدت كتير.' },
+  { name: 'محمد سحويل', img: '/img/testimonials/checkout/mohammad.webp', ar: 'تجربة رائعة و ثرية و تضيفلك جديد في كل محاضرة.' },
+];
+
+function StudentProof({ live }: { live: boolean }) {
+  const { tr, isEn } = useLang();
+  const list = live ? PROOF : [...PROOF.filter(p => !p.online), ...PROOF.filter(p => p.online)];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setI(k => (k + 1) % list.length), 5000);
+    return () => window.clearInterval(id);
+  }, [list.length]);
+  const p = list[i];
+  return (
+    <a className="co-proof" href={STATS.googleMapsUrl} target="_blank" rel="noopener noreferrer"
+      aria-label={tr('اقرأ تقييمات كاسيت على خرائط جوجل', 'Read Kaseet reviews on Google Maps')}>
+      <div className="co-proof-top">
+        <span className="co-proof-faces" aria-hidden="true">
+          {list.slice(0, 3).map(f => <img key={f.img} src={f.img} alt="" loading="lazy" decoding="async" />)}
+        </span>
+        <span className="co-proof-stars" aria-hidden="true">★★★★★</span>
+        <b>{STATS.googleRating.toFixed(1)}</b>
+        <span>{tr(`· ${STATS.googleReviews} تقييم على Google`, `· ${STATS.googleReviews} Google reviews`)}</span>
+      </div>
+      {!isEn && (
+        <figure key={p.name} className="co-proof-q">
+          <img src={p.img} alt="" loading="lazy" decoding="async" />
+          <div>
+            <blockquote>«{p.ar}»</blockquote>
+            <figcaption>{p.name}{p.online ? ' · تدرّبت أونلاين' : ''} · تقييم على Google</figcaption>
+          </div>
+        </figure>
+      )}
+    </a>
   );
 }

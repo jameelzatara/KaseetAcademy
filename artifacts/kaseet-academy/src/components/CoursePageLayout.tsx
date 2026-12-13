@@ -9,13 +9,14 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   MapPin, Wifi, Video, Clock, Users, Award, CalendarDays, Globe, Download,
   CreditCard, Lock, PlayCircle, Mic, GraduationCap, Printer, ChevronDown,
-  MessageCircle, ArrowLeft, ArrowRight, Share2, ShieldCheck, User,
+  MessageCircle, ArrowLeft, ArrowRight, Share2, ShieldCheck, User, Play,
 } from 'lucide-react';
 import ShareModal from './ShareModal';
 import LocalPrice from './LocalPrice';
 import SiteFooter from './SiteFooter';
 import PageBreadcrumb from './PageBreadcrumb';
 import { Link } from 'wouter';
+import { Player, GRAD_REELS, cover as reelCover, coverSet, type Reel } from './ReelPlayer';
 import { useLang } from '@/i18n/LanguageContext';
 
 type Tr = ReturnType<typeof useLang>['tr'];
@@ -243,11 +244,15 @@ export interface CoursePageLayoutProps {
   outcomes: OutcomeConfig[];
   admission?: AdmissionConfig;
   graduationProject?: {
+    /** Heading; defaults to the in-studio one. */
+    title?: string;
     intro?: string;
     sessions?: { num: string; title: string; body: string }[];
     finalOutput?: string;
   };
   curriculumModes: CurriculumModeConfig[];
+  /** Per-mode replacements (e.g. live students record their demo at home), keyed by mode key. */
+  modeContent?: Record<string, { outcomes?: OutcomeConfig[]; graduationProject?: CoursePageLayoutProps['graduationProject'] }>;
   tracks?: {
     title: string;
     subtitle: string;
@@ -675,6 +680,19 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
           <p style={{ fontFamily: F, fontSize: 14, color: MUTED, margin: 0 }}>{tr('جميع المواعيد بتوقيت عمّان (GMT+3)', 'All times are Amman time (GMT+3)')}</p>
         </div>
 
+        {/* A real student, in her own words (from her Kaseet video), right where the decision happens */}
+        <a className="ka-voice" href="https://www.instagram.com/p/Dc1LJu-MOQl/" target="_blank" rel="noopener noreferrer"
+          aria-label={tr('شاهد فيديو الطالبة على إنستغرام', 'Watch the student’s video on Instagram')}>
+          <span className="ka-voice-img">
+            <img src="/img/feedback/Dc1LJu-MOQl.jpg" alt="" loading="lazy" decoding="async" />
+            <span className="ka-voice-play" aria-hidden="true"><Play size={12} fill="currentColor" strokeWidth={0} /></span>
+          </span>
+          <span className="ka-voice-txt">
+            <q>{tr('ما كنت بتخيّل إنه عندي كل هاي القدرات', 'I never imagined I had all these abilities')}</q>
+            <small>{tr('طالبة في كاسيت · شاهد الفيديو', 'Kaseet student · watch the video')}</small>
+          </span>
+        </a>
+
         {/* Mode tabs — only if > 1 mode */}
         {modes.length > 1 && (
           <div style={{ display: 'flex', gap: 12, marginBottom: 32, flexWrap: 'wrap' }}>
@@ -851,15 +869,22 @@ function AboutSection({ programDescription, advisors, goals }: {
 /* ══════════════════════════════════════════════════════════════
    § Outcomes
    ══════════════════════════════════════════════════════════════ */
-function OutcomesSection({ outcomes, graduationProject }: {
+function OutcomesSection({ outcomes, graduationProject, modeLabel }: {
   outcomes: OutcomeConfig[];
   graduationProject?: CoursePageLayoutProps['graduationProject'];
+  /** Shown when the section changes with the picked mode, so the reader knows which one this is. */
+  modeLabel?: string;
 }) {
   const { tr } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}` }}>
       <div style={{ ...WRAP }}>
         <SecTitle>{tr('المخرجات التدريبية المتوقّعة', 'What you’ll walk away with')}</SecTitle>
+        {modeLabel && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: '-6px 0 20px', padding: '6px 12px', borderRadius: 999, background: accMix(14), color: ACC_INK, fontFamily: F, fontWeight: 800, fontSize: 12.5 }}>
+            {tr('تعرض الآن:', 'Showing:')} {modeLabel}
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginBottom: graduationProject ? 40 : 0 }}>
           {outcomes.map(({ n, icon, title, text }) => (
             <div key={title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '26px 24px', boxShadow: '0 12px 34px rgba(24,32,47,.07)', transition: 'transform .25s, box-shadow .25s, border-color .25s' }}
@@ -887,7 +912,7 @@ function OutcomesSection({ outcomes, graduationProject }: {
               <div style={{ width: 44, height: 44, borderRadius: 12, background: accMix(16), display: 'grid', placeContent: 'center', flexShrink: 0 }}>
                 <GraduationCap size={22} strokeWidth={1.8} color={ACC_INK} />
               </div>
-              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(17px,2vw,21px)', color: INK, margin: 0 }}>{tr('مشروع التخرّج · الإنتاج الفعلي في الاستوديو', 'Graduation project · real production in the studio')}</h3>
+              <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(17px,2vw,21px)', color: INK, margin: 0 }}>{graduationProject.title ?? tr('مشروع التخرّج · الإنتاج الفعلي في الاستوديو', 'Graduation project · real production in the studio')}</h3>
             </div>
             {graduationProject.intro && (
               <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.8, margin: '0 0 24px' }}
@@ -923,12 +948,16 @@ function OutcomesSection({ outcomes, graduationProject }: {
 /* ══════════════════════════════════════════════════════════════
    § Curriculum
    ══════════════════════════════════════════════════════════════ */
-function CurriculumSection({ curriculumModes, brochureHref, brochureLabel }: {
+function CurriculumSection({ curriculumModes, brochureHref, brochureLabel, activeKey, onModeChange }: {
   curriculumModes: CurriculumModeConfig[];
   brochureHref?: string; brochureLabel?: string;
+  activeKey?: string; onModeChange?: (key: string) => void;
 }) {
   const { tr } = useLang();
-  const [tab, setTab] = useState(curriculumModes[0].key);
+  const [ownTab, setOwnTab] = useState(curriculumModes[0].key);
+  const followsPage = !!activeKey && curriculumModes.some(m => m.key === activeKey);
+  const tab = followsPage ? activeKey! : ownTab;
+  const setTab = (key: string) => { setOwnTab(key); if (followsPage) onModeChange?.(key); };
   const current = curriculumModes.find(m => m.key === tab) ?? curriculumModes[0];
   const accentCol  = current.accentStyle === 'teal' ? TEAL : HONEY_INK;
   const accentBg   = current.accentStyle === 'teal' ? 'rgba(62,90,128,.11)' : honeyMix(14);
@@ -1122,6 +1151,10 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
           {/* ─── Right: text ─── */}
           <div>
+            {/* Phone only: the course photo comes first */}
+            <div className="ka-hero-mcover" aria-hidden="true">
+              <img src={heroImage} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: heroImagePosition ?? 'center' }} />
+            </div>
             {/* Badges row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
               <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: ACC_INK, background: accMix(13), border: `1px solid ${accMix(38)}`, borderRadius: 999, padding: '3px 12px' }}>
@@ -1138,7 +1171,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
             <p style={{ fontFamily: F, fontSize: 'clamp(14px,1.5vw,17px)', color: INK2, lineHeight: 1.85, margin: '0 0 28px', maxWidth: 560 }}>{description}</p>
 
             {/* Fact badges + وجيز */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
+            <div className="ka-hero-facts" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
               {badges.map(({ icon, label }) => (
                 <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(24,32,47,.07)', border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '6px 13px', fontFamily: F, fontWeight: 700, fontSize: 12.5, color: INK2 }}>
                   <span style={{ color: ACC_INK }}>{icon}</span>{label}
@@ -1168,7 +1201,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
 
                 return (
                   <button key={m.key} role="radio" aria-checked={active}
-                    onClick={() => scrollToCohorts(m.key)}
+                    onClick={() => onModeChange(m.key)}
                     style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, background: cardBg, border: `2px solid ${cardBorder}`, borderRadius: 14, padding: '14px 18px', cursor: 'pointer', transition: '.22s', boxShadow: shadow }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -1193,23 +1226,23 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
               })}
             </div>
 
-            {/* Brochure downloads */}
+            {/* One main action: go to the dates and book */}
+            <button type="button" className="ka-hero-book" onClick={() => scrollToCohorts(activeMode)}
+              style={{ marginTop: 16, width: '100%', maxWidth: 520, height: 54, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: GOLD, color: '#0F172A', border: 0, borderRadius: 14, cursor: 'pointer', fontFamily: F, fontWeight: 900, fontSize: 16, boxShadow: '0 10px 26px -12px rgba(255,193,7,.8)' }}>
+              {tr('احجز مقعدك', 'Book your seat')}
+              {isEn ? <ArrowRight size={18} strokeWidth={2.2} /> : <ArrowLeft size={18} strokeWidth={2.2} />}
+            </button>
+
+            {/* Brochure downloads — quiet links, not buttons */}
             {brochures.length > 0 && (
-              <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {brochures.map(({ href, style: s }, idx) => {
+              <div style={{ marginTop: 14, display: 'flex', gap: 18, flexWrap: 'wrap', maxWidth: 520, justifyContent: 'center' }}>
+                {(brochures.length > 1 ? brochures.filter(b => b.modeKey === activeMode) : brochures).map(({ href, style: s }, idx) => {
                   const isGold = (s ?? 'gold') === 'gold';
-                  const accent = isGold ? HONEY_INK : TEAL;
-                  const bg     = isGold ? honeyMix(12) : 'rgba(62,90,128,.10)';
-                  const border = isGold ? honeyMix(42) : 'rgba(62,90,128,.35)';
-                  // Always label as "كتيّب"; if dual-brochure page distinguish by style
                   const displayLabel = brochures.length === 1
                     ? tr('تحميل الكتيّب', 'Download brochure')
-                    : isGold ? tr('كتيّب الحضوري', 'In-person brochure') : tr('كتيّب المباشر عن بُعد', 'Live remote brochure');
+                    : isGold ? tr('تحميل كتيّب الحضوري', 'Download the in-person brochure') : tr('تحميل كتيّب المباشر عن بُعد', 'Download the live remote brochure');
                   return (
-                    <a key={idx} href={href} download style={{ flex: 1, minWidth: 140, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: bg, border: `1.5px solid ${border}`, borderRadius: 12, padding: '10px 16px', fontFamily: F, fontWeight: 700, fontSize: 13, color: accent, textDecoration: 'none', transition: 'filter .18s, transform .18s' }}
-                      onMouseEnter={e => Object.assign(e.currentTarget.style, { filter:'brightness(1.08)', transform:'translateY(-1px)' })}
-                      onMouseLeave={e => Object.assign(e.currentTarget.style, { filter:'none', transform:'none' })}
-                    >
+                    <a key={idx} href={href} download style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 2px', fontFamily: F, fontWeight: 700, fontSize: 13, color: INK2, textDecoration: 'underline', textUnderlineOffset: 4, textDecorationColor: CREAM_LINE }}>
                       <Download size={14} strokeWidth={2} /> {displayLabel}
                     </a>
                   );
@@ -1222,7 +1255,7 @@ function HeroSection({ props, activeMode, openCounts, onModeChange, onShare }: {
           <div className="ka-hero-sticky" style={{ position: 'sticky', top: 84 }}>
             <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', overflow: 'hidden', boxShadow: '0 20px 56px rgba(24,32,47,.14)' }}>
               {/* Cover */}
-              <div style={{ aspectRatio: '4/3', overflow: 'hidden' }}>
+              <div className="ka-hero-cardcover" style={{ aspectRatio: '4/3', overflow: 'hidden' }}>
                 <img src={heroImage} alt={title} fetchPriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: heroImagePosition ?? 'center' }} />
               </div>
               {/* Trainers strip */}
@@ -1306,28 +1339,81 @@ function TracksSection({ tracks }: { tracks: NonNullable<CoursePageLayoutProps['
 /* ══════════════════════════════════════════════════════════════
    § Main layout
    ══════════════════════════════════════════════════════════════ */
+/* After the course: real student work, the same reels as the student-work page, playable right here */
+const AFTER_REELS = ['DgNaXVexYiq', 'Dd1WEShsjsk', 'DcRLdaKs8Mt', 'De7AYHDsL3f', 'DbbH9cls_gv']
+  .map(code => GRAD_REELS.find(r => r.code === code)).filter((r): r is Reel => !!r);
+
 function GraduationBlock() {
-  const { tr } = useLang();
-  const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
-  const pills = [{ h: 40 }, { h: 100, img: 'p1' }, { h: 70, img: 'p3' }, { h: 50 }, { h: 88, img: 'p2' }];
+  const { tr, isEn } = useLang();
+  const [open, setOpen] = useState<number | null>(null);
+  const L = (p: [string, string]) => (isEn ? p[1] : p[0]);
   return (
-    <section style={{ background: CANVAS, padding: '64px 0', borderTop: `2px solid ${accMix(55)}` }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', flexWrap: 'wrap', gap: 36, alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ flex: '1 1 320px', fontFamily: F }}>
+    <section className="ka-after" style={{ background: CANVAS, borderTop: `2px solid ${accMix(55)}` }}>
+      <div className="ka-after-in">
+        <div className="ka-after-head">
           <div className="k-eyebrow" style={{ marginBottom: 10 }}>{tr('ما بعد الدورة', 'After the course')}</div>
-          <h2 style={{ color: 'var(--ka-grad-h, #F8F5ED)', fontSize: 'clamp(26px,3.4vw,38px)', fontWeight: 900, margin: '0 0 12px', lineHeight: 1.25 }}>{tr('اسمع أين وصل من سبقوك', 'Hear where past students got to')}</h2>
-          <p style={{ color: 'var(--ka-grad-p, #B8C2CF)', fontSize: 15.5, lineHeight: 1.9, margin: '0 0 22px', maxWidth: 460 }}>{tr('تسجيلات مشاريع التخرّج كما خرجت من استوديو كاسيت، بأصوات طلاب الدفعات السابقة.', 'Graduation projects straight out of the Kaseet studio, voiced by students from earlier cohorts.')}</p>
-          <Link href="/student-work" style={{ display: 'inline-flex', padding: '12px 24px', borderRadius: 999, background: GOLD, color: '#1A2533', fontWeight: 800, textDecoration: 'none', fontFamily: F }}>{tr('استمع إلى مشاريع التخرّج', 'Listen to graduation projects')}</Link>
+          <h2>{tr('قعدوا مكانك… واسمع وين وصلوا.', 'They sat where you are… hear where they got.')}</h2>
+          <p>{tr('شغل حقيقي لطلاب كاسيت: دوبلاج، وثائقي، وتعليق صوتي. اكبس على أي واحد واسمعه.', 'Real work by Kaseet students: dubbing, documentary and voice-over. Tap any one to listen.')}</p>
+          <Link href="/student-work" className="ka-after-more">{tr('اسمع شغلهم كلّه', 'Hear all their work')} {isEn ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}</Link>
         </div>
-        <div aria-hidden="true" style={{ flex: '0 1 340px', height: 200, display: 'flex', alignItems: 'center', gap: 10 }}>
-          {pills.map((p, i) => (
-            <div key={i} style={{ flex: 1, height: `${p.h}%`, borderRadius: 999, overflow: 'hidden', background: p.img ? 'var(--k-card)' : (i % 2 ? 'transparent' : ACC), border: !p.img && i % 2 ? `1.5px solid ${accMix(45)}` : 'none' }}>
-              {p.img && <img src={`${base}graduation/${p.img}.jpg`} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-            </div>
+        <div className="ka-after-reels">
+          {AFTER_REELS.map((r, i) => (
+            <button key={r.code} type="button" className="ka-after-reel" onClick={() => setOpen(i)}
+              aria-label={`${L(r.title)} · ${L(r.who)}`}>
+              <img src={reelCover(r.code)} srcSet={coverSet(r.code)} sizes="(max-width: 860px) 46vw, 180px" alt="" loading="lazy" decoding="async" />
+              <span className="ka-after-shade" aria-hidden="true" />
+              <span className="ka-after-kind">{L(r.kind)}</span>
+              <span className="ka-after-play" aria-hidden="true"><Play size={16} fill="currentColor" strokeWidth={0} /></span>
+              <span className="ka-after-cap"><b>{L(r.who)}</b><small>{L(r.title)}</small></span>
+            </button>
           ))}
         </div>
       </div>
+      {open != null && <Player start={open} list={AFTER_REELS} onClose={() => setOpen(null)} />}
     </section>
+  );
+}
+
+/* Phone only: a slim bar that keeps "book" one tap away while reading the page.
+   Hidden over the hero, the dates section (the booking is right there) and the footer. */
+function StickyBookBar({ mode, onBook }: { mode: ModeConfig; onBook: () => void }) {
+  const { tr, isEn } = useLang();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const hero = document.querySelector('.ka-course-page .sec--hero')?.getBoundingClientRect();
+      const dates = document.getElementById('cohorts')?.getBoundingClientRect();
+      const foot = document.getElementById('footer')?.getBoundingClientRect();
+      const pastHero = !hero || hero.bottom < 0;
+      const onDates = !!dates && dates.top < vh && dates.bottom > 0;
+      const onFooter = !!foot && foot.top < vh;
+      setShow(pastHero && !onDates && !onFooter);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  useEffect(() => {
+    document.body.classList.toggle('ka-has-bookbar', show);
+    return () => document.body.classList.remove('ka-has-bookbar');
+  }, [show]);
+  const cur = mode.currency === 'JOD' ? tr('د.أ', 'JOD') : (mode.currency ?? '');
+  return (
+    <div className={`ka-bookbar${show ? ' is-on' : ''}`} aria-hidden={!show}>
+      <div className="ka-bookbar-info">
+        <span className="ka-bookbar-mode">{mode.label}</span>
+        <span className="ka-bookbar-price" dir="ltr"><b>{mode.price}</b> {cur}</span>
+      </div>
+      <button type="button" onClick={onBook} tabIndex={show ? 0 : -1}>
+        {tr('احجز مقعدك', 'Book your seat')}
+        {isEn ? <ArrowRight size={17} strokeWidth={2.3} /> : <ArrowLeft size={17} strokeWidth={2.3} />}
+      </button>
+    </div>
   );
 }
 
@@ -1490,6 +1576,64 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         @media (max-width: 420px) {
           .ka-goals-grid { grid-template-columns: 1fr !important; }
         }
+        .ka-voice { display: flex; align-items: center; gap: 14px; max-width: 560px; margin: -16px auto 32px; padding: 12px 16px; padding-inline-start: 12px; border-radius: 18px;
+          text-decoration: none; background: rgb(var(--k-fg) / 0.05); border: 1px solid rgb(var(--k-fg) / 0.12); transition: border-color .2s, transform .2s; }
+        .ka-voice:hover { border-color: rgba(255,193,7,.5); transform: translateY(-1px); }
+        .ka-voice-img { position: relative; flex-shrink: 0; width: 56px; height: 56px; }
+        .ka-voice-img img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 2px #FFC107; }
+        .ka-voice-play { position: absolute; inset-inline-end: -4px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-content: center; background: #FFC107; color: #0F172A; }
+        .ka-voice-txt { display: grid; gap: 3px; min-width: 0; }
+        .ka-voice-txt q { font-family: var(--font-ar); font-weight: 800; font-size: 16px; line-height: 1.5; color: rgb(var(--k-fg) / 0.92); quotes: '«' '»'; }
+        .ka-voice-txt small { font-family: var(--font-ar); font-size: 12.5px; color: rgb(var(--k-fg) / 0.58); }
+        .ka-after { padding: 72px 0; }
+        .ka-after-in { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 40px; align-items: center; }
+        .ka-after-head { font-family: var(--font-ar); }
+        .ka-after-head h2 { color: var(--ka-grad-h, #F8F5ED); font-size: clamp(26px,3.2vw,38px); font-weight: 900; line-height: 1.3; margin: 0 0 12px; }
+        .ka-after-head p { color: var(--ka-grad-p, #B8C2CF); font-size: 15.5px; line-height: 1.9; margin: 0 0 22px; }
+        .ka-after-more { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: #FFC107; color: #1A2533; font-weight: 800; text-decoration: none; }
+        .ka-after-reels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+        .ka-after-reels::-webkit-scrollbar { display: none; }
+        .ka-after-reel { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; border: 0; padding: 0; cursor: pointer; scroll-snap-align: start; background: #111827; text-align: start; }
+        .ka-after-reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+        .ka-after-reel:hover img { transform: scale(1.05); }
+        .ka-after-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.85) 100%); }
+        .ka-after-kind { position: absolute; top: 10px; inset-inline-start: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(15,21,32,.72); color: #fff; font: 700 11.5px var(--font-ar); backdrop-filter: blur(6px); }
+        .ka-after-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; background: #FFC107; color: #0F172A; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+        .ka-after-cap { position: absolute; inset-inline: 12px; bottom: 12px; display: grid; gap: 2px; color: #fff; font-family: var(--font-ar); }
+        .ka-after-cap b { font-size: 14.5px; font-weight: 800; }
+        .ka-after-cap small { font-size: 12px; opacity: .8; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        @media (max-width: 860px) {
+          .ka-after { padding: 56px 0; }
+          .ka-after-in { grid-template-columns: 1fr; gap: 24px; padding: 0; }
+          .ka-after-head { padding: 0 20px; }
+          .ka-after-reels { grid-auto-columns: 46%; padding: 0 20px 4px; scroll-padding-inline: 20px; }
+          .ka-after-more { order: 3; }
+        }
+        .ka-hero-mcover { display: none; }
+        .ka-bookbar { display: none; }
+        @media (max-width: 700px) {
+          .ka-hero-grid > * { min-width: 0; }
+          .ka-hero-mcover { display: block; margin: -4px 0 20px; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px -18px rgba(24,32,47,.45); }
+          .ka-hero-mcover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .ka-hero-cardcover { display: none; }
+          .ka-hero-facts { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px,4vw,48px)); padding-inline: clamp(16px,4vw,48px); margin-bottom: 20px !important; }
+          .ka-hero-facts::-webkit-scrollbar { display: none; }
+          .ka-hero-facts > * { flex-shrink: 0; white-space: nowrap; }
+          .ka-bookbar { display: flex; align-items: center; gap: 12px; position: fixed; z-index: 60; inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+            padding: 10px; padding-inline-start: 16px; border-radius: 18px; background: rgba(15,21,32,.94); color: #fff;
+            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 34px rgba(0,0,0,.35);
+            transform: translateY(140%); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .25s; }
+          .ka-bookbar.is-on { transform: none; opacity: 1; pointer-events: auto; }
+          .ka-bookbar-info { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+          .ka-bookbar-mode { font-family: var(--font-ar); font-size: 12px; color: #AEB8C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ka-bookbar-price { font-family: 'Poppins', sans-serif; font-size: 13px; color: #D5DCE7; text-align: start; }
+          .ka-bookbar-price b { font-size: 20px; font-weight: 800; color: #FFC107; }
+          .ka-bookbar button { flex-shrink: 0; height: 46px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 13px;
+            background: #FFC107; color: #0F172A; font-family: var(--font-ar); font-weight: 900; font-size: 15px; cursor: pointer; }
+          body.ka-has-bookbar .ka-course-page button[aria-label="العودة إلى الأعلى"],
+          body.ka-has-bookbar .ka-course-page button[aria-label="Back to top"] { bottom: 92px !important; }
+        }
+        @media (prefers-reduced-motion: reduce) { .ka-bookbar { transition: none; } }
       `}</style>
 
       <HeroSection
@@ -1517,9 +1661,15 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         advisors={props.advisors}
         goals={props.goals}
       />
-      <OutcomesSection outcomes={props.outcomes} graduationProject={props.graduationProject} />
+      <OutcomesSection
+        outcomes={props.modeContent?.[heroMode]?.outcomes ?? props.outcomes}
+        graduationProject={props.modeContent?.[heroMode]?.graduationProject ?? props.graduationProject}
+        modeLabel={props.modeContent && modes.length > 1 ? (modes.find((m) => m.key === heroMode) ?? modes[0]).label : undefined}
+      />
       <CurriculumSection
         curriculumModes={curriculumModes}
+        activeKey={heroMode}
+        onModeChange={setHeroMode}
         brochureHref={singleBrochure?.href}
         brochureLabel={singleBrochure?.label}
       />
@@ -1527,6 +1677,11 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       <TrainersSection trainers={props.trainers} />
       <GraduationBlock />
       <SiteFooter />
+
+      <StickyBookBar
+        mode={modes.find((m) => m.key === heroMode) ?? modes[0]}
+        onBook={() => document.getElementById('cohorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+      />
 
       <ShareModal
         open={shareOpen}

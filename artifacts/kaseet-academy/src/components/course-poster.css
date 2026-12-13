@@ -173,3 +173,25 @@ html[data-theme='light'] .kcp { box-shadow: 0 22px 44px -26px rgba(27,43,75,.45)
   .kcp-private-price span + span { padding-inline-start: 0; border-inline-start: 0; }
   .kcp-private-go { width: 100%; justify-content: center; }
 }
+
+/* ── One clear price per card (no currency conversion on the home cards) ── */
+.kcp-mode-price { font: 800 17px 'Poppins', sans-serif; color: #FFC107; white-space: nowrap; }
+.kcp-mode-price small { font: 700 11.5px var(--font-ar, 'Tajawal'), sans-serif; opacity: .85; margin-inline: 2px; }
+.kcp-from { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.kcp-from > small { font: 600 12px var(--font-ar, 'Tajawal'), sans-serif; color: rgba(255,255,255,.72); }
+.kcp-from b { font: 800 18px 'Poppins', sans-serif; color: #FFC107; }
+.kcp-from b small { font: 700 12px var(--font-ar, 'Tajawal'), sans-serif; opacity: .85; margin-inline: 2px; }
+
+/* ── "Not sure?" → Yaqout, as a person ── */
+.kcp-ask { display: flex; align-items: center; gap: 14px; max-width: 620px; margin: 28px auto 0; padding: 12px; padding-inline-start: 14px;
+  border-radius: 20px; text-decoration: none; color: inherit; background: var(--k-card); border: 1px solid var(--k-card-line); transition: border-color .25s, transform .25s; }
+.kcp-ask:hover { border-color: rgb(255 193 7 / .45); transform: translateY(-2px); }
+.kcp-ask img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex-shrink: 0; box-shadow: 0 0 0 2px var(--k-card), 0 0 0 4px rgb(37 211 102 / .7); }
+.kcp-ask-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.kcp-ask-txt b { font: 800 16.5px var(--font-ar, 'Tajawal'), sans-serif; color: var(--k-strong); }
+.kcp-ask-txt span { font-size: 13.5px; color: var(--k-mut); line-height: 1.6; }
+.kcp-ask-go { flex-shrink: 0; height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 12px; background: #25D366; color: #06331A; font-weight: 800; font-size: 14px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .kcp-ask { flex-wrap: wrap; }
+  .kcp-ask-go { width: 100%; justify-content: center; height: 46px; }
+}
