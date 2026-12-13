@@ -1,6 +1,6 @@
 /** Section 5 — إدارة الدورات. Staff create/edit (prices admin-only); admin deletes. */
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, RefreshCw, Archive, ArchiveRestore } from 'lucide-react';
+import { Plus, Pencil, Trash2, RefreshCw, Archive, ArchiveRestore, AlertTriangle } from 'lucide-react';
 import { api } from '../api';
 import { Modal, Field, StatusBadge, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
@@ -373,7 +373,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
           </div>
 
           <div className="ka-hint-box">
-            <span>⚠️</span>
+            <span><AlertTriangle size={16} strokeWidth={2} aria-hidden="true" /></span>
             <span>
               {(() => {
                 const status = computeStatus(form, modal.mode === 'edit' ? modal.course.status : undefined);

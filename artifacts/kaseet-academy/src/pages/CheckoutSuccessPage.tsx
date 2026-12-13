@@ -156,8 +156,8 @@ export default function CheckoutSuccessPage() {
 
   const waMsg = order
     ? encodeURIComponent(tr(
-        `مرحباً 👋 تمّ تسجيلي في ${courseName} — ${modeLabel} (الدفعة #${order.cohortId}، الطلب ${order.id})`,
-        `Hi 👋 I've just enrolled in ${courseName} — ${modeLabel} (cohort #${order.cohortId}, order ${order.id})`,
+        `مرحباً، تمّ تسجيلي في ${courseName} — ${modeLabel} (الدفعة #${order.cohortId}، الطلب ${order.id})`,
+        `Hi, I've just enrolled in ${courseName} — ${modeLabel} (cohort #${order.cohortId}, order ${order.id})`,
       ))
     : encodeURIComponent(tr('مرحباً، أتحقّق من حالة تسجيلي في كاسيت أكاديمي.', "Hi, I'm checking on my enrolment status at Kaseet Academy."));
 
@@ -195,7 +195,7 @@ export default function CheckoutSuccessPage() {
           <div style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 24, padding: '36px 28px', textAlign: 'center' }}>
             <Clock size={52} style={{ color: TEAL, marginBottom: 18 }} />
             <h2 style={{ fontWeight: 800, fontSize: 22, color: INK, margin: '0 0 14px' }}>
-              {tr('تمّ استلام دفعك ✅', 'Payment received ✅')}
+              {tr('تمّ استلام دفعك', 'Payment received')}
             </h2>
             <p style={{ color: INK2, fontSize: 14, margin: '0 0 8px', lineHeight: 1.7 }}>
               {tr('عمليّة الدفع اكتملت بنجاح. تأكيد التسجيل يستغرق دقيقة أحياناً وستصلك رسالة واتساب فور اكتماله.',
@@ -242,7 +242,7 @@ export default function CheckoutSuccessPage() {
                   : <CheckCircle size={44} style={{ color: GREEN, flexShrink: 0 }} />}
                 <div>
                   <h2 style={{ margin: 0, fontWeight: 900, fontSize: 22, color: INK }}>
-                    {needsReview ? tr('وصلتنا دفعتك — سيتواصل معك فريقنا', 'We’ve received your payment — our team will be in touch') : tr('تمّ تثبيت مقعدك ✅', 'Your seat is confirmed ✅')}
+                    {needsReview ? tr('وصلتنا دفعتك — سيتواصل معك فريقنا', 'We’ve received your payment — our team will be in touch') : tr('تمّ تثبيت مقعدك', 'Your seat is confirmed')}
                   </h2>
                   {needsReview && (
                     <div style={{ fontSize: 13.5, color: INK2, marginTop: 6, lineHeight: 1.7 }}>

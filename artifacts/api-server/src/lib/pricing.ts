@@ -30,9 +30,22 @@ export function voiceMasterclassInstallments(totalUSD: number, plan: "full" | "d
 }
 
 /**
- * Online masterclass booked with a deposit: $70 today, the rest in two
+ * Online masterclass booked with a deposit: $250 today, the rest in two
  * instalments the team collects later (shown in Dues).
  */
+/**
+ * Other online courses (not masterclasses) can be paid in two halves:
+ * half today on the site, the other half later (shown in Dues).
+ */
+export const liveFirstHalfUSD = (totalUSD: number) => Math.ceil(totalUSD / 2);
+
+export function liveTwoPaymentInstallments(totalUSD: number, paidUSD: number, paidAt: string): InstallmentRecord[] {
+  return [
+    { seq: 1, amountJOD: 0, amountUSD: paidUSD, method: "stripe", paidAt },
+    { seq: 2, amountJOD: 0, amountUSD: Math.max(0, Math.round(totalUSD - paidUSD)), method: "stripe", paidAt: null },
+  ];
+}
+
 export function liveDepositInstallments(totalUSD: number, depositUSD: number, paidAt: string): InstallmentRecord[] {
   const rest = Math.max(0, Math.round(totalUSD - depositUSD));
   const half = Math.round(rest / 2);

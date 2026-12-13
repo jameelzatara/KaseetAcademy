@@ -21,11 +21,12 @@ const PHOTOS: Record<string, string> = {
   // 'dr-soheib-khawaldeh' ← لا صورة — avatar احتياطي
 };
 
-const HONEY_INK = '#9A6410';   // honey (trainers accent) as text on the always-light cream page
 const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
-const CREAM  = '#F5F4F0';
-const INK    = '#18202F';
-const INK2   = '#56617A';
+// Theme tokens, so the page matches the rest of the (dark-first) site.
+const PAGE_BG = 'var(--k-bg)';
+const CARD    = 'var(--k-card)';
+const INK     = 'var(--k-strong)';
+const INK2    = 'rgb(var(--k-fg) / 0.72)';
 const F      = 'var(--font-ar)';
 const FP     = "'Poppins', sans-serif";
 
@@ -33,13 +34,14 @@ const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
   'voiceover':         { ar: 'أساسيات التعليق',            en: 'Voice-over Fundamentals' },
   'voiceover-live':    { ar: 'أساسيات التعليق (مباشر عن بُعد)',  en: 'Voice-over Fundamentals (live remote)' },
   'presenter':         { ar: 'المذيع المحترف',             en: 'The Professional Presenter' },
-  'arabic-language':   { ar: 'اللغة العربية للمذيعين',     en: 'Arabic Language for Presenters' },
+  'arabic-language':   { ar: 'إتقان اللغة العربية والنطق',  en: 'Arabic Mastery & Pronunciation' },
   'public-speaking':   { ar: 'فن الخطابة',                 en: 'Public Speaking' },
 };
 
 export default function TrainersPage() {
   const { tr, isEn, lang, dir } = useLang();
   const { isLight } = useTheme();
+  const HONEY_INK = isLight ? '#9A6410' : 'var(--k-honey)'; // honey accent as readable text in each theme
   usePageMeta({
     title:       { ar: 'فريق المدرّبين | كاسيت أكاديمي', en: 'Our trainers | Kaseet Academy' },
     description: {
@@ -51,18 +53,18 @@ export default function TrainersPage() {
 
   return (
     <>
-      <div style={{ background: CREAM, minHeight: '100vh', paddingTop: 80 }}>
+      <div style={{ background: PAGE_BG, minHeight: '100vh', paddingTop: 80 }}>
 
         {/* Hero */}
         <section style={{
-          background: isLight ? 'var(--k-deep)' : '#0D0B14',
+          background: 'var(--k-deep)',
           padding: 'clamp(48px,8vw,96px) clamp(16px,4vw,48px)',
           textAlign: 'center',
         }}>
           <div style={{ maxWidth: 1100, margin: '0 auto 20px' }} dir={dir}>
             <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('المدرّبون', 'Trainers') }]} theme={isLight ? 'light' : 'dark'} />
           </div>
-          <p className="k-eyebrow" style={{ marginBottom: 12 }}>Our Trainers</p>
+          <p className="k-eyebrow" style={{ marginBottom: 12 }}>{tr('مدرّبونا', 'Our trainers')}</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
             color: 'var(--k-strong)', margin: 0,
@@ -92,9 +94,9 @@ export default function TrainersPage() {
               <Link key={trainer.slug} href={`/trainers/${trainer.slug}`} style={{ textDecoration: 'none' }}>
                 <div
                   style={{
-                    background: '#fff', borderRadius: 'var(--k-radius)',
+                    background: CARD, borderRadius: 'var(--k-radius)',
                     boxShadow: '0 2px 20px rgba(0,0,0,0.07)',
-                    border: '1px solid rgba(24,32,47,0.07)',
+                    border: '1px solid var(--k-card-line)',
                     overflow: 'hidden', cursor: 'pointer',
                     transition: 'transform .2s, box-shadow .2s',
                   }}

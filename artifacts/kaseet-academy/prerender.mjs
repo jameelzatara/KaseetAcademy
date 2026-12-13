@@ -241,7 +241,6 @@ const ROUTE_HINTS = {
   // homeHeroPreload() is kept for a future server-rendered hero.
   '/courses/voiceover': { module: 'src/pages/CourseVoiceoverPage.tsx', image: 'voiceover-cover-900' },
 
-  '/courses/voiceover-live': { module: 'src/pages/CourseVoiceoverLivePage.tsx', image: 'voiceover-cover-900' },
   '/courses/voiceover-advanced': { module: 'src/pages/CourseVoiceoverAdvancedPage.tsx', image: 'voiceover-advanced-cover-1080' },
   '/courses/presenter': { module: 'src/pages/CoursePresenterPage.tsx', image: 'presenter-cover-900' },
   '/courses/arabic-language': { module: 'src/pages/CourseArabicLanguagePage.tsx', image: 'arabic-language-cover-900' },
@@ -249,7 +248,7 @@ const ROUTE_HINTS = {
   '/masterclass-voice': { module: 'src/pages/MasarSotiPage.tsx' },
   '/voice-test': { module: 'src/pages/VoiceTestPage.tsx', image: 'voice-hero-1400' },
   '/student-work': { module: 'src/pages/voice-bank/PublicEntry.tsx' },
-  '/events': { module: 'src/pages/EventsPage.tsx' },
+  // '/events' is not prerendered while there are no events (see lib/public-routes.json).
   '/private-training': { module: 'src/pages/PrivateTrainingPage.tsx' },
   '/trainers': { module: 'src/pages/TrainersPage.tsx' },
   '/blog': { module: 'src/pages/BlogIndexPage.tsx' },

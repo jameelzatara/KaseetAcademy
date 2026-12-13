@@ -50,7 +50,7 @@ const GRN   = 'var(--pm-grn)';
 /** Lucide `color` props can't take CSS vars — paint via currentColor instead. */
 const ic = (c: string, style?: CSSProperties) => ({ color: 'currentColor', style: { color: c, ...style } });
 const DEPOSIT_JOD = 50;
-const DEPOSIT_USD = 70; // first live-mode instalment — must match checkout.ts DEPOSIT_USD_LIVE
+const DEPOSIT_USD = 250; // first live-mode instalment — must match checkout.ts DEPOSIT_USD_LIVE
 
 /* ── country/dial-code list ─────────────────────────── */
 /** `name` (Arabic) is the value sent to the server; `en` is display only. */
@@ -1241,7 +1241,7 @@ export default function PaymentModal({
                 <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(74,222,128,.10)', border: `2px solid rgba(74,222,128,.35)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
                   <CheckCircle2 size={30} {...ic(GRN)} strokeWidth={2} />
                 </div>
-                <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: OFF, marginBottom: 4 }}>{tr('تمّ تثبيت مقعدك! 🎉', 'Your seat is locked in! 🎉')}</div>
+                <div style={{ fontFamily: FP, fontSize: 22, fontWeight: 800, color: OFF, marginBottom: 4 }}>{tr('تمّ تثبيت مقعدك!', 'Your seat is locked in!')}</div>
                 <div style={{ fontFamily: F, fontSize: 14, color: MUT, marginBottom: 22 }}>{tr('مرحباً بك في ماستركلاس كاسيت', 'Welcome to the Kaseet Masterclass')}</div>
                 {orderId && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 18 }}>{tr('رقم الطلب:', 'Order no.:')} <span style={{ color: ACCT, fontWeight: 700 }}>{orderId}</span></div>}
                 <div style={{ background: CARD, border: `1px solid ${CBR}`, borderRadius: 14, padding: '16px 18px', textAlign: 'start', marginBottom: 18 }}>
@@ -1256,8 +1256,8 @@ export default function PaymentModal({
                   </div>
                 </div>
                 <div style={{ fontFamily: F, fontSize: 13, color: MUT, lineHeight: 1.8, marginBottom: 22 }}>
-                  {tr(<>📧 أرسلنا إيصال الدفع وتفاصيل التسجيل إلى بريدك.<br />لم يصلك؟ تفقّد مجلد الرسائل غير المرغوب فيها.</>,
-                      <>📧 We’ve emailed your payment receipt and enrolment details.<br />Can’t find it? Check your spam folder.</>)}
+                  {tr(<>أرسلنا إيصال الدفع وتفاصيل التسجيل إلى بريدك.<br />لم يصلك؟ تفقّد مجلد الرسائل غير المرغوب فيها.</>,
+                      <>We’ve emailed your payment receipt and enrolment details.<br />Can’t find it? Check your spam folder.</>)}
                 </div>
                 {/* Calendar buttons */}
                 {(() => {

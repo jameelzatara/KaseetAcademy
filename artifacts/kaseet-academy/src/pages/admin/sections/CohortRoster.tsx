@@ -1,6 +1,6 @@
 /** Students of one cohort: who paid, what is still owed (both currencies), WhatsApp to all, Excel export. */
 import { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, MessageCircle, FlaskConical } from 'lucide-react';
 import {
   api, COURSE_NAMES, ORDER_STATUS, fmtDate, money, waLink, downloadCsv,
   orderName, orderPhone, orderPaid, orderRemaining, WA_SIGNATURE,
@@ -55,7 +55,7 @@ export default function CohortRoster({ cohortId, courseSlug, onClose }: {
         : (
           <>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-              <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => setWaOpen(v => !v)}>💬 رسالة لكل الطلاب ({active.length})</button>
+              <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => setWaOpen(v => !v)}><MessageCircle size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />رسالة لكل الطلاب ({active.length})</button>
               <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={exportCsv}><Download size={13} /> تصدير Excel</button>
             </div>
             {waOpen && (
@@ -67,7 +67,7 @@ export default function CohortRoster({ cohortId, courseSlug, onClose }: {
                     <a key={o.id} className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }}
                       target="_blank" rel="noopener noreferrer"
                       href={waLink(orderPhone(o), waText.replaceAll('{الاسم}', o.firstName ?? o.customer?.firstName ?? '').replace(/ {2,}/g, ' '))}>
-                      💬 {orderName(o) || o.id}
+                      <MessageCircle size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />{orderName(o) || o.id}
                     </a>
                   ))}
                 </div>
@@ -85,7 +85,7 @@ export default function CohortRoster({ cohortId, courseSlug, onClose }: {
                       <tr key={o.id} style={INACTIVE.has(o.status) || o.isTest ? { opacity: 0.5 } : undefined}>
                         <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{orderName(o) || '—'}<div className="num" style={{ fontSize: 10.5, color: 'var(--t4)', direction: 'ltr', textAlign: 'right' }}>{o.id}</div></td>
                         <td className="num" style={{ direction: 'ltr', textAlign: 'right' }}>{orderPhone(o) || '—'}</td>
-                        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge>{o.isTest && <> <StatusBadge tone="gray">🧪 تجريبي</StatusBadge></>}</td>
+                        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge>{o.isTest && <> <StatusBadge tone="gray"><FlaskConical size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />تجريبي</StatusBadge></>}</td>
                         <td className="num" style={{ color: '#6FD79B' }}>{money(p.jod, p.usd)}</td>
                         <td className="num" style={owes ? { color: 'var(--gold)', fontWeight: 700 } : undefined}>{owes ? money(r.jod, r.usd) : '—'}</td>
                         <td>{fmtDate(o.createdAt)}</td>

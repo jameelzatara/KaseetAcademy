@@ -49,16 +49,6 @@
     "descEn": "Learn voice-over and voice performance fundamentals hands-on: breathing, articulation, tone and recording with confidence, at Kaseet Academy with professional trainers."
   },
   {
-    "path": "/courses/voiceover-live",
-    "title": "دورة التعليق الصوتي مباشرة عن بُعد | كاسيت أكاديمي",
-    "desc": "دورة تعليق صوتي حيّة مع المدرّب وأنت في بيتك: جلسات مباشرة بمواعيد ثابتة، لا فيديوهات مسجّلة، مع تمارين وتصحيح فوري لصوت أوضح وأكثر احترافية.",
-    "schema": "course",
-    "changefreq": "weekly",
-    "priority": 0.9,
-    "titleEn": "Live Voice-over Course from Home | Kaseet Academy",
-    "descEn": "A live voice-over course with your trainer while you stay at home: real-time sessions on a fixed schedule, not recorded videos, with exercises and instant feedback for a clearer, more professional voice."
-  },
-  {
     "path": "/courses/voiceover-advanced",
     "title": "دورة التعليق الصوتي المتقدمة | كاسيت أكاديمي",
     "desc": "طوّر أدواتك الاحترافية في التعليق الصوتي عبر تدريب متقدم على الأداء وتفسير النص والتسجيل، لمن يريد الانتقال بصوته إلى مستوى مهني أقوى.",
@@ -132,15 +122,6 @@
     "priority": 0.6,
     "titleEn": "Omar Al-Darabkeh | Professional Voice-over Artist & Trainer at Kaseet Academy",
     "descEn": "Meet Omar Al-Darabkeh, a professional voice-over artist and trainer at Kaseet Academy, and his experience in hands-on training that develops students' voice, media and communication skills."
-  },
-  {
-    "path": "/events",
-    "title": "أحداث وورش كاسيت أكاديمي",
-    "desc": "تابع الأحداث وورش العمل المباشرة في كاسيت أكاديمي، وفرص التدريب التي تجمع المهتمين بالأداء الصوتي والإعلام والخطابة.",
-    "changefreq": "weekly",
-    "priority": 0.7,
-    "titleEn": "Kaseet Academy Events & Workshops",
-    "descEn": "Follow live events and workshops at Kaseet Academy, and training opportunities that bring together people interested in voice performance, media and public speaking."
   },
   {
     "path": "/masterclass-elam",

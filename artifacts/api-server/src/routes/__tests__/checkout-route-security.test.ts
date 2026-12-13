@@ -111,6 +111,7 @@ process.env.DATABASE_URL   = "postgresql://test:test@localhost/test";
 import app from "../../app.js";
 import { getUncachableStripeClient } from "../../lib/stripeClient.js";
 import { countActiveHolds, getCohortSeats } from "../../lib/orderUtils.js";
+import { liveTwoPaymentInstallments } from "../../lib/pricing.js";
 
 describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => {
   for (const mode of ["onsite", "live"] as const) {
@@ -136,7 +137,7 @@ describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => 
     }
   }
 
-  it("charges a regular online course in full even when the browser asks for a deposit", async () => {
+  it("charges half of a regular online course when the buyer picks two payments (not the $250 masterclass deposit)", async () => {
     const stripe = await getUncachableStripeClient();
     const res = await request(app).post("/api/checkout/payment-intent").send(intentBody({
       courseSlug: "voiceover", mode: "live", cohortId: 138, plan: "deposit",
@@ -144,7 +145,15 @@ describe("voice Masterclass fixed USD pricing (other courses unchanged)", () => 
     expect(res.status).toBe(200);
     const args = vi.mocked(stripe.paymentIntents.create).mock.lastCall![0] as any;
     expect(args.amount).not.toBe(7000);
-    expect(args.metadata.plan).toBe("full");
+    expect(args.metadata.plan).toBe("deposit");
+    expect(Number(args.metadata.chargeUSD)).toBe(Math.ceil(Number(args.metadata.totalUSD) / 2));
+  });
+
+  it("records the second half of a two-payment online course as still owed", () => {
+    const rows = liveTwoPaymentInstallments(150, 75, "2026-12-13T00:00:00.000Z");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ seq: 1, amountUSD: 75, paidAt: "2026-12-13T00:00:00.000Z" });
+    expect(rows[1]).toMatchObject({ seq: 2, amountUSD: 75, paidAt: null });
   });
 
   it("refuses a new buyer when the last seats are held by people paying now", async () => {

@@ -24,25 +24,23 @@ const TITLE = ['إتقان اللغة العربية وفنون النطق وا�
 const buildLectures = (tr: Tr) => [
   { title: tr('أصوات العربية ومخارج الحروف وضبط النطق السليم', 'Arabic sounds, articulation and correct pronunciation'), desc: tr('نطق العربية نطقاً سليماً مع ضبط مخارج الحروف بثقة كاملة.', 'Pronounce Arabic correctly, with full control of how each letter is articulated.') },
   { title: tr('التشكيل وضبط أواخر الكلمات ومنع اللحن في الأداء', 'Vowelling, word endings and avoiding errors in performance'), desc: tr('تجنّب اللحن والأخطاء الشائعة التي تُضعف أداء المعلّق أمام الميكروفون.', 'Avoid the errors and common mistakes that weaken a voice artist at the microphone.') },
-  { title: tr('النبر والتنغيم وموسيقى الجملة العربية', 'Stress, intonation and the music of the Arabic sentence'), desc: tr('التحكّم في النبر والتنغيم لأداء صوتي معبّر ومتّزن.', 'Control stress and intonation for an expressive, balanced delivery.') },
-  { title: tr('الوقف والابتداء وإدارة النَّفَس في القراءة الصوتية', 'Pausing, resuming and managing breath when reading aloud'), desc: tr('أين تقف ومن أين تبدأ، وكيف تدير نَفَسك على امتداد النص.', 'Where to pause, where to resume, and how to manage your breath across a text.') },
-  { title: tr('قراءة النص الإعلامي والإخباري وضبطه لغوياً', 'Reading media and news texts and checking their language'), desc: tr('قراءة النصوص الإعلامية وضبطها لغوياً قبل التسجيل.', 'Read media texts and correct their language before you record.') },
+  { title: tr('النبر والتنغيم والوقف وإدارة النَّفَس', 'Stress, intonation, pausing and breath'), desc: tr('موسيقى الجملة العربية: أين تضغط، وأين تقف ومن أين تبدأ، وكيف تدير نَفَسك على امتداد النص.', 'The music of the Arabic sentence: where to stress, where to pause and resume, and how to manage your breath across a text.') },
+  { title: tr('قراءة النص الإعلامي وتحريره للتعليق الصوتي', 'Reading and editing media texts for voice-over'), desc: tr('قراءة النصوص الإعلامية والإخبارية، وتحريرها وتهيئتها للأداء الصوتي والدبلجة بأسلوب فصيح واضح ومؤثّر.', 'Read media and news texts, then edit and prepare them for voice-over and dubbing in clear, impactful standard Arabic.') },
   { title: tr('أداء النص الإعلاني والدرامي والسردي بصوت معبّر', 'Performing ad, drama and narrative texts expressively'), desc: tr('قراءة النصوص الإعلانية والسردية بصوت عربي سليم ومؤثّر.', 'Read ad and narrative texts in correct, compelling Arabic.') },
-  { title: tr('تحرير النص وتهيئته للتعليق الصوتي والدبلجة', 'Editing a text and preparing it for voice-over and dubbing'), desc: tr('تحرير النص وتهيئته للأداء الصوتي بأسلوب عربي فصيح يجمع الوضوح والتأثير.', 'Edit a text and prepare it for voice performance in clear, impactful standard Arabic.') },
   { title: tr('التطبيقات العملية الكبرى ومشروع التخرّج المتكامل', 'Major practical work and the graduation project'), desc: tr('تطبّق كل ما تعلّمته على نصوص حقيقية، وتنجز مشروع تخرّجك.', 'Apply everything you learned to real texts and complete your graduation project.') },
 ];
 
 const buildConfig = (tr: Tr): CoursePageLayoutProps => {
   const lectures = buildLectures(tr);
-  const note = tr('ثماني جلسات، ساعتان لكل جلسة. وتسجيلات كل الجلسات متاحة لك كاملة عبر لوحة تحكم الطالب.', 'Eight two-hour sessions. Recordings of every session are available in full on your student dashboard.');
+  const note = tr('ست جلسات، ساعتان لكل جلسة. وتسجيلات كل الجلسات متاحة لك كاملة عبر لوحة تحكم الطالب.', 'Six two-hour sessions. Recordings of every session are available in full on your student dashboard.');
   return {
   courseSlug: 'arabic-language',
   accent: 'honey',
   title: tr(TITLE[0], TITLE[1]),
   categoryBadge: tr('اللغة العربية', 'Arabic language'),
   description: tr(
-    'ثماني جلسات تضبط فيها النطق ومخارج الحروف والتشكيل، وتُتقن قراءة النص وأداءه بصوت عربي سليم ومؤثّر — بإشراف الإعلامية رنا العزام.',
-    'Eight sessions to sharpen your pronunciation, articulation and vowelling, and read and perform a text in correct, compelling Arabic — led by broadcaster Rana Al-Azzam.',
+    'ست جلسات تضبط فيها النطق ومخارج الحروف والتشكيل، وتُتقن قراءة النص وأداءه بصوت عربي سليم ومؤثّر — بإشراف الإعلامية رنا العزام.',
+    'Six sessions to sharpen your pronunciation, articulation and vowelling, and read and perform a text in correct, compelling Arabic — led by broadcaster Rana Al-Azzam.',
   ),
   heroImage: heroCover,
   heroImagePosition: 'center 30%',
@@ -59,8 +57,8 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
       currency: '$',
       cohortFilter: 'live',
       badgeSeats: tr('10 مقاعد', '10 seats'),
-      badgeMeetings: tr('8 جلسات', '8 sessions'),
-      badgeHours: tr('16 ساعة تدريبية', '16 training hours'),
+      badgeMeetings: tr('6 جلسات', '6 sessions'),
+      badgeHours: tr('12 ساعة تدريبية', '12 training hours'),
       brochure: { href: '/brochures/arabic-language.pdf', label: tr('تحميل الكتيّب', 'Download brochure'), style: 'gold' },
       waPhone: '962771052222',
       waMessage: tr(
@@ -77,13 +75,13 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
 
   shareTitle: tr('إتقان اللغة العربية وفنون النطق والأداء الصوتي — كاسيت أكاديمي', 'Arabic Mastery: Pronunciation & Voice Performance — Kaseet Academy'),
   shareDescription: tr(
-    'ثماني جلسات تضبط فيها النطق ومخارج الحروف والتشكيل مع رنا العزام',
-    'Eight sessions on pronunciation, articulation and vowelling with Rana Al-Azzam',
+    'ست جلسات تضبط فيها النطق ومخارج الحروف والتشكيل مع رنا العزام',
+    'Six sessions on pronunciation, articulation and vowelling with Rana Al-Azzam',
   ),
 
   programDescription: tr(
-    'المستمع لا يرى النص… يسمعه فقط. وكل حرف في غير مخرجه، وكل حركة في غير مكانها، يصله فوراً. هذه الدورة للمعلّقين الصوتيين والمذيعين ورواة الكتب الصوتية ومنشئي المحتوى الراغبين في نطق عربي سليم وأداء صوتي واثق: ثماني جلسات مباشرة عبر Google Meet، ساعتان لكل جلسة، بإشراف الإعلامية رنا العزام.',
-    'The listener never sees the text… they only hear it. Every misplaced letter or vowel reaches them instantly. This course is for voice artists, broadcasters, audiobook narrators and content creators who want correct Arabic pronunciation and a confident delivery: eight live two-hour sessions on Google Meet, led by broadcaster Rana Al-Azzam.',
+    'المستمع لا يرى النص… يسمعه فقط. وكل حرف في غير مخرجه، وكل حركة في غير مكانها، يصله فوراً. هذه الدورة للمعلّقين الصوتيين والمذيعين ورواة الكتب الصوتية ومنشئي المحتوى الراغبين في نطق عربي سليم وأداء صوتي واثق: ست جلسات مباشرة عبر Google Meet، ساعتان لكل جلسة، بإشراف الإعلامية رنا العزام.',
+    'The listener never sees the text… they only hear it. Every misplaced letter or vowel reaches them instantly. This course is for voice artists, broadcasters, audiobook narrators and content creators who want correct Arabic pronunciation and a confident delivery: six live two-hour sessions on Google Meet, led by broadcaster Rana Al-Azzam.',
   ),
 
   advisors: [
@@ -106,7 +104,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => {
   ],
 
   graduationProject: {
-    title: tr('مشروع التخرّج · الجلسة الثامنة', 'Graduation project · session eight'),
+    title: tr('مشروع التخرّج · الجلسة السادسة', 'Graduation project · session six'),
     intro: tr(
       'في الجلسة الأخيرة تجمع كل ما تعلّمته: <strong style="color:var(--ka-ink,#18202F)">التطبيقات العملية الكبرى ومشروع التخرّج المتكامل.</strong>',
       'In the final session you bring it all together: <strong style="color:var(--ka-ink,#18202F)">major practical work and the complete graduation project.</strong>',
@@ -140,8 +138,8 @@ export default function CourseArabicLanguagePage() {
   usePageMeta({
     title: tr(TITLE[0], TITLE[1]),
     description: tr(
-      'دورة مباشرة عن بُعد مع رنا العزام: ضبط النطق ومخارج الحروف والتشكيل والنبر والتنغيم للمعلّق الصوتي. 8 جلسات · 16 ساعة. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
-      'A live remote course with Rana Al-Azzam: pronunciation, articulation, vowelling, stress and intonation for voice artists. 8 sessions · 16 hours. Wajeez-accredited certificate — Kaseet Academy.',
+      'دورة مباشرة عن بُعد مع رنا العزام: ضبط النطق ومخارج الحروف والتشكيل والنبر والتنغيم للمعلّق الصوتي. 6 جلسات · 12 ساعة. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
+      'A live remote course with Rana Al-Azzam: pronunciation, articulation, vowelling, stress and intonation for voice artists. 6 sessions · 12 hours. Wajeez-accredited certificate — Kaseet Academy.',
     ),
   });
   const config = useMemo(() => buildConfig(tr), [tr]);

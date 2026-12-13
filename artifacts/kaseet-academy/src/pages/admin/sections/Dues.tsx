@@ -1,6 +1,6 @@
 /** Section 3 — المستحقّات. Admin only. */
 import { useEffect, useState } from 'react';
-import { RefreshCw, Download } from 'lucide-react';
+import { RefreshCw, Download, MessageCircle, AlertTriangle } from 'lucide-react';
 import { api, COURSE_NAMES, waLink, fmtDate, money, waAmount, dueReminderText, downloadCsv } from '../api';
 import { TableCard, useToast } from '../components';
 import type { DueRow } from '@workspace/admin-types';
@@ -26,7 +26,7 @@ export default function Dues() {
     <TableCard
       title={<>المستحقّات <span className="num" style={{ color: 'var(--gold)', fontSize: 13 }}>{money(totalDue, totalDueUSD)}</span></>}
       loading={loading}
-      empty={!loading && rows.length === 0 && 'لا مستحقّات — جميع الطلبات مسدَّدة 🎉'}
+      empty={!loading && rows.length === 0 && 'لا مستحقّات — جميع الطلبات مسدَّدة'}
       actions={<>
         <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={load}><RefreshCw size={13} /> تحديث</button>
         <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={!rows.length} onClick={() => downloadCsv('kaseet-dues.csv',
@@ -67,11 +67,11 @@ export default function Dues() {
                 <td className="num">{usd ? r.total_usd : r.total_jod} {unit}</td>
                 <td className="num" style={{ color: '#6FD79B' }}>{usd ? r.paid_usd : r.paid_jod} {unit}</td>
                 <td className="num" style={{ color: 'var(--gold)', fontWeight: 700 }}>{usd ? r.remaining_usd : r.remaining_jod} {unit}</td>
-                <td style={overdue ? { color: '#F0918A', fontWeight: 700 } : undefined}>{r.next_due_at ? fmtDate(r.next_due_at) : 'بلا موعد'}{overdue ? ' ⚠️' : ''}</td>
+                <td style={overdue ? { color: '#F0918A', fontWeight: 700 } : undefined}>{r.next_due_at ? fmtDate(r.next_due_at) : 'بلا موعد'}{overdue ? <AlertTriangle size={13} strokeWidth={2.2} style={{ verticalAlign: '-2px', marginInlineStart: 4 }} aria-label="متأخّر" /> : null}</td>
                 <td>
                   {r.phone && (
                     <a href={waLink(r.phone, waText)} target="_blank" rel="noopener noreferrer" className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }}>
-                      💬 تذكير
+                      <MessageCircle size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />تذكير
                     </a>
                   )}
                 </td>

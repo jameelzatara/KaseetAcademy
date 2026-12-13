@@ -1,6 +1,6 @@
 /** Section 6 — أكواد الخصم. Staff create (consultant: bounded policy); admin toggles/deletes any. */
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, Copy, RefreshCw, Pencil } from 'lucide-react';
+import { Plus, Trash2, Copy, RefreshCw, Pencil, AlertTriangle } from 'lucide-react';
 import { api, COURSE_NAMES, fmtDate } from '../api';
 import { Modal, Field, StatusBadge, UsageBar, ConfirmDialog, TableCard, useToast } from '../components';
 import { useAdminAuth } from '../context';
@@ -198,7 +198,7 @@ export default function Discounts() {
             <input type="date" value={form.expiresAt} onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} />
           </Field>
           <div className="ka-hint-box">
-            <span>⚠️</span>
+            <span><AlertTriangle size={16} strokeWidth={2} aria-hidden="true" /></span>
             <span>يُنشَأ الكود بحالة <b>فعّال</b> تلقائياً. يمكن تعطيله لاحقاً من الجدول — ولا يمكن حذفه إن استُخدم ولو مرّة.</span>
           </div>
           <div className="ka-form-actions">

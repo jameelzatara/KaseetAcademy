@@ -356,7 +356,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
             <span style={{ color: ac, fontWeight: 700 }}>{tr('المشروع التطبيقي: ', 'Hands-on project: ')}</span>{c.project}
           </div>
           {c.note && <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 8 }}>{c.note}</div>}
-          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}>⏱ {c.hours}</div>
+          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}><Clock size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{c.hours}</div>
         </div>
       )}
     </div>
@@ -1046,7 +1046,7 @@ export default function MasarElamiPage() {
                 <strong>{tr('إمكانية التقسيط:', 'Pay in instalments:')}</strong>{' '}
                 {checkoutMode === 'onsite'
                   ? tr('بإمكانك دفع 50 ديناراً الآن، ثم إكمال باقي المبلغ على دفعات خلال فترة الماستركلاس.', 'Pay JOD 50 now, then spread the rest over instalments during the Masterclass.')
-                  : tr('بإمكانك دفع $70 الآن، ثم إكمال باقي المبلغ على دفعتين خلال فترة الماستركلاس.', 'Pay $70 now, then settle the rest in two instalments during the Masterclass.')}
+                  : tr('بإمكانك دفع $250 الآن، ثم إكمال باقي المبلغ على دفعتين خلال فترة الماستركلاس.', 'Pay $250 now, then settle the rest in two instalments during the Masterclass.')}
               </p>
             </div>
 
@@ -1055,7 +1055,7 @@ export default function MasarElamiPage() {
               <button onClick={() => goCheckout(checkoutMode, modeCohort.id)}
                 style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, width:'100%', boxSizing:'border-box', background:GOLD, color:'#0f172a', fontFamily:F, fontWeight:800, fontSize:16, padding:'16px 24px', borderRadius:14, border:'none', cursor:'pointer', boxShadow:'0 10px 30px rgba(255,193,7,.28)', marginBottom:14 }}>
                 <Lock size={16} />
-                {tr('احجز مقعدك', 'Book your seat')} — {checkoutMode === 'onsite' ? tr('ادفع 50 ديناراً الآن', 'pay JOD 50 now') : tr('ادفع $70 الآن', 'pay $70 now')}
+                {tr('احجز مقعدك', 'Book your seat')} — {checkoutMode === 'onsite' ? tr('ادفع 50 ديناراً الآن', 'pay JOD 50 now') : tr('ادفع $250 الآن', 'pay $250 now')}
                 <Fwd size={14} />
               </button>
             ) : (
@@ -1122,12 +1122,12 @@ export default function MasarElamiPage() {
             const isOnsite = checkoutMode === 'onsite';
             const advisor = isOnsite
               ? { name: tr('آية القماز', 'Aya Al-Qammaz'), role: tr('مستشارة المسار الحضوري', 'In-person track advisor'), img: advisorAya,
-                  msg: tr('أهلاً 👋 أنا آية، مستشارة ماستركلاس الإعلام الحضوري. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
-                          'Hi 👋 I’m Aya, advisor for the in-person Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
+                  msg: tr('أهلاً، أنا آية، مستشارة ماستركلاس الإعلام الحضوري. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
+                          'Hi, I’m Aya, advisor for the in-person Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
                   link: WA_AYA_LINK }
               : { name: tr('ياقوت خشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live remote track advisor'), img: advisorYaqout,
-                  msg: tr('أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس الإعلام المباشر. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
-                          'Hi 👋 I’m Yaqout, advisor for the live remote Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
+                  msg: tr('أهلاً، أنا ياقوت، مستشارة ماستركلاس الإعلام المباشر. أخبريني عن طموحك الإعلامي — وأساعدك تختاري نقطة البداية الصح.',
+                          'Hi, I’m Yaqout, advisor for the live remote Media Masterclass. Tell me about your media ambitions and I’ll help you find the right place to start.'),
                   link: WA_CONSULT };
             return (
               <div style={{ maxWidth: 480, marginInline: 'auto', borderRadius: 20, overflow: 'hidden', boxShadow: `0 24px 64px ${sink(.55)}, 0 0 0 1px rgb(var(--k-w) / 0.07)`, border: '1px solid rgb(var(--k-w) / 0.08)' }}>

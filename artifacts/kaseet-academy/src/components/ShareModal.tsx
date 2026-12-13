@@ -1,6 +1,6 @@
 // ── ShareModal — مشاركة الدورة أو الماستركلاس ───────────────
 import { useState, useEffect } from 'react';
-import { X, Copy, Check } from 'lucide-react';
+import { X, Copy, Check, Link2 } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 
 interface Props {
@@ -111,7 +111,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
       icon: <InstagramIcon />,
       bg: 'rgba(220,39,67,0.10)',
       border: 'rgba(220,39,67,0.28)',
-      onClick: () => handleCopy(tr('تم نسخ الرابط لمشاركته عبر انستغرام 📋', 'Link copied, ready to share on Instagram 📋')),
+      onClick: () => handleCopy(tr('تم نسخ الرابط لمشاركته عبر انستغرام', 'Link copied, ready to share on Instagram')),
     },
   ];
 
@@ -170,7 +170,7 @@ export default function ShareModal({ open, onClose, title, description }: Props)
               borderRadius: 999, padding: '4px 12px',
               color: GOLD, fontSize: 12.5, fontWeight: 700, marginBottom: 10,
             }}>
-              🔗 {tr('مشاركة البرنامج', 'Share this programme')}
+              <Link2 size={14} strokeWidth={2.2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{tr('مشاركة البرنامج', 'Share this programme')}
             </div>
             <h3 style={{
               margin: 0, fontFamily: F, fontWeight: 800,

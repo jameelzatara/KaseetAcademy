@@ -1,6 +1,6 @@
 /** Section 11 — الإعدادات. Admin only: password note + email log with resend. */
 import { useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Undo2 } from 'lucide-react';
 import { api, fmtDateTime } from '../api';
 import { StatusBadge, TableCard, useToast } from '../components';
 import type { EmailLogEntry } from '@workspace/admin-types';
@@ -35,7 +35,7 @@ export default function Settings() {
     setBusy(id);
     try {
       await api(`/admin/email-log/${id}/resend`, { method: 'POST' });
-      toast('أُعيد الإرسال ✅');
+      toast('أُعيد الإرسال');
       load();
     } catch (e: any) { toast(e.message, 'err'); }
     finally { setBusy(null); }
@@ -95,7 +95,7 @@ export default function Settings() {
                 <td>
                   {e.status !== 'sent' && e.order_id && (
                     <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={busy === e.id} onClick={() => resend(e.id)}>
-                      {busy === e.id ? '…' : '↩ إعادة إرسال'}
+                      {busy === e.id ? '…' : <><Undo2 size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />إعادة إرسال</>}
                     </button>
                   )}
                 </td>

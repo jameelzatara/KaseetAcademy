@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLang } from '@/i18n/LanguageContext';
+import { MoveHorizontal } from 'lucide-react';
 import { igEmbed, REEL_PALETTE } from './ReelPlayer';
 import './feedback-section.css';
 
@@ -187,7 +188,7 @@ export default function FeedbackSection() {
             <button type="button" onClick={() => go(cur - 1)} aria-label={tr('التجربة السابقة', 'Previous story')}>{prev}</button>
             <button type="button" onClick={() => go(cur + 1)} aria-label={tr('التجربة التالية', 'Next story')}>{next}</button>
           </div>
-          <div className="kfb-hint" aria-hidden="true">↔ {tr('اسحب البطاقة للتجربة التالية', 'Swipe the card for the next story')}</div>
+          <div className="kfb-hint" aria-hidden="true"><MoveHorizontal size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{tr('اسحب البطاقة للتجربة التالية', 'Swipe the card for the next story')}</div>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 // ── Testimonials — dark section · 15 Google Maps reviews ─────────────────
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Star, ChevronRight, ChevronLeft, MapPin, BadgeCheck } from 'lucide-react';
+import { Star, ChevronRight, ChevronLeft, MapPin, BadgeCheck, GraduationCap } from 'lucide-react';
 import SectionHeader, { Gold } from './SectionHeader';
 import rawData from '../data/testimonials.json';
 import HomeImage from './HomeImage';
@@ -234,7 +234,7 @@ function Card({ t }: { t: Testimonial }) {
           fontFamily: F, fontSize: 11.5, color: T3,
           borderTop: `1px solid rgb(var(--k-w) / .06)`, paddingTop: 10, marginTop: 'auto',
         }}>
-          📌 {siteEn ? (COURSE_EN[t.course] ?? t.course) : t.course}
+          <GraduationCap size={13} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{siteEn ? (COURSE_EN[t.course] ?? t.course) : t.course}
         </div>
       )}
     </div>

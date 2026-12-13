@@ -16,7 +16,7 @@ const BASE_SITE = 'https://kaseet.com';
 /* ── حقن mid-cta بعد ثاني عنصر h2 ─────────────────────── */
 const MID_CTA_AR = `
 <div class="mid-cta">
-  <div class="mc-ic">🎙</div>
+  <div class="mc-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
   <div class="mc-b">
     <b>هل تريد معرفة مستوى صوتك الحقيقي؟</b>
     <span>تقييم صوتي مجاني يستمع إليه مدرّب متخصّص — يحدّد نقاط قوّتك ومسار تطوّرك.</span>
@@ -26,7 +26,7 @@ const MID_CTA_AR = `
 
 const MID_CTA_EN = `
 <div class="mid-cta">
-  <div class="mc-ic">🎙</div>
+  <div class="mc-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
   <div class="mc-b">
     <b>Want to know how good your voice really is?</b>
     <span>A free voice assessment, listened to by a specialist trainer — it pinpoints your strengths and your path forward.</span>
@@ -293,7 +293,7 @@ html[data-theme='light'] .art-page .endcta{background:var(--k-surface)}
             <p>{tr('تقييم صوتي مجاني يستمع إليه مدرّب من كاسيت — لا خوارزمية. النتيجة خلال 24 ساعة.', 'A free voice assessment, listened to by a Kaseet trainer — not an algorithm. Results within 24 hours.')}</p>
             <div className="row">
               <Link href="/voiceover" className="btn btn-gold">{tr('سمّعنا صوتك — مجاناً ←', 'Test your voice — free →')}</Link>
-              <Link href="/voiceover" className="btn btn-ghost">{tr('تحدّث مع ياقوت 💬', 'Chat with Yaqout 💬')}</Link>
+              <Link href="/voiceover" className="btn btn-ghost">{tr('تحدّث مع ياقوت', 'Chat with Yaqout')}</Link>
             </div>
           </section>
 

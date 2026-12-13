@@ -21,10 +21,11 @@ const PHOTOS: Record<string, string> = {
   'omar-darabkeh': omar,
 };
 
-const HONEY_INK = '#9A6410';   // honey (trainers accent) as text on the always-light cream page
 const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
-const INK   = '#18202F';
-const INK2  = '#56617A';
+// Theme tokens, so the page matches the rest of the (dark-first) site.
+const INK   = 'var(--k-strong)';
+const INK2  = 'rgb(var(--k-fg) / 0.72)';
+const HONEY_INK = 'var(--tr-honey-ink)'; // set per theme on the page wrapper
 const F     = 'var(--font-ar)';
 const FP    = "'Poppins', sans-serif";
 
@@ -32,13 +33,13 @@ const COURSE_LABELS: Record<string, { ar: string; en: string }> = {
   'voiceover':         { ar: 'أساسيات التعليق والأداء الصوتي', en: 'Voice-over & Voice Performance Fundamentals' },
   'voiceover-live':    { ar: 'أساسيات التعليق — مباشر عن بُعد',  en: 'Voice-over Fundamentals — Live remote' },
   'presenter':         { ar: 'المذيع المحترف',                 en: 'The Professional Presenter' },
-  'arabic-language':   { ar: 'اللغة العربية للمذيعين',         en: 'Arabic Language for Presenters' },
+  'arabic-language':   { ar: 'إتقان اللغة العربية وفنون النطق', en: 'Arabic Mastery & Pronunciation' },
   'public-speaking':   { ar: 'فن الخطابة والتأثير',            en: 'Public Speaking & Influence' },
 };
 
 const COURSE_PATHS: Record<string, string> = {
   'voiceover':         '/courses/voiceover',
-  'voiceover-live':    '/courses/voiceover-live',
+  'voiceover-live':    '/courses/voiceover?mode=live',
   'presenter':         '/courses/presenter',
   'arabic-language':   '/courses/arabic-language',
   'public-speaking':   '/courses/public-speaking',
@@ -87,7 +88,7 @@ export default function TrainerDetailPage() {
   if (!trainer) {
     return (
       <>
-        <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 120, textAlign: 'center' }}>
+        <div style={{ background: 'var(--k-bg)', minHeight: '100vh', paddingTop: 120, textAlign: 'center', ['--tr-honey-ink' as string]: isLight ? '#9A6410' : 'var(--k-honey)' }}>
           <p style={{ fontFamily: F, fontSize: 22, color: INK }}>{tr('لم يُعثر على المدرّب.', 'Trainer not found.')}</p>
           <Link href="/trainers" style={{ color: HONEY_INK, fontFamily: F, fontWeight: 700 }}>
             ← {tr('عودة إلى فريق المدرّبين', 'Back to our trainers')}
@@ -103,11 +104,11 @@ export default function TrainerDetailPage() {
 
   return (
     <>
-      <div style={{ background: '#F5F4F0', minHeight: '100vh', paddingTop: 80 }}>
+      <div style={{ background: 'var(--k-bg)', minHeight: '100vh', paddingTop: 80, ['--tr-honey-ink' as string]: isLight ? '#9A6410' : 'var(--k-honey)' }}>
 
         {/* Hero */}
         <section style={{
-          background: isLight ? 'var(--k-deep)' : '#0D0B14',
+          background: 'var(--k-deep)',
           padding: 'clamp(48px,7vw,80px) clamp(16px,4vw,48px)',
         }}>
           <div style={{ maxWidth: 860, margin: '0 auto 20px' }} dir={dir}>
@@ -158,7 +159,7 @@ export default function TrainerDetailPage() {
         <div style={{ maxWidth: 860, margin: '0 auto', padding: 'clamp(32px,6vw,64px) clamp(16px,4vw,48px)' }}>
 
           {/* Bio */}
-          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '28px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: 'var(--k-card)', borderRadius: 'var(--k-radius)', padding: '28px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 20, color: INK, marginBottom: 16 }}>
               {tr(<>نبذة عن {name}</>, <>About {name}</>)}
             </h2>
@@ -168,7 +169,7 @@ export default function TrainerDetailPage() {
           </section>
 
           {/* Specialties */}
-          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: 'var(--k-card)', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 28, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
               {tr('مجالات التخصّص', 'Areas of expertise')}
             </h2>
@@ -186,7 +187,7 @@ export default function TrainerDetailPage() {
           </section>
 
           {/* Courses */}
-          <section style={{ background: '#fff', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 40, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
+          <section style={{ background: 'var(--k-card)', borderRadius: 'var(--k-radius)', padding: '24px 32px', marginBottom: 40, boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
             <h2 style={{ fontFamily: F, fontWeight: 800, fontSize: 18, color: INK, marginBottom: 14 }}>
               {tr('الدورات التي يُدرّسها', 'Courses taught')}
             </h2>
@@ -196,12 +197,12 @@ export default function TrainerDetailPage() {
                   <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     padding: '14px 18px',
-                    background: '#f8f7f4', borderRadius: 12,
-                    border: '1px solid rgba(24,32,47,0.08)',
+                    background: 'var(--k-card-hi)', borderRadius: 12,
+                    border: '1px solid var(--k-card-line)',
                     transition: 'background .15s',
                   }}
-                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = '#f0ede5')}
-                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = '#f8f7f4')}
+                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = 'rgb(var(--k-fg) / 0.08)')}
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = 'var(--k-card-hi)')}
                   >
                     <span style={{ fontFamily: F, fontWeight: 700, fontSize: 16, color: INK }}>
                       {COURSE_LABELS[c]?.[lang] ?? c}

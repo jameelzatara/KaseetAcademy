@@ -120,7 +120,34 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('شهادة معتمدة رسمياً', 'Officially accredited certificate'),       text: tr('شهادة إتمام البرنامج، معتمدة من تطبيق وجيز، أكبر منصة صوتية في الشرق الأوسط.', 'A certificate of completion accredited by Wajeez, the largest audio platform in the Middle East.') },
   ],
 
+  // Real Google reviews that name this course or its trainers (see data/testimonials.json).
+  reviewIds: ['abeer', 'sahar', 'yazan'],
+  compactPage: true,
+
   // Live remote: same demo and certificate, recorded from the student's home studio and reviewed by the trainer.
+  bookingHelp: {
+    onsite: {
+      pay: tr('احجز مقعدك بدفعة أولى 50 دينار، والباقي أقساط خلال الدورة.', 'Hold your seat with a 50 JOD first payment; the rest in instalments during the course.'),
+      faq: [
+        { q: tr('ما عندي أي خبرة… بتناسبني؟', 'I have no experience. Is it for me?'), a: tr('أكيد. دورة الأساسيات مصمّمة لتبدأ معك من الصفر.', 'Absolutely. The basics course is built to start from zero.') },
+        { q: tr('شو بصير إذا فاتتني محاضرة؟', 'What if I miss a session?'), a: tr('بتنسّق مع المستشارة وبتعوّضها.', 'You arrange a make-up with your advisor.') },
+        { q: tr('وإذا صار معي ظرف؟', 'What if something comes up?'), a: tr('المبلغ ما بيرجع، بس مقعدك ما بيضيع: بتنتقل لدفعة ثانية تناسبك.', 'Payments aren’t refunded, but your seat isn’t lost: you move to a later cohort.') },
+        { q: tr('في عمر محدّد؟', 'Is there an age limit?'), a: tr('لمن هم دون 16 سنة، المدرّب بيقيّم الصوت أولاً، ومنتواصل مع وليّ الأمر.', 'For under-16s, the trainer assesses the voice first and we speak with a parent.') },
+        { q: tr('بتضمنولي شغل بعد الدورة؟', 'Do you guarantee work afterwards?'), a: tr('بنعطيك المهارة والأدوات، والشغل بيعتمد على تطوّرك واجتهادك.', 'We give you the skills and tools; the work depends on your progress and effort.') },
+      ],
+    },
+    live: {
+      pay: tr('ادفع نص المبلغ اليوم من الموقع، والنص الثاني لاحقاً.', 'Pay half today on the site, and the other half later.'),
+      faq: [
+        { q: tr('ما عندي أي خبرة… بتناسبني؟', 'I have no experience. Is it for me?'), a: tr('أكيد. دورة الأساسيات مصمّمة لتبدأ معك من الصفر.', 'Absolutely. The basics course is built to start from zero.') },
+        { q: tr('شو بحتاج من معدّات؟', 'What equipment do I need?'), a: tr('هاتف بكاميرا وميكروفون واتصال إنترنت مستقر. وأي تجهيزات إضافية بنوضّحها بأول لقاء.', 'A phone with a camera and mic, and a stable connection. Anything extra is explained in the first session.') },
+        { q: tr('اللقاءات مسجّلة؟', 'Are the sessions recorded?'), a: tr('آه، كل اللقاءات بتتسجّل وبتوصلك ترجعلها وقت ما بدك.', 'Yes. Every session is recorded and shared with you to review any time.') },
+        { q: tr('شو بصير إذا غبت عن لقاء؟', 'What if I miss a session?'), a: tr('بتراجع التسجيل، وبتتواصل مع المدرّب لتعوّض اللي فاتك قبل اللقاء الجاي.', 'Watch the recording and check in with your trainer to catch up before the next one.') },
+        { q: tr('الشهادة بنفس قيمة الحضوري؟', 'Is the certificate the same as in-person?'), a: tr('آه، شهادة كاسيت معتمدة من تطبيق وجيز للحضوري والأونلاين.', 'Yes. The Kaseet certificate is accredited by Wajeez for both in-person and online.') },
+      ],
+    },
+  },
+
   modeContent: {
     live: {
       outcomes: [
@@ -131,7 +158,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       graduationProject: {
         title: tr('مشروع التخرّج · ديمو صوتي من استوديوك المنزلي', 'Graduation project · a voice demo from your home studio'),
         intro: tr(
-          'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:var(--ka-ink,#18202F)">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب.</strong>',
+          'بعد إتمام المحاضرات، تنتقل إلى مرحلة الإنتاج: <strong style="color:var(--ka-ink,#18202F)">تُسجّل Voice Demo CV كاملاً من استوديوك المنزلي الذي أعددته خلال الدورة، مع مراجعة وتغذية راجعة مباشرة من المدرب. ونرسل لك خطوات التسجيل خطوة بخطوة.</strong>',
           'After the sessions, you move into production: <strong style="color:var(--ka-ink,#18202F)">you record a complete Voice Demo CV in the home studio you set up during the course, with direct review and feedback from your trainer.</strong>',
         ),
         sessions: [
@@ -208,7 +235,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
 
   trainers: [
     {
-      img: yasar, name: tr('يسار عبده', 'Yasar Abdo'), title: tr('مدربة إعلامية وخبيرة تعليق صوتي', 'Media trainer and voice-over expert'),
+      img: yasar, href: '/trainers/yasar-abdo', name: tr('يسار عبده', 'Yasar Abdo'), title: tr('مدربة إعلامية وخبيرة تعليق صوتي', 'Media trainer and voice-over expert'),
       bio: tr(
         'مدربة معتمدة لدى الأمم المتحدة والمؤسسات الوطنية، بخبرة تزيد على عشرين عاماً في الإعلام والتعليق الصوتي والتدريب المهني. تحمل درجة البكالوريوس في اللغة الإنجليزية وعلم الأصوات (Phonetics)، ودرجة الماجستير في حقوق الإنسان والتنمية البشرية. خبرتها تشمل الدبلجة، الأخبار، الأفلام الوثائقية، الكتب الصوتية، والتعليق الصوتي الإعلاني.',
         'A trainer accredited by the United Nations and national institutions, with more than twenty years in media, voice-over and professional training. She holds a BA in English and Phonetics and an MA in Human Rights and Human Development. Her work spans dubbing, news, documentaries, audiobooks and commercial voice-over.',
@@ -220,7 +247,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       ],
     },
     {
-      img: rana, name: tr('رنا العزام', 'Rana Al-Azzam'), title: tr('إعلامية ومدربة أداء ومختصة بالتحرير اللغوي', 'Broadcaster, performance coach and language editor'),
+      img: rana, href: '/trainers/rana-azzam', name: tr('رنا العزام', 'Rana Al-Azzam'), title: tr('إعلامية ومدربة أداء ومختصة بالتحرير اللغوي', 'Broadcaster, performance coach and language editor'),
       bio: tr(
         'الإعلامية رنا محمد العزام معدة ومقدمة برامج فضائية وإذاعية وبودكاست معتمدة. تنقلت بين كبرى المؤسسات الإعلامية مثل: قناة رؤيا الفضائية وقناة صاد وإذاعة حياة FM. عملت لسنوات محررة ومدققة لغوية في مجمع اللغة العربية ومذيعة في إذاعة المجمع. قدمت برامج تدريبية متخصصة لطلبة الإعلام في جامعة البترا ولمؤسسات حكومية كبرى، وحازت لأفضل إنتاج إعلامي حول المرأة العربية.',
         'Broadcaster Rana Al-Azzam is an accredited producer and presenter of TV, radio and podcast programmes. She has worked with leading media outlets including Roya TV, Saad TV and Hayat FM, and spent years as an editor and proofreader at the Arabic Language Academy and a presenter on its radio station. She has run specialist training for media students at the University of Petra and for major government bodies, and won an award for best media production on Arab women.',
@@ -232,7 +259,7 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       ],
     },
     {
-      img: omar, name: tr('عمر الدرابكة', 'Omar Al-Darabkeh'), title: tr('معلق صوتي محترف ومدرب أداء وإلقاء', 'Professional voice artist and delivery coach'),
+      img: omar, href: '/trainers/omar-darabkeh', name: tr('عمر الدرابكة', 'Omar Al-Darabkeh'), title: tr('معلق صوتي محترف ومدرب أداء وإلقاء', 'Professional voice artist and delivery coach'),
       bio: tr(
         'معلق صوتي محترف ومدرب أداء وإلقاء. سجّل بصوته مئات الأفلام الوثائقية والإعلانات التجارية لكبرى الشركات والمؤسسات الإعلامية في الخليج والشرق الأوسط. حاصل على دبلوم الإعلام من الأكاديمية العالمية للفنون والإبداع بفلوريدا، ويمتلك خبرة واسعة في التدريب الصوتي والتمكين اللغوي تتجاوز 12 عاماً.',
         'A professional voice artist and performance and delivery coach. He has voiced hundreds of documentaries and commercials for major companies and media organisations across the Gulf and the Middle East. He holds a diploma in media from the International Academy of Arts and Creativity in Florida and has more than 12 years of experience in voice and language training.',

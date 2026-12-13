@@ -3,6 +3,7 @@
  * حالة فارغة افتراضية — تُملأ تلقائيًا عند إضافة أحداث
  */
 import { Link } from 'wouter';
+import { CalendarDays, Clock, MapPin } from 'lucide-react';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SiteFooter from '../components/SiteFooter';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -10,11 +11,12 @@ import { useLang } from '@/i18n/LanguageContext';
 import { useTheme } from '@/theme/ThemeContext';
 
 const GOLD   = '#FFC107';      // call-to-action buttons only
-const HONEY_INK = '#9A6410';   // honey (events accent) as text on the always-light cream page
+const HONEY_INK = 'var(--ev-honey-ink)'; // honey accent as text, set per theme on the page wrapper
 const honeyMix  = (p: number) => `color-mix(in srgb, var(--k-honey) ${p}%, transparent)`;
-const CREAM  = '#F5F4F0';
-const INK    = '#18202F';
-const INK2   = '#56617A';
+// Theme tokens, so the page matches the rest of the (dark-first) site.
+const CREAM  = 'var(--k-bg)';
+const INK    = 'var(--k-strong)';
+const INK2   = 'rgb(var(--k-fg) / 0.72)';
 const F      = 'var(--font-ar)';
 const FP     = "'Poppins', sans-serif";
 
@@ -54,29 +56,30 @@ export const EVENTS: KaseetEvent[] = [
 export default function EventsPage() {
   const { tr } = useLang();
   const { isLight } = useTheme();
+  const upcoming = EVENTS.filter((e) => new Date(e.date) >= new Date());
   usePageMeta({
     title:       tr('الفعاليات | كاسيت أكاديمي', 'Events | Kaseet Academy'),
     description: tr('فعاليات وندوات مباشرة من أكاديمية كاسيت في مجال الصوت والإعلام.', 'Live events and seminars on voice and media from Kaseet Academy.'),
+    // An empty events page shouldn't show up in search results.
+    noIndex: upcoming.length === 0,
   });
 
-
-  const upcoming = EVENTS.filter((e) => new Date(e.date) >= new Date());
   const past     = EVENTS.filter((e) => new Date(e.date) <  new Date());
 
   return (
     <>
-      <div style={{ background: CREAM, minHeight: '100vh', paddingTop: 80 }}>
+      <div style={{ background: CREAM, minHeight: '100vh', paddingTop: 80, ['--ev-honey-ink' as string]: isLight ? '#9A6410' : 'var(--k-honey)' }}>
 
         {/* ── Hero ── */}
         <section style={{
-          background: isLight ? 'var(--k-deep)' : '#0D0B14',
+          background: 'var(--k-deep)',
           padding: 'clamp(48px,8vw,96px) clamp(16px,4vw,48px)',
           textAlign: 'center',
         }}>
           <div style={{ maxWidth: 860, margin: '0 auto 20px' }}>
             <PageBreadcrumb crumbs={[{ label: tr('الرئيسية', 'Home'), href: '/' }, { label: tr('الفعاليات', 'Events') }]} theme="dark" />
           </div>
-          <p className="k-eyebrow" style={{ marginBottom: 12 }}>{tr('Events', 'Kaseet Academy')}</p>
+          <p className="k-eyebrow" style={{ marginBottom: 12 }}>{tr('فعاليات كاسيت', 'Kaseet events')}</p>
           <h1 style={{
             fontFamily: F, fontSize: 'clamp(28px,5vw,48px)', fontWeight: 900,
             color: 'var(--k-strong)', margin: 0,
@@ -99,7 +102,7 @@ export default function EventsPage() {
                 background: honeyMix(12), border: `2px solid ${honeyMix(38)}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 38, margin: '0 auto 24px',
-              }}>🗓️</div>
+              }}><CalendarDays size={36} strokeWidth={1.8} color="var(--ev-honey-ink)" aria-hidden="true" /></div>
               <h2 style={{
                 fontFamily: F, fontSize: 'clamp(20px,3vw,26px)', fontWeight: 800,
                 color: INK, margin: '0 0 12px',
@@ -178,7 +181,7 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
   const desc  = (isEn && event.description_en) || event.description;
   return (
     <div style={{
-      background: '#fff', borderRadius: 'var(--k-radius)',
+      background: 'var(--k-card)', borderRadius: 'var(--k-radius)',
       border: '1px solid rgba(24,32,47,0.08)',
       padding: '20px 24px',
       boxShadow: '0 2px 16px rgba(0,0,0,0.05)',
@@ -223,7 +226,7 @@ function EventCard({ event, isPast }: { event: KaseetEvent; isPast?: boolean }) 
             {desc}
           </p>
           <p style={{ fontFamily: F, fontSize: 13, color: INK2, margin: 0 }}>
-            🕐 {time} &nbsp;·&nbsp; 📍 {event.location}
+            <Clock size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{time} &nbsp;·&nbsp; <MapPin size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{event.location}
           </p>
         </div>
 

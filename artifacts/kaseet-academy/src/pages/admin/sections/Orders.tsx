@@ -1,6 +1,6 @@
 /** Section 2 — الطلبات. Staff (consultants see only their referred orders — enforced server-side). */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, RefreshCw, Download } from 'lucide-react';
+import { ChevronDown, ChevronUp, RefreshCw, Download, MessageCircle, FlaskConical, Undo2, Mail } from 'lucide-react';
 import { api, COURSE_NAMES, ORDER_STATUS, waLink, fmtDate, modeLabel, waHello, waAmount, dueReminderText, WA_SIGNATURE, downloadCsv, orderPaid, orderRemaining } from '../api';
 import { Modal, Field, StatusBadge, TableCard, ConfirmDialog, useToast } from '../components';
 import { useAdminAuth } from '../context';
@@ -45,9 +45,9 @@ function waTemplates(o: Order, cohort?: CohortOpt) {
     `📍 المكان: ${place}`,
   ].filter(Boolean).join('\n');
   const list = [
-    { label: '📋 تأكيد التسجيل', text: `${waHello(name)}\nتمّ تأكيد تسجيلك في ${course} (${modeLabel(o.mode)}) 🎉\nرقم طلبك: ${o.id}\nلأي استفسار يكفي الرد على هذه الرسالة.${WA_SIGNATURE}` },
-    rem > 0 ? { label: '💳 تذكير بالقسط', text: dueReminderText({ name, orderId: o.id, course, amount: waAmount(rem, usd), dueAt: nextDue }) } : null,
-    { label: '📅 تذكير بموعد الدورة', text: `${waHello(name)}\nنذكّرك بموعد دورة ${course}:\n${schedule}\nنتطلّع لرؤيتك!${WA_SIGNATURE}` },
+    { label: 'تأكيد التسجيل', text: `${waHello(name)}\nتمّ تأكيد تسجيلك في ${course} (${modeLabel(o.mode)}) 🎉\nرقم طلبك: ${o.id}\nلأي استفسار يكفي الرد على هذه الرسالة.${WA_SIGNATURE}` },
+    rem > 0 ? { label: 'تذكير بالقسط', text: dueReminderText({ name, orderId: o.id, course, amount: waAmount(rem, usd), dueAt: nextDue }) } : null,
+    { label: 'تذكير بموعد الدورة', text: `${waHello(name)}\nنذكّرك بموعد دورة ${course}:\n${schedule}\nنتطلّع لرؤيتك!${WA_SIGNATURE}` },
   ].filter((t): t is { label: string; text: string } => t != null);
   return list.map(t => ({ ...t, href: waLink(orderPhone(o), t.text) }));
 }
@@ -151,7 +151,7 @@ export default function Orders() {
     setBusy(id);
     try {
       await api(`/admin/orders/${id}/resend-email`, { method: 'POST' });
-      toast('أُرسل البريد ✅');
+      toast('أُرسل البريد');
     } catch (e: any) { toast(e.message, 'err'); }
     finally { setBusy(null); }
   }
@@ -205,7 +205,7 @@ export default function Orders() {
           )}
           {selected.size > 0 && (
             <button className="ka-btn ka-btn--gold ka-btn--sm" onClick={() => setBulkOpen(true)}>
-              💬 رسالة جماعية ({selected.size})
+              <MessageCircle size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />رسالة جماعية ({selected.size})
             </button>
           )}
         </>}
@@ -321,7 +321,7 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
         <td style={{ color: 'var(--t1)', fontWeight: 700 }}>{orderName(o) || '—'}</td>
         <td>{COURSE_NAMES[o.courseSlug] ?? o.courseSlug} · {modeLabel(o.mode)}</td>
         <td className="num">#{o.cohortId}</td>
-        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge>{o.isTest && <> <StatusBadge tone="gray">🧪 تجريبي</StatusBadge></>}</td>
+        <td><StatusBadge tone={st.tone}>{st.label}</StatusBadge>{o.isTest && <> <StatusBadge tone="gray"><FlaskConical size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />تجريبي</StatusBadge></>}</td>
         <td>{isVoiceUSD(o) ? <span className="num" dir="ltr">${remainingUSD(o)} USD</span> : (o.remainingJOD ?? 0) > 0 ? <span style={{ color: '#F0918A', fontWeight: 700 }}><span className="num">{o.remainingJOD}</span> د.أ</span> : '—'}</td>
         <td>{fmtDate(o.createdAt)}</td>
         <td>{isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</td>
@@ -389,15 +389,15 @@ function FragmentRow({ o, st, isOpen, isAdmin, checked, onCheck, onToggle, onSta
                   <input type="date" className="ka-inline-select" onChange={e => e.target.value && onDue(null, e.target.value)} />
                 </label>
               )}
-              <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onWa}>💬 رسائل واتساب</button>
+              <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onWa}><MessageCircle size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />رسائل واتساب</button>
               {isAdmin && (
                 <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={onTest} title="الطلب التجريبي لا يُحسب في الإيرادات والمستحقّات">
-                  {o.isTest ? '↩︎ ليس تجريبياً' : '🧪 طلب تجريبي'}
+                  {o.isTest ? <><Undo2 size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />ليس تجريبياً</> : <><FlaskConical size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />طلب تجريبي</>}
                 </button>
               )}
               {isAdmin && email && (
                 <button className="ka-btn ka-btn--ghost ka-btn--sm" disabled={busy} onClick={onResend}>
-                  📧 {busy ? 'جارٍ الإرسال…' : 'إعادة إرسال البريد'}
+                  <Mail size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />{busy ? 'جارٍ الإرسال…' : 'إعادة إرسال البريد'}
                 </button>
               )}
             </div>

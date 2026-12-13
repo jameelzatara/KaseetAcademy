@@ -1,5 +1,6 @@
 /** Inside an opened order: team notes, moving the student to another cohort, and the change log. */
 import { useState } from 'react';
+import { History } from 'lucide-react';
 import { api, ORDER_STATUS, fmtDate, fmtDateTime } from '../api';
 import { ConfirmDialog, useToast } from '../components';
 import type { Order } from '@workspace/admin-types';
@@ -90,7 +91,7 @@ export default function OrderExtras({ o, isAdmin, targets, onChanged }: {
             {moveTo && <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => setConfirmMove(true)}>نقل</button>}
           </>
         )}
-        <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={toggleLog}>🕘 {log ? 'إخفاء سجل التغييرات' : 'سجل التغييرات'}</button>
+        <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={toggleLog}><History size={14} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />{log ? 'إخفاء سجل التغييرات' : 'سجل التغييرات'}</button>
       </div>
 
       {log && (

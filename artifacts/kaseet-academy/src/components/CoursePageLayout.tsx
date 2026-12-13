@@ -9,8 +9,9 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   MapPin, Wifi, Video, Clock, Users, Award, CalendarDays, Globe, Download,
   CreditCard, Lock, PlayCircle, Mic, GraduationCap, Printer, ChevronDown,
-  MessageCircle, ArrowLeft, ArrowRight, Share2, ShieldCheck, User, Play,
+  MessageCircle, ArrowLeft, ArrowRight, Share2, ShieldCheck, User, Play, FileText, Star,
 } from 'lucide-react';
+import testimonialsData from '../data/testimonials.json';
 import ShareModal from './ShareModal';
 import LocalPrice from './LocalPrice';
 import SiteFooter from './SiteFooter';
@@ -18,6 +19,7 @@ import PageBreadcrumb from './PageBreadcrumb';
 import { Link } from 'wouter';
 import { Player, GRAD_REELS, cover as reelCover, coverSet, type Reel } from './ReelPlayer';
 import { useLang } from '@/i18n/LanguageContext';
+import { STATS } from '../data/stats';
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
@@ -225,6 +227,8 @@ export interface TrackConfig {
 
 export interface TrainerConfig {
   img: string; name: string; title: string; bio: string;
+  /** Full profile page; with `compactPage` the bio moves there and a link shows instead. */
+  href?: string;
   badges: { label: string; type: BadgeType }[];
 }
 
@@ -272,6 +276,12 @@ export interface CoursePageLayoutProps {
   };
   curriculumModes: CurriculumModeConfig[];
   /** Per-mode replacements (e.g. live students record their demo at home), keyed by mode key. */
+  /** Answers next to the booking table, per mode: how payment works and the questions people hesitate on. */
+  bookingHelp?: Record<string, { pay?: string; faq?: { q: string; a: string }[] }>;
+  /** Written Google reviews (ids from data/testimonials.json) known to be about THIS course. */
+  reviewIds?: string[];
+  /** Shorter page: goal titles only, trainer bios behind a link, no student-work block. */
+  compactPage?: boolean;
   modeContent?: Record<string, {
     outcomes?: OutcomeConfig[];
     graduationProject?: CoursePageLayoutProps['graduationProject'];
@@ -595,7 +605,6 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   const liveSeats = suppliedLiveSeats ?? internalLiveSeats.liveSeats;
   const liveSeatsStatus = suppliedLiveSeatsStatus ?? internalLiveSeats.status;
   const [tab, setTab]         = useState(defaultModeKey);
-  const [showRun, setShowRun] = useState(false);
   useEffect(() => { setTab(defaultModeKey); }, [defaultModeKey]);
 
   const activeMode = modes.find(m => m.key === tab) ?? modes[0];
@@ -623,7 +632,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
   // Bookable cohorts first (soonest first), then sold-out ones, so the first
   // thing a buyer sees is a cohort they can actually join. Already-started
-  // ("running") cohorts render in their own always-last, collapsed section.
+  // ("running") cohorts are not shown at all.
   const openCohorts = useMemo(() =>
     allCohorts
       .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'open')
@@ -633,11 +642,6 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
         if (aSoldOut !== bSoldOut) return aSoldOut ? 1 : -1;
         return new Date(a.start).getTime() - new Date(b.start).getTime();
       }),
-  [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
-  const runCohorts = useMemo(() =>
-    allCohorts
-      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'running')
-      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()),
   [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
 
   const openCounts = useMemo(() => {
@@ -772,27 +776,6 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
           </div>
         )}
 
-        {/* Running cohorts — collapsible */}
-        {runCohorts.length > 0 && (
-          <div style={{ borderRadius: 'var(--k-radius)', overflow: 'hidden', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
-            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: 'var(--k-card)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <PlayCircle size={16} color="currentColor" strokeWidth={1.8} style={{ color: 'rgb(var(--k-fg) / .55)' }} />
-                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(runCohorts.length === 1 ? 'دفعة واحدة جارية حالياً' : runCohorts.length === 2 ? 'دفعتان جاريتان حالياً' : runCohorts.length <= 10 ? `${runCohorts.length} دفعات جارية حالياً` : `${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
-                <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / .6)', fontWeight: 400 }}>{tr('— بدأت ولا يمكن الانضمام إليها', '— already started, closed to new students')}</span>
-              </div>
-              <ChevronDown size={16} color="currentColor" strokeWidth={2} style={{ color: MUTED, transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />
-            </button>
-            {showRun && (
-              <div style={{ background: SUNK, padding: '12px 16px', borderTop: '1px solid rgb(var(--k-w) / .05)' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {runCohorts.map(c => <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle} />)}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Performance assessment — intentionally below the schedule */}
         {admission && advisors && <AdmissionSection admission={admission} advisors={advisors} embedded />}
 
@@ -826,8 +809,8 @@ function SecTitle({ children }: { children: React.ReactNode }) {
 /* ══════════════════════════════════════════════════════════════
    § About — description + advisors + goals
    ══════════════════════════════════════════════════════════════ */
-function AboutSection({ programDescription, advisors, goals }: {
-  programDescription: string; advisors: AdvisorConfig[]; goals: GoalConfig[];
+function AboutSection({ programDescription, advisors, goals, compact }: {
+  programDescription: string; advisors: AdvisorConfig[]; goals: GoalConfig[]; compact?: boolean;
 }) {
   const { tr, isEn } = useLang();
   return (
@@ -876,6 +859,16 @@ function AboutSection({ programDescription, advisors, goals }: {
           <div style={{ width: 4, height: 26, background: ACC, borderRadius: 4, flexShrink: 0 }} />
           <h3 style={{ fontFamily: F, fontWeight: 900, fontSize: 'clamp(18px,2.2vw,24px)', color: INK, margin: 0 }}>{tr('الأهداف المتحققة', 'What you’ll achieve')}</h3>
         </div>
+        {compact ? (
+          <ul className="ka-goals-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, listStyle: 'none', padding: 0, margin: 0 }}>
+            {goals.map(({ icon, title }) => (
+              <li key={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 999, padding: '8px 16px 8px 10px' }}>
+                <span style={{ width: 30, height: 30, borderRadius: '50%', background: accMix(16), color: ACC_INK, display: 'grid', placeContent: 'center', flexShrink: 0 }}>{icon}</span>
+                <span style={{ fontFamily: F, fontWeight: 800, fontSize: 14, color: INK }}>{title}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <div className="ka-goals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
           {goals.map(({ icon, title, text }) => (
             <div key={title} className="k-spot" style={{ ['--spot' as string]: ACC, background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', padding: '18px 16px', boxShadow: '0 4px 14px rgba(24,32,47,.05)', transition: 'transform .22s, box-shadow .22s, border-color .22s' }}
@@ -888,6 +881,7 @@ function AboutSection({ programDescription, advisors, goals }: {
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );
@@ -1090,15 +1084,15 @@ function BadgeChip({ badge }: { badge: { label: string; type: BadgeType } }) {
   );
 }
 
-function TrainersSection({ trainers }: { trainers: TrainerConfig[] }) {
-  const { tr } = useLang();
+function TrainersSection({ trainers, compact }: { trainers: TrainerConfig[]; compact?: boolean }) {
+  const { tr, isEn } = useLang();
   return (
     <section style={{ background: CREAM, padding: '80px 0', borderTop: `1px solid ${CREAM_LINE}`, position: 'relative', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 220, zIndex: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(to right, rgba(24,32,47,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,32,47,.045) 1px, transparent 1px)', backgroundSize: '56px 56px', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent 62%)', maskImage: 'linear-gradient(to bottom, #000, transparent 62%)' }} />
       <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
         <SecTitle>{tr('خبراؤنا في التدريس', 'Meet your trainers')}</SecTitle>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {trainers.map(({ img, name, title, bio, badges }) => (
+          {trainers.map(({ img, name, title, bio, badges, href }) => (
             <div key={name} style={{ background: CREAM_CARD, border: `1px solid ${CREAM_LINE}`, borderRadius: 'var(--k-radius)', overflow: 'hidden', boxShadow: '0 8px 28px rgba(24,32,47,.07)' }}>
               <div style={{ padding: '24px 28px', display: 'flex', alignItems: 'flex-start', gap: 22 }}>
                 <img src={img} alt={name} loading="lazy" decoding="async" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `3px solid ${accMix(45)}`, flexShrink: 0 }} />
@@ -1110,9 +1104,16 @@ function TrainersSection({ trainers }: { trainers: TrainerConfig[] }) {
                   </div>
                 </div>
               </div>
+              {compact && href ? (
+                <Link href={href} className="ka-tr-more" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: CREAM, borderTop: `1px solid ${CREAM_LINE}`, padding: '14px 28px', fontFamily: F, fontWeight: 800, fontSize: 14, color: ACC_INK, textDecoration: 'none' }}>
+                  {tr('اقرأ السيرة الكاملة', 'Read the full bio')}
+                  {isEn ? <ArrowRight size={16} strokeWidth={2.2} /> : <ArrowLeft size={16} strokeWidth={2.2} />}
+                </Link>
+              ) : (
               <div style={{ background: CREAM, borderTop: `1px solid ${CREAM_LINE}`, padding: '16px 28px' }}>
                 <p style={{ fontFamily: F, fontSize: 14, color: INK2, lineHeight: 1.95, margin: 0 }}>{bio}</p>
               </div>
+              )}
             </div>
           ))}
         </div>
@@ -1433,6 +1434,166 @@ function InClassBlock({ cfg }: { cfg: InClassConfig }) {
 
 /* Phone only: a slim bar that keeps "book" one tap away while reading the page.
    Hidden over the hero, the dates section (the booking is right there) and the footer. */
+/* ══════════════════════════════════════════════════════════════
+   § Before you book — payment plan, real reviews, the questions people hesitate on,
+   and a soft way out ("send me the brochure") for those not ready yet.
+   ══════════════════════════════════════════════════════════════ */
+const REVIEW_FACES = ['ghufran', 'ameen', 'walaa'];
+
+function BookingHelp({ mode, courseTitle, help }: {
+  mode: ModeConfig; courseTitle: string; help?: { pay?: string; faq?: { q: string; a: string }[] };
+}) {
+  const { tr } = useLang();
+  const waMsg = tr(
+    `مرحباً، بدّي الكتيّب ومواعيد الدفعات الجاية لدورة ${courseTitle} (${mode.label})`,
+    `Hi, please send me the brochure and upcoming dates for ${courseTitle} (${mode.label})`,
+  );
+  return (
+    <section className="ka-help" style={{ background: CANVAS, padding: '56px 0 64px' }}>
+      <div style={{ ...WRAP }}>
+        <SecTitle>{tr('قبل ما تحجز', 'Before you book')}</SecTitle>
+        <div className="ka-help-grid">
+          <div className="ka-help-side">
+            {help?.pay && (
+              <div className="ka-help-card ka-help-pay">
+                <span className="ka-help-ic" aria-hidden="true"><CreditCard size={20} strokeWidth={2} /></span>
+                <p>{help.pay}</p>
+              </div>
+            )}
+            <a className="ka-help-card ka-help-reviews" href={STATS.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+              <span className="ka-help-faces" aria-hidden="true">
+                {REVIEW_FACES.map((n) => <img key={n} src={`/img/testimonials/checkout/${n}.webp`} alt="" width={34} height={34} loading="lazy" />)}
+              </span>
+              <span>
+                <b dir="ltr">{STATS.googleRating.toFixed(1)} ★★★★★</b>
+                <small>{tr(`${STATS.googleReviews} تقييم على Google · اقرأها`, `${STATS.googleReviews} Google reviews · read them`)}</small>
+              </span>
+            </a>
+            <a className="ka-help-card ka-help-wa" href={waLink(mode.waPhone, waMsg)} target="_blank" rel="noopener noreferrer">
+              <span className="ka-help-ic" aria-hidden="true"><FileText size={20} strokeWidth={2} /></span>
+              <span>
+                <b>{tr('مش جاهز تحجز اليوم؟', 'Not ready to book today?')}</b>
+                <small>{tr('ابعتلنا، ونرسلك الكتيّب والمواعيد على واتساب', 'Message us and we’ll send the brochure and dates on WhatsApp')}</small>
+              </span>
+            </a>
+          </div>
+          {help?.faq && help.faq.length > 0 && (
+            <div className="ka-help-faq">
+              {help.faq.map(({ q, a }, i) => (
+                <details key={q} open={i === 0 ? true : undefined}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <style>{`
+        .ka-help-grid { display: grid; grid-template-columns: ${help?.faq?.length ? 'minmax(0,5fr) minmax(0,7fr)' : '1fr'}; gap: 20px; align-items: start; }
+        .ka-help-side { display: grid; gap: 12px; }
+        .ka-help-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: var(--k-card); border: 1px solid var(--k-card-line); text-decoration: none; color: inherit; }
+        .ka-help-card p { margin: 0; font-family: var(--font-ar); font-size: 15px; font-weight: 700; line-height: 1.8; color: ${INK}; }
+        .ka-help-card b { display: block; font-family: var(--font-ar); font-size: 15px; font-weight: 800; color: ${INK}; }
+        .ka-help-card small { display: block; font-family: var(--font-ar); font-size: 13px; color: ${INK2}; margin-top: 2px; }
+        .ka-help-reviews b { font-family: 'Poppins', sans-serif; color: #FFC107; letter-spacing: .5px; }
+        .ka-help-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; color: ${ACC_INK}; background: ${accMix(14)}; }
+        .ka-help-pay { border-color: ${accMix(45)}; background: ${accMix(10)}; }
+        .ka-help-faces { display: flex; flex-shrink: 0; }
+        .ka-help-faces img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--k-card); margin-inline-start: -10px; }
+        .ka-help-faces img:first-child { margin-inline-start: 0; }
+        .ka-help-wa:hover, .ka-help-reviews:hover { border-color: ${accMix(45)}; }
+        .ka-help-faq { display: grid; gap: 10px; }
+        .ka-help-faq details { border-radius: 14px; background: ${CREAM_CARD}; border: 1px solid ${CREAM_LINE}; padding: 0 18px; }
+        .ka-help-faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-family: var(--font-ar); font-weight: 800; font-size: 15px; color: ${INK}; display: flex; justify-content: space-between; gap: 12px; }
+        .ka-help-faq summary::-webkit-details-marker { display: none; }
+        .ka-help-faq summary::after { content: '+'; font-family: 'Poppins', sans-serif; font-weight: 700; color: ${ACC_INK}; flex-shrink: 0; }
+        .ka-help-faq details[open] summary::after { content: '–'; }
+        .ka-help-faq details p { margin: 0 0 16px; font-family: var(--font-ar); font-size: 14.5px; line-height: 1.9; color: ${INK2}; }
+        @media (max-width: 860px) { .ka-help-grid { grid-template-columns: 1fr; } }
+      `}</style>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   § Written reviews — real Google reviews that name this course (no invented ones).
+   ══════════════════════════════════════════════════════════════ */
+type SavedReview = { id: string; name: string; name_ar?: string; stars: number; text: string; avatar: string | null };
+
+function WrittenReviews({ ids }: { ids: string[] }) {
+  const { tr, isEn } = useLang();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const all = (testimonialsData as { testimonials: SavedReview[] }).testimonials;
+  const list = ids.map((id) => all.find((t) => t.id === id)).filter((t): t is SavedReview => !!t);
+  if (!list.length) return null;
+  return (
+    <section className="ka-rev" style={{ background: CANVAS, padding: '56px 0 72px' }}>
+      <div style={{ ...WRAP }}>
+        <a className="ka-rev-score" href={STATS.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+          <span className="ka-rev-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <Star key={i} size={16} strokeWidth={0} fill="#FFC107" />)}</span>
+          <b dir="ltr">{STATS.googleRating.toFixed(1)}</b>
+          <span>{tr(`(${STATS.googleReviews} تقييم على Google)`, `(${STATS.googleReviews} Google reviews)`)}</span>
+        </a>
+        <SecTitle>{tr('شو قالوا طلاب الدورة', 'What students of this course say')}</SecTitle>
+        <div className="ka-rev-list">
+          {list.map((r) => {
+            const name = isEn ? r.name : (r.name_ar ?? r.name);
+            const long = r.text.length > 260;
+            const isOpen = !!open[r.id];
+            return (
+              <article key={r.id} className="ka-rev-card">
+                <header>
+                  {r.avatar
+                    ? <img src={r.avatar} alt="" width={44} height={44} loading="lazy" />
+                    : <span className="ka-rev-ph" aria-hidden="true">{name.slice(0, 1)}</span>}
+                  <div className="ka-rev-who">
+                    <b>{name}</b>
+                    <span className="ka-rev-src">{tr('تقييم على Google', 'Google review')}</span>
+                  </div>
+                  <span className="ka-rev-stars" aria-label={tr(`${r.stars} من 5`, `${r.stars} out of 5`)}>
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star key={i} size={15} strokeWidth={0} fill={i < r.stars ? '#FFC107' : 'rgb(var(--k-fg) / .18)'} />
+                    ))}
+                  </span>
+                </header>
+                <p dir="auto" className={long && !isOpen ? 'is-clamped' : undefined}>{r.text}</p>
+                {long && (
+                  <button type="button" onClick={() => setOpen((o) => ({ ...o, [r.id]: !isOpen }))}>
+                    {isOpen ? tr('أقل', 'Show less') : tr('اقرأ المزيد', 'Read more')}
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </div>
+        <a className="ka-rev-more" href={STATS.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+          {tr(`شوف كل التقييمات على Google (${STATS.googleReviews})`, `See all ${STATS.googleReviews} reviews on Google`)}
+        </a>
+      </div>
+      <style>{`
+        .ka-rev-list { display: grid; gap: 14px; max-width: 860px; }
+        .ka-rev-score { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; text-decoration: none; font-family: var(--font-ar); font-size: 14px; color: ${INK2}; }
+        .ka-rev-score b { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; color: ${INK}; }
+        .ka-rev-card { padding: 20px 22px; border-radius: 18px; background: var(--k-card); border: 1px solid var(--k-card-line); }
+        .ka-rev-card header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .ka-rev-card header img, .ka-rev-ph { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .ka-rev-ph { display: grid; place-items: center; background: ${accMix(14)}; color: ${ACC_INK}; font: 800 17px var(--font-ar); }
+        .ka-rev-who { flex: 1; min-width: 0; }
+        .ka-rev-who b { display: block; font-family: var(--font-ar); font-size: 15.5px; font-weight: 800; color: ${INK}; }
+        .ka-rev-src { display: inline-block; margin-top: 3px; padding: 2px 9px; border-radius: 6px; font-family: var(--font-ar); font-size: 11.5px; font-weight: 800; color: ${ACC_INK}; background: ${accMix(14)}; }
+        .ka-rev-stars { display: inline-flex; gap: 1px; flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
+        .ka-rev-card p { margin: 0; white-space: pre-line; font-family: var(--font-ar); font-size: 15px; line-height: 1.9; color: ${INK2}; }
+        .ka-rev-card p.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .ka-rev-card button { margin-top: 8px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--font-ar); font-size: 14px; font-weight: 800; color: ${INK}; text-decoration: underline; text-underline-offset: 4px; }
+        .ka-rev-more { display: block; max-width: 860px; box-sizing: border-box; margin-top: 14px; padding: 15px; border-radius: 14px; text-align: center; text-decoration: none; font-family: var(--font-ar); font-size: 15px; font-weight: 800; color: ${INK}; background: var(--k-card); border: 1px solid var(--k-card-line); }
+        .ka-rev-more:hover { border-color: ${accMix(45)}; }
+        @media (max-width: 600px) { .ka-rev-card { padding: 18px; } }
+      `}</style>
+    </section>
+  );
+}
+
 function StickyBookBar({ mode, onBook }: { mode: ModeConfig; onBook: () => void }) {
   const { tr, isEn } = useLang();
   const [show, setShow] = useState(false);
@@ -1535,6 +1696,13 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
   useEffect(() => {
     if (!modes.some((mode) => mode.key === heroMode)) setHeroMode(defaultModeKey);
   }, [modes, heroMode, defaultModeKey]);
+
+  // A link like /courses/voiceover?mode=live opens the page on that mode.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('mode');
+    if (wanted && modes.some((mode) => mode.key === wanted)) setHeroMode(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ⑬ Course JSON-LD schema — بلا aggregateRating
   useEffect(() => {
@@ -1720,10 +1888,16 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
         onModeChange={setHeroMode}
         showAdvancedCohorts={showAdvancedCohorts}
       />
+      <BookingHelp
+        mode={modes.find((m) => m.key === heroMode) ?? modes[0]}
+        courseTitle={effectiveProps.title}
+        help={props.bookingHelp?.[heroMode]}
+      />
       <AboutSection
         programDescription={props.modeContent?.[heroMode]?.programDescription ?? props.programDescription}
         advisors={props.advisors}
         goals={props.modeContent?.[heroMode]?.goals ?? props.goals}
+        compact={props.compactPage}
       />
       <OutcomesSection
         outcomes={props.modeContent?.[heroMode]?.outcomes ?? props.outcomes}
@@ -1739,8 +1913,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       />
       {props.inClass && <InClassBlock cfg={props.inClass} />}
       {(props.modeContent?.[heroMode]?.tracks ?? props.tracks) && <TracksSection tracks={(props.modeContent?.[heroMode]?.tracks ?? props.tracks)!} />}
-      <TrainersSection trainers={props.modeContent?.[heroMode]?.trainers ?? props.trainers} />
-      <GraduationBlock />
+      <TrainersSection trainers={props.modeContent?.[heroMode]?.trainers ?? props.trainers} compact={props.compactPage} />
+      {!props.compactPage && <GraduationBlock />}
+      {props.reviewIds && props.reviewIds.length > 0 && <WrittenReviews ids={props.reviewIds} />}
       <SiteFooter />
 
       <StickyBookBar

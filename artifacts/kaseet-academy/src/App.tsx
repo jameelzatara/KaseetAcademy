@@ -14,7 +14,6 @@ import Home from '@/pages/Home';
 const StudentPage              = lazy(() => import('@/pages/StudentPage'));
 const CourseVoiceoverPage      = lazy(() => import('@/pages/CourseVoiceoverPage'));
 
-const CourseVoiceoverLivePage  = lazy(() => import('@/pages/CourseVoiceoverLivePage'));
 const CourseVoiceoverAdvancedPage = lazy(() => import('@/pages/CourseVoiceoverAdvancedPage'));
 const CoursePresenterPage      = lazy(() => import('@/pages/CoursePresenterPage'));
 const CourseArabicLanguagePage = lazy(() => import('@/pages/CourseArabicLanguagePage'));
@@ -59,7 +58,8 @@ function Router() {
         <Route path="/courses/voiceover"        component={CourseVoiceoverPage} />
         {/* One page per course: the basics URL was a copy of /courses/voiceover. */}
         <Route path="/courses/voiceover-basics" component={() => <Redirect to="/courses/voiceover" />} />
-        <Route path="/courses/voiceover-live"   component={CourseVoiceoverLivePage} />
+        {/* One page per course: the live basics are a mode of /courses/voiceover. */}
+        <Route path="/courses/voiceover-live"   component={() => <Redirect to="/courses/voiceover?mode=live" />} />
         <Route path="/courses/voiceover-advanced" component={CourseVoiceoverAdvancedPage} />
         <Route path="/courses/presenter"        component={CoursePresenterPage} />
         <Route path="/courses/arabic-language"  component={CourseArabicLanguagePage} />
@@ -105,6 +105,8 @@ function Router() {
         <Route path="/apply/trainer"            component={ApplyTrainerPage} />
 
         {/* 301-equivalent client redirect from old /kaseet-academy/ prefix */}
+        <Route path="/voiceover" component={() => <Redirect to="/courses/voiceover" />} />
+        <Route path="/kaseet-academy/voiceover" component={() => <Redirect to="/courses/voiceover" />} />
         <Route path="/kaseet-academy" component={() => <Redirect to="/" />} />
         <Route path="/kaseet-academy/:rest*" component={() => <Redirect to="/" />} />
 

@@ -9,7 +9,7 @@ import {
   toMinorUSD,
   splitInstallments,
 } from "../lib/currency.js";
-import { COURSE_NAMES, validateCohort, voiceMasterclassInstallments, voiceMasterclassPlan, liveDepositInstallments } from "../lib/pricing.js";
+import { COURSE_NAMES, validateCohort, voiceMasterclassInstallments, voiceMasterclassPlan, liveDepositInstallments, liveFirstHalfUSD, liveTwoPaymentInstallments } from "../lib/pricing.js";
 import { rateLimit } from "../lib/rateLimit.js";
 import {
   createHold,
@@ -39,7 +39,7 @@ import {
 } from "../lib/discounts.js";
 
 // First instalment for the live (online) 3-payment plan — must match PaymentModal.tsx DEPOSIT_USD
-const DEPOSIT_USD_LIVE = 70;
+const DEPOSIT_USD_LIVE = 250;
 
 // Extend express-session with checkout-specific fields
 declare module "express-session" {
@@ -330,15 +330,22 @@ router.post("/checkout/session", async (req, res) => {
       // Price from DB (not hardcoded map)
       totalUSD = courseRow.live_price_usd!;
       if (discount) totalUSD = Math.round(applyDiscount(totalUSD, discount));
-      // Only masterclasses can be booked online with a deposit; every other
-      // online course is paid in full (the browser's "plan" is not trusted).
+      // Online masterclasses: $250 deposit + two instalments. Other online
+      // courses: two halves. Otherwise paid in full (the browser's "plan" is not trusted).
       if (effectivePlan === "deposit" && courseSlug in MASTERCLASS_PAGES) {
-        // 3-instalment plan: $70 now, two future Stripe charges
+        // 3-instalment plan: $250 now, two future Stripe charges
         chargeUSD    = DEPOSIT_USD_LIVE;
         installments = [
           { seq: 1, amountJOD: 0, method: "stripe", paidAt: null },
           { seq: 2, amountJOD: 0, method: "stripe", paidAt: null },
           { seq: 3, amountJOD: 0, method: "stripe", paidAt: null },
+        ];
+      } else if (effectivePlan === "deposit") {
+        // 2-payment plan: half now, half later
+        chargeUSD    = liveFirstHalfUSD(totalUSD);
+        installments = [
+          { seq: 1, amountJOD: 0, method: "stripe", paidAt: null },
+          { seq: 2, amountJOD: 0, method: "stripe", paidAt: null },
         ];
       } else {
         effectivePlan = "full";
@@ -719,7 +726,7 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   if (voiceMasterclassUSD) {
     status = plan === "deposit" ? "deposit_paid" : "paid_full";
   } else if (mode === "live" && plan === "deposit") {
-    // $70 deposit on an online masterclass — the rest is still owed.
+    // $250 deposit on an online masterclass, or the first half of another online course — the rest is still owed.
     status = "deposit_paid";
   } else if (mode === "live") {
     status = "paid_full";
@@ -742,7 +749,9 @@ export async function onSessionCompleted(s: import("stripe").Stripe.Checkout.Ses
   if (voiceMasterclassUSD) {
     installments = voiceMasterclassInstallments(totalUSD, plan, now);
   } else if (mode === "live" && plan === "deposit") {
-    installments = liveDepositInstallments(totalUSD, chargedUsd, now);
+    installments = (meta.courseSlug ?? "") in MASTERCLASS_PAGES
+      ? liveDepositInstallments(totalUSD, chargedUsd, now)
+      : liveTwoPaymentInstallments(totalUSD, chargedUsd, now);
   } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {
@@ -1080,6 +1089,8 @@ router.post("/checkout/payment-intent", async (req, res) => {
       if (discount) totalUSD = Math.round(applyDiscount(totalUSD, discount));
       if (effectivePlan === "deposit" && courseSlug in MASTERCLASS_PAGES) {
         chargeUSD = DEPOSIT_USD_LIVE;
+      } else if (effectivePlan === "deposit") {
+        chargeUSD = liveFirstHalfUSD(totalUSD);
       } else {
         effectivePlan = "full";
         chargeUSD = totalUSD;
@@ -1274,7 +1285,9 @@ export async function onPaymentIntentSucceeded(pi: import("stripe").Stripe.Payme
   if (voiceMasterclassUSD) {
     installments = voiceMasterclassInstallments(totalUSD, plan, now);
   } else if (mode === "live" && plan === "deposit") {
-    installments = liveDepositInstallments(totalUSD, chargedUsd, now);
+    installments = (meta.courseSlug ?? "") in MASTERCLASS_PAGES
+      ? liveDepositInstallments(totalUSD, chargedUsd, now)
+      : liveTwoPaymentInstallments(totalUSD, chargedUsd, now);
   } else if (mode === "live") {
     installments = [{ seq: 1, amountJOD: 0, method: "stripe", paidAt: now }];
   } else if (plan === "full") {

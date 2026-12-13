@@ -422,7 +422,7 @@ function StationItem({ s, open, onToggle }: { s: Station; open: boolean; onToggl
           {s.note && (
             <div style={{ fontFamily: F, fontSize: 12.5, color: MUT, marginBottom: 8 }}>{s.note}</div>
           )}
-          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}>⏱ {s.hours}</div>
+          <div style={{ fontFamily: F, fontSize: 12, color: MUT }}><Clock size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4, flexShrink: 0 }} aria-hidden="true" />{s.hours}</div>
         </div>
       )}
     </div>
@@ -1102,7 +1102,7 @@ export default function MasarSotiPage() {
               <p style={{ fontFamily: F, fontSize: 14, color: LT, lineHeight: 1.8, margin: 0 }}>
                 <strong style={{ color: OFF }}>{tr('جديد على التعليق الصوتي؟', 'New to voice-over?')}</strong> {tr('تبدأ بـ', 'You start with the ')}{checkoutMode === 'onsite'
                   ? <a href="/courses/voiceover" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات الحضورية', 'in-person basics course')}</a>
-                  : <a href="/courses/voiceover-live" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات المباشرة عن بُعد', 'live remote basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
+                  : <a href="/courses/voiceover?mode=live" style={{ color: ACT, fontWeight: 700 }}>{tr('دورة الأساسيات المباشرة عن بُعد', 'live remote basics course')}</a>}{tr('، ثمّ تنضمّ إلى الماستركلاس:', ', then join the Masterclass:')}{' '}
                 <strong style={{ color: ACT }}>{checkoutMode === 'onsite'
                   ? tr('16 ساعة أساسيات + 25 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '16 h basics + 25 h Masterclass + 3 h graduation project = 44 hours')
                   : tr('12 ساعة أساسيات + 29 ساعة ماستركلاس + 3 ساعات مشروع تخرّج = 44 ساعة', '12 h basics + 29 h Masterclass + 3 h graduation project = 44 hours')}</strong>.
@@ -1235,10 +1235,10 @@ export default function MasarSotiPage() {
             const isOnsite = checkoutMode === 'onsite';
             const advisor = isOnsite
               ? { name: tr('آية القماز', 'Aya Al-Qammaz'), role: tr('مستشارة المسار الحضوري', 'In-person track advisor'), img: advisorAyaImg,
-                  msg: tr('أهلاً 👋 أنا آية، مستشارة ماستركلاس التعليق الحضوري. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi 👋 I’m Aya, advisor for the in-person Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
+                  msg: tr('أهلاً، أنا آية، مستشارة ماستركلاس التعليق الحضوري. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi, I’m Aya, advisor for the in-person Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
                   link: waLink(WA_PHONE_ONSITE, tr('مرحباً، أودّ حجز استشارة مجانية عن ماستركلاس التعليق الحضوري', 'Hello, I’d like to book a free consultation about the in-person Voice-over Masterclass')) }
               : { name: tr('ياقوت الخشاشنة', 'Yaqout Al-Khashashneh'), role: tr('مستشارة المسار المباشر', 'Live remote track advisor'), img: advisorImg,
-                  msg: tr('أهلاً 👋 أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi 👋 I’m Yaqout, advisor for the live remote Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
+                  msg: tr('أهلاً، أنا ياقوت، مستشارة ماستركلاس التعليق المباشر. أخبرني عن مستواك الصوتي الحالي، وأساعدك تختار نقطة البداية الصح.', 'Hi, I’m Yaqout, advisor for the live remote Voice-over Masterclass. Tell me where your voice is at right now, and I’ll help you pick the right starting point.'),
                   link: WA_CONSULT };
             return (
               <div style={{ maxWidth: 480, marginInline: 'auto', borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 64px rgb(var(--k-shadow) / .55), 0 0 0 1px rgb(var(--k-w) / 0.07)', border: '1px solid rgb(var(--k-w) / 0.08)' }}>

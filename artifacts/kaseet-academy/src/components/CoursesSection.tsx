@@ -206,7 +206,7 @@ const GRID: GCard[] = [
     instructor: { name: 'أ. رنا محمد العزام', role: 'إعلامية ومدرّبة أداء ومختصة تحرير لغوي', photo: instructorRana },
     price:    '$150',
     priceUSD: 150,
-    duration: '16 ساعة / 8 جلسات',
+    duration: '12 ساعة / 6 جلسات',
     searchData: 'إتقان اللغة العربية النطق مخارج الحروف التشكيل النبر التنغيم الأداء الصوتي رنا العزام',
     outcomes: [
       'نطق عربي سليم ومخارج حروف مضبوطة أمام الميكروفون.',
@@ -249,7 +249,7 @@ const GRID_EN: Record<string, GCardEn> = {
     badge:    'Live remote',
     instructor: { name: 'Rana Mohammad Al-Azzam', role: 'Broadcaster, performance coach & language editor' },
     price:    '$150',
-    duration: '16 hrs / 8 sessions',
+    duration: '12 hrs / 6 sessions',
     outcomes: [
       'Correct Arabic pronunciation and precise articulation at the mic.',
       'A reference kit: pronunciation cards and sample practice texts.',

@@ -1,6 +1,6 @@
 /** Section 9 — التقييمات الصوتية («سمّعنا صوتك»). Staff. */
 import { useEffect, useState } from 'react';
-import { Plus, RefreshCw, Headphones } from 'lucide-react';
+import { Plus, RefreshCw, Headphones, AlertTriangle, Folder, MessageCircle } from 'lucide-react';
 import { api, waLink, fmtDate, waHello, WA_SIGNATURE } from '../api';
 import { Modal, Field, TableCard, ConfirmDialog, useToast } from '../components';
 import type { VoiceEvaluation } from '@workspace/admin-types';
@@ -53,7 +53,7 @@ export default function VoiceEvals() {
   async function retryDrive(id: number) {
     try {
       const { url } = await api<{ url: string }>(`/admin/voice-evaluations/${id}/retry-drive`, { method: 'POST' });
-      toast('رُفع التسجيل إلى الدرايف ✅');
+      toast('رُفع التسجيل إلى الدرايف');
       setRows(prev => prev.map(r => r.id === id ? { ...r, audioRef: url, driveFailed: false } : r));
     } catch (e: any) { toast(e.message, 'err'); }
   }
@@ -159,12 +159,12 @@ export default function VoiceEvals() {
                     : null}
                   {r.hasAudio && r.driveFailed && (
                     <div style={{ marginTop: 4 }}>
-                      <span style={{ fontSize: 11, color: 'var(--gold)' }}>⚠️ ليس في الدرايف</span>{' '}
+                      <span style={{ fontSize: 11, color: 'var(--gold)' }}><AlertTriangle size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />ليس في الدرايف</span>{' '}
                       <button className="ka-btn ka-btn--ghost ka-btn--sm" onClick={() => retryDrive(r.id)}>رفع للدرايف</button>
                     </div>
                   )}
                   {r.hasAudio && !r.driveFailed && r.audioRef && /drive\.google\.com/.test(r.audioRef) && (
-                    <a href={r.audioRef} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: 'var(--violet)', display: 'block', marginTop: 4 }}>📁 في الدرايف</a>
+                    <a href={r.audioRef} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: 'var(--violet)', display: 'block', marginTop: 4 }}><Folder size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />في الدرايف</a>
                   )}
                   {r.category && <div style={{ fontSize: 11, color: 'var(--t4)', marginTop: 4 }}>{CATEGORY[r.category] ?? r.category}{r.country ? ` · ${r.country}` : ''}</div>}
                   {!r.hasAudio && legacy && (
@@ -173,7 +173,7 @@ export default function VoiceEvals() {
                   {!r.hasAudio && !legacy && (r.audioRef
                     ? (/^https?:\/\//.test(r.audioRef)
                         ? <a href={r.audioRef} target="_blank" rel="noopener noreferrer" className="ka-btn ka-btn--ghost ka-btn--sm" style={{ color: 'var(--violet)', textDecoration: 'none' }}>
-                            {/drive\.google\.com/.test(r.audioRef) ? <>📁 افتح في الدرايف{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}</> : '🎧 استماع'}
+                            {/drive\.google\.com/.test(r.audioRef) ? <><Folder size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />افتح في الدرايف{r.durationSeconds ? ` · ${Math.round(r.durationSeconds)} ث` : ''}</> : <><Headphones size={12} strokeWidth={2} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} aria-hidden="true" />استماع</>}
                           </a>
                         : <span className="num" style={{ fontSize: 11.5, color: 'var(--t4)' }}>{r.audioRef}</span>)
                     : '—')}
@@ -200,7 +200,7 @@ export default function VoiceEvals() {
                   <a href={waLink(r.phone, r.code && r.discount?.active && r.discount.expiresAt
                       ? `${waHello(r.name)}\nتقرير تقييمك الصوتي من كاسيت أكاديمي جاهز.\n\nكود خصمك: ${r.code}\nخصم 20% على دورة أساسيات التعليق الصوتي (حضوري أو أونلاين)، صالح حتى ${fmtDate(r.discount.expiresAt)} ولاستخدام واحد. يُكتب في خانة «عندك كود خصم؟» عند الدفع.${WA_SIGNATURE}`
                       : `${waHello(r.name)}\nبخصوص طلب التقييم الصوتي في كاسيت أكاديمي —\n${WA_SIGNATURE}`)} target="_blank" rel="noopener noreferrer"
-                    className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }}>💬</a>
+                    className="ka-btn ka-btn--ghost ka-btn--sm" style={{ textDecoration: 'none', color: '#6FD79B' }} aria-label="واتساب"><MessageCircle size={14} strokeWidth={2} aria-hidden="true" /></a>
                 </td>
               </tr>
             ); })}

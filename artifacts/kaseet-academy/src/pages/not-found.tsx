@@ -1,5 +1,6 @@
 // ── 404 Not Found — Branded ─────────────────────────────────
 import { Link } from 'wouter';
+import { Mic } from 'lucide-react';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLang } from '@/i18n/LanguageContext';
 import { useTheme } from '@/theme/ThemeContext';
@@ -33,7 +34,7 @@ export default function NotFoundPage() {
         </div>
 
         {/* Icon */}
-        <div style={{ fontSize: 52, marginTop: -20 }}>🎙️</div>
+        <div style={{ marginTop: -20, color: '#FFC107' }}><Mic size={52} strokeWidth={1.6} aria-hidden="true" /></div>
 
         {/* Message */}
         <h1 style={{

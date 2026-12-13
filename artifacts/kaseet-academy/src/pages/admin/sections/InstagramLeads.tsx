@@ -1,6 +1,6 @@
 /** Section 10 — عملاء إنستغرام (تحليلات الحملات). Admin only. */
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, RefreshCw } from 'lucide-react';
+import { Plus, Pencil, RefreshCw, ExternalLink } from 'lucide-react';
 import { api, fmtDate } from '../api';
 import { Modal, Field, TableCard, useToast } from '../components';
 import type { InstagramCampaign } from '@workspace/admin-types';
@@ -82,7 +82,7 @@ export default function InstagramLeads() {
                   <td>
                     {r.carouselRef
                       ? (/^https?:\/\//.test(r.carouselRef)
-                          ? <a href={r.carouselRef} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--violet)' }}>عرض المنشور ↗</a>
+                          ? <a href={r.carouselRef} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--violet)' }}>عرض المنشور <ExternalLink size={12} strokeWidth={2} style={{ verticalAlign: '-1px' }} aria-hidden="true" /></a>
                           : <span className="num" style={{ fontSize: 11.5, color: 'var(--t4)' }}>{r.carouselRef}</span>)
                       : '—'}
                   </td>

@@ -22,10 +22,15 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/courses/masar-elami": "/masterclass-elam",
   // Same course as /courses/voiceover — one page per course.
   "/courses/voiceover-basics": "/courses/voiceover",
+  "/courses/voiceover-live": "/courses/voiceover?mode=live",
   // The voice bank became "Kaseet student work".
   "/voices": "/student-work",
   "/voices/admin": "/student-work/admin",
   "/graduation-projects": "/student-work",
+  // Short and old-site links that may still sit in ads and bios (were 404 or a client-only redirect).
+  "/voiceover": "/courses/voiceover",
+  "/kaseet-academy": "/",
+  "/kaseet-academy/voiceover": "/courses/voiceover",
 };
 
 /**
@@ -41,6 +46,8 @@ const APP_ROUTES: RegExp[] = [
   /^\/apply\/(voice-talent|trainer)$/,
   /^\/(masar-(elami|soti|khataba)|kaseet-academy(\/.*)?|graduation-projects(\/.*)?)$/,
   /^\/courses\/[a-z0-9-]+$/,
+  // Events: served by the app (noindex while empty) and kept out of the sitemap until there is one.
+  /^\/events$/,
 ];
 export const isAppRoute = (path: string) => APP_ROUTES.some((re) => re.test(path));
 

@@ -79,7 +79,8 @@ async function getBlogEntries(): Promise<SitemapEntry[]> {
 
 // Courses listed elsewhere in the sitemap (the masterclass pages) or not bookable,
 // so /courses/<slug> must not be offered to search engines for them.
-const NOT_A_COURSE_PAGE = new Set(["masar-soti", "masar-elami", "masar-khataba", "public-speaking"]);
+// voiceover-live is the live mode of /courses/voiceover (redirected), not a page of its own.
+const NOT_A_COURSE_PAGE = new Set(["masar-soti", "masar-elami", "masar-khataba", "public-speaking", "voiceover-live"]);
 
 async function getCourseEntries(): Promise<SitemapEntry[]> {
   const { rows } = await pool.query<{ slug: string; updated_at: Date | string | null }>(

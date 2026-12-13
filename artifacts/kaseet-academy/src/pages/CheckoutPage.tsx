@@ -91,7 +91,7 @@ const COURSE_NAMES_EN: Record<string, string> = {
 };
 
 const DEPOSIT_JOD = 50;
-const DEPOSIT_USD_LIVE = 70; // masterclass online deposit — must match checkout.ts DEPOSIT_USD_LIVE
+const DEPOSIT_USD_LIVE = 250; // masterclass online deposit — must match checkout.ts DEPOSIT_USD_LIVE
 const FX_USD = 1.41;
 
 function jodToUSD(jod: number) { return Math.ceil(jod * FX_USD); }
@@ -176,7 +176,7 @@ export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const { tr, isEn } = useLang();
   const [plan, setPlan] = useState<Plan>(
-    planParam === 'full' || planParam === 'deposit' ? planParam : (modeParam === 'live' && !isMasterclass ? 'full' : 'deposit'),
+    planParam === 'full' || planParam === 'deposit' ? planParam : 'deposit',
   );
   const [fullName, setFullName] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
@@ -278,14 +278,19 @@ export default function CheckoutPage() {
   const vmList = discountedTotalUSD ?? totalUSD; // after a masterclass code, if any
   const vm = courseSlug === 'masar-soti' ? voiceMasterclassAmounts(vmList) : null;
   const codeSavedUSD = vm && discountCode ? totalUSD - vmList : 0;
-  // Other masterclasses online: $70 now + two instalments, like the API.
+  // Other masterclasses online: $250 now + two instalments, like the API.
   const liveDeposit = isLive && isMasterclass && !vm;
+  // Other online courses: half today, half later — must match checkout.ts liveFirstHalfUSD.
+  const liveHalf = isLive && !isMasterclass && !vm;
+  const halfUSD = Math.ceil(effectiveTotalUSD / 2);
   const usd = isLive || Boolean(vm);
-  const showPlans = !isLive || isMasterclass;
+  const showPlans = true;
   const nowJOD = usd ? 0 : plan === 'full' ? effectiveTotalJOD : dep;
   const nowUSD = vm
     ? (plan === 'full' ? vm.full : vm.deposit)
-    : isLive ? (liveDeposit && plan === 'deposit' ? DEPOSIT_USD_LIVE : effectiveTotalUSD) : jodToUSD(nowJOD);
+    : isLive
+      ? (plan === 'deposit' ? (liveDeposit ? DEPOSIT_USD_LIVE : liveHalf ? halfUSD : effectiveTotalUSD) : effectiveTotalUSD)
+      : jodToUSD(nowJOD);
   const showFxNotice = !usd; // JOD prices need FX disclosure
 
   // ── Discount: validate via a dry-run POST ─────────────────
@@ -414,6 +419,9 @@ export default function CheckoutPage() {
     : liveDeposit
       ? { dep: { title: tr('احجز بعربون', 'Book with a deposit'), price: `$${DEPOSIT_USD_LIVE}`, sub: tr(`والباقي $${effectiveTotalUSD - DEPOSIT_USD_LIVE} على دفعتين`, `then $${effectiveTotalUSD - DEPOSIT_USD_LIVE} in two instalments`) },
           full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `$${effectiveTotalUSD}`, sub: tr('دفعة واحدة', 'One payment') } }
+      : liveHalf
+      ? { dep: { title: tr('قسّط على دفعتين', 'Split into two payments'), price: `$${halfUSD}`, sub: tr(`اليوم، والباقي $${effectiveTotalUSD - halfUSD} لاحقاً`, `today, then $${effectiveTotalUSD - halfUSD} later`) },
+          full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `$${effectiveTotalUSD}`, sub: saved ? tr(`بدلاً من $${totalUSD}`, `instead of $${totalUSD}`) : tr('دفعة واحدة', 'One payment') } }
       : { dep: { title: tr('احجز بعربون', 'Book with a deposit'), price: `${dep} ${JD}`, sub: tr(`والباقي ${effectiveTotalJOD - dep} د.أ لاحقاً`, `then ${effectiveTotalJOD - dep} JOD later`) },
           full: { title: tr('ادفع كاملاً', 'Pay in full'), price: `${effectiveTotalJOD} ${JD}`, sub: saved ? tr(`بدلاً من ${totalJOD} د.أ`, `instead of ${totalJOD} JOD`) : tr('دفعة واحدة', 'One payment') } };
   // Highlight the phone field for phone/country-code errors (Arabic or English wording).
@@ -454,7 +462,7 @@ export default function CheckoutPage() {
                 <div className="co-plans" role="radiogroup" aria-labelledby="co-plan-h">
                   <PlanChoice
                     selected={plan === 'deposit'} onSelect={() => setPlan('deposit')}
-                    title={plans.dep.title} price={plans.dep.price} sub={plans.dep.sub} badge={tr('الأكثر اختياراً', 'Most popular')}
+                    title={plans.dep.title} price={plans.dep.price} sub={plans.dep.sub} badge={liveHalf ? undefined : tr('الأكثر اختياراً', 'Most popular')}
                   />
                   <PlanChoice
                     selected={plan === 'full'} onSelect={() => setPlan('full')}
@@ -567,10 +575,10 @@ export default function CheckoutPage() {
                     {fullPaySaved > 0 && <div className="co-line co-line--save"><span>{tr('خصم الدفع الكامل', 'Pay-in-full discount')}</span><span>−{money(fullPaySaved)}</span></div>}
                   </>
                 ) : saved > 0 && <div className="co-line co-line--save"><span>{discountCode ? `${tr('خصم', 'Discount')} ${discountCode}` : tr('خصم الدفع الكامل', 'Pay-in-full discount')}</span><span>−{money(saved)}</span></div>}
-                {isDeposit && <div className="co-line"><span>{tr('يُدفع لاحقاً على دفعتين', 'Paid later in two instalments')}</span><span>{money(laterTotal)}</span></div>}
+                {isDeposit && <div className="co-line"><span>{liveHalf ? tr('يُدفع لاحقاً', 'Paid later') : tr('يُدفع لاحقاً على دفعتين', 'Paid later in two instalments')}</span><span>{money(laterTotal)}</span></div>}
               </div>
               <div className="co-total">
-                <span>{isDeposit ? (vm ? tr('الدفعة الأولى اليوم', 'First payment today') : tr('عربون الحجز اليوم', 'Deposit due today')) : tr('المستحق اليوم', 'Due today')}</span>
+                <span>{isDeposit ? (vm || liveHalf ? tr('الدفعة الأولى اليوم', 'First payment today') : tr('عربون الحجز اليوم', 'Deposit due today')) : tr('المستحق اليوم', 'Due today')}</span>
                 <div>
                   <b>{dueTodayLabel}</b>
                   {!usd && <small>≈ {payAmount}</small>}
