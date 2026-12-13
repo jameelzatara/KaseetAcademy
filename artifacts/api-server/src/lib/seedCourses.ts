@@ -17,7 +17,7 @@ const COURSE_META: Record<string, { onsite?: { hours: number; sessions: number }
   "voiceover-advanced": { onsite: { hours: 16, sessions: 8 }, live: { hours: 16, sessions: 8 } },
   "public-speaking": { onsite: { hours: 16, sessions: 8 },  live: { hours: 12, sessions: 6 } },
   presenter:         { onsite: { hours: 16, sessions: 8 } },
-  "arabic-language": { live:   { hours: 12, sessions: 6 } },
+  "arabic-language": { live:   { hours: 16, sessions: 8 } },
 };
 
 const ADVANCED = new Set(["masar-soti", "masar-khataba", "masar-elami", "presenter", "voiceover-advanced"]);
@@ -85,7 +85,7 @@ const MARKETING_DEFAULTS: Record<string, {
   },
   "arabic-language": {
     imageUrl: "/course-covers/arabic-language.jpg",
-    shortDescription: "إتقان النحو والصرف والإملاء وفنون التحرير اللغوي — حقيبة مرجعية شاملة لكتابة عربية سليمة.",
+    shortDescription: "ضبط النطق ومخارج الحروف والتشكيل والنبر والتنغيم — أداء صوتي بعربية سليمة ومؤثّرة.",
     displayOrder: 3,
     isFeatured: false,
   },

@@ -42,7 +42,7 @@ const COURSE_NAMES: Record<string, string> = {
   'voiceover-advanced': 'التعليق الصوتي · المسار المتقدّم',
   presenter:          'الدورة المكثّفة: المذيع المحترف',
   'public-speaking':  'فن الخطابة والإلقاء الجماهيري المؤثّر',
-  'arabic-language':  'تمكين اللغة العربية وفنون التحرير اللغوي',
+  'arabic-language':  'إتقان اللغة العربية وفنون النطق والأداء الصوتي',
 };
 
 /** English course names, keyed by the same slugs (display only). */
@@ -52,7 +52,7 @@ const COURSE_NAMES_EN: Record<string, string> = {
   'voiceover-advanced': 'Voice-over · Advanced Track',
   presenter:          'Intensive Course: The Professional Presenter',
   'public-speaking':  'The Art of Impactful Public Speaking',
-  'arabic-language':  'Arabic Language Mastery & Editing for Media',
+  'arabic-language':  'Arabic Mastery: Pronunciation & Voice Performance',
 };
 
 // ─── Stages ───────────────────────────────────────────────

@@ -1,9 +1,9 @@
 /**
- * CourseArabicLanguagePage — تمكين اللغة العربية وفنون التحرير اللغوي
- * غلاف رفيع — كل المنطق في CoursePageLayout
+ * CourseArabicLanguagePage — إتقان اللغة العربية وفنون النطق والأداء الصوتي
+ * Content from the course brochure (public/brochures/arabic-language.pdf). Layout lives in CoursePageLayout.
  */
 
-import { BookOpen, SlidersHorizontal, Star, Mic, Briefcase, Zap, FileText, Library, Award } from 'lucide-react';
+import { BookOpen, SlidersHorizontal, Star, Mic, FileText, Library, Award, PlayCircle, Users } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import CoursePageLayout, { type CoursePageLayoutProps } from '../components/CoursePageLayout';
@@ -19,14 +19,30 @@ const ACCENT_INK = 'var(--ka-honey-ink, #9A6410)'; // page accent (honey) as tex
 
 type Tr = ReturnType<typeof useLang>['tr'];
 
-const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
+const TITLE = ['إتقان اللغة العربية وفنون النطق والأداء الصوتي', 'Arabic Mastery: Pronunciation & Voice Performance'] as const;
+
+const buildLectures = (tr: Tr) => [
+  { title: tr('أصوات العربية ومخارج الحروف وضبط النطق السليم', 'Arabic sounds, articulation and correct pronunciation'), desc: tr('نطق العربية نطقاً سليماً مع ضبط مخارج الحروف بثقة كاملة.', 'Pronounce Arabic correctly, with full control of how each letter is articulated.') },
+  { title: tr('التشكيل وضبط أواخر الكلمات ومنع اللحن في الأداء', 'Vowelling, word endings and avoiding errors in performance'), desc: tr('تجنّب اللحن والأخطاء الشائعة التي تُضعف أداء المعلّق أمام الميكروفون.', 'Avoid the errors and common mistakes that weaken a voice artist at the microphone.') },
+  { title: tr('النبر والتنغيم وموسيقى الجملة العربية', 'Stress, intonation and the music of the Arabic sentence'), desc: tr('التحكّم في النبر والتنغيم لأداء صوتي معبّر ومتّزن.', 'Control stress and intonation for an expressive, balanced delivery.') },
+  { title: tr('الوقف والابتداء وإدارة النَّفَس في القراءة الصوتية', 'Pausing, resuming and managing breath when reading aloud'), desc: tr('أين تقف ومن أين تبدأ، وكيف تدير نَفَسك على امتداد النص.', 'Where to pause, where to resume, and how to manage your breath across a text.') },
+  { title: tr('قراءة النص الإعلامي والإخباري وضبطه لغوياً', 'Reading media and news texts and checking their language'), desc: tr('قراءة النصوص الإعلامية وضبطها لغوياً قبل التسجيل.', 'Read media texts and correct their language before you record.') },
+  { title: tr('أداء النص الإعلاني والدرامي والسردي بصوت معبّر', 'Performing ad, drama and narrative texts expressively'), desc: tr('قراءة النصوص الإعلانية والسردية بصوت عربي سليم ومؤثّر.', 'Read ad and narrative texts in correct, compelling Arabic.') },
+  { title: tr('تحرير النص وتهيئته للتعليق الصوتي والدبلجة', 'Editing a text and preparing it for voice-over and dubbing'), desc: tr('تحرير النص وتهيئته للأداء الصوتي بأسلوب عربي فصيح يجمع الوضوح والتأثير.', 'Edit a text and prepare it for voice performance in clear, impactful standard Arabic.') },
+  { title: tr('التطبيقات العملية الكبرى ومشروع التخرّج المتكامل', 'Major practical work and the graduation project'), desc: tr('تطبّق كل ما تعلّمته على نصوص حقيقية، وتنجز مشروع تخرّجك.', 'Apply everything you learned to real texts and complete your graduation project.') },
+];
+
+const buildConfig = (tr: Tr): CoursePageLayoutProps => {
+  const lectures = buildLectures(tr);
+  const note = tr('ثماني جلسات، ساعتان لكل جلسة. وتسجيلات كل الجلسات متاحة لك كاملة عبر لوحة تحكم الطالب.', 'Eight two-hour sessions. Recordings of every session are available in full on your student dashboard.');
+  return {
   courseSlug: 'arabic-language',
   accent: 'honey',
-  title: tr('تمكين اللغة العربية وفنون التحرير اللغوي', 'Arabic Language Mastery & the Art of Editing'),
+  title: tr(TITLE[0], TITLE[1]),
   categoryBadge: tr('اللغة العربية', 'Arabic language'),
   description: tr(
-    'جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير، وتنتج نصوصاً عربية سليمة وبليغة — بإشراف الإعلامية رنا العزام.',
-    'Live sessions where you master Arabic grammar, morphology, spelling and the craft of editing, and write correct, eloquent Arabic — led by broadcaster Rana Al-Azzam.',
+    'ثماني جلسات تضبط فيها النطق ومخارج الحروف والتشكيل، وتُتقن قراءة النص وأداءه بصوت عربي سليم ومؤثّر — بإشراف الإعلامية رنا العزام.',
+    'Eight sessions to sharpen your pronunciation, articulation and vowelling, and read and perform a text in correct, compelling Arabic — led by broadcaster Rana Al-Azzam.',
   ),
   heroImage: heroCover,
   heroImagePosition: 'center 30%',
@@ -43,13 +59,13 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
       currency: '$',
       cohortFilter: 'live',
       badgeSeats: tr('10 مقاعد', '10 seats'),
-      badgeMeetings: tr('6 جلسات', '6 sessions'),
-      badgeHours: tr('12 ساعة تدريبية', '12 training hours'),
-      brochure: { href: '/brochures/arabic-language.pdf', label: tr('تحميل البروشور', 'Download brochure'), style: 'gold' },
+      badgeMeetings: tr('8 جلسات', '8 sessions'),
+      badgeHours: tr('16 ساعة تدريبية', '16 training hours'),
+      brochure: { href: '/brochures/arabic-language.pdf', label: tr('تحميل الكتيّب', 'Download brochure'), style: 'gold' },
       waPhone: '962771052222',
       waMessage: tr(
-        'السلام عليكم، أرغب في الاستفسار عن دورة تمكين اللغة العربية وفنون التحرير اللغوي (مباشر عن بُعد)',
-        "Hello, I'd like to ask about the Arabic Language Mastery & the Art of Editing course (Live remote)",
+        'السلام عليكم، أرغب في الاستفسار عن دورة إتقان اللغة العربية وفنون النطق والأداء الصوتي (مباشر عن بُعد)',
+        "Hello, I'd like to ask about the Arabic Mastery: Pronunciation & Voice Performance course (Live remote)",
       ),
       accentStyle: 'teal',
     },
@@ -59,15 +75,15 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
     { img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam') },
   ],
 
-  shareTitle: tr('تمكين اللغة العربية وفنون التحرير — كاسيت أكاديمي', 'Arabic Language Mastery & Editing — Kaseet Academy'),
+  shareTitle: tr('إتقان اللغة العربية وفنون النطق والأداء الصوتي — كاسيت أكاديمي', 'Arabic Mastery: Pronunciation & Voice Performance — Kaseet Academy'),
   shareDescription: tr(
-    'جلسات مباشرة تتقن فيها النحو والصرف والإملاء وفنون التحرير مع رنا العزام',
-    'Live sessions on Arabic grammar, morphology, spelling and editing with Rana Al-Azzam',
+    'ثماني جلسات تضبط فيها النطق ومخارج الحروف والتشكيل مع رنا العزام',
+    'Eight sessions on pronunciation, articulation and vowelling with Rana Al-Azzam',
   ),
 
   programDescription: tr(
-    'دورة متكاملة تعالج اللغة العربية من جذورها: النحو والصرف والإملاء، مع فنون التحرير الأدبي والإعلامي المعاصر. جلسات مباشرة تحوّلك من كاتب صحيح إلى كاتب مؤثر — بإشراف الإعلامية رنا العزام.',
-    'A complete course that tackles Arabic from the roots: grammar, morphology and spelling, together with the craft of modern literary and media editing. Live sessions that take you from writing correctly to writing with impact — led by broadcaster Rana Al-Azzam.',
+    'المستمع لا يرى النص… يسمعه فقط. وكل حرف في غير مخرجه، وكل حركة في غير مكانها، يصله فوراً. هذه الدورة للمعلّقين الصوتيين والمذيعين ورواة الكتب الصوتية ومنشئي المحتوى الراغبين في نطق عربي سليم وأداء صوتي واثق: ثماني جلسات مباشرة عبر Google Meet، ساعتان لكل جلسة، بإشراف الإعلامية رنا العزام.',
+    'The listener never sees the text… they only hear it. Every misplaced letter or vowel reaches them instantly. This course is for voice artists, broadcasters, audiobook narrators and content creators who want correct Arabic pronunciation and a confident delivery: eight live two-hour sessions on Google Meet, led by broadcaster Rana Al-Azzam.',
   ),
 
   advisors: [
@@ -75,81 +91,57 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   ],
 
   goals: [
-    { icon: <BookOpen size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('النحو والصرف في الكتابة والتحدث', 'Grammar in writing and speech'),          text: tr('توظيف قواعد النحو والصرف بسلاسة في الكتابة والتحدث بثقة كاملة — من القاعدة إلى التطبيق الفوري.', 'Apply grammar and morphology smoothly in writing and speech with full confidence — from the rule to instant practice.') },
-    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('التحرير والتدقيق المعاصر', 'Modern editing and proofreading'),              text: tr('امتلاك أدوات تحرير النصوص ومراجعتها وتدقيقها بمعايير معاصرة مع القدرة على رصد الأخطاء وتصحيحها.', 'Gain the tools to edit, review and proofread texts to modern standards, spotting and fixing errors.') },
-    { icon: <Star size={22} strokeWidth={1.8} color={ACCENT_INK} />,              title: tr('تجنّب الأخطاء الإعلامية الشائعة', 'Avoid common media mistakes'),             text: tr('تجنب الأخطاء الإملائية والأسلوبية الشائعة في الإعلام والمنصات الرقمية والتحدث بلغة سليمة ومهنية.', 'Avoid the spelling and style mistakes common in media and on digital platforms, and speak in correct, professional Arabic.') },
-    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('نصوص عربية رصينة ومتماسكة', 'Solid, coherent Arabic texts'),                 text: tr('إنتاج نصوص عربية سليمة ومتماسكة بأسلوب رصين يجمع الفصاحة والإيجاز — يناسب الإعلام والمحتوى الرقمي.', 'Write correct, coherent Arabic in a measured style that is both eloquent and concise — right for media and digital content.') },
-    { icon: <Briefcase size={22} strokeWidth={1.8} color={ACCENT_INK} />,         title: tr('تحليل النصوص وتشخيص الخلل اللغوي', 'Text analysis and diagnosing language issues'), text: tr('تطوير القدرة على تحليل النصوص الأدبية والإعلامية واكتشاف مواطن القوة والخلل اللغوي فيها بدقة.', 'Learn to analyse literary and media texts and pinpoint their strengths and language weaknesses precisely.') },
-    { icon: <Zap size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('البلاغة والأسلوب والرشاقة اللغوية', 'Rhetoric, style and fluency'),            text: tr('الأسلوب العربي وفنون رشاقة النص، والبلاغة الوظيفية في التحرير اللغوي المعاصر لرفع مستوى الكتابة.', 'Arabic style, the craft of a nimble text, and practical rhetoric in modern editing to raise the level of your writing.') },
+    { icon: <Mic size={22} strokeWidth={1.8} color={ACCENT_INK} />,               title: tr('نطق سليم ومخارج مضبوطة', 'Correct pronunciation, precise articulation'), text: tr('نطق العربية نطقاً سليماً مع ضبط مخارج الحروف والتشكيل بثقة كاملة.', 'Pronounce Arabic correctly, with full command of articulation and vowelling.') },
+    { icon: <SlidersHorizontal size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('النبر والتنغيم والوقف', 'Stress, intonation and pausing'),                text: tr('التحكّم في النبر والتنغيم والوقف والابتداء لأداء صوتي معبّر ومتّزن.', 'Control stress, intonation and pausing for an expressive, balanced delivery.') },
+    { icon: <Star size={22} strokeWidth={1.8} color={ACCENT_INK} />,              title: tr('وداعاً للّحن', 'No more slips'),                                   text: tr('تجنّب اللحن والأخطاء الشائعة التي تُضعف أداء المعلّق أمام الميكروفون.', 'Avoid the errors and common mistakes that weaken a voice artist at the microphone.') },
+    { icon: <BookOpen size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('نص مضبوط قبل التسجيل', 'A checked text before you record'),           text: tr('قراءة النصوص الإعلامية والإعلانية والسردية وضبطها لغوياً قبل التسجيل.', 'Read media, ad and narrative texts and correct their language before recording.') },
+    { icon: <FileText size={22} strokeWidth={1.8} color={ACCENT_INK} />,          title: tr('نص جاهز للأداء', 'A text ready to perform'),                          text: tr('تحرير النص وتهيئته للأداء الصوتي بأسلوب عربي فصيح يجمع الوضوح والتأثير.', 'Edit a text and prepare it for voice performance in clear, impactful standard Arabic.') },
   ],
 
   outcomes: [
-    { icon: <FileText size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('نص عربي محرَّر جاهز للنشر', 'An edited Arabic text ready to publish'),      text: tr('مشروعك الختامي: نص إعلامي أو أدبي تحرّره وتدقّقه بنفسك، وتراجعه المدرّبة معك سطراً سطراً.', 'Your final project: a media or literary text you edit and proofread yourself, reviewed with the trainer line by line.') },
-    { icon: <Library size={22} strokeWidth={1.8} color={ACCENT_INK} />,  title: tr('حقيبة مرجعية للقواعد والإملاء', 'A grammar and spelling reference kit'), text: tr('ملخّص عملي لقواعد النحو والإملاء والترقيم الأكثر استخداماً، ترجع إليه في عملك اليومي.', 'A practical summary of the most-used grammar, spelling and punctuation rules to keep at hand in your daily work.') },
-    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,    title: tr('شهادة إتمام', 'Certificate of completion'),                                  text: tr('شهادة إتمام من كاسيت أكاديمي بالشراكة مع تطبيق وجيز.', 'A certificate of completion from Kaseet Academy in partnership with the Wajeez app.') },
+    { icon: <Library size={22} strokeWidth={1.8} color={ACCENT_INK} />,    title: tr('حقيبة مرجعية', 'A reference kit'),                 text: tr('بطاقات نطق ومخارج الحروف، ونماذج نصوص للتدريب الصوتي.', 'Pronunciation and articulation cards, plus sample texts for voice practice.') },
+    { icon: <PlayCircle size={22} strokeWidth={1.8} color={ACCENT_INK} />, title: tr('تسجيلات كل الجلسات', 'Every session recorded'),        text: tr('متاحة كاملة عبر لوحة تحكم الطالب، ترجع لها متى شئت.', 'Available in full on your student dashboard, whenever you need them.') },
+    { icon: <Users size={22} strokeWidth={1.8} color={ACCENT_INK} />,      title: tr('شبكة خرّيجي كاسيت', 'The Kaseet graduate network'), text: tr('انضمام تلقائي لشبكة خرّيجي كاسيت للفرص والتعليق الصوتي.', 'Automatic membership of the Kaseet graduate network for voice-over opportunities.') },
+    { icon: <Award size={22} strokeWidth={1.8} color={ACCENT_INK} />,      title: tr('شهادة إتمام رسمية', 'Official certificate'),         text: tr('معتمدة من وجيز وكاسيت.', 'Accredited by Wajeez and Kaseet.') },
   ],
 
   graduationProject: {
+    title: tr('مشروع التخرّج · الجلسة الثامنة', 'Graduation project · session eight'),
     intro: tr(
-      'في الجلسة الأخيرة يُنتج كل متدرّب مشروعه الختامي بإشراف مباشر من المدربة: <strong style="color:var(--ka-ink,#18202F)">تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع النهائي.</strong>',
-      'In the final session, every trainee produces their final project under the trainer\'s direct supervision: <strong style="color:var(--ka-ink,#18202F)">editing media, literary and academic texts with instant correction — and producing the final project.</strong>',
+      'في الجلسة الأخيرة تجمع كل ما تعلّمته: <strong style="color:var(--ka-ink,#18202F)">التطبيقات العملية الكبرى ومشروع التخرّج المتكامل.</strong>',
+      'In the final session you bring it all together: <strong style="color:var(--ka-ink,#18202F)">major practical work and the complete graduation project.</strong>',
     ),
-    sessions: [
-      { num: '1', title: tr('التحرير والمراجعة اللغوية', 'Editing and language review'), body: tr('تطبيق شامل لمهارات التحرير والتدقيق على نصوص متنوعة مع تصويب فوري من المدربة.', 'Applying editing and proofreading skills across varied texts, with instant correction from the trainer.') },
-      { num: '2', title: tr('المشروع الختامي المتكامل', 'The complete final project'),    body: tr('إنتاج نص عربي محرَّر ومدقَّق يجمع كل ما تعلّمته — وتقديمه لتقييم المدربة المباشر.', 'Producing an edited, proofread Arabic text that brings together everything you learned — submitted for the trainer\'s direct assessment.') },
-    ],
-    finalOutput: tr(
-      'مشروع تحرير متكامل + شهادة إتمام معتمدة من وجيز وكاسيت.',
-      'A complete editing project + a certificate of completion accredited by Wajeez and Kaseet.',
-    ),
+    finalOutput: tr('مشروع تخرّج متكامل + شهادة إتمام رسمية معتمدة من وجيز وكاسيت.', 'A complete graduation project + an official certificate accredited by Wajeez and Kaseet.'),
   },
 
   curriculumModes: [
-    {
-      key: 'live',
-      label: tr('مباشر عن بُعد', 'Live remote'),
-      icon: 'wifi',
-      accentStyle: 'teal',
-      lectures: [
-        { title: tr('النظام اللغوي في العربية وتفكيك الأخطاء الشائعة', 'How Arabic works and unpacking common mistakes'),          desc: tr('فهم منظومة اللغة العربية وبنية الجملة — الأساس الذي تُبنى عليه كل المهارات اللغوية والكتابية.', 'Understanding the Arabic language system and sentence structure — the foundation for every language and writing skill.') },
-        { title: tr('النحو الوظيفي وبناء الجمل المستقيمة', 'Functional grammar and well-formed sentences'),                       desc: tr('نحو عملي: إعراب الجمل في السياق الحقيقي، بناء الجمل الاسمية والفعلية وتطبيقها في التحرير.', 'Practical grammar: parsing sentences in real context, building nominal and verbal sentences and using them in editing.') },
-        { title: tr('الأساليب اللغوية والتوظيف الأدائي', 'Language styles and how to use them'),                                   desc: tr('أنماط التعبير العربي المختلفة: الخبري والإنشائي، المباشر والأدبي — وكيف تختار الأسلوب لكل سياق.', 'The different modes of Arabic expression: declarative and expressive, direct and literary — and how to choose the right one for each context.') },
-        { title: tr('علم الصرف الوظيفي وصياغة الألفاظ المشتقة', 'Functional morphology and derived forms'),                          desc: tr('أوزان الأفعال والمصادر والمشتقات — مفتاح توسيع المعجم الذهني واستخدام الألفاظ بدقة ومرونة.', 'Verb patterns, verbal nouns and derivatives — the key to a richer vocabulary and using words with precision and flexibility.') },
-        { title: tr('سلامة الإملاء وعلامات الترقيم في الإعلام الجديد', 'Spelling and punctuation in new media'),                    desc: tr('قواعد الإملاء الحاسمة: الهمزات، التاء المربوطة والمفتوحة، الألف اللينة — مع تدريبات تصحيح نصوص.', 'The spelling rules that matter: hamzas, taa marbuta and open taa, alif maqsura — with text-correction exercises.') },
-        { title: tr('الأسلوب العربي وفنون رشاقة النص', 'Arabic style and a nimble text'),                                          desc: tr('تقنيات تحسين الأسلوب وبناء الفقرات وتدفق الأفكار — الانتقال من الصحيح إلى المؤثر.', 'Techniques for improving style, building paragraphs and keeping ideas flowing — moving from correct to compelling.') },
-        { title: tr('البلاغة الوظيفية وفنون التحرير اللغوي المعاصر', 'Practical rhetoric and modern editing'),                     desc: tr('علمَا البيان والبديع: التشبيه والاستعارة والمجاز — كيف ترفع مستوى كتابتك وتُحيي النص.', 'Figurative language and embellishment: simile, metaphor and figurative speech — how to lift your writing and bring a text to life.') },
-        { title: tr('التطبيقات العملية الكبرى ومشروع التخرّج المتكامل', 'Major practical work and the graduation project'),         desc: tr('ورشة تحرير نصوص إعلامية وأدبية وأكاديمية مع تصويب فوري — وإنتاج المشروع الختامي الذي تُقيّمه المدربة.', 'An editing workshop on media, literary and academic texts with instant correction — and producing the final project assessed by the trainer.') },
-      ],
-      note: tr(
-        'كل جلسة تبدأ بمراجعة التطبيق السابق وتنتهي بتمرين على نص حقيقي — التعلّم عملي من اللحظة الأولى.',
-        'Every session opens by reviewing the last exercise and closes with practice on a real text — learning is hands-on from the very first minute.',
-      ),
-    },
+    { key: 'live',   label: tr('مباشر عن بُعد', 'Live remote'), icon: 'wifi',    accentStyle: 'teal', lectures, note },
   ],
 
   trainers: [
     {
-      img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam'), title: tr('إعلامية ومختصة تحرير لغوي ومدققة لغة', 'Broadcaster, language editor and proofreader'),
+      img: ranaImg, name: tr('رنا العزام', 'Rana Al-Azzam'), title: tr('إعلامية، ومدرّبة أداء، ومختصة في التحرير والتدقيق اللغوي', 'Broadcaster, performance coach, language editor and proofreader'),
       bio: tr(
-        'معدّة ومقدّمة برامج فضائية وإذاعية معتمدة. محررة ومدققة لغوية في مجمع اللغة العربية الأردني. حاصلة على بكالوريوس اللغة العربية بتقدير جيد جداً من جامعة اليرموك والمركز الثاني عربياً لأفضل إنتاج إعلامي.',
-        'An accredited producer and presenter of TV and radio programmes, and an editor and proofreader at the Jordan Academy of Arabic. She holds a BA in Arabic (Very Good) from Yarmouk University and won second place in the Arab world for best media production.',
+        'معدّة ومقدّمة برامج فضائية وإذاعية وبودكاست معتمدة، عملت مع قناة رؤيا وقناة صاد وإقرأ وإذاعة حياة إف إم. عملت محرّرة ومدقّقة لغوية في مجمع اللغة العربية ومذيعة في إذاعته. حاصلة على بكالوريوس اللغة العربية بتقدير جيد جداً من جامعة اليرموك، وعلى المركز الأول في امتحان الكفاءة على مستوى الجامعة، كما حصدت المركز الثاني عربياً لأفضل إنتاج إعلامي حول المرأة العربية.',
+        'An accredited producer and presenter of TV, radio and podcast programmes who has worked with Roya TV, Saad TV, Iqraa and Hayat FM. She was an editor and proofreader at the Arabic Language Academy and a presenter on its radio. She holds a BA in Arabic (Very Good) from Yarmouk University, came first in the university-wide proficiency exam, and won second place in the Arab world for best media production on Arab women.',
       ),
       badges: [
-        { label: tr('مجمع اللغة العربية — محررة', 'Editor — Jordan Academy of Arabic'), type: 'qual'    },
-        { label: tr('+10 سنوات خبرة', '10+ years of experience'),                     type: 'achieve' },
-        { label: tr('مدرّبة معتمدة', 'Accredited trainer'),                            type: 'cert'    },
+        { label: tr('مجمع اللغة العربية — محرّرة', 'Editor — Arabic Language Academy'), type: 'qual'    },
+        { label: tr('المركز الثاني عربياً', '2nd in the Arab world'),               type: 'achieve' },
+        { label: tr('بكالوريوس لغة عربية — اليرموك', 'BA Arabic — Yarmouk'),        type: 'qual'    },
       ],
     },
   ],
-});
+  };
+};
 
 export default function CourseArabicLanguagePage() {
   const { tr } = useLang();
   usePageMeta({
-    title: tr('تمكين اللغة العربية وفنون التحرير اللغوي', 'Arabic Language Mastery & the Art of Editing'),
+    title: tr(TITLE[0], TITLE[1]),
     description: tr(
-      'دورة مباشرة عن بُعد مع رنا العزام. إتقان النحو والصرف والإملاء وفنون التحرير. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
-      'A live remote course with Rana Al-Azzam. Master Arabic grammar, morphology, spelling and editing. Wajeez-accredited certificate — Kaseet Academy.',
+      'دورة مباشرة عن بُعد مع رنا العزام: ضبط النطق ومخارج الحروف والتشكيل والنبر والتنغيم للمعلّق الصوتي. 8 جلسات · 16 ساعة. شهادة معتمدة من وجيز — كاسيت أكاديمي.',
+      'A live remote course with Rana Al-Azzam: pronunciation, articulation, vowelling, stress and intonation for voice artists. 8 sessions · 16 hours. Wajeez-accredited certificate — Kaseet Academy.',
     ),
   });
   const config = useMemo(() => buildConfig(tr), [tr]);

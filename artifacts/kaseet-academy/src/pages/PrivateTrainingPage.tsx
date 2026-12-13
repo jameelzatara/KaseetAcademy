@@ -29,7 +29,7 @@ const COURSES = [
   { slug: 'voiceover', ar: 'أساسيات التعليق والأداء الصوتي', en: 'Voice-over & Voice Performance Fundamentals', img: '/img/courses/voiceover-featured-1100.webp' },
   { slug: 'voiceover-advanced', ar: 'التعليق الصوتي · المسار المتقدّم', en: 'Voice-over · Advanced Track', img: coverAdvanced },
   { slug: 'presenter', ar: 'المذيع المحترف ومهارات الإعلام الرقمي', en: 'Professional Presenter & Digital Media Skills', img: coverPresenter },
-  { slug: 'arabic-language', ar: 'تمكين اللغة العربية وفنون التحرير', en: 'Arabic Language Mastery & Editing', img: coverArabic },
+  { slug: 'arabic-language', ar: 'إتقان اللغة العربية وفنون النطق', en: 'Arabic Mastery & Pronunciation', img: coverArabic },
 ];
 
 const Check = () => (
