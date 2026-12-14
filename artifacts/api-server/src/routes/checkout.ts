@@ -910,7 +910,10 @@ router.get("/cohorts/seats", async (_req, res) => {
     // avoids any UTC/local timezone shift from constructing Date objects.
     const todayIso = new Date().toISOString().slice(0, 10);
 
-    const seats = rows.map((row) => {
+    // A cohort whose end date has passed is finished: it disappears from the
+    // public site on its own (same rule as the admin "منتهية" tab, which still
+    // lists it). Nothing is deleted from the database.
+    const seats = rows.filter((row) => !row.end_date || row.end_date >= todayIso).map((row) => {
       const remaining = Math.max(0, row.capacity - row.enrolled);
       const started = row.start_date <= todayIso;
       return {
