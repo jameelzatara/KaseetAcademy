@@ -71,7 +71,7 @@ export const COURSE_PRICING: Record<string, CoursePricing> = {
   voiceover:          { onsite: { totalJOD: 218 }, live: { totalUSD: 150 } },
   "voiceover-basics": { onsite: { totalJOD: 218 }, live: { totalUSD: 150 } },
   "voiceover-advanced": { onsite: { totalJOD: 250 }, live: { totalUSD: 350 } },
-  presenter:          { onsite: { totalJOD: 250 } },
+  presenter:          { onsite: { totalJOD: 180 } },
   "public-speaking":  { onsite: { totalJOD: 180 }, live: { totalUSD: 150 } },
   "arabic-language":  { live: { totalUSD: 150 } },
   // ── Masterclasses ─────────────────────────────────────────

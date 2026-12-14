@@ -56,6 +56,14 @@ function Wave({ n, progress, onSeek }: { n: number; progress: number; onSeek?: (
   );
 }
 
+/** Arabic count of voices: صوت واحد، صوتان، 3–10 أصوات، 11+ صوتاً. */
+function arVoices(n: number) {
+  if (n === 1) return "صوت واحد";
+  if (n === 2) return "صوتان";
+  if (n >= 3 && n <= 10) return n + " أصوات";
+  return n + " صوتاً";
+}
+
 export default function VoicesPage() {
   const { tr, isEn, lang, dir } = useLang();
   const { data, isLoading, isError, refetch } = useListVoices();
@@ -259,7 +267,7 @@ export default function VoicesPage() {
                     <div className="in">
                       <span className="k pop">0{i + 1}</span>
                       <b>{isEn ? u.en : u.ar}</b>
-                      <small>{tr(u.count + " صوتاً يسجّل فيه", u.count + (u.count === 1 ? " voice" : " voices"))}</small>
+                      <small>{tr(arVoices(u.count) + (u.count === 1 ? " يسجّل فيه" : u.count === 2 ? " يسجّلان فيه" : " تسجّل فيه"), u.count + (u.count === 1 ? " voice" : " voices"))}</small>
                       {u.example && (
                         <button className="ex" onClick={(e) => { e.stopPropagation(); play(u.example!, u.key); }} data-testid={`button-use-example-${u.img}`}>
                           <i>{pl ? <IconPause size={14} /> : <IconPlay size={14} />}</i>
@@ -290,7 +298,7 @@ export default function VoicesPage() {
               {(() => { const u = USES.find((x) => x.key === use); return u ? (isEn ? u.en : u.ar) : tv(use, isEn); })()} <span aria-hidden="true">×</span>
             </button>
           )}
-          <span className="sw-cnt" data-testid="text-result-count">{tr(filtered.length + " صوتاً", filtered.length + (filtered.length === 1 ? " voice" : " voices"))}</span>
+          {!isLoading && !isError && <span className="sw-cnt" data-testid="text-result-count">{tr(arVoices(filtered.length), filtered.length + (filtered.length === 1 ? " voice" : " voices"))}</span>}
         </div>
       </div>
 

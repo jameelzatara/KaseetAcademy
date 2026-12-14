@@ -186,8 +186,8 @@ const GRID: GCard[] = [
     cover:    coverPresenter,
     imgPos:   'center 42%',
     instructor: { name: 'أ. رنا محمد العزام', role: 'إعلامية ومدربة أداء ومختصة تحرير لغوي', photo: instructorRana },
-    price:    '250 د.أ',
-    priceJOD: 250,
+    price:    '180 د.أ',
+    priceJOD: 180,
     duration: '16 ساعة / 8 جلسات',
     searchData: 'المذيع المحترف الاعلامي رنا العزام تحرير صحفي اعلام رقمي',
     outcomes: [

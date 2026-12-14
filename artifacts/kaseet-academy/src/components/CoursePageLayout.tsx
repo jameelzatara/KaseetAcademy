@@ -657,6 +657,8 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
 
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
+    // Counts are unknown until seats load (also in the prerendered HTML): never claim "no open cohorts" then.
+    if (liveSeatsStatus === 'loading') return counts;
     for (const m of modes) {
         // Only cohorts someone can still book (open, with seats left).
         counts[m.key] = allCohorts.filter(c =>
@@ -665,7 +667,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
       ).length;
     }
     return counts;
-  }, [allCohorts, modes, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
+  }, [allCohorts, modes, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts, liveSeatsStatus]);
 
   const handleTab = (key: string) => { setTab(key); onModeChange?.(key); };
 
@@ -747,7 +749,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
                     <span style={{ width: 34, height: 34, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: active ? ACC : 'rgb(var(--k-w) / .08)', color: active ? INK : 'rgb(var(--k-fg) / .55)', flexShrink: 0 }}><ModeIcon size={16} strokeWidth={1.8} /></span>
                     <div style={{ textAlign: 'start' }}>
                       <div style={{ fontFamily: F, fontWeight: 800, fontSize: 16, color: active ? ACC_T : OFF }}>{m.label}</div>
-                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{cohortCountLabel(openCounts[m.key] ?? 0, isEn)}</div>
+                      <div style={{ fontFamily: F, fontSize: 12, color: MUTED, marginTop: 1 }}>{openCounts[m.key] !== undefined ? cohortCountLabel(openCounts[m.key], isEn) : m.platform}</div>
                     </div>
                   </div>
                   {active && <div style={{ width: 8, height: 8, borderRadius: '50%', background: ACC, flexShrink: 0 }} />}
@@ -1766,6 +1768,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
 
   const openCounts = useMemo(() => {
     const counts: Record<string, number> = {};
+    if (liveSeatsStatus === 'loading') return counts;
     for (const m of modes) {
       counts[m.key] = liveSeats.filter(c =>
         c.courseSlug === rosterCourseSlug && c.mode === m.cohortFilter && c.status === 'open' && !!c.timeAr &&
@@ -1775,7 +1778,7 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
       ).length;
     }
     return counts;
-  }, [liveSeats, rosterCourseSlug, rosterLevel, modes, showAdvancedCohorts]);
+  }, [liveSeats, liveSeatsStatus, rosterCourseSlug, rosterLevel, modes, showAdvancedCohorts]);
 
   // Brochure for curriculum section: first mode's brochure (if single mode)
   const singleBrochure = modes.length === 1 ? modes[0].brochure : undefined;

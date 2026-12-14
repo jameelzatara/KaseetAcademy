@@ -290,7 +290,7 @@ html[data-theme='light'] .art-page .endcta{background:var(--k-surface)}
           {/* ── الدعوة الختامية ────────────────────────── */}
           <section className="endcta">
             <h2>{tr(<>تريد أن تعرف أين يقف <span>صوتك فعلاً</span>؟</>, <>Want to know where <span>your voice really stands</span>?</>)}</h2>
-            <p>{tr('تقييم صوتي مجاني يستمع إليه مدرّب من كاسيت — لا خوارزمية. النتيجة خلال 24 ساعة.', 'A free voice assessment, listened to by a Kaseet trainer — not an algorithm. Results within 24 hours.')}</p>
+            <p>{tr('تقييم صوتي مجاني يستمع إليه مدرّب من كاسيت — لا خوارزمية. تقريرك خلال 48 ساعة.', 'A free voice assessment, listened to by a Kaseet trainer — not an algorithm. Your report within 48 hours.')}</p>
             <div className="row">
               <Link href="/voiceover" className="btn btn-gold">{tr('سمّعنا صوتك — مجاناً ←', 'Test your voice — free →')}</Link>
               <Link href="/voiceover" className="btn btn-ghost">{tr('تحدّث مع ياقوت', 'Chat with Yaqout')}</Link>
