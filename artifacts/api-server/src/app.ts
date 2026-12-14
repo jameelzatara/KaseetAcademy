@@ -11,7 +11,9 @@ import router from "./routes/index.js";
 import seoRouter from "./routes/seo.js";
 import { logger } from "./lib/logger.js";
 import { mountStaticSite, createCourseChecker } from "./lib/staticSite.js";
-import { pool } from "@workspace/db";
+import { courseReads } from "./lib/courseReads.js";
+import { rateCounter } from "./lib/rateLimit.js";
+import { clientIp } from "./lib/clientIp.js";
 import { PostgresSessionStore } from "./lib/postgresSessionStore.js";
 import {
   CLERK_PROXY_PATH,
@@ -48,16 +50,12 @@ app.use((req, res, next) => {
 // Courses created from the admin have no prerendered page: /courses/<slug> is
 // 200 only for an active course (same rule as GET /api/courses), 404 when the
 // database has no such course, and 503 when the database cannot be asked.
+// The look-up runs on the small public pool (lib/courseReads.ts), never on the
+// connections checkout and the dashboard use; 60 checks a minute per visitor.
+const courseCheckLimit = rateCounter({ windowMs: 60_000, max: 60 });
 mountStaticSite(app, {
-  courseExists: createCourseChecker(async (slug) => {
-    const { rowCount } = await pool.query(
-      `SELECT 1 FROM courses
-        WHERE slug = $1 AND status = 'active' AND slug NOT IN ('masar-khataba', 'public-speaking')
-        LIMIT 1`,
-      [slug],
-    );
-    return (rowCount ?? 0) > 0;
-  }),
+  courseExists: createCourseChecker((slug) => courseReads().courseExists(slug), { timeoutMs: 4_000 }),
+  limitCourseChecks: (req) => courseCheckLimit(clientIp(req)),
 });
 
 // ── Logging ───────────────────────────────────────────────

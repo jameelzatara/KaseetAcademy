@@ -62,29 +62,43 @@ export function withQuery(to: string, originalUrl: string): string {
 export type CourseExists = (slug: string) => Promise<boolean>;
 
 /**
- * Wraps a database lookup with a short cache and a timeout.
+ * Wraps a database lookup with a short cache, a timeout and request sharing.
  * Answers (found or not found) are cached for ttlMs; failures and timeouts are
  * never cached and reject, so the caller can answer 503 instead of guessing.
+ * Identical slugs asked at the same time share one lookup. The cache keeps at
+ * most maxEntries slugs, dropping the oldest first.
  */
 export function createCourseChecker(
   lookup: CourseExists,
   { ttlMs = 60_000, timeoutMs = 3_000, maxEntries = 500 } = {},
 ): CourseExists {
   const cache = new Map<string, { exists: boolean; at: number }>();
+  const inFlight = new Map<string, Promise<boolean>>();
+  const load = (slug: string): Promise<boolean> => {
+    const running = inFlight.get(slug);
+    if (running) return running;
+    const p = lookup(slug)
+      .then((exists) => {
+        cache.delete(slug);
+        if (cache.size >= maxEntries) cache.delete(cache.keys().next().value as string);
+        cache.set(slug, { exists, at: Date.now() });
+        return exists;
+      })
+      .finally(() => inFlight.delete(slug));
+    inFlight.set(slug, p);
+    return p;
+  };
   return async (slug) => {
     const hit = cache.get(slug);
     if (hit && Date.now() - hit.at < ttlMs) return hit.exists;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const exists = await Promise.race([
-        lookup(slug),
+      return await Promise.race([
+        load(slug),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => reject(new Error("course check timed out")), timeoutMs);
         }),
       ]);
-      if (cache.size >= maxEntries) cache.clear();
-      cache.set(slug, { exists, at: Date.now() });
-      return exists;
     } finally {
       clearTimeout(timer);
     }
@@ -115,7 +129,16 @@ function defaultRoot(): string {
   return resolve(here, "../../kaseet-academy/dist/public");
 }
 
-export function mountStaticSite(app: Express, { courseExists }: { courseExists: CourseExists }): void {
+export interface StaticSiteOptions {
+  courseExists: CourseExists;
+  /**
+   * Per-visitor limit on /courses/<slug> checks: 0 = go ahead, otherwise the
+   * seconds to wait (answered 429 + Retry-After, no database work).
+   */
+  limitCourseChecks?: (req: Request) => number;
+}
+
+export function mountStaticSite(app: Express, { courseExists, limitCourseChecks }: StaticSiteOptions): void {
   const root = resolve(process.env.STATIC_SITE_DIR ?? defaultRoot());
   if (!existsSync(resolve(root, "index.html"))) {
     logger.info({ root }, "Static site not found — serving API only");
@@ -200,6 +223,13 @@ export function mountStaticSite(app: Express, { courseExists }: { courseExists: 
     const course = /^\/courses\/([a-z0-9-]+)$/.exec(clean);
     if (course) {
       // A course created from the admin: 200 only when the database confirms it.
+      const wait = limitCourseChecks?.(req) ?? 0;
+      if (wait) {
+        res.status(429).setHeader("Retry-After", String(wait));
+        res.setHeader("Cache-Control", "no-store");
+        res.type("text/plain").send("Too many requests");
+        return;
+      }
       let exists: boolean;
       try {
         exists = await courseExists(course[1]);
