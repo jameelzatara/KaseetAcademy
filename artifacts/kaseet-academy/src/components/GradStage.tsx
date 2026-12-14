@@ -245,7 +245,7 @@ export default function GradStage() {
     <section ref={secRef} id="student-reels" className={`kgs${seen ? ' in' : ''}${running ? ' auto' : ''}`} dir={dir}
       style={{ '--acc': accent } as CSSProperties} aria-labelledby="kgs-title" data-testid="section-student-reels">
       <div className="kgs-amb" aria-hidden="true">
-        {ambOn && GRAD_REELS.map((r, i) => <img key={r.code} src={coverSmall(r.code)} alt="" loading="lazy" decoding="async" className={i === list[cur] ? 'on' : ''} />)}
+        {ambOn && <img key={reel.code} src={coverSmall(reel.code)} alt="" decoding="async" className="on" />}
       </div>
       <div className="kgs-fx" aria-hidden="true">
         {Array.from({ length: wide ? 11 : 6 }, (_, i) => {

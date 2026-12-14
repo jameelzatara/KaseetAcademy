@@ -1145,6 +1145,8 @@ small, .meta { font-size: 13.5px }
    whole time the page moves, which is the main cause of scroll stutter on
    mid-range phones. Their backgrounds are already 92-96% opaque, so the blur
    is barely visible: drop it on touch/small screens and nudge opacity up. */
+/* Laptops too: the fixed header re-blurred the page under it on every scroll frame. */
+header.nav.is-solid { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgb(var(--k-nav) / .97) !important; }
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
   *, *::before, *::after {
     backdrop-filter: none !important;

@@ -114,9 +114,10 @@ html[data-theme='light'] .kh-glow { background: radial-gradient(50% 45% at 50% 5
 .kh-amb-track { display: flex; flex-direction: column; gap: 16px; animation: kh-up var(--d, 90s) linear infinite; }
 .kh-amb-col:nth-child(even) .kh-amb-track { animation-name: kh-down; padding-top: 80px; }
 .kh-amb-tile { aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #1F2742; }
-.kh-amb-tile img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.32) saturate(.5) blur(1px); opacity: .38; }
+/* No blur(1px) on these ~170 dimmed images: each blur needs its own off-screen pass every frame, and 1px is invisible at this opacity. */
+.kh-amb-tile img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.32) saturate(.5); opacity: .38; }
 html[data-theme='light'] .kh-amb-tile { background: transparent; }
-html[data-theme='light'] .kh-amb-tile img { filter: grayscale(1) brightness(1.5) blur(1px); opacity: .09; }
+html[data-theme='light'] .kh-amb-tile img { filter: grayscale(1) brightness(1.5); opacity: .09; }
 @media (min-width: 1300px) { .kh-amb { display: flex; } }
 
 /* ── Ribbon (phones and tablets) ── */
