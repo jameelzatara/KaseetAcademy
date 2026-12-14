@@ -100,8 +100,9 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
 
   async function save() {
     if (!form.nameAr.trim()) { setErr('اسم الدورة مطلوب'); return; }
-    if (form.imageUrl.trim() && !/^https?:\/\//.test(form.imageUrl.trim())) {
-      setErr('رابط الصورة يجب أن يبدأ بـ http:// أو https://'); return;
+    // Same rule as the server: a full https:// link, or a path on this site like /course-covers/x.jpg.
+    if (form.imageUrl.trim() && !/^(https?:\/\/|\/(?!\/))\S*$/i.test(form.imageUrl.trim())) {
+      setErr('رابط الصورة يجب أن يبدأ بـ https:// أو بـ / لصورة من الموقع'); return;
     }
     const fullBody: Record<string, unknown> = {
       nameAr: form.nameAr.trim(),
@@ -346,7 +347,7 @@ export default function Courses({ onCoursesChanged }: { onCoursesChanged?: () =>
 
           <div className="ka-mode-section">
             <h4>ظهورها في الصفحة الرئيسية</h4>
-            <Field label="رابط صورة الغلاف" hint="رابط مباشر لصورة مستضافة (http:// أو https://) — تُستخدم في بطاقة الدورة على الرئيسية.">
+            <Field label="رابط صورة الغلاف" hint="رابط كامل يبدأ بـ https://، أو مسار صورة من الموقع مثل /course-covers/presenter.jpg — تُستخدم في بطاقة الدورة على الرئيسية.">
               <input value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} placeholder="https://example.com/cover.jpg" />
             </Field>
             <Field label="الوصف القصير (تسويقي)" hint="يظهر على بطاقة الدورة في الرئيسية — حتى 300 حرف.">

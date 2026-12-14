@@ -10,6 +10,7 @@
  *  - requireStaff       → admin OR active consultant
  */
 import { Router } from "express";
+import { isValidImageUrl } from "../lib/imageUrl.js";
 import { clientIp } from "../lib/clientIp.js";
 import { logAdminChange } from "../lib/audit.js";
 import bcrypt from "bcryptjs";
@@ -438,8 +439,8 @@ function courseUpdatesFromBody(body: any, adminOnly = false): Record<string, any
 /** Validates the homepage-marketing fields on a course update. Returns an Arabic error message, or null if valid. */
 function validateMarketingFields(updates: Record<string, any>): string | null {
   if (updates.imageUrl !== undefined && updates.imageUrl !== null) {
-    if (typeof updates.imageUrl !== "string" || updates.imageUrl.length > 2000 || !/^https?:\/\//.test(updates.imageUrl)) {
-      return "رابط الصورة يجب أن يبدأ بـ http:// أو https://";
+    if (typeof updates.imageUrl !== "string" || !isValidImageUrl(updates.imageUrl)) {
+      return "رابط الصورة يجب أن يبدأ بـ https:// أو بـ / لصورة من الموقع";
     }
   }
   if (updates.shortDescription !== undefined && updates.shortDescription !== null) {
