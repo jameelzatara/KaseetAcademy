@@ -10,7 +10,8 @@ import { verifyStripeWebhook, processWebhookEvent } from "./routes/checkout.js";
 import router from "./routes/index.js";
 import seoRouter from "./routes/seo.js";
 import { logger } from "./lib/logger.js";
-import { mountStaticSite } from "./lib/staticSite.js";
+import { mountStaticSite, createCourseChecker } from "./lib/staticSite.js";
+import { pool } from "@workspace/db";
 import { PostgresSessionStore } from "./lib/postgresSessionStore.js";
 import {
   CLERK_PROXY_PATH,
@@ -44,7 +45,20 @@ app.use((req, res, next) => {
 // ── Website (prerendered static pages) ────────────────────
 // Mounted before logging, session and Clerk so page/asset requests stay cheap,
 // and before the API security headers, matching the old standalone serve.mjs.
-mountStaticSite(app);
+// Courses created from the admin have no prerendered page: /courses/<slug> is
+// 200 only for an active course (same rule as GET /api/courses), 404 when the
+// database has no such course, and 503 when the database cannot be asked.
+mountStaticSite(app, {
+  courseExists: createCourseChecker(async (slug) => {
+    const { rowCount } = await pool.query(
+      `SELECT 1 FROM courses
+        WHERE slug = $1 AND status = 'active' AND slug NOT IN ('masar-khataba', 'public-speaking')
+        LIMIT 1`,
+      [slug],
+    );
+    return (rowCount ?? 0) > 0;
+  }),
+});
 
 // ── Logging ───────────────────────────────────────────────
 app.use(

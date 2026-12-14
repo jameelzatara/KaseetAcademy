@@ -31,11 +31,69 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/voiceover": "/courses/voiceover",
   "/kaseet-academy": "/",
   "/kaseet-academy/voiceover": "/courses/voiceover",
+  // Old-site URLs Google still had indexed (now 404). The English home lives on /?lang=en.
+  "/en": "/?lang=en",
+  "/en/home": "/?lang=en",
+  "/privacy": "/privacy-policy",
+  // Short masterclass links: answer with a real 301 instead of a client-side redirect.
+  "/masar-soti": "/masterclass-voice",
+  "/masar-elami": "/masterclass-elam",
 };
 
 /**
+ * Redirect target with the request's query string kept (UTM tags, click ids).
+ * A target with its own query (/?lang=en) keeps its values; the request's other
+ * parameters are appended after them, never as a second "?".
+ */
+export function withQuery(to: string, originalUrl: string): string {
+  const q = originalUrl.indexOf("?");
+  if (q < 0) return to;
+  if (!to.includes("?")) return to + originalUrl.slice(q);
+  const [path, own] = to.split("?", 2);
+  const merged = new URLSearchParams(own);
+  const fixed = new Set(merged.keys());
+  for (const [key, value] of new URLSearchParams(originalUrl.slice(q + 1))) {
+    if (!fixed.has(key)) merged.append(key, value);
+  }
+  return `${path}?${merged.toString()}`;
+}
+
+/** Answers "is this an active course?" for /courses/<slug> URLs without a prerendered page. */
+export type CourseExists = (slug: string) => Promise<boolean>;
+
+/**
+ * Wraps a database lookup with a short cache and a timeout.
+ * Answers (found or not found) are cached for ttlMs; failures and timeouts are
+ * never cached and reject, so the caller can answer 503 instead of guessing.
+ */
+export function createCourseChecker(
+  lookup: CourseExists,
+  { ttlMs = 60_000, timeoutMs = 3_000, maxEntries = 500 } = {},
+): CourseExists {
+  const cache = new Map<string, { exists: boolean; at: number }>();
+  return async (slug) => {
+    const hit = cache.get(slug);
+    if (hit && Date.now() - hit.at < ttlMs) return hit.exists;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const exists = await Promise.race([
+        lookup(slug),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("course check timed out")), timeoutMs);
+        }),
+      ]);
+      if (cache.size >= maxEntries) cache.clear();
+      cache.set(slug, { exists, at: Date.now() });
+      return exists;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
+/**
  * Routes the React app answers that have no prerendered page (sign-in, checkout,
- * admin, forms, redirects, course pages created from the admin). Anything else
+ * admin, forms, events). Anything else
  * without a prerendered page is unknown: it still gets the app shell, which shows
  * the "not found" page, but with HTTP 404 so search engines drop it instead of
  * indexing a copy of the home page.
@@ -44,8 +102,8 @@ const APP_ROUTES: RegExp[] = [
   /^\/student$/, /^\/sign-(in|up)(\/.*)?$/,
   /^\/checkout(\/success)?$/, /^\/admin(\/.*)?$/, /^\/student-work\/admin$/,
   /^\/apply\/(voice-talent|trainer)$/,
-  /^\/(masar-(elami|soti|khataba)|kaseet-academy(\/.*)?|graduation-projects(\/.*)?)$/,
-  /^\/courses\/[a-z0-9-]+$/,
+  // /courses/<slug> is not listed here: courses created from the admin are checked
+  // against the database (200 / 404 / 503) in the fallback below.
   // Events: served by the app (noindex while empty) and kept out of the sitemap until there is one.
   /^\/events$/,
 ];
@@ -57,7 +115,7 @@ function defaultRoot(): string {
   return resolve(here, "../../kaseet-academy/dist/public");
 }
 
-export function mountStaticSite(app: Express): void {
+export function mountStaticSite(app: Express, { courseExists }: { courseExists: CourseExists }): void {
   const root = resolve(process.env.STATIC_SITE_DIR ?? defaultRoot());
   if (!existsSync(resolve(root, "index.html"))) {
     logger.info({ root }, "Static site not found — serving API only");
@@ -79,8 +137,7 @@ export function mountStaticSite(app: Express): void {
   // Old URLs still shared in bios and messages → their React routes (query string kept).
   for (const [from, to] of Object.entries(LEGACY_REDIRECTS)) {
     site.get(from, (req: Request, res: Response) => {
-      const q = req.originalUrl.indexOf("?");
-      res.redirect(301, to + (q >= 0 ? req.originalUrl.slice(q) : ""));
+      res.redirect(301, withQuery(to, req.originalUrl));
     });
   }
 
@@ -135,13 +192,31 @@ export function mountStaticSite(app: Express): void {
   // Routes without a prerendered copy get the generic shell (spa.html), which
   // has no route-specific preloads; fall back to index.html for older builds.
   const shell = existsSync(resolve(root, "spa.html")) ? "spa.html" : "index.html";
-  site.get("/{*path}", (req: Request, res: Response, next: NextFunction) => {
+  site.get("/{*path}", async (req: Request, res: Response, next: NextFunction) => {
     // Missing chunks must fail, not return an HTML SPA shell.
     if (extname(req.path)) { res.sendStatus(404); return; }
     res.setHeader("Cache-Control", "no-cache");
     const clean = req.path === "/" ? "/" : req.path.replace(/\/+$/, "");
-    // Unknown page: 404 plus noindex, so search engines never list it.
-    if (!isAppRoute(clean)) res.status(404).setHeader("X-Robots-Tag", "noindex");
+    const course = /^\/courses\/([a-z0-9-]+)$/.exec(clean);
+    if (course) {
+      // A course created from the admin: 200 only when the database confirms it.
+      let exists: boolean;
+      try {
+        exists = await courseExists(course[1]);
+      } catch (err) {
+        // Could not check (database down or slow): say "try later" rather than
+        // guess — 503 does not change what search engines have indexed.
+        logger.warn({ err, slug: course[1] }, "Course check failed — answering 503");
+        res.status(503).setHeader("Retry-After", "300");
+        res.setHeader("Cache-Control", "no-store");
+        res.sendFile(resolve(root, shell), { cacheControl: false }, (e) => { if (e) next(e); });
+        return;
+      }
+      if (!exists) res.status(404).setHeader("X-Robots-Tag", "noindex");
+    } else if (!isAppRoute(clean)) {
+      // Unknown page: 404 plus noindex, so search engines never list it.
+      res.status(404).setHeader("X-Robots-Tag", "noindex");
+    }
     res.sendFile(resolve(root, shell), { cacheControl: false }, (err) => { if (err) next(err); });
   });
 
