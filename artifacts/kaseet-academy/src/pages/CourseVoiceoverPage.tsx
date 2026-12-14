@@ -127,23 +127,26 @@ const buildConfig = (tr: Tr): CoursePageLayoutProps => ({
   // Live remote: same demo and certificate, recorded from the student's home studio and reviewed by the trainer.
   bookingHelp: {
     onsite: {
-      pay: tr('احجز مقعدك بدفعة أولى 50 دينار، والباقي أقساط خلال الدورة.', 'Hold your seat with a 50 JOD first payment; the rest in instalments during the course.'),
+      pay: tr('احجز مقعدك بـ50 ديناراً، والباقي على دفعات خلال الدورة.', 'Hold your seat with 50 JOD; the rest in instalments during the course.'),
       faq: [
-        { q: tr('ما عندي أي خبرة… بتناسبني؟', 'I have no experience. Is it for me?'), a: tr('أكيد. دورة الأساسيات مصمّمة لتبدأ معك من الصفر.', 'Absolutely. The basics course is built to start from zero.') },
-        { q: tr('شو بصير إذا فاتتني محاضرة؟', 'What if I miss a session?'), a: tr('بتنسّق مع المستشارة وبتعوّضها.', 'You arrange a make-up with your advisor.') },
-        { q: tr('وإذا صار معي ظرف؟', 'What if something comes up?'), a: tr('المبلغ ما بيرجع، بس مقعدك ما بيضيع: بتنتقل لدفعة ثانية تناسبك.', 'Payments aren’t refunded, but your seat isn’t lost: you move to a later cohort.') },
-        { q: tr('في عمر محدّد؟', 'Is there an age limit?'), a: tr('لمن هم دون 16 سنة، المدرّب بيقيّم الصوت أولاً، ومنتواصل مع وليّ الأمر.', 'For under-16s, the trainer assesses the voice first and we speak with a parent.') },
-        { q: tr('بتضمنولي شغل بعد الدورة؟', 'Do you guarantee work afterwards?'), a: tr('بنعطيك المهارة والأدوات، والشغل بيعتمد على تطوّرك واجتهادك.', 'We give you the skills and tools; the work depends on your progress and effort.') },
+        { q: tr('هل تناسبني الدورة إذا لم تكن لديّ أي خبرة؟', 'Is the course right for me if I have no experience?'), a: tr('نعم، صُمّمت الأساسيات لتبدأ معك من الصفر.', 'Yes. The basics course is built to start with you from zero.') },
+        { q: tr('هل أحتاج إلى معدّات خاصة؟', 'Do I need any special equipment?'), a: tr('لا، تتدرّب وتسجّل على معدّات استوديو كاسيت.', 'No. You train and record on the Kaseet studio equipment.') },
+        { q: tr('هل يمكن التقسيط؟', 'Can I pay in instalments?'), a: tr('نعم. تحجز بـ50 ديناراً، والباقي على دفعات خلال الدورة.', 'Yes. Book with 50 JOD and pay the rest in instalments during the course.') },
+        { q: tr('ماذا لو فاتتني محاضرة؟', 'What if I miss a session?'), a: tr('تصلك مسجّلة بعد انتهائها، أو تعوّضها مع دفعة أخرى.', 'You get the recording after it ends, or you make it up with another cohort.') },
+        { q: tr('هل أستردّ المبلغ إذا غيّرت رأيي قبل بدء الدورة؟', 'Can I get a refund if I change my mind before it starts?'), a: tr('يعود لك المبلغ كاملاً، حتى العربون.', 'You get your money back in full, deposit included.') },
+        { q: tr('ماذا لو لم يناسبني موعد الدفعة؟', 'What if the cohort dates don’t suit me?'), a: tr('ننقل مقعدك إلى الدفعة التالية مجاناً. فقط أخبرنا قبلها بـ48 ساعة.', 'We move your seat to the next cohort for free. Just tell us 48 hours before it starts.') },
+        { q: tr('ماذا أحصل عليه في نهاية الدورة؟', 'What do I get at the end of the course?'), a: tr('ديمو صوتي من استوديو كاسيت، وشهادة معتمدة من وجيز.', 'A voice demo recorded in the Kaseet studio, and a Wajeez-accredited certificate.') },
       ],
     },
     live: {
-      pay: tr('ادفع نص المبلغ اليوم من الموقع، والنص الثاني لاحقاً.', 'Pay half today on the site, and the other half later.'),
+      pay: tr('ادفع نصف المبلغ اليوم، والنصف الثاني لاحقاً.', 'Pay half today and the other half later.'),
       faq: [
-        { q: tr('ما عندي أي خبرة… بتناسبني؟', 'I have no experience. Is it for me?'), a: tr('أكيد. دورة الأساسيات مصمّمة لتبدأ معك من الصفر.', 'Absolutely. The basics course is built to start from zero.') },
-        { q: tr('شو بحتاج من معدّات؟', 'What equipment do I need?'), a: tr('هاتف بكاميرا وميكروفون واتصال إنترنت مستقر. وأي تجهيزات إضافية بنوضّحها بأول لقاء.', 'A phone with a camera and mic, and a stable connection. Anything extra is explained in the first session.') },
-        { q: tr('اللقاءات مسجّلة؟', 'Are the sessions recorded?'), a: tr('آه، كل اللقاءات بتتسجّل وبتوصلك ترجعلها وقت ما بدك.', 'Yes. Every session is recorded and shared with you to review any time.') },
-        { q: tr('شو بصير إذا غبت عن لقاء؟', 'What if I miss a session?'), a: tr('بتراجع التسجيل، وبتتواصل مع المدرّب لتعوّض اللي فاتك قبل اللقاء الجاي.', 'Watch the recording and check in with your trainer to catch up before the next one.') },
-        { q: tr('الشهادة بنفس قيمة الحضوري؟', 'Is the certificate the same as in-person?'), a: tr('آه، شهادة كاسيت معتمدة من تطبيق وجيز للحضوري والأونلاين.', 'Yes. The Kaseet certificate is accredited by Wajeez for both in-person and online.') },
+        { q: tr('هل تناسبني الدورة إذا لم تكن لديّ أي خبرة؟', 'Is the course right for me if I have no experience?'), a: tr('نعم، صُمّمت الأساسيات لتبدأ معك من الصفر.', 'Yes. The basics course is built to start with you from zero.') },
+        { q: tr('ماذا أحتاج من معدّات لأحضر الدورة أونلاين؟', 'What equipment do I need to take the course online?'), a: tr('لا تحتاج إلى معدّات احترافية للبدء: هاتف بكاميرا وميكروفون، واتصال إنترنت ثابت يكفيان. وأي تجهيزات إضافية نخبرك بها في أول لقاء.', 'You don’t need professional gear to start: a phone with a camera and microphone and a stable internet connection are enough. We’ll tell you about anything extra in the first session.') },
+        { q: tr('هل يمكن التقسيط؟', 'Can I pay in instalments?'), a: tr('نعم. نصف المبلغ اليوم من الموقع، والنصف الثاني لاحقاً.', 'Yes. Half today on the site, and the other half later.') },
+        { q: tr('ماذا لو فاتني أحد اللقاءات؟', 'What if I miss a session?'), a: tr('كل لقاء مسجّل، ترجع إليه متى شئت.', 'Every session is recorded, so you can go back to it any time.') },
+        { q: tr('هل أستردّ المبلغ إذا غيّرت رأيي قبل بدء الدورة؟', 'Can I get a refund if I change my mind before it starts?'), a: tr('يعود لك المبلغ كاملاً.', 'You get your money back in full.') },
+        { q: tr('ماذا أحصل عليه في نهاية الدورة؟', 'What do I get at the end of the course?'), a: tr('ديمو صوتي من استوديوك المنزلي، والشهادة نفسها المعتمدة من وجيز.', 'A voice demo from your home studio, and the same Wajeez-accredited certificate.') },
       ],
     },
   },

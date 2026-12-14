@@ -91,6 +91,8 @@ const KA_THEME_CSS = `
     --ka-cline: rgba(24,32,47,.10); --ka-chip: rgba(24,32,47,.07); --ka-honey-ink: #9A6410; --ka-on-honey: #FFFFFF; --ka-ok: #15803D;
   }
   html[data-theme='light'] .ka-course-page { --ka-acc-ink: var(--ka-acc-ink-l); }
+  /* Online cohorts on the dark theme: navy on navy is unreadable, so date, badges and bar turn light blue. */
+  html:not([data-theme='light']) .ka-cohort--teal { --ka-acc: #8FB0DC; --ka-acc-t: #C9D6E8; }
 `;
 
 /** "دفعة واحدة متاحة" / "دفعتان متاحتان" / "3 دفعات متاحة" / "11 دفعة متاحة". */
@@ -338,14 +340,22 @@ function applyLiveModeSettings(mode: ModeConfig, course: LiveCourseSettings, tr:
    § FillBar
    ══════════════════════════════════════════════════════════════ */
 function FillBar({ fill, remaining }: { fill: number | null; remaining: number | null }) {
+  const { tr } = useLang();
   const f = fill ?? 0; const r = remaining ?? 0;
   const hot = r <= 3 && r > 0; const full = r === 0;
+  const left = r === 1 ? tr('باقي مقعد واحد', '1 seat left') : r === 2 ? tr('باقي مقعدان', '2 seats left')
+    : r <= 10 ? tr(`باقي ${r} مقاعد`, `${r} seats left`) : tr(`باقي ${r} مقعداً`, `${r} seats left`);
   return (
+    <div className="ka-fill" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, flexShrink: 0 }}>
+    {!full && remaining != null && (
+      <span style={{ fontFamily: F, fontWeight: 800, fontSize: 12, lineHeight: 1, color: hot ? 'var(--k-honey-t, #FFB547)' : ACC_T, whiteSpace: 'nowrap' }}>{left}</span>
+    )}
     <div className="ka-fill-bar" style={{ width: 120, height: 6, borderRadius: 999, background: 'rgb(var(--k-w) / .10)', overflow: 'hidden', flexShrink: 0 }}>
       <div style={{
         height: '100%', width: `${f}%`, borderRadius: 999, transition: 'width .5s',
         background: full ? 'rgb(var(--k-w) / .22)' : hot ? 'linear-gradient(90deg,var(--k-honey),var(--k-coral))' : ACC,
       }} />
+    </div>
     </div>
   );
 }
@@ -366,9 +376,10 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
   const soldOut = full || c.isOpen === false;
   const canRegister = isOpen && !soldOut;
   const isOnline = c.mode !== 'onsite';
-  const btnBg    = accentStyle === 'teal' ? TEAL : GOLD;
-  const btnColor = accentStyle === 'teal' ? '#fff' : ON_GOLD;
-  const btnShadow = accentStyle === 'teal' ? '0 4px 16px rgba(62,90,128,.35)' : '0 4px 16px rgba(255,193,7,.35)';
+  // One booking colour everywhere: the gold button means "book" for in-person and online alike.
+  const btnBg    = GOLD;
+  const btnColor = ON_GOLD;
+  const btnShadow = '0 4px 16px rgba(255,193,7,.35)';
 
   const dayNum = new Date(c.start).getDate().toString();
   const monthMap: Record<string, string> = {
@@ -383,7 +394,7 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
   const trackLabel = c.track ? TRACK_LABELS[c.track]?.[isEn ? 'en' : 'ar'] : undefined;
 
   return (
-    <div style={{ background: 'var(--k-card)', borderRadius: 16, border: `1px solid ${isOpen ? accMix(38) : 'var(--k-card-line)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1 }}>
+    <div className={accentStyle === 'teal' ? 'ka-cohort--teal' : undefined} style={{ background: 'var(--k-card)', borderRadius: 16, border: `1px solid ${isOpen ? accMix(38) : 'var(--k-card-line)'}`, padding: 'clamp(14px,2vw,20px)', opacity: isRunning ? 0.72 : 1 }}>
       <div className="ka-cohort-inner" style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         {/* Date box */}
         <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: isOpen ? accMix(12) : 'rgb(var(--k-w) / .06)', border: `1px solid ${isOpen ? accMix(38) : 'rgb(var(--k-w) / .10)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
@@ -429,9 +440,9 @@ function CohortRow({ c, onRegister, accentStyle, currencyNote, guaranteeNote, re
                 )}
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <div className="ka-cohort-actions" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <FillBar fill={c.fill} remaining={c.remaining} />
-              <button onClick={() => onRegister(c.id)} style={{ background: btnBg, color: btnColor, border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: F, fontWeight: 800, fontSize: 13.5, padding: '10px 18px', display: 'inline-flex', alignItems: 'center', gap: 5, boxShadow: btnShadow, transition: 'transform .15s, box-shadow .15s', whiteSpace: 'nowrap' }}
+              <button className="ka-cohort-btn" onClick={() => onRegister(c.id)} style={{ background: btnBg, color: btnColor, border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: F, fontWeight: 800, fontSize: 13.5, padding: '10px 18px', display: 'inline-flex', alignItems: 'center', gap: 5, boxShadow: btnShadow, transition: 'transform .15s, box-shadow .15s', whiteSpace: 'nowrap' }}
                 onMouseEnter={e => Object.assign(e.currentTarget.style, { transform: 'translateY(-1px)', boxShadow: btnShadow.replace('.35', '.45') })}
                 onMouseLeave={e => Object.assign(e.currentTarget.style, { transform: 'none', boxShadow: btnShadow })}
               >
@@ -1790,7 +1801,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
             align-items: center !important; padding-top: 10px !important;
             border-top: 1px solid rgb(var(--k-w) / .08) !important;
           }
-          .ka-fill-bar { flex: 1 !important; width: auto !important; }
+          .ka-cohort-actions { flex: 1 !important; }
+          .ka-fill { flex: 1 !important; }
+          .ka-fill-bar { flex: none !important; width: 100% !important; }
           .ka-about-grid  { grid-template-columns: 1fr !important; }
           .ka-admission-options { grid-template-columns: 1fr !important; }
           .ka-goals-grid  { grid-template-columns: repeat(2,1fr) !important; }
