@@ -542,6 +542,18 @@ function isScheduledLiveSeat(seat: LiveSeat): seat is ScheduledLiveSeat {
   );
 }
 
+/**
+ * Does a cohort belong on this course page?
+ * - Filed under the page's shared course (advanced cohorts under "voiceover"):
+ *   only when its level fits the page (levelOk).
+ * - Filed under the page's own course (a cohort created in the admin for
+ *   "voiceover-advanced"): always — the course itself already says the level.
+ */
+function belongsToPage(course: string, levelOk: boolean, courseSlug: string, cohortCourseSlug?: string): boolean {
+  if (course === (cohortCourseSlug ?? courseSlug)) return levelOk;
+  return cohortCourseSlug !== undefined && cohortCourseSlug !== courseSlug && course === courseSlug;
+}
+
 type LiveSeatsStatus = 'loading' | 'ready' | 'error';
 
 function useLiveSeats(enabled = true) {
@@ -616,6 +628,7 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   const liveSeats = suppliedLiveSeats ?? internalLiveSeats.liveSeats;
   const liveSeatsStatus = suppliedLiveSeatsStatus ?? internalLiveSeats.status;
   const [tab, setTab]         = useState(defaultModeKey);
+  const [showRun, setShowRun] = useState(false);
   useEffect(() => { setTab(defaultModeKey); }, [defaultModeKey]);
 
   const activeMode = modes.find(m => m.key === tab) ?? modes[0];
@@ -637,13 +650,16 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
   }, [liveSeats]);
 
   const matchesPage = (cohort: Cohort) =>
-    cohort.course === (cohortCourseSlug ?? courseSlug) &&
-    (cohortLevel ? cohort.level === cohortLevel : (showAdvancedCohorts || cohort.level !== 'advanced')) &&
+    belongsToPage(
+      cohort.course,
+      cohortLevel ? cohort.level === cohortLevel : (showAdvancedCohorts || cohort.level !== 'advanced'),
+      courseSlug, cohortCourseSlug,
+    ) &&
     (!cohortTrack || cohort.track === cohortTrack);
 
   // Bookable cohorts first (soonest first), then sold-out ones, so the first
   // thing a buyer sees is a cohort they can actually join. Already-started
-  // ("running") cohorts are not shown at all.
+  // ("running") cohorts render in their own always-last, collapsed section.
   const openCohorts = useMemo(() =>
     allCohorts
       .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'open')
@@ -653,6 +669,11 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
         if (aSoldOut !== bSoldOut) return aSoldOut ? 1 : -1;
         return new Date(a.start).getTime() - new Date(b.start).getTime();
       }),
+  [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
+  const runCohorts = useMemo(() =>
+    allCohorts
+      .filter(c => matchesPage(c) && c.mode === activeMode.cohortFilter && c.status === 'running')
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()),
   [allCohorts, activeMode.cohortFilter, courseSlug, cohortCourseSlug, cohortLevel, showAdvancedCohorts]);
 
   const openCounts = useMemo(() => {
@@ -786,6 +807,27 @@ export function CohortsSection({ courseSlug, cohortCourseSlug, cohortLevel, coho
               <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle}
                 currencyNote={activeMode.currencyNote} guaranteeNote={activeMode.guaranteeNote} requiresEvaluation={courseSlug === 'voiceover-advanced'} />
             ))}
+          </div>
+        )}
+
+        {/* Running cohorts — collapsible */}
+        {runCohorts.length > 0 && (
+          <div style={{ borderRadius: 'var(--k-radius)', overflow: 'hidden', border: '1px solid var(--k-card-line)', marginBottom: 28 }}>
+            <button onClick={() => setShowRun(v => !v)} style={{ width: '100%', background: 'var(--k-card)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <PlayCircle size={16} color="currentColor" strokeWidth={1.8} style={{ color: 'rgb(var(--k-fg) / .55)' }} />
+                <span style={{ fontFamily: F, fontWeight: 700, fontSize: 14, color: 'rgb(var(--k-fg) / .75)' }}>{tr(runCohorts.length === 1 ? 'دفعة واحدة جارية حالياً' : runCohorts.length === 2 ? 'دفعتان جاريتان حالياً' : runCohorts.length <= 10 ? `${runCohorts.length} دفعات جارية حالياً` : `${runCohorts.length} دفعة جارية حالياً`, `${runCohorts.length} cohort${runCohorts.length === 1 ? '' : 's'} in progress`)}</span>
+                <span style={{ fontFamily: F, fontSize: 12, color: 'rgb(var(--k-fg) / .6)', fontWeight: 400 }}>{tr('— بدأت ولا يمكن الانضمام إليها', '— already started, closed to new students')}</span>
+              </div>
+              <ChevronDown size={16} color="currentColor" strokeWidth={2} style={{ color: MUTED, transform: showRun ? 'rotate(180deg)' : 'none', transition: 'transform .3s', flexShrink: 0 }} />
+            </button>
+            {showRun && (
+              <div style={{ background: SUNK, padding: '12px 16px', borderTop: '1px solid rgb(var(--k-w) / .05)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {runCohorts.map(c => <CohortRow key={c.id} c={c} onRegister={handleRegister} accentStyle={activeMode.accentStyle} />)}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -1723,8 +1765,9 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     if (existing) existing.remove();
 
     const allCohorts = liveSeats.filter(isScheduledLiveSeat).filter(
-      (c) => c.courseSlug === rosterCourseSlug && c.status === 'open' && !!c.timeAr &&
-        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced')),
+      (c) => c.status === 'open' && !!c.timeAr && belongsToPage(c.courseSlug,
+        rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced'),
+        courseSlug, props.cohortCourseSlug),
     );
 
     const instances = allCohorts.map((c) => ({
@@ -1771,8 +1814,8 @@ export default function CoursePageLayout(props: CoursePageLayoutProps) {
     if (liveSeatsStatus === 'loading') return counts;
     for (const m of modes) {
       counts[m.key] = liveSeats.filter(c =>
-        c.courseSlug === rosterCourseSlug && c.mode === m.cohortFilter && c.status === 'open' && !!c.timeAr &&
-        (rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced')) &&
+        c.mode === m.cohortFilter && c.status === 'open' && !!c.timeAr &&
+        belongsToPage(c.courseSlug ?? "", rosterLevel ? c.level === rosterLevel : (showAdvancedCohorts || c.level !== 'advanced'), courseSlug, props.cohortCourseSlug) &&
         // Only cohorts someone can still book (seats left, not closed).
         (c.remaining ?? 0) > 0 && c.isOpen !== false
       ).length;
