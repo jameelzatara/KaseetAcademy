@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Voice, VoiceInput } from "@workspace/api-client-react";
+import { DownloadButton } from "./DownloadButton";
+import { isStartingDownload } from "./download";
 import { IconArrowDown, IconArrowUp, IconClose, IconImage, IconUpload } from "./icons";
 import { AGES, CATEGORIES, DIALECTS, fmt, mediaUrl, rec } from "./shared";
 import { AUDIO_MAX, IMAGE_MAX, IMAGE_TYPES, uploadMedia } from "./upload";
@@ -70,7 +72,7 @@ export function VoiceEditor({ voice, saving, serverError, onSave, onClose }: Pro
   const closeRef = useRef(tryClose); closeRef.current = tryClose;
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
-    const bu = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    const bu = (e: BeforeUnloadEvent) => { if (!isStartingDownload()) e.preventDefault(); };
     window.addEventListener("keydown", k);
     if (dirty || uploading) window.addEventListener("beforeunload", bu);
     return () => { window.removeEventListener("keydown", k); window.removeEventListener("beforeunload", bu); };
@@ -239,7 +241,13 @@ export function VoiceEditor({ voice, saving, serverError, onSave, onClose }: Pro
                   </label>
                   {busy && <div className="vba-progress"><div style={{ width: (s.uploading || 0) + "%" }} /></div>}
                   {s.error && <span style={{ fontSize: 13, fontWeight: 700, color: "#FF8A80" }}>{s.error}</span>}
-                  {ok && !busy && <audio controls preload="metadata" src={s.preview || mediaUrl(s.audioUrl)} style={{ width: "100%", height: 36 }} />}
+                  {ok && !busy && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <audio controls preload="metadata" src={s.preview || mediaUrl(s.audioUrl)} style={{ flex: 1, minWidth: 0, height: 36 }} />
+                      {/* A just-picked file is not saved yet, and it is already on this computer. */}
+                      {s.id && !s.preview && <DownloadButton sampleId={s.id} label={`تحميل ${s.title || "التسجيل"}`} onError={(m) => setS(s.uid, { error: m })} testId={`button-sample-download-${i}`} />}
+                    </div>
+                  )}
                 </div>
               );
             })}

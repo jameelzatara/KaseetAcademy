@@ -48,6 +48,18 @@ export async function signProjectObject(id: string, method: "GET" | "HEAD" | "PU
   return getSignedUrl(s3, command, { expiresIn: 900 });
 }
 
+/** Short-lived GET link that makes the browser save the file under `filename`. */
+export async function signProjectDownload(id: string, filename: string) {
+  if (!idPattern.test(id)) throw new Error("Invalid object");
+  const { s3, bucket } = storage();
+  const encoded = encodeURIComponent(filename).replace(/['()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  const fallback = `kaseet.${filename.split(".").pop()!.replace(/[^a-z0-9]/gi, "")}`;
+  return getSignedUrl(s3, new GetObjectCommand({
+    Bucket: bucket, Key: projectObjectKey(id),
+    ResponseContentDisposition: `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`,
+  }), { expiresIn: 900 });
+}
+
 /**
  * Cache-friendly GET link for public media (images, audio, video).
  *

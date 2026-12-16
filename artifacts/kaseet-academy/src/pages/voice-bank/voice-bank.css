@@ -134,7 +134,7 @@
 .vba-lbl{font-size:14px;font-weight:800;color:#DCE3ED}
 .vba-field{display:flex;flex-direction:column;gap:8px}
 .vba-table{margin-top:22px;background:#2C374B;border:1px solid rgb(var(--k-w) / .08);border-radius:22px;padding:10px}
-.vba-grid{display:grid;grid-template-columns:52px minmax(0,1fr) 90px 90px 100px 220px;gap:14px}
+.vba-grid{display:grid;grid-template-columns:52px minmax(0,1fr) 90px 90px 100px 270px;gap:14px}
 .vba-row{align-items:center;padding:12px 14px;border-radius:14px}
 .vba-row:hover{background:rgb(var(--k-w) / .04)}
 .vba-row img,.vba-row .vb-ph{width:52px;height:52px;border-radius:12px}
@@ -143,6 +143,17 @@
 .vba-sm:hover{border-color:#FFC107;color:#FFC107}
 .vba-del{height:40px;min-width:40px;border-radius:999px;cursor:pointer;border:1px solid rgb(var(--k-w) / .22);background:transparent;color:#AAB5C7;font-size:14px;font-weight:800;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .vba-del.c{background:#FF8A80;border-color:#FF8A80;color:#1F2838}
+.vba-dl{height:40px;min-width:40px;flex-shrink:0;border-radius:999px;cursor:pointer;border:1px solid rgba(255,193,7,.5);background:transparent;color:#FFC107;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.vba-dl:hover:not(:disabled),.vba-dl.on{background:#FFC107;color:#1F2838}
+.vba-dl:disabled,.vba-dlrow:disabled{opacity:.6;cursor:default}
+.vba-dls{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;background:#1F2838;border-radius:14px;padding:8px}
+.vba-dlrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;cursor:pointer;border:none;border-radius:10px;background:transparent;color:#FFFFFF;font-size:15px;font-weight:700;padding:8px 12px;text-align:right}
+.vba-dlrow:hover:not(:disabled){background:rgb(var(--k-w) / .06);color:#FFC107}
+.vba-dlrow svg{color:#FFC107;flex-shrink:0}
+.vba-dlrow .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.vba-dlrow .pop{font-size:13px;color:#AAB5C7}
+.vba-spin{animation:vbaspin 1s linear infinite}
+@keyframes vbaspin{to{transform:rotate(360deg)}}
 .vba-drawer{position:fixed;top:0;bottom:0;right:0;z-index:41;width:min(580px,100%);background:#1F2838;border-left:1px solid rgb(var(--k-w) / .1);box-shadow:-20px 0 60px rgba(0,0,0,.4);display:flex;flex-direction:column}
 .vba-sel{background:#2C374B;border:1px solid rgb(var(--k-w) / .12);border-radius:12px;padding:12px;color:#FFFFFF;font-size:15px;outline:none;width:100%}
 .vba-smp{background:#2C374B;border:1px solid rgb(var(--k-w) / .08);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}

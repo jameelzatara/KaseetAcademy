@@ -4,10 +4,12 @@ import {
   useListManagedVoices, useCreateVoice, useUpdateVoice, useDeleteVoice,
   getListManagedVoicesQueryKey, getListVoicesQueryKey, type Voice, type VoiceInput,
 } from "@workspace/api-client-react";
+import { ChevronDown, Download } from "lucide-react";
 import "./voice-bank.css";
 import { Cover, IconPlus, IconSearch, IconStar, IconTrash } from "./icons";
-import { LOGO, errMsg, isNew, jsonFetch, mediaUrl, rec, sortVoices } from "./shared";
+import { LOGO, errMsg, fmt, isNew, jsonFetch, mediaUrl, rec, sortVoices, sortedSamples } from "./shared";
 import { AdminLogin } from "./AdminLogin";
+import { DownloadButton } from "./DownloadButton";
 import { VoiceEditor } from "./VoiceEditor";
 
 const toInput = (v: Voice, patch: Partial<VoiceInput> = {}): VoiceInput => ({
@@ -29,6 +31,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
   const [editing, setEditing] = useState<{ voice: Voice | null } | null>(null);
   const [serverError, setServerError] = useState("");
   const [confirmDel, setConfirmDel] = useState<number | null>(null);
+  const [openDl, setOpenDl] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const tt = useRef<number | undefined>(undefined); const dt = useRef<number | undefined>(undefined);
 
@@ -125,9 +128,23 @@ function Manager({ onLogout }: { onLogout: () => void }) {
                 <span className="vba-wide pop" style={{ fontSize: 14, color: "#AAB5C7", textAlign: "right" }} dir="ltr">{v.added.slice(0, 10)}</span>
                 <div className="vb-acts" style={{ gap: 8 }}>
                   <button onClick={() => toggleFeatured(v)} aria-label="تثبيت" title="تثبيت في الأعلى" data-testid={`button-feature-${v.id}`} style={{ width: 40, height: 40, borderRadius: "50%", cursor: "pointer", border: "1px solid " + (v.featured ? "rgba(255,193,7,.5)" : "rgba(255,255,255,.22)"), background: "transparent", color: v.featured ? "#FFC107" : "#AAB5C7", display: "grid", placeContent: "center", padding: 0 }}><IconStar filled={v.featured} /></button>
+                  {v.samples.length === 1 && <DownloadButton sampleId={v.samples[0].id!} label={`تحميل صوت ${v.name}`} onError={flash} testId={`button-download-${v.id}`} />}
+                  {v.samples.length > 1 && (
+                    <button type="button" className={"vba-dl" + (openDl === v.id ? " on" : "")} onClick={() => setOpenDl(openDl === v.id ? null : v.id)} aria-expanded={openDl === v.id} aria-label={`تحميل تسجيلات ${v.name}`} title="تحميل التسجيلات" data-testid={`button-download-${v.id}`}><Download size={16} aria-hidden /><ChevronDown size={12} aria-hidden /></button>
+                  )}
                   <button className="vba-sm" onClick={() => { setServerError(""); setEditing({ voice: v }); }} data-testid={`button-edit-${v.id}`}>تعديل</button>
                   <button className={"vba-del" + (del ? " c" : "")} onClick={() => remove(v)} aria-label="حذف" data-testid={`button-delete-${v.id}`}><IconTrash />{del ? "تأكيد الحذف" : ""}</button>
                 </div>
+                {openDl === v.id && v.samples.length > 1 && (
+                  <div className="vba-dls" data-testid={`list-download-${v.id}`}>
+                    {sortedSamples(v).map((s) => (
+                      <DownloadButton key={s.id} sampleId={s.id!} className="vba-dlrow" label={`تحميل ${s.title}`} onError={flash} testId={`button-download-sample-${s.id}`}>
+                        <span className="t">{s.title}</span>
+                        <span className="pop" dir="ltr">{fmt(s.duration)}</span>
+                      </DownloadButton>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}

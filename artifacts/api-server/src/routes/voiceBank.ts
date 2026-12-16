@@ -6,6 +6,7 @@ import { createProjectUpload, validMedia } from "../lib/projectStorage";
 import { voiceInput } from "../lib/voiceBankInput";
 import { requireVoiceEditor, voiceEngineerLogin } from "../lib/voiceBankAuth";
 import { voiceMediaMetadata } from "../lib/voiceBankMedia";
+import { voiceDownload } from "../lib/voiceDownload";
 import { ensureVoiceBankImport } from "../lib/voiceBankImport";
 import { logger } from "../lib/logger";
 import { ensureVoiceHomeDefaults } from "../lib/voiceHomeDefaults";
@@ -65,6 +66,19 @@ router.get("/admin/voices", async (_req,res) => {
   await ensureVoiceHomeDefaults();
   res.setHeader("Cache-Control","no-store");
   res.json({voices:(await pool.query(select+order)).rows});
+});
+// Staff only (see the /admin/voices guard above): short-lived link to the original recording.
+router.get("/admin/voices/samples/:id/download", async (req,res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {res.status(400).json({error:"معرّف غير صالح"});return;}
+  try {
+    const {rows} = await pool.query(`SELECT v.name,v.added,s.title,s.audio_url AS "audioUrl"
+      FROM samples s JOIN voices v ON v.id=s.voice_id WHERE s.id=$1`,[id]);
+    const file = rows.length ? await voiceDownload(rows[0]) : null;
+    if (!file) {res.status(404).json({error:"ملف الصوت غير موجود"});return;}
+    res.setHeader("Cache-Control","no-store");
+    res.json(file);
+  } catch(err) {logger.error({err},"Voice download failed");res.status(503).json({error:"تعذّر تحميل الملف؛ حاول مجدداً"});}
 });
 router.post("/admin/voices/upload-url", async (req,res) => {
   const p = z.object({name:z.string().min(1).max(255),contentType:z.string(),size:z.number().int().positive()}).safeParse(req.body);
